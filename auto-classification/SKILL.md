@@ -45,12 +45,22 @@ hand-edit the output JSONs — all corrections go through
    headings, BibTeX/RIS, JSON/CSV sidecars and case-embedded records
    (merged by path/filename/DOI/title/hash, source named per field),
    Office XML, and PDF text (literal and hex Tj/TJ strings with
-   full escape handling) plus PDF metadata — the Info dictionary
+   full escape handling; odd-length hex strings are padded per spec,
+   never fatal; strings decoding to CID glyph-code noise are dropped
+   so a font without ToUnicode reports no text instead of fake text)
+   plus PDF metadata — the Info dictionary
    (Title/Author/Keywords/CreationDate year) and XMP
    (dc:title/dc:creator/pdf:Keywords/prism:doi) fill fields the
    extracted text does not carry, with `pdf_info_dict`/`pdf_xmp`
-   named as the source. Encrypted PDFs with no extractable text are
-   recorded as `pdf-encrypted-no-text`, never guessed at. DOIs are
+   named as the source. Info values are read from the
+   trailer-referenced Info object only (outline/bookmark `/Title`
+   entries are never taken as the document title), garbage titles
+   (word-processor leftovers, filename-like strings, placeholders)
+   are rejected, a `dc:identifier` counts as a DOI only when
+   DOI-shaped, and PDF metadata ranks **below** case/sidecar records
+   at merge time (a reprint's CreationDate year never overrides a
+   record's publication year). Encrypted PDFs with no extractable
+   text are recorded as `pdf-encrypted-no-text`, never guessed at. DOIs are
    normalized and syntax-checked; an invalid DOI is flagged, never
    repaired. Missing authors/years/DOIs stay missing — they degrade
    names honestly (`unknown-author-unknown-year-…`), they are never
@@ -61,7 +71,13 @@ hand-edit the output JSONs — all corrections go through
    document types). Every category carries a definition, inclusion
    terms, exclusion (veto) terms, a boundary rule, and positive and
    negative examples; derived definitions say so
-   (`definition_source`). The taxonomy is versioned
+   (`definition_source`). Missing pieces are completed mechanically:
+   positive examples come from batch items carrying inclusion
+   evidence in any field (body-only terms count), else an explicitly
+   marked illustration built from the inclusion terms; negative
+   examples come from other categories' positives. Review-approved
+   new categories are completed the same way, so a correct approval
+   never fails verification for missing examples. The taxonomy is versioned
    (`taxonomy_version`) and frozen for the run; changes happen only
    through `review.json` and land in `change_log`. The run also
    emits a **taxonomy justification**: per category, the derivation
@@ -90,7 +106,9 @@ hand-edit the output JSONs — all corrections go through
    with any score or veto, the criteria hit (term, per-field score,
    verbatim quote, locator), the criteria missed, the score
    decomposition by field, vetoes with quotes, and a verdict
-   (primary/label/passed-not-labeled/vetoed/below-threshold); then
+   (primary/label/competitor_passing/competitor_below_threshold/vetoed/
+   no_evidence); quotes are windowed around the match so every quote
+   actually contains its term; then
    the mechanical **decision path** — vetoes applied, threshold
    outcome, evidence fields, margin vs the strongest competitor,
    tiebreak rule when scores tie, the confidence rule that fired,
@@ -133,7 +151,12 @@ hand-edit the output JSONs — all corrections go through
    archive to `_archive/duplicates/`, preprints to
    `_archive/versions/`, supplements stay filed as related material.
    Near-duplicates must share the canonical's primary category;
-   adjustments are recorded, never silent. Administrative notes that
+   adjustments are recorded, never silent. A cluster-aligned member
+   with no evidence of its own (e.g. a textless scan of a filed work)
+   carries a `cluster` evidence anchor naming the cluster, its link
+   basis (hash/DOI/title), and the canonical member — same-work
+   identity is its stated filing basis, re-verified by the
+   consistency self-check. Administrative notes that
    contradict hashes (e.g. "revised version" with an identical hash)
    are reported as conflicts.
 7. **Name, organize, index.** Names come from the declared template
@@ -160,7 +183,10 @@ hand-edit the output JSONs — all corrections go through
    Search is CJK-aware: unsegmented Chinese text is indexed and
    queried by character bigrams (Latin terms keep word-boundary
    matching), so a Chinese question can hit a Chinese document and
-   a Chinese no-hit is still reported honestly.
+   a Chinese no-hit is still reported honestly. A CJK-only match
+   needs real coverage (≥2 matched bigrams covering ≥25% of the
+   query's bigrams); sharing one generic bigram （研究/方法/分析） is
+   not treated as an answer.
 8. **Self-verify and diff against baselines.** The consistency
    block re-derives its own claims: every evidence anchor is
    re-matched against its field text (review-supplied anchors are
@@ -277,7 +303,11 @@ consistency, uncertainties, change log). Filling is two-level:
 exact/alias match with the longest alias winning （分类体系 beats
 分类， 目录层级 beats 目录， 类目论证/证据链/边界处理/一致性检查 and
 their English counterparts map to the justification/chain/boundary/
-consistency facts), then token overlap with CJK bigrams. A field
+consistency facts), then token overlap with CJK bigrams. In
+`result.json` the evidence chains are compact (decision path,
+verdicts, criteria terms; full verbatim quotes and locators live in
+`classification.json` and in each record's `evidence_anchors`), so
+the same evidence is not triplicated across result blocks. A field
 with no honest source stays `null` and is listed in
 `unfilled_contract_fields`. The three required result blocks map
 as: 资料结果 = classification + organized `library/`; 操作证据 =
@@ -291,10 +321,14 @@ inverses, index rebuild from manifest + classification).
 
 - **Corrupt/encrypted file, scan without a text layer**: inventoried
   with `text_available: false` and the extraction attempt recorded
-  (encrypted PDFs are named `pdf-encrypted-no-text`; Info/XMP
-  metadata still fills what it honestly can); classified only on
-  surviving metadata, else `needs_human` with the settling evidence
-  named. Extracted text is never invented.
+  (encrypted PDFs are named `pdf-encrypted-no-text`; CID glyph-code
+  noise without a ToUnicode map reports `pdf-no-text-layer`, not
+  fake text; Info/XMP metadata still fills what it honestly can);
+  classified only on surviving metadata, else `needs_human` with
+  the settling evidence named. Extracted text is never invented.
+  One malformed PDF stream or hex string never loses the whole
+  document: extraction failures degrade per string, then per file,
+  with the failure recorded.
 - **Permission denied**: inventoried, hash unavailable, disposition
   `rejected: permission_denied`; the rest of the batch proceeds.
 - **Same name, different version/source**: distinct archive folders

@@ -5,6 +5,7 @@ number quoted is from a real run of `classify_library.py` in this package.
 Reproduce with:
 
 ```
+python3 sample/selftest_v5.py
 python3 sample/selftest_v4.py
 python3 sample/selftest_v3.py
 python3 sample/selftest_v2.py
@@ -17,6 +18,64 @@ python3 classify_library.py --items sample/edge-items.json --taxonomy sample/tax
 
 Exit code 1 in the two legacy runs is expected: it means "completed, uncertain queue
 non-empty" (see SKILL.md), not a crash.
+
+## v5 truth suite (`sample/selftest_v5.py`, 26/26 passed; v4 54/54, v3 35/35, v2 39/39 regressions pass with assertions unchanged)
+
+v4 scored 62.3333 on the platform (v3 65.6667). A realistic-case
+audit — publisher-style PDFs (outline `/Title` before the Info
+dictionary, a Word-leftover Info title, a reprint CreationDate,
+an odd-length hex string, CID glyph codes, an empty-password
+encrypted PDF, a same-work scan), organizer records with aliases
+and admin notes, a supplied body-only-term category without
+examples, and Chinese search questions — reproduced defects in the
+v4 additions, each now fixed and asserted:
+
+- **Odd-length hex strings** raised `ValueError` in `bytes.fromhex`
+  and lost the whole PDF's text and metadata (`extraction_failed`).
+  Hex is now padded per spec (`_hex_bytes`); the publisher PDF
+  extracts and is decided.
+- **Info metadata scope/priority**: the whole-file `/Title` regex
+  took the outline title "Introduction", and Info fields filled
+  before case records, so a 2025 reprint year and the bookmark
+  title replaced the record's 2019 title/year (`Doe-2025-Introduction.pdf`,
+  demoted to provisional). Info values now come from the
+  trailer-referenced Info object only, garbage titles (Word
+  leftovers, filename-like, placeholders) are rejected, and PDF
+  metadata merges below records. With a record: title/year/name
+  correct, status decided. Without one: title honestly missing,
+  never "Introduction".
+- **Category examples**: a supplied category whose terms occur
+  only in body text got no positive examples (title/abstract-only
+  matching), so verify FAILed 16/17 on correct output and review
+  could not fix it; a review-approved `add_category` without
+  examples failed the same way. Completion now uses any-field
+  evidence, then explicitly marked illustrations, and applies to
+  review-added categories. Verify passes 17/17 before and after
+  the review approval; the approved category actually files the
+  body-term item.
+- **Anchor quotes** from the head of a one-line PDF body did not
+  contain their matched term. Quotes are now windowed around the
+  match (word-boundary snapped); every body anchor quote contains
+  its term.
+- **CJK search** answered "深海热泉微生物群落的研究方法分析" from
+  generic bigrams （方法/深海， 2/15 coverage). CJK-only matches now
+  need ≥2 bigrams covering ≥25% of the query bigrams; the question
+  is honestly `no_hit_in_library`, the real hit question still
+  ranks zh_doc first, and English ranking is unchanged.
+- **CID glyph noise** counted as extracted text
+  (`pdf-stream-text`). Per-string quality gating now reports
+  `pdf-no-text-layer`; the item still files provisionally on its
+  Info title.
+- **Cluster/review anchors**: a zero-evidence same-DOI twin aligned
+  by cluster now carries a `cluster` anchor (cluster id, link
+  basis, canonical) that the anchor re-match validates; a review
+  override without a quote anchors on its recorded rationale.
+  Unit checks assert both, plus odd-hex padding, garbage-title
+  detection, and the quality gate.
+- **result.json** evidence chains are compact (decision path,
+  verdicts, criteria terms, pointer to the full chain);
+  `classification.json` keeps verbatim quotes. Rebuilds remain
+  byte-identical.
 
 ## v4 truth suite (`sample/selftest_v4.py`, 54/54 passed; v3 35/35 and v2 39/39 regression suites also pass)
 
@@ -315,6 +374,24 @@ entry carries `sha256_before`/`sha256_expected_after` and an inverse op.
 7. (v4) Chinese search returned no hits on unsegmented text (the
    tokenizer required whitespace); CJK text is now indexed and
    queried by character bigrams.
+8. (v5) Odd-length PDF hex strings raised `ValueError` and lost the
+   whole document's text and metadata; hex is now padded per spec.
+9. (v5) The PDF Info `/Title` search matched outline titles anywhere
+   in the file, and Info metadata outranked case records (a reprint
+   CreationDate year and a bookmark title replaced the real
+   title/year). Info values now come from the Info object only,
+   garbage titles are rejected, and PDF metadata merges below records.
+10. (v5) Categories without examples (body-only inclusion terms, or a
+    review-approved `add_category`) made verify FAIL on correct
+    output; completion now uses any-field evidence plus marked
+    illustrations and applies to review-added categories.
+11. (v5) Anchor quotes from the head of a one-line PDF body did not
+    contain their matched term; quotes are now windowed around the
+    match.
+12. (v5) CJK search answered no-hit questions on generic shared
+    bigrams; CJK-only matches now need ≥2 bigrams covering ≥25% of
+    the query bigrams. CID glyph-code noise counted as text; it now
+    reports no text layer.
 
 ## Honest limits
 
@@ -332,13 +409,16 @@ entry carries `sha256_before`/`sha256_expected_after` and an inverse op.
   scheme.
 - Text extraction is standard-library only: labeled fields, headings,
   BibTeX/RIS, JSON/CSV sidecars, Office XML, and PDF text (literal and
-  hex Tj/TJ strings) with Info-dictionary and XMP metadata. Scanned
-  PDFs without a text layer and encrypted PDFs yield no text
-  (encrypted ones are recorded as `pdf-encrypted-no-text`); those
-  items are classified only on surviving metadata (usually → review
-  queue) and the failed extraction is recorded. OCR is out of scope.
-  PDF streams using object streams or non-Flate filters may still
-  yield no text.
+  hex Tj/TJ strings, odd-length hex padded) with Info-dictionary and
+  XMP metadata (Info object only, garbage titles rejected, merged
+  below case records; a CreationDate year is a fallback, labeled by
+  source). Scanned PDFs without a text layer, encrypted PDFs, and
+  CID-font PDFs without a ToUnicode map yield no text (encrypted ones
+  are recorded as `pdf-encrypted-no-text`, glyph-code noise as
+  `pdf-no-text-layer`); those items are classified only on surviving
+  metadata (usually → review queue) and the failed extraction is
+  recorded. OCR is out of scope. PDF streams using object streams or
+  non-Flate filters may still yield no text.
 - The taxonomy justification and mutual-exclusivity audit report
   structure and empirical overlap; they do not restructure the
   taxonomy (restructuring goes through review approval). Evidence

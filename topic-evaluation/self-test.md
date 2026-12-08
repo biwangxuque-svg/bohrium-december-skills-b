@@ -536,3 +536,200 @@ T3 3.0, T4 2.95, T2 2.55 — ranks and caps as before).
 - Alternatives ordering follows the weighted ranking; it does
   not model portfolio interactions (e.g. two topics competing
   for the same dataset).
+
+# v5 (2026-12-09 iteration; v4 attempt 151294 scored 67.3333,
+# platform best 74.0) — last attempt (5/5), defect-fix only
+
+v5 adds no artifact types and changes no core structure. It fixes
+defects that a realistic-case simulation proved in v4. The
+simulation (embedded in `sample/selftest_v5.py`, fixtures built in
+a temp dir, PDFs generated at runtime so the package stays
+text-only) mirrors real-case conditions: Chinese candidate topics
+under 选题一：… headings, a reference-list literature file
+([1] Wang et al. …), two PDFs (hex strings + UTF-16BE title +
+TJ kerning; ToUnicode-CID Chinese), Chinese contract fields
+（研究问题拆解/创新点判定/可行性结论/推荐结论 …), a screening
+protocol with a thousands separator, a paraphrase-duplicate
+topic, a genuinely novel topic, a hospital-data topic contradicted
+by the constraint scenario, a terse topic with a
+"standard deviation" sentence, and a cost sentence carrying only
+a year. Two smaller cases cover a single infeasible topic and
+twelve tied topics.
+
+## v4 on the simulation (defect evidence, before fixes)
+
+```
+init: case_id=SIM-31-1 files=4 records=4 topics=2 conflicts=0 gaps=0
+screening: identified=1 screened=120 included=9 (2 validation problems)
+contract unfilled: 研究问题拆解 / 创新点判定 / 可行性结论 / 推荐结论
+both mined "topics" score 3.4, novelty 5, conclusion "recommended"
+case2: single blocked topic 2.8 rank 1, conclusion "recommended",
+       alternative_plan "no missing premise blocks this topic"
+```
+
+Defects (code location → trigger → effect):
+
+- D1 Topic mining required an Arabic-digit id or a level-2
+  heading: 选题一 (Chinese numeral) was dropped as a generic
+  label, all five topics lost, fallback mining invented topics
+  from an open-question sentence and the task intro.
+- D2 Topic chunks passed the record dimension test, so topic
+  text became its own prior-work record (self-overlap).
+- D3 Any sentence matching screened+number excluded its whole
+  chunk as "protocol text": record [1] ("We screened 120
+  patients…") was deleted.
+- D4 "[1] Wang" did not match the reference-start pattern, so
+  the reference list never split into records.
+- D5 PDF extraction handled only literal Tj/TJ in latin-1: hex
+  strings, UTF-16BE, TJ kerning spaces, CID+ToUnicode text,
+  octal escapes and positioning line breaks were all lost
+  (paper1 yielded word fragments, paper2 nothing).
+- D6 Chinese 。！？ without following space never split
+  sentences; ；-merged clauses let a contradicted clause borrow
+  a neighbouring clause's generic marker and bind wrongly.
+- D7 Premise binding: Chinese generic words （数据 etc.) made
+  contradicted clauses bind to unrelated topics; a premise the
+  materials never mentioned was recorded `missing` (feasibility
+  0 for every topic) instead of an unverified assumption;
+  contradicted/evidenced cues lacked 不对外开放/可申请 etc.
+- D8 Novelty Jaccard collapses when the record is a full paper
+  and the topic is short (0.02–0.07), drafting novelty 4–5 for
+  everything, duplicates included.
+- D9 Paraphrase duplicates (morphological variants, Chinese
+  synonym rewording) escaped raw containment: the duplicate
+  topic drafted novelty 5 with method verdict `differs`.
+- D10 A hypothesis sentence mechanically restated as
+  "fails if …" self-certified the testability-5 threshold.
+- D11 A "standard deviation" sentence filled the baseline field.
+- D12 Sharpened drafts could pick global task sentences over
+  the topic's own sentences.
+- D13 Any number (including the year 2023) marked status-quo
+  cost quantified.
+- D14 Beneficiaries were searched only in topic sentences; a
+  terse topic whose beneficiary is stated at task level drafted
+  significance 2.
+- D15 Screening mining truncated "1,234" to 1 and took the
+  first number hit, so an abstract's "screened 120 patients"
+  hijacked the screened count.
+- D16 The drafted conclusion said "recommended" for a blocked
+  rank-1 topic (and for a single infeasible topic), ties were
+  not stated, and alternative_plan claimed no premise blocks
+  when one did.
+- D17 deciding_by_topic keyed by topic overwrote multiple
+  deciding-evidence entries.
+- D18 Contract aliases missed plausible real field names
+  （研究问题拆解/创新点判定/可行性结论/推荐结论，
+  prior_work_comparison, innovation_claims …).
+- D19 Conflict mining re-tokenized inside the sentence-pair
+  loop (quadratic on long papers) and missed cues
+  （显著优于/outperform/no difference).
+- D20 Input coverage: case.json topic keys/dict form limited,
+  topic dedupe key too coarse, JSON numeric fields dropped,
+  contract location fallbacks missing, unsupported formats
+  silently skipped, no docx/html extraction.
+- D21 Delta typing: "challenge*" matched ordinary nouns;
+  method typing lacked a strong-novelty subset and 框架/
+  framework cues; combination missed 用于/应用到/引入.
+- D22 _CHANGE_CUES bare 使 matched 使用.
+- D23 _ASSUMED_CUES bare 若 matched 若干.
+
+Two further defects surfaced while fixing: `_pdf_tounicode`'s
+range pattern, scanned across bfchar lines, fabricated identity
+mappings for Latin dst codes (CID text decoded to an ASCII run);
+and `init` mined its own out/work directories when they sat
+inside the input tree (re-running init inflated topics 5 → 27).
+
+## v5 fixes (defect list only + contract coverage + anchoring)
+
+Topic mining: heading levels, Chinese-numeral ids, colon
+headings, bold/numbered items with continuation lines; records
+filtered by ≥50% sentence overlap with topics; protocol
+exclusion needs ≥2 screening keys or a key + database cue;
+reference starts include "[N] Author" and author–year. PDF:
+full stream tokenizer (literal/hex strings, TJ kerning → spaces,
+Td/TD/T*/Tm line breaks, '/" operators), UTF-16BE and
+ToUnicode-CID decoding with block-scoped bfchar/bfrange parsing,
+octal/escape handling, printable-ratio guard; docx/html text;
+unsupported formats reported; init excludes its own out/work
+dirs. Sentences split on 。！？； without spaces. Premises:
+status cues bind to the premise type named first in the
+sentence; unmentioned premises are `assumed` with a verification
+step; cue lists extended. Novelty: size-distorted pairs banded
+by containment; paraphrase signal (stemmed Latin + CJK
+unigrams/bigrams) raises possible coverage (novelty ≤2 pending
+review, method verdict `unclear`, never a hard cap); delta
+anchoring falls back to method/longest claim and never reuses
+sharpened-field sentences. Scoring honesty: restated
+falsifiable caps testability at 4 and the threshold is checked
+on the original sentence; standard-deviation sentences excluded
+from baseline; quantified cost needs a magnitude unit;
+beneficiaries fall back to task-level statements with anchors;
+topic sentences preferred over global ones. Decision layer:
+rank-1 blocked or <3.0 → "not recommended as stated"; ties
+stated; alternative_plan states blocks honestly;
+decision_summary carries a `viable` flag; deciding evidence
+grouped, not overwritten. Screening: comma-safe numbers,
+protocol-context priority, Chinese 初筛/检出 and inverted
+English forms. Contract: alias batch (EN + CN), camelCase and
+plural normalization, contract-location fallbacks. Conflicts:
+precomputed token sets/polarity (same results, no quadratic
+re-tokenization), wider polarity cues.
+
+## Ground-truth run (simulation, after fixes)
+
+```
+init: case_id=SIM-31-1 files=5 records=7 topics=5 conflicts=2 gaps=3 checklist_items=20 unfilled=[] problems=0
+T2: rank=1 score=3.95 ...  T5: rank=2 score=3.65  T3: rank=3 score=3.35
+T1: rank=4 score=2.75  T4: needs_sharpening gaps=['variables', 'baseline']
+status=completed unfilled=[] caps=1 problems=0
+T1 (paraphrase duplicate): novelty 1, method verdict vs [2] same (containment 0.6667)
+T2 (genuinely novel): novelty 4, rank 1, conclusion "recommended (provisional draft)"
+T3 (hospital data): feasibility 0, data_access missing, conclusion "not recommended as stated"
+screening: identified=1234 screened=210 included=9, excluded 201 with reason
+case2: "not recommended as stated … blocked on missing premise(s)"; alternative_plan states the block
+case3: 12 topics rank 1; conclusion "… (tied: 12 topics share rank 1; …)"
+```
+
+## Assertion suite
+
+`sample/selftest_v5.py` — 44/44 passed: PDF units (UTF-16BE hex
+title, TJ spacing, hex line, ToUnicode CID exact lines, no
+fabricated ASCII), CJK sentence splitting, containment band vs
+Jaccard band, paraphrase possible-coverage unit (raw containment
+0.25, paraphrase containment 0.5714 → possible, not covered),
+contract token/alias units, unsupported-format problem, case1
+end-to-end (5 topics, 7 records, no topic-chunk records,
+screening 1234/210/9 + excluded 201, planted conflict/gaps,
+delta anchoring, duplicate novelty ≤2 with same/unclear method
+verdict, novel topic recommended, blocked topic not
+recommended, premise binding/attribution, unmentioned→assumed,
+SD-baseline exclusion, restated-falsifiable cap, year-not-
+quantified, task-level beneficiaries, significance 4, Chinese
+contract fields filled, completed with no problems), re-init
+does not mine own artifacts, byte determinism, case2/case3
+decision wording. Regression: v2 31/31, v3 42/42, v4 33/33 —
+assertions unchanged. The v3 worked example in SKILL.md
+reproduces byte-identical stdout under v5 (init line, ranking
+lines, 22 verify PASS lines).
+
+## v5 known limits
+
+- The paraphrase signal is lexical (stemming + CJK unigram/
+  bigram containment), not semantic: a duplicate reworded past
+  those units can still verdict `differs`; it is flagged for
+  review, never auto-capped, so the agent's checklist pass
+  remains the semantic backstop.
+- Containment banding engages only at record ≥3× topic tokens;
+  mid-size distortions still use Jaccard bands.
+- PDF extraction covers text-showing operators and ToUnicode
+  CMaps; scanned/image PDFs and exotic encodings (custom
+  encoding differences without ToUnicode) yield little text —
+  the printable-ratio guard reports the file as unreadable
+  instead of mining garbage.
+- Premise status attribution uses first-named-type ordering;
+  a sentence contradicting two premises at once attributes to
+  one and mentions the other.
+- Screening counts prefer protocol-context sentences; a case
+  whose only counts sit in an abstract sentence without
+  protocol cues still reads them, and the validation problems
+  surface any inconsistency rather than hiding it.

@@ -541,3 +541,133 @@ fields plus a `mystery_field`.
   is reported as such.
 - All v3 boundaries still apply (PDF parser scope, cue-based
   mining, token search, constructed samples labeled as such).
+
+# v5 — defect-only repairs for real Chinese libraries (2026-12-09)
+
+## Why v5: simulation-proven defects (v4 = 66.0)
+
+v5 changes nothing structural. A realistic Chinese-library
+simulation (constructed material: CID-font Chinese PDF with
+ToUnicode/hex-TJ/indirect `/Contents`/nested-paren comment/same
+sentence highlighted on 2 pages; GBK text paper with split-line
+DOI and 作者：/收稿 lines; BibTeX sidecar; BOM Zotero JSON; GBK
+Chinese-header CSV; TSV; page-marked Markdown export; HTML with
+mark nested in `<p>`; DOCX overlapping comments; alias note in
+`整理说明.md`; empty/corrupt files; broken symlink; long
+two-version document) proved these v4 defects before any fix:
+
+1. CID PDF text decoded as glyph-id garbage (no ToUnicode
+   CMap support); TJ hex-array lines lost; indirect
+   `/Contents 20 0 R` decoded as the comment "0 0";
+   nested-paren comment truncated ("check (fig 2").
+2. The same quote highlighted on pages 1+2 collapsed to one
+   record (page-blind fingerprint).
+3. GBK txt/CSV mojibake; BOM+camelCase Zotero JSON,
+   Chinese-header CSV, TSV and Markdown exports yielded zero
+   annotations and were counted as documents; BibTeX treated
+   as an unmineable document.
+4. HTML `<mark>` nested in `<p>` lost; blockquote text lost;
+   DOCX overlapping comments misattributed.
+5. Alias statement in `整理说明.md` missed (filename gate), so
+   the alias paper never merged; a third same-title document
+   was orphaned by title-group subtraction and failed alias
+   reconciliation.
+6. Chinese sentences never split (whitespace required after
+   。！？); Chinese tokens were whole unspaced clauses, so
+   search/overlap/anchoring silently matched nothing;
+   interrogative glue bigrams （毒有/什么） diluted question
+   scores; split-line DOI missed; authors over-captured into
+   the 收稿 line; title swallowed the front-matter block.
+7. Case questions asking several library facts at once got
+   only the first matched answer; contract fields
+   结构化笔记/锚点校正记录 unfilled (missing aliases).
+8. A broken symlink crashed inventory with a traceback; a
+   long two-version document (2×1200 sentences) took 55.6s;
+   a scanned v2 blanked a readable v1 as primary file;
+   near-duplicate note merging dropped the merged twin's
+   anchors, silently losing annotation/section coverage;
+   merge-candidate iteration over a set made outputs
+   nondeterministic across processes (hash randomization) —
+   caught by repeated determinism runs during v5 verification
+   and fixed with sorted iteration.
+
+## v5 changes (defects only)
+
+- PDF: ToUnicode CMaps (bfchar + both bfrange forms), hex
+  strings in TJ arrays, indirect Contents/T/array resolution,
+  `/Length`-sliced streams with indirect lengths, PNG
+  predictors, ASCII85/ASCIIHex filters, balanced string
+  scanning, CTM tracking.
+- Text: BOM sniff → UTF-8 → GB18030 decode chain everywhere;
+  Chinese sentence splitting at 。！？ without whitespace;
+  CJK bigram tokens with a function-character stop filter;
+  DOI split-line fallback; 收稿/修回/录用 year cues;
+  front-matter title/author cuts.
+- Exports: TSV and Markdown page-marked exports mined;
+  BibTeX/RIS sidecars fill metadata with provenance; Zotero
+  camelCase and Chinese field aliases; delimiter sniffing;
+  page-aware annotation dedupe; whitespace-insensitive
+  association fallback.
+- Library repair: alias groups via union-find (statement
+  pairs + title groups; same-title members join a merge only
+  with text overlap ≥ 0.5 against a statement member);
+  version-note scan widened （说明/整理/readme + alias-only
+  scan of other md/txt); primary file prefers text-bearing
+  versions; merged-twin anchors move onto the host note;
+  multi-fact library questions answer every matched kind;
+  contract aliases extended （结构化笔记/锚点校正记录/增益证据
+  etc.); draft cap 30 → 60 per document; broken symlinks
+  recorded unreadable instead of crashing; token/sentence
+  precomputation cuts the long-document run to ~14s.
+
+## Real v5 runs (`sample/selftest_v5.py`, 39/39 passed)
+
+- CID PDF text decoded via ToUnicode; TJ hex-array line
+  present; highlight covered text mapped and verified;
+  indirect /Contents + UTF-16BE comment "需要复核温度条件？"
+  resolved; nested-paren comment intact; same sentence
+  highlighted on 2 pages stays 2 records (pages 1 and 2).
+- GBK text decoded; 12 Chinese sentences split without
+  spaces; short claim "产率提高了。" mined; split-line DOI
+  10.1234/cat.2024.001 recovered; authors 张三，李四 without
+  the 收稿 tail; title cut at the author line.
+- BibTeX fills paper-zh metadata (doi 10.9999/zh.2024.7,
+  year 2024, authors, missing=[]); exports and .bib are not
+  counted as documents; alias-paper merged into paper-gbk
+  with the alias numeric conflict recorded.
+- Zotero JSON, Chinese-header CSV, TSV and Markdown exports
+  all mined and associated; HTML nested mark + blockquote +
+  title recovered; DOCX overlapping comments attributed
+  correctly (outer/inner).
+- Contract: only `mystery_field` unfilled; case questions
+  cq001–cq004 all answered (alias question cites both
+  duplicate and alias facts; 硫中毒 question answered from
+  the Chinese relation triple); reader doubt graded.
+- Robustness: empty-PDF failure recorded, zero-byte document
+  skipped, broken symlink survives inventory, deterministic
+  rerun byte-identical, long two-version document completes
+  in ~14s with 60 drafted notes, verify PASS.
+- Regressions: `sample/selftest_v2.py` 28/28,
+  `sample/selftest_v3.py` 25/25, `sample/selftest_v4.py`
+  30/30 — assertions unchanged. Bundled worked example
+  reproduces v4 numbers exactly (annotations=4, notes=9,
+  coverage=1.0, warnings=2, SELF_CHECK PASS).
+
+## v5 boundaries (honest)
+
+- ToUnicode decoding covers bfchar/bfrange CMaps with
+  uniform code lengths; fonts without a ToUnicode map fall
+  back to ASCII bytes and drop unmapped glyphs (recorded,
+  never guessed). Encrypted PDFs and unsupported filters
+  remain recorded failures.
+- CJK tokenization is bigram-based with a small
+  function-character stop list, not word segmentation;
+  relation subjects can carry a trailing particle
+  （硫中毒会） — anchors stay verbatim, so verification is
+  unaffected.
+- BibTeX/RIS matching is by file stem or citekey, then by
+  recovered title; unmatched entries are inventoried, not
+  forced onto a document.
+- All v4 boundaries still apply (pattern-based relations and
+  slots, conflict flagging without adjudication, alias
+  signals required, metadata only from stated lines).

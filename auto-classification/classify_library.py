@@ -589,13 +589,40 @@ def _pdf_decode_bytes(bs):
         return bs.decode("latin-1", errors="ignore")
 
 
+def _hex_bytes(h):
+    """Hex string -> bytes. PDF hex strings may carry an odd number of
+    digits (the final nibble is padded with 0 per spec); bytes.fromhex
+    raises on odd length, which must never lose the whole document."""
+    digits = re.sub(rb"\s+", b"", h)
+    if len(digits) % 2:
+        digits += b"0"
+    try:
+        return bytes.fromhex(digits.decode("ascii"))
+    except Exception:
+        return b""
+
+
+def _text_quality_ok(s):
+    """True when decoded text looks like characters, not glyph codes.
+
+    CID fonts without a ToUnicode map decode to control/private-use
+    code points; counting that as extracted text would mislabel the
+    extraction and pollute evidence fields with noise."""
+    t = s.strip()
+    if not t:
+        return False
+    good = sum(1 for ch in t if ch.isalnum() or ch in " .,;:!?()[]-–—'\"%/"
+               or "\u4e00" <= ch <= "\u9fff")
+    return good / len(t) >= 0.6
+
+
 def _pdf_text(path):
     """Best-effort text extraction for unencrypted PDFs (stdlib only).
 
     Handles literal and hex strings in Tj/TJ operators of FlateDecode
-    streams. Font-encoded text without a ToUnicode map may decode to
-    glyph codes rather than characters; that failure stays visible as
-    low-quality text instead of being invented around."""
+    streams. Strings that decode to glyph-code noise (CID fonts
+    without ToUnicode) are dropped per string, so a document with no
+    usable text layer reports no text instead of fake text."""
     try:
         raw = Path(path).read_bytes()
     except OSError:
@@ -613,10 +640,10 @@ def _pdf_text(path):
             for s in re.findall(rb"\((?:\\.|[^\\)])*\)", arr):
                 texts.append(_pdf_decode_bytes(_pdf_unescape(s[1:-1])))
             for h in re.findall(rb"<([0-9A-Fa-f\s]+)>", arr):
-                texts.append(_pdf_decode_bytes(bytes.fromhex(re.sub(rb"\s+", b"", h).decode("ascii"))))
+                texts.append(_pdf_decode_bytes(_hex_bytes(h)))
         for h in re.findall(rb"<([0-9A-Fa-f\s]+)>\s*Tj", blob):
-            texts.append(_pdf_decode_bytes(bytes.fromhex(re.sub(rb"\s+", b"", h).decode("ascii"))))
-    joined = " ".join(x.strip() for x in texts if x and x.strip())
+            texts.append(_pdf_decode_bytes(_hex_bytes(h)))
+    joined = " ".join(x.strip() for x in texts if x and _text_quality_ok(x))
     return joined, bool(joined.strip())
 
 
@@ -627,31 +654,78 @@ def _pdf_is_encrypted(path):
         return False
 
 
+def _pdf_info_scope(raw):
+    """Bytes of the trailer-referenced Info dictionary object.
+
+    /Title also appears in outline (bookmark) and structure objects,
+    often earlier in the file than the Info dictionary; searching the
+    whole file would take a bookmark title ("Introduction") as the
+    document title. Scope the search to the Info object; fall back to
+    an object carrying Info-dictionary signature keys, then to the
+    whole file (the garbage-title filter still applies)."""
+    m = re.search(rb"/Info\s+(\d+)\s+(\d+)\s+R", raw)
+    if m:
+        obj = re.search(rb"(?m)^%s\s+%s\s+obj\b(.*?)\bendobj" % (m.group(1), m.group(2)), raw, re.S)
+        if obj:
+            return obj.group(1)
+    for obj in re.finditer(rb"(?m)^\d+\s+\d+\s+obj\b(.*?)\bendobj", raw, re.S):
+        body = obj.group(1)
+        if (b"/CreationDate" in body or b"/Producer" in body or b"/Creator" in body) \
+                and (b"/Title" in body or b"/Author" in body):
+            return body
+    return raw
+
+
+def _garbage_pdf_title(t):
+    """True for Info/XMP titles that are not document titles: word-
+    processor leftovers, filename-like strings, placeholders."""
+    s = str(t or "").strip()
+    if len(s) < 4:
+        return True
+    low = s.casefold()
+    if low in ("untitled", "no title", "title", "document", "microsoft word"):
+        return True
+    if low.startswith("microsoft word"):
+        return True
+    if re.search(r"\.(docx?|pdf|tex|pptx?|xlsx?|odt)$", low):
+        return True
+    if re.fullmatch(r"(scan|img|image|file|untitled)[ _-]?\d*", low):
+        return True
+    if re.fullmatch(r"pii:?\s*[a-z0-9]+", low):
+        return True
+    if " " not in s and "_" in s:
+        return True
+    return False
+
+
 def _pdf_metadata(path):
     """Publisher metadata from the PDF Info dictionary and XMP stream.
 
     Returns (meta, sources) with meta keys title/authors/year/keywords/doi
-    and per-field source names. Values are taken verbatim from the file;
-    nothing is repaired or inferred beyond the CreationDate year."""
+    and per-field source names. Info values are read from the Info
+    dictionary object only (never outline titles), garbage titles are
+    rejected, and a dc:identifier counts as a DOI only when DOI-shaped.
+    Nothing is repaired or inferred beyond the CreationDate year."""
     try:
         raw = Path(path).read_bytes()
     except OSError:
         return {}, {}
     meta, sources = {}, {}
+    info_scope = _pdf_info_scope(raw)
 
     def info_value(key):
-        m = re.search(rb"/" + key + rb"\s*\((?:\\.|[^\\)])*\)", raw)
+        m = re.search(rb"/" + key + rb"\s*\((?:\\.|[^\\)])*\)", info_scope)
         if m:
             s = m.group(0)
             return _pdf_decode_bytes(_pdf_unescape(s[s.index(b"(") + 1:s.rfind(b")")])).strip()
-        m = re.search(rb"/" + key + rb"\s*<([0-9A-Fa-f\s]+)>", raw)
+        m = re.search(rb"/" + key + rb"\s*<([0-9A-Fa-f\s]+)>", info_scope)
         if m:
-            return _pdf_decode_bytes(bytes.fromhex(re.sub(rb"\s+", b"", m.group(1)).decode("ascii"))).strip()
+            return _pdf_decode_bytes(_hex_bytes(m.group(1))).strip()
         return None
 
     for key, target in ((b"Title", "title"), (b"Author", "authors"), (b"Keywords", "keywords")):
         v = info_value(key)
-        if v:
+        if v and not (target == "title" and _garbage_pdf_title(v)):
             meta[target] = v
             sources[target] = "pdf_info_dict"
     created = info_value(b"CreationDate")
@@ -677,7 +751,7 @@ def _pdf_metadata(path):
             return html.unescape(re.sub(r"\s+", " ", m.group(1)).strip()) if m else None
 
         t = xmp_first(r"<dc:title>.*?<rdf:li[^>]*>(.*?)</rdf:li>")
-        if t and "title" not in meta:
+        if t and "title" not in meta and not _garbage_pdf_title(t):
             meta["title"], sources["title"] = t, "pdf_xmp"
         creators = re.findall(r"<dc:creator>.*?</dc:creator>", xmp, re.S)
         names = []
@@ -689,7 +763,9 @@ def _pdf_metadata(path):
         if kw and "keywords" not in meta:
             meta["keywords"], sources["keywords"] = kw, "pdf_xmp"
         doi = xmp_first(r"<prism:doi>(.*?)</prism:doi>") or xmp_first(r"<dc:identifier>(.*?)</dc:identifier>")
-        if doi and "doi" not in meta:
+        # dc:identifier is often a URL/UUID/PII, not a DOI; accept only
+        # DOI-shaped values so a non-DOI identifier is never filed as one.
+        if doi and "doi" not in meta and re.search(r"10\.\d{4,9}/\S+", doi):
             meta["doi"], sources["doi"] = doi, "pdf_xmp"
     if isinstance(meta.get("authors"), str):
         meta["authors"] = [a.strip() for a in re.split(r"[;；]| and ", meta["authors"]) if a.strip()]
@@ -949,11 +1025,12 @@ def inventory_input(input_dir, case_path, case_raw):
                     entry["extraction"] = "pdf-stream-text" if ok else "pdf-no-text-layer"
                     entry["metadata"] = _parse_labeled_metadata(text)
                     entry["metadata_sources"] = {k: "file_text" for k in entry["metadata"]}
+                    # PDF Info/XMP metadata is kept separate: it ranks
+                    # below case/sidecar records at merge time (publisher
+                    # Info fields are noisy; records are organizer evidence).
                     pdf_meta, pdf_sources = _pdf_metadata(p)
-                    for k, v in pdf_meta.items():
-                        if entry["metadata"].get(k) in (None, "", []):
-                            entry["metadata"][k] = v
-                            entry["metadata_sources"][k] = pdf_sources.get(k, "pdf_metadata")
+                    entry["pdf_metadata"] = pdf_meta
+                    entry["pdf_metadata_sources"] = pdf_sources
                     entry["recovery_attempts"].append("pdf_stream_text_extraction")
                     if pdf_meta:
                         entry["recovery_attempts"].append("pdf_info_xmp_metadata_extraction")
@@ -980,7 +1057,9 @@ def _match_record(entry, records):
     rel = entry["rel_path"].casefold()
     fname = entry["filename"].casefold()
     stem = Path(entry["filename"]).stem.casefold()
-    meta = entry.get("metadata") or {}
+    # Matching may use PDF-extracted DOI/title as identity evidence;
+    # labeled text fields win where both exist.
+    meta = {**(entry.get("pdf_metadata") or {}), **(entry.get("metadata") or {})}
     doi = norm_doi(meta.get("doi"))
     title = norm_text(meta.get("title"))
     for rec in records:
@@ -1017,6 +1096,12 @@ def entries_to_items(entries, records, admin_notes):
                 if meta.get(k) in (None, "", []):
                     meta[k] = v
                     meta_sources[k] = f"record:{matched_by}"
+        # PDF Info/XMP fills only what labeled text and records leave
+        # missing (lowest priority; see inventory note).
+        for k, v in (entry.get("pdf_metadata") or {}).items():
+            if meta.get(k) in (None, "", []):
+                meta[k] = v
+                meta_sources[k] = (entry.get("pdf_metadata_sources") or {}).get(k, "pdf_metadata")
         base_id = str((rec or {}).get("id") or Path(entry["filename"]).stem or "item")
         base_id = re.sub(r"[^0-9A-Za-z_\-\u4e00-\u9fff]+", "-", base_id).strip("-") or "item"
         used_ids[base_id] += 1
@@ -1153,6 +1238,56 @@ def _doc_terms(item):
     return toks, phrases
 
 
+def _complete_category(cat, items, all_cats, phase="both"):
+    """Fill definition/boundary/examples a category lacks, honestly.
+
+    Positive examples come from batch items carrying inclusion evidence
+    in ANY field (title/abstract-only matching left body-only-term
+    categories example-less, which verify then failed on correct
+    output). When no batch item matches yet, the example is an
+    explicitly marked illustration built from the inclusion terms —
+    never presented as a real batch item. Negative examples come from
+    other categories' positives, else an exclusion/illustrative form.
+    Two phases let a batch complete all positives before negatives."""
+    if phase in ("both", "positive"):
+        if not cat.get("definition"):
+            inc = ", ".join(cat["inclusion"][:6]) or cat["label"]
+            cat["definition"] = f"Items whose title, keywords, abstract, or body provide checkable evidence of: {inc}."
+            cat["definition_source"] = "derived_from_inclusion_terms"
+        if not cat.get("boundary_rule"):
+            exc = ", ".join(cat["exclusion"]) if cat["exclusion"] else "no explicit veto terms"
+            cat["boundary_rule"] = (f"Assign only when inclusion evidence is present and no exclusion "
+                                    f"evidence ({exc}) vetoes the category; near-ties, below-threshold, "
+                                    f"and title-only evidence file provisionally and are flagged for review.")
+        if not cat.get("positive_examples"):
+            examples = []
+            for it in items:
+                fields = field_texts(it)
+                if any(term_in(t, fields[f]) for t in cat["inclusion"] for f in fields):
+                    examples.append(it.get("title") or it["filename"])
+                if len(examples) >= 2:
+                    break
+            if not examples:
+                terms = ", ".join(cat["inclusion"][:3]) or cat["label"]
+                examples = [f"(illustrative, from inclusion terms; no batch item matches yet) "
+                            f"an item providing evidence of: {terms}"]
+            cat["positive_examples"] = examples
+    if phase in ("both", "negative"):
+        if not cat.get("negative_examples"):
+            negs = []
+            for other in all_cats:
+                if other["id"] != cat["id"]:
+                    negs.extend(x for x in (other.get("positive_examples") or [])
+                                if not x.startswith("(illustrative"))
+            if not negs:
+                if cat.get("exclusion"):
+                    negs = [f"(illustrative) an item vetoed by exclusion evidence: {cat['exclusion'][0]}"]
+                else:
+                    negs = ["(illustrative) an item with no inclusion evidence for this category"]
+            cat["negative_examples"] = negs[:2]
+    return cat
+
+
 def derive_taxonomy(items, case_raw, input_dir):
     supplied = _find_supplied_taxonomy(case_raw, input_dir)
     cats = []
@@ -1231,25 +1366,9 @@ def derive_taxonomy(items, case_raw, input_dir):
             }, i))
     # Complete definitions/boundaries/examples mechanically and honestly.
     for cat in cats:
-        if not cat["definition"]:
-            inc = ", ".join(cat["inclusion"][:6]) or cat["label"]
-            cat["definition"] = f"Items whose title, keywords, abstract, or body provide checkable evidence of: {inc}."
-            cat["definition_source"] = "derived_from_inclusion_terms"
-        if not cat["boundary_rule"]:
-            exc = ", ".join(cat["exclusion"]) if cat["exclusion"] else "no explicit veto terms"
-            cat["boundary_rule"] = (f"Assign only when inclusion evidence is present and no exclusion "
-                                    f"evidence ({exc}) vetoes the category; near-ties, below-threshold, "
-                                    f"and title-only evidence file provisionally and are flagged for review.")
-        if not cat["positive_examples"]:
-            cat["positive_examples"] = [it.get("title") or it["filename"] for it in items
-                                        if any(term_in(t, norm_text(" ".join(str(it.get(k) or "") for k in ("title", "abstract"))))
-                                               for t in cat["inclusion"][:3])][:2]
-        if not cat["negative_examples"]:
-            others = [c for c in cats if c["id"] != cat["id"]]
-            negs = []
-            for other in others:
-                negs.extend(other.get("positive_examples") or [])
-            cat["negative_examples"] = negs[:2]
+        _complete_category(cat, items, cats, phase="positive")
+    for cat in cats:
+        _complete_category(cat, items, cats, phase="negative")
     taxonomy = {
         "mode": "multi_label",
         "confidence": {"assign_min": 4, "high_min": 7, "high_margin": 3},
@@ -1266,34 +1385,62 @@ def derive_taxonomy(items, case_raw, input_dir):
         taxonomy["mode"] = raw_mode
     taxonomy["derived"] = not supplied
     digest = hashlib.sha256(json.dumps(taxonomy, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]
-    taxonomy["taxonomy_version"] = f"v4-{digest}"
+    taxonomy["taxonomy_version"] = f"v5-{digest}"
     taxonomy["change_log"] = [{"version": taxonomy["taxonomy_version"],
                                "change": "taxonomy fixed before classification",
                                "source": "supplied" if supplied else "derived_from_case_materials"}]
     return taxonomy
 
 
+def _windowed_quote(text, term, width=300):
+    """Quote of at most `width` chars that actually contains the term.
+
+    Extracted PDF text is one long line; taking its first 300 chars
+    produced anchor quotes that did not contain their matched term
+    whenever the term sat deeper in the text — evidence that looks
+    fabricated. Slide a window until the term matches inside it."""
+    t = str(text).strip()
+    if len(t) <= width:
+        return t
+    step = 60
+    starts = list(range(0, len(t) - width + 1, step))
+    if starts[-1] != len(t) - width:
+        starts.append(len(t) - width)
+    for start in starts:
+        window = t[start:start + width]
+        if term_in(term, norm_text(window)):
+            # Snap the leading edge to a word boundary when the term
+            # stays inside (avoids quotes starting mid-word).
+            if start > 0:
+                cut = window.find(" ", 0, 40)
+                if cut > 0 and term_in(term, norm_text(window[cut + 1:])):
+                    window = window[cut + 1:]
+            return window.strip()
+    return t[:width]
+
+
 def _snippet_for_term(item, field, term):
     if field == "title":
-        return (item.get("title") or "")[:240], f"{item['path']}#title"
+        return _windowed_quote(item.get("title") or "", term, 240), f"{item['path']}#title"
     if field == "keywords":
         for kw in item.get("keywords") or []:
             if term_in(term, norm_text(kw)):
                 return kw, f"{item['path']}#keywords"
         return "; ".join(item.get("keywords") or [])[:240], f"{item['path']}#keywords"
     if field == "venue":
-        return (item.get("venue") or "")[:240], f"{item['path']}#venue"
+        return _windowed_quote(item.get("venue") or "", term, 240), f"{item['path']}#venue"
     if field == "filename":
         return item.get("filename") or "", f"{item['path']}#filename"
     text = item.get("abstract") if field == "abstract" else item.get("body_text") or ""
     if text:
         for i, line in enumerate(str(text).splitlines(), 1):
             if term_in(term, norm_text(line)):
-                return line.strip()[:300], f"{item['path']}:L{i}" if field == "body" else f"{item['path']}#abstract"
+                return _windowed_quote(line, term), f"{item['path']}:L{i}" if field == "body" else f"{item['path']}#abstract"
         # Sentence-level fallback for one-line abstracts/bodies.
         for sent in re.split(r"(?<=[.!?。！？])\s+", str(text)):
             if term_in(term, norm_text(sent)):
-                return sent.strip()[:300], f"{item['path']}#{field}"
+                return _windowed_quote(sent, term), f"{item['path']}#{field}"
+        return _windowed_quote(text, term), f"{item['path']}#{field}"
     return "", f"{item['path']}#{field}"
 
 
@@ -1313,10 +1460,14 @@ def evidence_anchors(item, cls, review_override=None):
                         "field": "supplied_category", "quote": str(item["category_hint"]),
                         "locator": f"{item['path']}#supplied_category"})
     # A reviewer's quoted evidence is an anchor of its own kind, so a
-    # review-decided item never looks anchorless.
-    if review_override and review_override.get("evidence_quote") and cls.get("primary_category"):
+    # review-decided item never looks anchorless. When the reviewer
+    # supplied no quote, the recorded rationale/decision is the anchor
+    # text (named as reviewer evidence, never dressed as item text).
+    if review_override and cls.get("primary_category"):
+        quote = (review_override.get("evidence_quote") or review_override.get("rationale")
+                 or f"reviewer decision: {review_override.get('decision')}")
         anchors.append({"category_id": cls["primary_category"], "term": "reviewer_evidence",
-                        "field": "review", "quote": str(review_override["evidence_quote"])[:300],
+                        "field": "review", "quote": str(quote)[:300],
                         "locator": f"{item['path']}#review"})
     return anchors
 
@@ -1629,6 +1780,10 @@ def _apply_review(items, taxonomy, review):
         if change.get("action") == "add_category" and change.get("category"):
             cat = _normalize_category(change["category"], len(taxonomy["categories"]) + 1)
             if cat["id"] not in {c["id"] for c in taxonomy["categories"]}:
+                # A review-approved category may arrive without examples;
+                # complete it like derived categories so verify does not
+                # fail on a correct approval.
+                _complete_category(cat, items, taxonomy["categories"] + [cat])
                 taxonomy["categories"].append(cat)
                 changes.append({"change": "add_category", "category_id": cat["id"],
                                 "rationale": change.get("rationale")})
@@ -1755,7 +1910,15 @@ def _rescue_categories(items, taxonomy):
 
 def build_records(items, taxonomy, review):
     _apply_review(items, taxonomy, review or {})
-    _rescue_categories(items, taxonomy)
+    added = _rescue_categories(items, taxonomy)
+    if added:
+        # The version digest must cover the categories actually used,
+        # including rescue additions (change_log already records them).
+        digest = hashlib.sha256(json.dumps(
+            {"mode": taxonomy.get("mode"), "confidence": taxonomy.get("confidence"),
+             "categories": taxonomy["categories"]},
+            sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]
+        taxonomy["taxonomy_version"] = f"v5-{digest}"
     decisions = (review or {}).get("item_decisions") or {}
     cat_path = {c["id"]: c["path"] for c in taxonomy["categories"]}
     cat_ids = set(cat_path)
@@ -1878,6 +2041,18 @@ def build_records(items, taxonomy, review):
                     # Anchors must cover the aligned primary, not the
                     # pre-alignment one.
                     rec["evidence_anchors"] = evidence_anchors(by_id[m], cls, rec.get("review_override"))
+                    if not rec["evidence_anchors"]:
+                        # Same-work identity is this filing's evidence:
+                        # name the cluster, its link basis, and the
+                        # canonical member instead of leaving the
+                        # decided item anchorless.
+                        rec["evidence_anchors"] = [{
+                            "category_id": can_primary, "term": cl["cluster_id"],
+                            "field": "cluster",
+                            "quote": (f"same-work cluster {cl['cluster_id']} "
+                                      f"({', '.join(cl.get('link_kinds') or [])}); canonical "
+                                      f"{canonical} filed under {can_primary}"),
+                            "locator": f"{rec['source_path']}#cluster:{cl['cluster_id']}"}]
         cl["canonical_primary"] = can_primary
         cl["needs_review"] = canonical is None or can_primary is None
         # Administrative-note conflicts: a member claimed "revised" whose
@@ -2002,7 +2177,11 @@ def consistency_checks(records, taxonomy, clusters, items=None):
         cls = rec["classification"]
         primary = cls["primary_category"]
         scored = next((s for s in cls["scores"] if s["category_id"] == primary), None)
-        if not rec.get("review_override") and not cls.get("supplied_category_applied"):
+        if not rec.get("review_override") and not cls.get("supplied_category_applied") \
+                and not rec.get("consistency_adjustment"):
+            # Cluster-aligned filings rest on same-work identity (the
+            # cluster anchor + decision path record it), not on this
+            # member's own inclusion evidence.
             if scored and scored.get("vetoed_by"):
                 problems.append(f"decided_despite_exclusion_veto:{rec['id']}")
             if scored and not scored.get("evidence"):
@@ -2047,6 +2226,11 @@ def consistency_checks(records, taxonomy, clusters, items=None):
                 elif field == "review":
                     if not (a.get("quote") or "").strip():
                         anchor_mismatches.append(f"{rec['id']}:review_quote_empty")
+                elif field == "cluster":
+                    cl = next((c for c in clusters or [] if c.get("cluster_id") == a.get("term")), None)
+                    if not cl or rec["id"] not in (cl.get("members") or []) \
+                            or rec.get("cluster_id") != a.get("term"):
+                        anchor_mismatches.append(f"{rec['id']}:cluster_anchor_unmatched")
                 else:
                     anchor_mismatches.append(f"{rec['id']}:unknown_anchor_field:{field}")
             fresh = classify(item, taxonomy)
@@ -2226,7 +2410,14 @@ def run_searches(items, records, questions):
                 if _token_matches(t, is_cjk, nt, nns):
                     score += math.log(1 + n / (1 + df.get(t, 0)))
                     matched.append(t)
-            if matched:
+            # A single shared CJK bigram （研究/方法/分析…) is not evidence
+            # the library answers the question: CJK-only matches need
+            # real coverage of the query's bigrams, else the question
+            # is honestly no_hit. Any latin token match still qualifies.
+            cjk_matched = [t for t in matched if re.search(r"[\u4e00-\u9fff]", t)]
+            latin_matched = [t for t in matched if t not in cjk_matched]
+            cjk_ok = len(cjk_matched) >= 2 and len(cjk_matched) >= 0.25 * max(len(cjk_toks), 1)
+            if matched and (latin_matched or cjk_ok):
                 qlow = q.casefold()
                 if any(k in qlow for k in ("published", "formal", "正式版", "正式")):
                     if rec.get("cluster_role") == "canonical":
@@ -2819,6 +3010,31 @@ def _audit_markdown(case, taxonomy, records, clusters, collisions, conflicts,
     return "\n".join(lines) + "\n"
 
 
+def _compact_chain(chain):
+    """Result-level evidence chain: decision path and per-category
+    verdicts/criteria terms, without repeating every quote object
+    (full quotes live in classification.json chains and in each
+    record's evidence_anchors). Keeps result.json auditable without
+    triplicating the same evidence."""
+    if not chain:
+        return chain
+    cats = []
+    for c in chain.get("categories") or []:
+        cats.append({
+            "category_id": c.get("category_id"), "score": c.get("score"),
+            "verdict": c.get("verdict"), "score_by_field": c.get("score_by_field"),
+            "evidence_fields": c.get("evidence_fields"),
+            "criteria_hit_terms": [h.get("term") for h in c.get("criteria_hit") or []],
+            "criteria_missed": c.get("criteria_missed"),
+            "vetoed_by_terms": [v.get("term") for v in c.get("vetoed_by") or []],
+        })
+    return {"item_id": chain.get("item_id"), "primary_category": chain.get("primary_category"),
+            "status": chain.get("status"), "confidence": chain.get("confidence"),
+            "margin": chain.get("margin"), "competitor_category": chain.get("competitor_category"),
+            "decision_path": chain.get("decision_path"), "categories": cats,
+            "full_chain": "classification.json items[].evidence_chain (verbatim quotes + locators)"}
+
+
 def build_artifacts(case, entries, items, taxonomy, review, output_dir, materialize=True):
     records, clusters, collisions, manifest, conflicts = build_records(items, taxonomy, review)
     consistency = consistency_checks(records, taxonomy, clusters, items)
@@ -2905,7 +3121,8 @@ def build_artifacts(case, entries, items, taxonomy, review, output_dir, material
                        "readable": e["readable"], "is_control": e["is_control"],
                        "is_sidecar": e.get("is_sidecar", False),
                        "extraction": e["extraction"]} for e in entries],
-        "classification": {"items": [records[i] for i in sorted(records)],
+        "classification": {"items": [{**records[i], "evidence_chain": _compact_chain(records[i].get("evidence_chain"))}
+                                     for i in sorted(records)],
                            "taxonomy_mode": taxonomy.get("mode")},
         "manifest": {"mode": "copy_plan_executed_into_output_library", "entries": manifest},
         "duplicates_and_versions": clusters,
@@ -2938,12 +3155,14 @@ def build_artifacts(case, entries, items, taxonomy, review, output_dir, material
         "baseline_comparison": baseline,
         "taxonomy_justification": justification,
         "boundary_adjudications": boundary_adjudications,
-        "evidence_chains": {i: records[i]["evidence_chain"] for i in sorted(records)},
+        "evidence_chains": {i: _compact_chain(records[i]["evidence_chain"]) for i in sorted(records)},
         "consistency": consistency,
         "uncertainties": missing,
         "change_log": taxonomy.get("change_log") or [],
         "counts": counts,
-        "classification_bundle": {"taxonomy": taxonomy, "classification": [records[i] for i in sorted(records)],
+        "classification_bundle": {"taxonomy": taxonomy,
+                                  "classification": [{**records[i], "evidence_chain": _compact_chain(records[i].get("evidence_chain"))}
+                                                     for i in sorted(records)],
                                   "index": index_entries, "organized_files": organized},
         "operation_evidence": {"manifest": manifest, "hashes": {r["id"]: r["sha256"] for r in records.values()},
                                "organized_files": organized},

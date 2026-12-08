@@ -25,7 +25,10 @@ python3 /skills/weekly-skill/evaluate_topics.py init --case /input/case.json --o
 ```
 
 Step 1 mines `/input` (case.json, task.md, and every material file:
-.md/.txt/.csv/.json, PDFs via text extraction) and writes:
+.md/.txt/.csv/.json, PDFs via text extraction — literal and hex
+strings, UTF-16BE, TJ kerning gaps, and ToUnicode-CID CJK text —
+plus .docx/.html; an unsupported format such as .xlsx is reported
+as a problem, never silently skipped) and writes:
 `/app/work/ledger.json` (the drafted evaluation), 
 `/app/work/review_checklist.md` (every MISSING / low-confidence item
 with its exact fix), and a complete artifact set in `/app/output`
@@ -62,8 +65,10 @@ remaining item is an honest cannot_assess / needs_sharpening.
   cue-matched sentence per dimension, quoted with its file:line
   anchor. A dimension the record does not state stays empty and
   marks the comparison non-comparable on that dimension.
-- **Candidate topics**: from case.json topic arrays and candidate /
-  proposal sections in the materials. Each topic's sharpened
+- **Candidate topics**: from case.json topic arrays (list or
+  dictionary form) and candidate / proposal sections in the
+  materials — including Chinese-numeral headings （选题一：…),
+  bold or numbered topic items, and their continuation lines. Each topic's sharpened
   question (object, variables, baseline, falsifiable) is drafted
   from cue-matched sentences; a field with no grounding sentence
   stays empty and is named MISSING in the checklist — the topic is
@@ -74,6 +79,13 @@ remaining item is an honest cannot_assess / needs_sharpening.
   source sentence contains ≥60% of the delta claim's tokens, the
   delta is provisionally covered (`covers_delta`, coverage locator
   anchored); 45–60% is flagged "possible coverage" for your review.
+  A paraphrase signal (stemmed Latin + CJK unigrams/bigrams) also
+  flags reworded duplicates as possible coverage — it never
+  hard-caps by itself, but it holds novelty at ≤2 pending your
+  review and turns that source's method verdict to `unclear`.
+  When a record is a full paper and the topic is short, Jaccard
+  collapses toward zero, so size-distorted pairs are banded by
+  topic-token containment instead of Jaccard.
 - **Delta typing**: new_question / new_method / new_population /
   new_combination / conclusion_revision from cue patterns, or
   none_found when coverage is confirmed. A scenario transfer is
@@ -95,12 +107,22 @@ remaining item is an honest cannot_assess / needs_sharpening.
   would close it. Resource-specific constraint sentences (data,
   equipment) bind a topic only when they share a distinctive
   token with it or are stated generically; a contradiction about
-  one registry does not block topics that never use it.
+  one registry does not block topics that never use it. A status
+  cue belongs to the premise type named first in its sentence
+  ("hospital data are not open; external teams cannot obtain
+  them" contradicts data access, not skills). A premise the
+  materials never mention is `assumed` — an unverified assumption
+  with a verification step — never `missing`; `missing` is
+  reserved for premises the materials contradict or state are
+  unavailable.
 - **Value case**: scientific importance (related gap sentences),
-  beneficiaries, status-quo cost (with a quantified flag when the
-  cost sentence carries a number), change-if-successful, the
+  beneficiaries, status-quo cost (quantified only when the cost
+  sentence carries a number with a magnitude unit — a bare year
+  does not quantify), change-if-successful, the
   limitation addressed, and the expected contribution (the
-  delta) — each an anchored sentence or explicitly absent.
+  delta) — each an anchored sentence or explicitly absent;
+  task-level beneficiary/cost statements ground terse topics,
+  with the anchor showing where the sentence came from.
   Significance is scored from these grounded components against
   the anchor table (5 needs beneficiaries + quantified cost).
 - **Risks**: scoop (from closest-work overlap), dead_end (from
@@ -125,16 +147,22 @@ remaining item is an honest cannot_assess / needs_sharpening.
   of score → anchors, and what would change the rank — flip
   thresholds, deciding-evidence scores, premise/cap fixes), a
   drafted conclusion (decision + conditions + what would change
-  it) whenever the ledger left it provisional, an
+  it) whenever the ledger left it provisional — feasibility-aware:
+  a top-ranked topic blocked on a missing premise, or scoring
+  under 3, is "not recommended as stated", never "recommended",
+  and a shared rank 1 is stated as tied — an
   alternative_plan naming the fallback topic if a missing
-  premise cannot be secured, and a report-level `alternatives`
+  premise cannot be secured (or stating plainly that no ranked
+  fallback avoids the block), and a report-level `alternatives`
   ordering. Checklist items that can move the top-rank decision
   are tagged `[DECIDING …]` and listed first.
 - **Registers**: conflicting evidence (source pairs with opposite
   polarity on shared claims, resolution basis stated), research
   gaps (gap/limitation sentences with anchors), and the search
   protocol (databases, queries, screening counts mined from the
-  materials; counts are never fabricated — absent counts stay
+  materials — protocol-context sentences outrank stray numbers
+  in abstracts, and counts keep their thousands separators;
+  counts are never fabricated — absent counts stay
   absent and the scope statement says novelty is judged only
   against the provided records).
 
@@ -275,10 +303,13 @@ an evidence chain, and the report orders fallbacks in
 `alternatives`. All Chinese contract fields fill; only the
 planted unfillable field stays null. `verify` prints 22 PASS
 lines and `SELF_CHECK: PASS`. The assertion suites are
-`sample/selftest_v3.py` (42 checks) and `sample/selftest_v4.py`
+`sample/selftest_v3.py` (42 checks), `sample/selftest_v4.py`
 (33 checks on `sample/v4-input/`, which plants a quantified
 status-quo cost → significance 5 and a possible-coverage delta →
-DECIDING checklist item; see `self-test.md`). The v2
+DECIDING checklist item), and `sample/selftest_v5.py` (44 checks
+on a simulated real case — Chinese candidate topics, a reference
+list, and two runtime-generated PDFs — covering the v5 defect
+fixes; see `self-test.md`). The v2
 hand-written-ledger sample (`sample/ledger-v2.json`,
 `sample/selftest_v2.py`, 31 checks) still runs unchanged — `run`
 accepts any ledger in the documented schema.

@@ -75,11 +75,13 @@ Exit codes: run/init 0 on artifact delivery (partial included),
 legacy 0 ok / 1 problems / 2 bad input.
 """
 import argparse
+import html
 import json
 import math
 import os
 import re
 import sys
+import zipfile
 import zlib
 
 SHARPENING_FIELDS = ["object", "variables", "baseline", "falsifiable"]
@@ -675,8 +677,9 @@ def build_report(ledger):
     for f in sens.get("flip_thresholds", []):
         for tid in f["pair"]:
             flip_by_topic.setdefault(tid, []).append(f)
-    deciding_by_topic = {d["topic"]: d
-                         for d in sens.get("deciding_evidence", [])}
+    deciding_by_topic = {}
+    for d in sens.get("deciding_evidence", []):
+        deciding_by_topic.setdefault(d["topic"], []).append(d)
     for idx, r in enumerate(rows):
         eff = eff_by_id[r["id"]]
         below = rows[idx + 1] if idx + 1 < len(rows) else None
@@ -717,8 +720,7 @@ def build_report(ledger):
             changes.append(
                 f"order vs {other} reverses if {f['criterion']} "
                 f"weight x{f['multiplier']}")
-        d = deciding_by_topic.get(r["id"])
-        if d:
+        for d in deciding_by_topic.get(r["id"], []):
             for key in ("tie_above", "tie_below"):
                 v = d.get(key)
                 if v and v.get("reachable"):
@@ -756,12 +758,29 @@ def build_report(ledger):
         concl = r["conclusion"] or {}
         if not str(concl.get("decision", "")).strip() or \
                 str(concl.get("decision", "")).startswith("provisional"):
-            if r["rank"] == 1:
+            blocked = r["feasibility_verdict"].startswith(
+                "not feasible")
+            n_top = sum(1 for x in rows if x["rank"] == 1)
+            if r["rank"] == 1 and not blocked and \
+                    r["weighted_score"] is not None and \
+                    r["weighted_score"] >= 3.0:
                 decision = ("recommended (provisional draft): "
                             "highest weighted score under declared "
                             "criteria")
+                if n_top > 1:
+                    decision += (f" (tied: {n_top} topics share "
+                                 "rank 1; see sensitivity "
+                                 "tie-breaks before choosing)")
+            elif r["rank"] == 1:
+                decision = ("not recommended as stated (provisional "
+                            "draft): top-ranked but "
+                            + ("blocked on missing premise(s)"
+                               if blocked else
+                               "below the viability score "
+                               "threshold")
+                            + "; address caps/premises first")
             elif r["weighted_score"] is not None and \
-                    r["weighted_score"] >= 3.0:
+                    r["weighted_score"] >= 3.0 and not blocked:
                 decision = ("viable with conditions (provisional "
                             "draft): pursue if the conditions below "
                             "are met")
@@ -808,17 +827,31 @@ def build_report(ledger):
                            and p.get("premise") in miss
                            for p in x["feasibility_premises"]
                            if isinstance(p, dict))), None)
-            r["alternative_plan"] = (
-                f"if premise(s) {', '.join(miss)} cannot be "
-                f"secured, fall back to {fb['id']} (rank "
-                f"{fb['rank']})" if miss and fb else
-                "no missing premise blocks this topic; fallback "
-                "ordering is in alternatives")
+            if miss and fb:
+                r["alternative_plan"] = (
+                    f"if premise(s) {', '.join(miss)} cannot be "
+                    f"secured, fall back to {fb['id']} (rank "
+                    f"{fb['rank']})")
+            elif miss:
+                r["alternative_plan"] = (
+                    f"premise(s) {', '.join(miss)} block this topic "
+                    "and no ranked fallback topic avoids them; "
+                    "secure the premise evidence or re-scope the "
+                    "topic before proceeding")
+            else:
+                r["alternative_plan"] = (
+                    "no missing premise blocks this topic; fallback "
+                    "ordering is in alternatives")
     top = [r for r in rows if r["rank"] == 1]
     decision = {
         "recommended": [{"id": r["id"], "title": r["title"],
                          "weighted_score": r["weighted_score"],
                          "provisional": r["provisional"],
+                         "viable": bool(
+                             r["weighted_score"] is not None
+                             and r["weighted_score"] >= 3.0
+                             and not r["feasibility_verdict"]
+                             .startswith("not feasible")),
                          "conditions": (r["conclusion"].get("conditions")
                                         or r["feasibility_verdict"])}
                         for r in top],
@@ -1406,15 +1439,68 @@ ALIASES = {
     "decision_rationale": "decision_rationales",
     "evidence_chain": "evidence_chains",
     "difference_table": "delta_differences",
+    # Plausible real-case field names (exact-alias level only).
+    "prior_work_comparison": "comparison_table",
+    "prior_work": "comparison_table",
+    "comparison": "comparison_table",
+    "innovation_claims": "novelty_assessment",
+    "innovation_claim": "novelty_assessment",
+    "novelty_claims": "novelty_assessment",
+    "delta_assessment": "novelty_assessment",
+    "research_question": "sharpened_questions",
+    "research_questions": "sharpened_questions",
+    "question_definition": "sharpened_questions",
+    "evidence_table": "evidence_matrix",
+    "feasibility_conclusion": "feasibility_assessment",
+    "screening_criteria": "search_protocol",
+    "inclusion_criteria": "search_protocol",
+    "literature": "source_records",
+    "topic_list": "topics", "candidate_topics": "topics",
+    "uncertainty_statement": "uncertainties",
+    "risk_assessment": "risk_registers",
+    "recommendation_rationale": "decision_rationales",
+    "evidence_links": "evidence_chains",
+    "premise_verification": "premise_checks",
+    "value_argument": "value_cases",
+    "alternatives_considered": "alternatives",
+    "gap_analysis": "research_gaps",
+    "conflict_register": "conflicting_evidence",
+    "研究问题拆解": "sharpened_questions",
+    "问题陈述": "sharpened_questions",
+    "创新点判定": "novelty_assessment",
+    "创新判定": "novelty_assessment",
+    "增量判定": "novelty_assessment",
+    "可行性结论": "feasibility_assessment",
+    "可行性判断": "feasibility_assessment",
+    "推荐结论": "recommendation",
+    "决策建议": "decision_summary",
+    "候选选题": "topics", "选题列表": "topics",
+    "纳排标准": "search_protocol",
+    "纳排理由": "evidence_matrix",
+    "证据回链": "evidence_chains",
+    "已有工作": "comparison_table",
+    "最近邻工作": "comparison_table",
+    "风险与应对": "risk_registers",
+    "前提清单": "premise_table", "资源前提": "premise_table",
+    "研究价值论证": "value_cases",
+    "综合评估": "topic_evaluations",
+    "总体结论": "decision_summary",
+    "证据来源": "source_records", "文献清单": "source_records",
 }
 
 
 def norm_tokens(name):
     """Latin word tokens plus CJK bigrams, so Chinese contract field
-    names tokenize into matchable units instead of one opaque token."""
+    names tokenize into matchable units instead of one opaque token.
+    CamelCase is split and a trailing plural 's' is normalized so
+    field-name variants match the same fact keys."""
     toks = set()
-    for w in re.findall(r"[A-Za-z][A-Za-z0-9]*", str(name)):
-        toks.add(w.lower())
+    spaced = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", str(name))
+    for w in re.findall(r"[A-Za-z][A-Za-z0-9]*", spaced):
+        w = w.lower()
+        if len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+            w = w[:-1]
+        toks.add(w)
     for run in re.findall(r"[一-鿿]+", str(name)):
         if len(run) == 1:
             toks.add(run)
@@ -1471,7 +1557,11 @@ def read_case(case_path):
         except (OSError, json.JSONDecodeError) as exc:
             return None, [], [f"case file unreadable: {exc}"]
         case_id = case.get("case_id") or case.get("id")
-        contract = case.get("output_contract") or {}
+        contract = case.get("output_contract") or case.get("contract")
+        if not contract and isinstance(case.get("output"), dict):
+            contract = case["output"].get("contract") or \
+                case["output"].get("output_contract")
+        contract = contract or {}
         if isinstance(contract, dict):
             fields = list(contract.keys()) if not contract.get("fields") \
                 else list(contract["fields"])
@@ -1706,14 +1796,18 @@ _PREMISE_CUES = {
                           "consent", "approval", "compliance"],
 }
 _EVIDENCED_CUES = ["已获", "可获得", "拥有", "可用", "已批准", "公开数据",
+                   "可申请", "已开放", "可下载",
                    "available", "access to", "provided", "approved",
                    "open dataset", "granted", "in place", "secured",
-                   "on the team", "publicly available"]
+                   "on the team", "publicly available",
+                   "openly available", "freely available"]
 _CONTRADICTED_CUES = ["无权限", "不可用", "无法获得", "未获批准", "禁止",
+                      "不对外开放", "未开放", "暂无", "无法使用",
                       "no access", "not available", "unavailable",
-                      "prohibited", "denied", "cannot obtain"]
-_ASSUMED_CUES = ["假设", "若", "计划", "拟", "assuming", "plan to",
-                 "will obtain", "expected to", "subject to"]
+                      "prohibited", "denied", "cannot obtain",
+                      "not publicly available", "restricted access"]
+_ASSUMED_CUES = ["假设", "若能", "若可", "若获", "计划", "拟", "assuming",
+                 "plan to", "will obtain", "expected to", "subject to"]
 _BENEFICIARY_CUES = ["患者", "临床", "研究者", "医生", "patients",
                      "clinicians", "researchers", "practitioners",
                      "users", "policymakers"]
@@ -1726,7 +1820,7 @@ _GAP_CUES = ["尚未", "空白", "未来工作", "仍需", "未解决", "future 
              "not yet", "unclear"]
 _RATIONALE_CUES = ["因为", "由于", "挑战", "难点", "because", "challenge*",
                    "difficult", "differs", "unlike", "barrier*"]
-_CHANGE_CUES = ["使", "将使", "有望", "改善", "提高", "降低", "减少",
+_CHANGE_CUES = ["将使", "有望", "改善", "提高", "降低", "减少",
                 "would enable", "enable*", "improve*", "reduce*",
                 "lead to", "allow*", "support*"]
 _IMPORTANCE_CUES = ["重要", "关键", "迫切", "important", "critical",
@@ -1743,6 +1837,40 @@ def _tokens(text):
         if w not in _STOP and len(w) >= 2:
             toks.add(w)
     for run in re.findall(r"[一-鿿]+", text or ""):
+        for i in range(len(run) - 1):
+            bg = run[i:i + 2]
+            if bg not in _CJK_STOP:
+                toks.add(bg)
+    return toks
+
+
+def _stem(w):
+    """Light suffix stripping for paraphrase matching only (the
+    primary token stream is unchanged)."""
+    for suf in ("ational", "ation", "iveness", "fulness", "ousness",
+                "iveness", "tional", "biliti", "iveness", "fulness",
+                "ing", "edly", "ed", "ies", "es", "ly", "ment",
+                "ness", "ity", "ive", "ful", "ous", "al", "s"):
+        if w.endswith(suf) and len(w) - len(suf) >= 3:
+            w = w[:-len(suf)]
+            if suf == "ies":
+                w += "y"
+            break
+    return w
+
+
+def _para_tokens(text):
+    """Paraphrase token stream: stemmed Latin tokens plus CJK
+    unigrams and bigrams, so morphological variants and Chinese
+    rewordings still register overlap."""
+    toks = set()
+    for w in re.findall(r"[A-Za-z][A-Za-z0-9\-]{1,}", text or ""):
+        w = w.lower()
+        if w not in _STOP and len(w) >= 2:
+            toks.add(_stem(w))
+    for run in re.findall(r"[一-鿿]+", text or ""):
+        for ch in run:
+            toks.add(ch)
         for i in range(len(run) - 1):
             bg = run[i:i + 2]
             if bg not in _CJK_STOP:
@@ -1791,6 +1919,21 @@ def _cue_hit(text, cues):
     return False
 
 
+def _cue_pos(text, cues):
+    """Earliest match position of any cue, or None."""
+    low = (text or "").lower()
+    best = None
+    for c in cues:
+        pat = _CUE_CACHE.get(c)
+        if pat is None:
+            pat = _cue_re(c)
+            _CUE_CACHE[c] = pat
+        m = pat.search(low)
+        if m and (best is None or m.start() < best):
+            best = m.start()
+    return best
+
+
 def _cue_count(text, cues):
     low = (text or "").lower()
     n = 0
@@ -1814,6 +1957,12 @@ def _ev(sent, claim=None, kind="fact"):
             "claim": claim or sent["text"][:240], "kind": kind}
 
 
+_HEADING_ALT_RE = re.compile(
+    r"^(?:【[^】]{1,60}】|\*\*[^*]{1,60}\*\*|"
+    r"[一二三四五六七八九十]{1,3}、\S{1,30}|"
+    r"（[一二三四五六七八九十]{1,3}）\S{1,30})$")
+
+
 def _split_sentences(text, fname):
     out = []
     heading = ""
@@ -1822,53 +1971,253 @@ def _split_sentences(text, fname):
         if not line:
             continue
         if line.startswith("#"):
+            level = min(len(line) - len(line.lstrip("#")), 6)
             heading = line.lstrip("#").strip()
             out.append({"file": fname, "line": ln, "text": heading,
-                        "heading": True, "section": heading})
+                        "heading": True, "level": level,
+                        "section": heading})
             continue
         body = line.lstrip(">-* ").strip()
         if not body:
             continue
-        parts = re.split(r"(?<=[。！？.!?])\s+", body)
+        if _HEADING_ALT_RE.match(body) and "。" not in body:
+            heading = body.strip("*【】")
+            out.append({"file": fname, "line": ln, "text": heading,
+                        "heading": True, "level": 2,
+                        "section": heading})
+            continue
+        # CJK sentence punctuation ends a sentence with or without a
+        # following space; the Chinese semicolon separates clauses
+        # (premise evidence is clause-granular: a contradicted clause
+        # must not bind through a neighbouring evidenced clause).
+        parts = re.split(r"(?<=[。！？；])\s*|(?<=[.!?])\s+", body)
         for p in parts:
             p = p.strip()
             if len(p) >= 4:
                 out.append({"file": fname, "line": ln, "text": p,
-                            "heading": False, "section": heading})
+                            "heading": False, "level": 0,
+                            "section": heading})
     return out
 
 
+def _pdf_streams(data):
+    """Decoded stream payloads (FlateDecode or plain)."""
+    out = []
+    for m in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S):
+        raw = m.group(1)
+        try:
+            out.append(zlib.decompress(raw))
+        except zlib.error:
+            if b"Tj" in raw or b"beginbfchar" in raw or b"TJ" in raw:
+                out.append(raw)
+    return out
+
+
+def _pdf_tounicode(streams):
+    """CID -> unicode map from ToUnicode CMaps. bfchar pairs are
+    parsed only inside beginbfchar blocks and ranges only inside
+    beginbfrange blocks — a range pattern scanned across bfchar
+    lines would fabricate identity mappings for Latin dst codes."""
+    cmap = {}
+    for dec in streams:
+        if b"beginbfchar" not in dec and b"beginbfrange" not in dec:
+            continue
+        text = dec.decode("latin-1", "replace")
+        for block in re.findall(r"beginbfchar(.*?)endbfchar",
+                                text, re.S):
+            for m in re.finditer(r"<([0-9A-Fa-f]+)>\s*"
+                                 r"<([0-9A-Fa-f]+)>", block):
+                src, dst = m.group(1), m.group(2)
+                if len(src) == 4 and len(dst) >= 4 and \
+                        len(dst) % 4 == 0:
+                    try:
+                        cmap[int(src, 16)] = "".join(
+                            chr(int(dst[i:i + 4], 16))
+                            for i in range(0, len(dst), 4))
+                    except ValueError:
+                        pass
+        for block in re.findall(r"beginbfrange(.*?)endbfrange",
+                                text, re.S):
+            for m in re.finditer(
+                    r"<([0-9A-Fa-f]{4})>\s*<([0-9A-Fa-f]{4})>\s*"
+                    r"<([0-9A-Fa-f]{4})>", block):
+                lo, hi, dst = (int(m.group(1), 16),
+                               int(m.group(2), 16),
+                               int(m.group(3), 16))
+                if 0 <= hi - lo <= 4096:
+                    for code in range(lo, hi + 1):
+                        cmap[code] = chr(dst + (code - lo))
+            for m in re.finditer(
+                    r"<([0-9A-Fa-f]{4})>\s*<([0-9A-Fa-f]{4})>\s*"
+                    r"\[([^\]]*)\]", block):
+                lo = int(m.group(1), 16)
+                dsts = re.findall(r"<([0-9A-Fa-f]{4})>", m.group(3))
+                for off, d in enumerate(dsts):
+                    cmap[lo + off] = chr(int(d, 16))
+    return cmap
+
+
+def _pdf_unescape(raw):
+    out = bytearray()
+    i = 0
+    while i < len(raw):
+        b = raw[i]
+        if b == 0x5C and i + 1 < len(raw):  # backslash
+            n = raw[i + 1]
+            if n in b"nrtbf":
+                out.append({ord("n"): 10, ord("r"): 13, ord("t"): 9,
+                            ord("b"): 8, ord("f"): 12}[n])
+                i += 2
+            elif n in b"()\\":
+                out.append(n)
+                i += 2
+            elif 48 <= n <= 55:  # octal escape, up to 3 digits
+                j = i + 1
+                val = 0
+                while j < len(raw) and j < i + 4 and 48 <= raw[j] <= 55:
+                    val = val * 8 + (raw[j] - 48)
+                    j += 1
+                out.append(val & 0xFF)
+                i = j
+            elif n in (10, 13):  # line continuation
+                i += 2
+                if n == 13 and i < len(raw) and raw[i] == 10:
+                    i += 1
+            else:
+                out.append(n)
+                i += 2
+        else:
+            out.append(b)
+            i += 1
+    return bytes(out)
+
+
+def _pdf_decode_bytes(raw, cmap):
+    """Decode a PDF string payload: UTF-16BE BOM, ToUnicode CID
+    codes, UTF-8, then latin-1."""
+    if raw.startswith(b"\xfe\xff"):
+        return raw[2:].decode("utf-16-be", "replace")
+    if cmap and len(raw) >= 2 and len(raw) % 2 == 0:
+        codes = [int.from_bytes(raw[i:i + 2], "big")
+                 for i in range(0, len(raw), 2)]
+        hits = sum(1 for c in codes if c in cmap)
+        if hits >= max(1, len(codes) // 2):
+            return "".join(cmap.get(c, "") for c in codes)
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw.decode("latin-1", "replace")
+
+
 def _pdf_text(path):
-    """Best-effort stdlib PDF text extraction (FlateDecode streams)."""
+    """Stdlib PDF text extraction: literal and hex strings (incl.
+    UTF-16BE), TJ kerning spaces, ToUnicode CID decoding, and
+    line breaks from Td/TD/T*/Tm positioning."""
     try:
         data = open(path, "rb").read()
     except OSError:
         return ""
-    chunks = []
-    for m in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S):
-        raw = m.group(1)
-        try:
-            dec = zlib.decompress(raw)
-        except zlib.error:
+    streams = _pdf_streams(data)
+    cmap = _pdf_tounicode(streams)
+    lines = []
+    for dec in streams:
+        if b"beginbfchar" in dec or b"beginbfrange" in dec:
             continue
-        for tm in re.finditer(rb"\((?:\\.|[^\\()])*\)\s*Tj", dec):
-            s = tm.group(0)
-            inner = s[1:s.rfind(b")")]
-            chunks.append(inner.decode("latin-1", "replace"))
-        for tm in re.finditer(rb"\[(.*?)\]\s*TJ", dec, re.S):
-            for sm in re.finditer(rb"\((?:\\.|[^\\()])*\)", tm.group(1)):
-                inner = sm.group(0)[1:-1]
-                chunks.append(inner.decode("latin-1", "replace"))
-    return "\n".join(chunks)
+        cur = ""
+        # Tokenize text-showing operations in stream order.
+        pos = 0
+        token_re = re.compile(
+            rb"\((?:\\.|[^\\()])*\)"          # literal string
+            rb"|<([0-9A-Fa-f\s]+)>"           # hex string
+            rb"|\[(?:[^\[\]]|\((?:\\.|[^\\()])*\))*\]\s*TJ"
+            rb"|T[dD*]|T[mM]|\bTj\b|'|\"")
+        pending = None
+        for m in token_re.finditer(dec):
+            tok = m.group(0)
+            if tok.startswith(b"("):
+                pending = _pdf_decode_bytes(
+                    _pdf_unescape(tok[1:-1]), cmap)
+            elif tok.startswith(b"<"):
+                hexs = re.sub(rb"\s+", b"", m.group(1))
+                if len(hexs) % 2:
+                    hexs += b"0"
+                try:
+                    pending = _pdf_decode_bytes(
+                        bytes.fromhex(hexs.decode("ascii")), cmap)
+                except ValueError:
+                    pending = ""
+            elif tok.startswith(b"["):
+                parts = []
+                inner = tok[1:tok.rfind(b"]")]
+                for pm in re.finditer(
+                        rb"\((?:\\.|[^\\()])*\)|<([0-9A-Fa-f\s]+)>|"
+                        rb"(-?\d+(?:\.\d+)?)", inner):
+                    pt = pm.group(0)
+                    if pt.startswith(b"("):
+                        parts.append(_pdf_decode_bytes(
+                            _pdf_unescape(pt[1:-1]), cmap))
+                    elif pt.startswith(b"<"):
+                        hexs = re.sub(rb"\s+", b"", pm.group(1))
+                        if len(hexs) % 2:
+                            hexs += b"0"
+                        try:
+                            parts.append(_pdf_decode_bytes(
+                                bytes.fromhex(hexs.decode("ascii")),
+                                cmap))
+                        except ValueError:
+                            pass
+                    else:
+                        try:
+                            if float(pt) <= -100:
+                                parts.append(" ")
+                        except ValueError:
+                            pass
+                cur += "".join(parts)  # TJ shows text itself
+                pending = None
+            elif tok in (b"Td", b"TD", b"T*", b"Tm", b"TM"):
+                if cur.strip():
+                    lines.append(cur)
+                cur = ""
+                pending = None
+            elif tok in (b"Tj", b"'", b'"'):
+                if pending:
+                    cur += pending
+                if tok in (b"'", b'"'):
+                    if cur.strip():
+                        lines.append(cur)
+                    cur = ""
+                pending = None
+        if cur.strip():
+            lines.append(cur)
+    return "\n".join(lines)
 
 
-def _discover_inputs(input_dir):
-    """Return (files, sentences, json_docs, problems)."""
+def _docx_text(path):
+    """Stdlib DOCX text extraction (word/document.xml)."""
+    try:
+        with zipfile.ZipFile(path) as zf:
+            xml = zf.read("word/document.xml").decode("utf-8", "replace")
+    except (OSError, KeyError, zipfile.BadZipFile):
+        return ""
+    xml = re.sub(r"</w:p>", "\n", xml)
+    xml = re.sub(r"<w:tab[^>]*/>", " ", xml)
+    text = re.sub(r"<[^>]+>", "", xml)
+    return html.unescape(text)
+
+
+def _discover_inputs(input_dir, exclude_dirs=None):
+    """Return (files, sentences, json_docs, problems). The driver's
+    own output/work dirs are never mined, even when they sit inside
+    the input tree (re-running init must not mine its own artifacts)."""
     files, sentences, json_docs, problems = [], [], {}, []
     if not input_dir or not os.path.isdir(input_dir):
         return files, sentences, json_docs, [f"input dir not found: {input_dir}"]
+    excluded = {os.path.abspath(d) for d in (exclude_dirs or []) if d}
     for root, dirs, names in os.walk(input_dir):
-        dirs.sort()
+        dirs[:] = [d for d in sorted(dirs)
+                   if os.path.abspath(os.path.join(root, d))
+                   not in excluded
+                   and d not in ("__pycache__", ".git")]
         for name in sorted(names):
             path = os.path.join(root, name)
             rel = os.path.relpath(path, input_dir)
@@ -1882,8 +2231,32 @@ def _discover_inputs(input_dir):
                         problems.append(f"{rel}: PDF text extraction yielded "
                                         "no text (scanned or unsupported)")
                         continue
+                    printable = sum(
+                        1 for ch in text
+                        if ch.isalnum() or ch in " \t\n.,;:!?()[]{}"
+                        "，。；：！？、%+-*/=<>'\"-_")
+                    if printable / max(len(text), 1) < 0.6:
+                        problems.append(
+                            f"{rel}: PDF text extraction yielded unusable "
+                            "text (unmapped glyphs); not mined")
+                        continue
                 elif low.endswith((".md", ".txt", ".csv", ".tsv")):
                     text = open(path, encoding="utf-8", errors="replace").read()
+                elif low.endswith(".docx"):
+                    text = _docx_text(path)
+                    if not text.strip():
+                        problems.append(f"{rel}: DOCX text extraction "
+                                        "yielded no text; not mined")
+                        continue
+                elif low.endswith((".html", ".htm")):
+                    raw_html = open(path, encoding="utf-8",
+                                    errors="replace").read()
+                    text = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>",
+                                  " ", raw_html)
+                    text = re.sub(r"(?i)</(p|div|li|h[1-6]|tr)>", "\n",
+                                  text)
+                    text = re.sub(r"<[^>]+>", " ", text)
+                    text = html.unescape(text)
                 elif low.endswith(".json"):
                     text = open(path, encoding="utf-8", errors="replace").read()
                     try:
@@ -1891,6 +2264,13 @@ def _discover_inputs(input_dir):
                     except json.JSONDecodeError:
                         problems.append(f"{rel}: JSON parse failed; "
                                         "treated as text")
+                elif low.endswith((".doc", ".xlsx", ".pptx", ".rtf",
+                                    ".odt", ".png", ".jpg", ".jpeg",
+                                    ".gif", ".bmp", ".webp")):
+                    problems.append(f"{rel}: unsupported material format; "
+                                    "not mined (limits stated, content "
+                                    "not invented)")
+                    continue
                 else:
                     continue
             except OSError as exc:
@@ -1963,6 +2343,10 @@ def _mine_sources(files, sentences, json_docs):
                     sents.append({"file": rel, "line": i + 1,
                                   "text": f"{k}: {v}", "heading": False,
                                   "section": ""})
+                elif isinstance(v, (int, float)) and not isinstance(v, bool):
+                    sents.append({"file": rel, "line": i + 1,
+                                  "text": f"{k}: {v}", "heading": False,
+                                  "section": ""})
             if sents:
                 records.append(_record_from_sentences(
                     sents, next_id(str(item.get("id") or "") or None), title))
@@ -1975,7 +2359,10 @@ def _mine_sources(files, sentences, json_docs):
         chunks, cur = [], []
         for s in sents:
             is_ref_start = bool(re.match(
-                r"^\[?[A-Za-z]?\d+\]?\s*[.)、:：]", s["text"])) and cur
+                r"^\[\d{1,3}\]\s+\S|^\[?[A-Za-z]?\d+\]?\s*[.)、:：]|"
+                r"^【\d+】|"
+                r"^[A-Z][A-Za-z\-]+(?: et al\.| & [A-Z]| and [A-Z])"
+                r".{0,60}\(\d{4}\)", s["text"])) and cur
             if (s.get("heading") and cur) or is_ref_start:
                 chunks.append(cur)
                 cur = [s]
@@ -1986,17 +2373,28 @@ def _mine_sources(files, sentences, json_docs):
         # A chunk becomes a source record only if it carries real
         # record structure: >=3 dimension hits, or >=2 with an explicit
         # id/year heading. Candidate-topic chunks and search-protocol
-        # text are not source records.
+        # text are not source records. Protocol exclusion requires
+        # protocol-like context (>=2 screening keys, or a screening
+        # key plus a database cue): a lone "screened 120 patients"
+        # inside an abstract must not nuke the record.
         for chunk in chunks:
             body = [s for s in chunk if not s.get("heading")]
             if len(body) < 2:
                 continue
             head_text = chunk[0]["text"] if chunk else ""
-            if re.search(r"^[Tt]\d+\b|候选\s*\d|方案\s*\d", head_text):
+            if re.search(r"^[Tt]\d+\b|候选|选题|方案|提议", head_text):
                 continue
-            if any(re.search(r"(identified|screened|included|检索到|纳入)"
-                             r"\D{0,20}\d+", s["text"], re.I)
-                   for s in body):
+            screen_keys = set()
+            for key, pat in (
+                    ("identified", r"identified|检索到|共检索|检出"),
+                    ("screened", r"screened|筛选后|去重后|初筛"),
+                    ("included", r"included|最终纳入|纳入")):
+                if any(re.search(pat + r"\D{0,20}\d[\d,]*", s["text"], re.I)
+                       for s in body):
+                    screen_keys.add(key)
+            has_db = any(_cue_hit(s["text"], _DATABASE_CUES)
+                         for s in body)
+            if len(screen_keys) >= 2 or (screen_keys and has_db):
                 continue
             dims_hit = sum(1 for d in _DIMENSIONS
                            if any(_cue_hit(s["text"], _DIM_CUES[d])
@@ -2024,7 +2422,9 @@ def _mine_topics(case_path, files, sentences, json_docs):
         title = (title or "").strip()
         if not title:
             return
-        key = title.lower()[:80]
+        first_body = next((s["text"][:60] for s in sents
+                           if not s.get("heading")), "")
+        key = (title.lower(), first_body)
         if key in seen:
             return
         seen.add(key)
@@ -2038,8 +2438,15 @@ def _mine_topics(case_path, files, sentences, json_docs):
         case = {}
     if isinstance(case, dict):
         for key in ("topics", "candidates", "proposals",
-                    "candidate_topics", "research_questions", "questions"):
+                    "candidate_topics", "research_questions", "questions",
+                    "research_topics", "proposed_topics",
+                    "candidate_proposals", "options", "ideas",
+                    "topic_candidates", "候选选题", "选题", "研究选题"):
             items = case.get(key)
+            if isinstance(items, dict):
+                items = [dict(v, id=k) if isinstance(v, dict)
+                         else {"title": str(v)}
+                         for k, v in sorted(items.items())]
             if isinstance(items, list):
                 for i, item in enumerate(items):
                     if isinstance(item, str):
@@ -2056,14 +2463,27 @@ def _mine_topics(case_path, files, sentences, json_docs):
                                  for k, v in sorted(item.items())
                                  if isinstance(v, str) and len(v) >= 4]
                         add_topic(title, sents, "case.json")
-    # Sections in task/materials naming candidates. A heading matching
-    # the candidate pattern opens candidate mode; inside the mode every
-    # further heading starts a new topic; a stop heading ends the mode.
+    # Sections in task/materials naming candidates. Heading logic:
+    # stop headings end candidate mode; id headings (T1, 选题一,
+    # 候选2, Topic 3) and colon titles ("选题：...") start topics;
+    # pure section labels ("Candidate topics", "候选选题") and
+    # level-1 document titles only open candidate mode; inside the
+    # mode every other heading starts a topic. Numbered body items
+    # start topics whose following sentences belong to them.
     head_pat = re.compile(
         r"候选|选题|方案|提议|proposal|candidate|topic", re.I)
     stop_pat = re.compile(
         r"参考文献|约束|附录|references|constraints|appendix|"
-        r"evaluation criteria|评分", re.I)
+        r"evaluation criteria|评分|评估标准|评审", re.I)
+    id_pat = re.compile(
+        r"^[Tt]\d+\b|候选\s*[一二三四五六七八九十\d]|"
+        r"选题\s*[一二三四五六七八九十\d]|方案\s*[一二三四五六七八九十\d]|"
+        r"提议\s*[一二三四五六七八九十\d]|"
+        r"[Tt]opic\s*\d|[Cc]andidate\s*\d|[Pp]roposal\s*\d")
+    label_pat = re.compile(
+        r"^(候选)?(选题|方案|提议|topics?|candidates?|proposals?|"
+        r"candidate topics|research topics|候选选题|研究选题)"
+        r"(列表|清单|如下|list)?\s*[:：]?\s*$", re.I)
     by_file = {}
     for s in sentences:
         by_file.setdefault(s["file"], []).append(s)
@@ -2080,29 +2500,42 @@ def _mine_topics(case_path, files, sentences, json_docs):
                 if stop_pat.search(s["text"]):
                     in_candidates = False
                     continue
-                has_id = bool(re.search(
-                    r"^[Tt]\d+\b|候选\s*\d|方案\s*\d|[Tt]opic\s*\d",
-                    s["text"]))
-                if has_id:
+                if id_pat.search(s["text"]):
                     in_candidates = True
                     cur_title = s["text"]
                     cur = [s]
                     continue
-                if head_pat.search(s["text"]):
-                    # Generic section label ("Candidate topics",
-                    # "Task: evaluate candidate research topics"):
-                    # opens candidate mode, is not itself a topic.
+                if s.get("level", 2) == 1:
+                    if head_pat.search(s["text"]):
+                        in_candidates = True
+                    continue
+                if label_pat.match(s["text"].strip()):
                     in_candidates = True
+                    continue
+                colon = re.search(r"[:：]\s*(\S.{3,})$", s["text"])
+                if colon and not re.match(r"(?i)^(task|任务)\b",
+                                          s["text"]) and \
+                        (in_candidates or head_pat.search(s["text"])):
+                    in_candidates = True
+                    cur_title = s["text"]
+                    cur = [s]
                     continue
                 if in_candidates:
                     cur_title = s["text"]
                     cur = [s]
+                    continue
+                if head_pat.search(s["text"]):
+                    in_candidates = True
                 continue
-            if in_candidates and cur_title is not None:
+            if in_candidates and re.match(r"^\d+\s*[.)、]",
+                                          s["text"]):
+                if cur_title is not None:
+                    add_topic(cur_title, cur, rel)
+                cur_title = re.sub(r"^\d+\s*[.)、]\s*", "",
+                                   s["text"])[:160]
+                cur = [s]
+            elif in_candidates and cur_title is not None:
                 cur.append(s)
-            elif in_candidates and re.match(r"^\d+\s*[.)、]", s["text"]):
-                add_topic(re.sub(r"^\d+\s*[.)、]\s*", "", s["text"]),
-                          [s], rel)
         if cur_title is not None:
             add_topic(cur_title, cur, rel)
     if not topics:
@@ -2122,10 +2555,12 @@ def _mine_topics(case_path, files, sentences, json_docs):
     return topics
 
 
-def _best_sentence(sents, cues):
+def _best_sentence(sents, cues, exclude=None):
     best, best_n = None, 0
     for s in sents:
         if s.get("heading"):
+            continue
+        if exclude is not None and exclude(s["text"]):
             continue
         n = _cue_count(s["text"], cues)
         if n > best_n:
@@ -2133,18 +2568,38 @@ def _best_sentence(sents, cues):
     return best
 
 
+def _best_sentence_pref(topic_sents, global_sents, cues, exclude=None):
+    """Topic-own sentences first: a task-level sentence must not
+    outrank the topic's own statement of its question fields."""
+    s = _best_sentence(topic_sents, cues, exclude)
+    if s is not None:
+        return s
+    return _best_sentence(global_sents, cues, exclude)
+
+
+def _sd_only_baseline(text):
+    """'standard deviation' is a statistic, not a comparator."""
+    if not re.search(r"standard deviation|标准差", text, re.I):
+        return False
+    return not _cue_hit(text, ["相比", "对照", "基线", "现有方法",
+                               "baseline", "versus", "compared with",
+                               "comparator", "current practice"])
+
+
 def _draft_sharpened(topic, global_sents):
-    sents = topic["sentences"] + global_sents
+    tsents = topic["sentences"]
     q, anchors, provisional = {}, {}, []
-    obj = _best_sentence(sents, _OBJECT_CUES)
-    if obj is None and topic["sentences"]:
-        obj = topic["sentences"][0]
+    obj = _best_sentence_pref(tsents, global_sents, _OBJECT_CUES)
+    if obj is None and tsents:
+        obj = tsents[0]
         provisional.append("object")
-    var = _best_sentence(sents, _VARIABLE_CUES)
-    base = _best_sentence(sents, _BASELINE_CUES)
-    fals = _best_sentence(sents, _FALSIFIABLE_CUES)
+    var = _best_sentence_pref(tsents, global_sents, _VARIABLE_CUES)
+    base = _best_sentence_pref(tsents, global_sents, _BASELINE_CUES,
+                               exclude=_sd_only_baseline)
+    fals = _best_sentence_pref(tsents, global_sents, _FALSIFIABLE_CUES)
     if fals is None:
-        hyp = _best_sentence(sents, _HYPOTHESIS_CUES)
+        hyp = _best_sentence_pref(tsents, global_sents,
+                                  _HYPOTHESIS_CUES)
         if hyp is not None:
             fals = hyp
             provisional.append("falsifiable")
@@ -2163,9 +2618,24 @@ def _draft_sharpened(topic, global_sents):
     return q, anchors, provisional
 
 
-def _draft_delta(topic):
-    sents = [s for s in topic["sentences"] if not s.get("heading")]
+def _draft_delta(topic, exclude_texts=None):
+    """Delta statement + type, both quote-anchored. The statement is
+    the topic sentence carrying novelty cues (propose/novel/first/
+    unlike/提出/首次/不同于…); a delta stated without novelty
+    vocabulary falls back to the strongest method sentence, then to
+    the longest remaining claim. Sentences already anchored as the
+    sharpened object/variables/baseline/falsifiable statement are
+    never the delta. Without any candidate, the first content
+    sentence stands in and confidence is low."""
+    exclude = exclude_texts or set()
+    sents = [s for s in topic["sentences"]
+             if not s.get("heading") and s["text"] not in exclude]
     delta_sent = _best_sentence(sents, _NOVELTY_CUES)
+    if delta_sent is None:
+        delta_sent = _best_sentence(sents, _DIM_CUES["method"])
+    if delta_sent is None and sents:
+        delta_sent = max(sents,
+                         key=lambda s: len(_tokens(s["text"])))
     dims = {}
     for dim in ("method", "data", "conclusion"):
         s = _best_sentence(sents, _DIM_CUES[dim])
@@ -2182,17 +2652,23 @@ def _draft_delta_type(delta_sent, topic, covered):
         " ".join(s["text"] for s in topic["sentences"][:6])
     low = text.lower()
     if _cue_hit(text, ["修正", "推翻", "质疑", "重新评估", "revise*",
-                       "challenge*", "contradict*", "re-evaluate",
-                       "reassess*"]):
+                       "contradict*", "re-evaluate", "reassess*"]):
         return "conclusion_revision", "medium"
-    if _cue_hit(text, ["方法", "算法", "模型", "estimator*", "method*",
-                       "algorithm*", "model*"]) and _cue_hit(text, _NOVELTY_CUES):
+    if _cue_hit(text, ["方法", "算法", "模型", "框架", "estimator*",
+                       "method*", "algorithm*", "model*",
+                       "framework*"]) and _cue_hit(text, [
+                           "创新", "首次", "新颖", "不同于", "区别于",
+                           "提出", "新方法", "novel*", "unlike",
+                           "differ*", "propose*", "innovative",
+                           "original"]):
         return "new_method", "medium"
     if _cue_hit(text, ["是否", "能否", "whether", "research question",
                        "研究问题"]):
         return "new_question", "medium"
-    if _cue_hit(text, ["结合", "融合", "整合", "combine*", "integrate*",
-                       "joint", "fusion", "linkage", "linked"]):
+    if _cue_hit(text, ["结合", "融合", "整合", "用于", "应用到", "引入",
+                       "combine*", "integrate*", "joint", "fusion",
+                       "linkage", "linked", "applied to",
+                       "application of"]):
         return "new_combination", "medium"
     if _cue_hit(text, ["人群", "场景", "迁移", "推广", "population*",
                        "setting*", "transfer*", "apply to", "in patients",
@@ -2215,6 +2691,8 @@ def _overlap_analysis(topic, records, delta_sent):
                     _containment(_tokens(cell["text"]), topic["tokens"]), 4)
         ranked.append({"record": r, "jaccard": round(jac, 4),
                        "containment": round(cont, 4),
+                       "record_tokens": len(r["tokens"]),
+                       "topic_tokens": len(topic["tokens"]),
                        "dim_overlaps": dim_overlaps})
     ranked.sort(key=lambda x: (-x["jaccard"], x["record"]["id"]))
     # Delta coverage: does any source sentence contain the delta claim?
@@ -2237,6 +2715,39 @@ def _overlap_analysis(topic, records, delta_sent):
                                     "containment": round(c, 4)}
                 if coverage:
                     break
+        # Paraphrase-level coverage signal: raw containment misses
+        # reworded duplicates (morphological variants, Chinese
+        # synonyms). A stemmed/unigram match raises possible
+        # coverage for review; it never hard-caps by itself.
+        if coverage is None and possible is None:
+            ptoks = _para_tokens(delta_sent["text"])
+            if ptoks:
+                best = None
+                for r in records:
+                    cell_union = set()
+                    for dim in ("method", "conclusion"):
+                        cell = r["cells"].get(dim)
+                        if cell is not None:
+                            cell_union |= _para_tokens(cell["text"])
+                    for s in r["sentences"]:
+                        if s.get("heading"):
+                            continue
+                        pc = _containment(ptoks, _para_tokens(s["text"]))
+                        if pc >= 0.5 and (best is None
+                                          or pc > best[2]):
+                            best = (r["id"], s, pc)
+                    if cell_union:
+                        uc = _containment(ptoks, cell_union)
+                        if uc >= 0.65 and (best is None
+                                           or uc > best[2]):
+                            anchor = (r["cells"].get("method")
+                                      or r["cells"].get("conclusion"))
+                            best = (r["id"], anchor, uc)
+                if best is not None:
+                    possible = {"source_id": best[0],
+                                "sentence": best[1],
+                                "containment": round(best[2], 4),
+                                "paraphrase": True}
     closest = []
     for entry in ranked[:4]:
         r = entry["record"]
@@ -2259,6 +2770,8 @@ def _overlap_analysis(topic, records, delta_sent):
             _anchor(coverage["sentence"]) if row["covers_delta"] else "")
         row["overlap"] = {"jaccard": entry["jaccard"],
                           "containment": entry["containment"],
+                          "record_tokens": entry["record_tokens"],
+                          "topic_tokens": entry["topic_tokens"],
                           "dimensions": entry["dim_overlaps"]}
         row["provisional"] = True
         closest.append(row)
@@ -2266,7 +2779,7 @@ def _overlap_analysis(topic, records, delta_sent):
 
 
 def _delta_differences(topic, records, closest, coverage=None,
-                       delta_sent=None):
+                       delta_sent=None, possible=None):
     """Per-dimension topic-vs-source difference table for the closest
     prior works. Each cell carries both sides' anchors; the verdict
     is lexical (containment), stated as such: differs / same /
@@ -2313,6 +2826,14 @@ def _delta_differences(topic, records, closest, coverage=None,
                                 _tokens(cell["text"]))
             verdict = ("differs" if cont < 0.45 else
                        "same" if cont >= 0.6 else "unclear")
+            if verdict == "differs" and dim == "method" and \
+                    possible is not None and \
+                    possible.get("paraphrase") and \
+                    possible["source_id"] == c["source_id"]:
+                # Raw containment says differs but the paraphrase
+                # signal says likely covered: honest verdict is
+                # unclear until reviewed.
+                verdict = "unclear"
             diffs.append({
                 "source_id": c["source_id"], "dimension": dim,
                 "verdict": verdict,
@@ -2324,15 +2845,24 @@ def _delta_differences(topic, records, closest, coverage=None,
     return diffs
 
 
-def _value_case(topic, records, delta):
+_QUANT_RE = re.compile(
+    r"\d+(?:\.\d+)?\s*(?:%|％|percent|百分|per\s*100|/100|例|人|名|"
+    r"patients?|cases?|deaths?|元|美元|dollars?|\$|hours?|小时|"
+    r"days?|天|fold|倍|million|billion|万|亿)", re.I)
+
+
+def _value_case(topic, records, delta, global_sents=None):
     """Grounded value argumentation: scientific importance (related
     gap sentences), beneficiaries, status-quo cost (quantified flag),
     change-if-successful, expected contribution (the delta). Every
-    component is an anchored sentence or explicitly absent."""
-    ben = _best_sentence(topic["sentences"], _BENEFICIARY_CUES)
-    cost = _best_sentence(topic["sentences"], _COST_CUES)
-    change = _best_sentence(topic["sentences"], _CHANGE_CUES)
-    imp = _best_sentence(topic["sentences"], _IMPORTANCE_CUES)
+    component is an anchored sentence or explicitly absent. Task-level
+    statements (global_sents) are a fallback when the topic text
+    itself is terse — the evidence anchor still names its source."""
+    gs = global_sents or []
+    ben = _best_sentence_pref(topic["sentences"], gs, _BENEFICIARY_CUES)
+    cost = _best_sentence_pref(topic["sentences"], gs, _COST_CUES)
+    change = _best_sentence_pref(topic["sentences"], gs, _CHANGE_CUES)
+    imp = _best_sentence_pref(topic["sentences"], gs, _IMPORTANCE_CUES)
     gap_sent = None
     for r in records:
         for s in r["sentences"]:
@@ -2354,7 +2884,7 @@ def _value_case(topic, records, delta):
                 break
         if lim is not None:
             break
-    quantified = bool(cost and re.search(r"\d", cost["text"]))
+    quantified = bool(cost and _QUANT_RE.search(cost["text"]))
     components = {
         "importance": (_ev(gap_sent or imp) if (gap_sent or imp) else None),
         "beneficiaries": (_ev(ben) if ben else None),
@@ -2398,9 +2928,36 @@ def _draft_premises(topic, constraint_sents):
                             "research", "patients", "cohort", "cohorts",
                             "survival", "model", "method", "analysis",
                             "results", "outcome", "risk", "prediction",
-                            "download", "external", "teams"}
+                            "download", "external", "teams",
+                            "数据", "研究", "方法", "模型", "预测",
+                            "患者", "样本", "结果", "分析", "评价",
+                            "临床", "药物", "相互", "作用", "使用",
+                            "基于", "进行", "通过", "提高", "改善",
+                            "效果", "问题", "方面", "相关", "目前",
+                            "现有", "需要", "能够", "具有", "包括",
+                            "主要", "一种", "这个", "这些", "已经",
+                            "没有", "不是", "可以", "对于", "其中",
+                            "以及", "由于", "因此", "然而", "同时",
+                            "此外", "一个", "数据集", "公开", "下载",
+                            "获得", "开放", "外部", "团队", "人员"}
             shared = (_tokens(s["text"]) & topic_toks) - generic_toks
             return len(shared) >= 1
+
+        def status_owner(text):
+            """A status cue (contradicted/evidenced/assumed) belongs
+            to the premise type whose cue appears first in the
+            sentence: 'hospital data are not open; external teams
+            cannot obtain them' contradicts data access, not the
+            skills premise that merely mentions a team."""
+            best_type, best_pos = None, None
+            for other in PREMISE_TYPES:
+                if other == "other":
+                    continue
+                pos = _cue_pos(text, _PREMISE_CUES[other])
+                if pos is not None and (best_pos is None
+                                        or pos < best_pos):
+                    best_type, best_pos = other, pos
+            return best_type
 
         contra_hit = evid = assumed = mention = None
         for pool, in_topic in ((topic["sentences"], True),
@@ -2408,12 +2965,15 @@ def _draft_premises(topic, constraint_sents):
             for s in pool:
                 if not _cue_hit(s["text"], cues) or not binds(s, in_topic):
                     continue
-                if contra_hit is None and _cue_hit(
+                owned = status_owner(s["text"]) == ptype
+                if owned and contra_hit is None and _cue_hit(
                         s["text"], _CONTRADICTED_CUES):
                     contra_hit = s
-                elif evid is None and _cue_hit(s["text"], _EVIDENCED_CUES):
+                elif owned and evid is None and _cue_hit(
+                        s["text"], _EVIDENCED_CUES):
                     evid = s
-                elif assumed is None and _cue_hit(s["text"], _ASSUMED_CUES):
+                elif owned and assumed is None and _cue_hit(
+                        s["text"], _ASSUMED_CUES):
                     assumed = s
                 elif mention is None:
                     mention = s
@@ -2482,23 +3042,61 @@ def _draft_premises(topic, constraint_sents):
                 "verification": verify_step,
                 "provisional": True})
         else:
+            # Unmentioned is not contradicted: materials that never
+            # discuss a premise leave it an unverified assumption,
+            # not a proven absence. "missing" is reserved for
+            # premises the materials state are unavailable.
             premises.append({
-                "premise": ptype, "status": "missing", "evidence": None,
-                "note": "no premise evidence found in provided materials",
+                "premise": ptype, "status": "assumed", "evidence": None,
+                "note": "not mentioned in provided materials; drafted "
+                        "as an unverified assumption",
                 "required": required,
                 "available": "",
-                "gap": "no premise evidence in provided materials",
+                "gap": "not mentioned in provided materials; "
+                       "verification required before committing",
                 "verification": verify_step,
                 "provisional": True})
     return premises
+
+
+def _overlap_band(entry):
+    """(novelty band score, scoop probability) for one closest-work
+    entry. Jaccard collapses when the record is a full paper and
+    the topic is short (denominator dominated by record size), so
+    size-distorted pairs are banded by topic-token containment."""
+    jac = entry["jaccard"]
+    cont = entry["containment"]
+    rt = entry.get("record_tokens", 0)
+    tt = entry.get("topic_tokens", 0)
+    if tt and rt >= 3 * tt:
+        if cont >= 0.85:
+            return 1, "high"
+        if cont >= 0.70:
+            return 2, "high"
+        if cont >= 0.55:
+            return 3, "medium"
+        return 4, "low"
+    if jac < 0.12:
+        return 4, "low"
+    if jac < 0.25:
+        return 3, "medium"
+    if jac < 0.4:
+        return 2, "high"
+    return 1, "high"
 
 
 def _draft_risks(topic, closest, premises, coverage):
     max_jac = max([c["overlap"]["jaccard"] for c in closest], default=0.0)
     nearest = closest[0]["source_id"] if closest else None
     missing = [p["premise"] for p in premises if p["status"] == "missing"]
-    scoop_prob = "high" if max_jac >= 0.3 else (
-        "medium" if max_jac >= 0.15 else "low")
+    scoop_prob = "low"
+    for c in closest:
+        _, p = _overlap_band(c["overlap"])
+        if p == "high":
+            scoop_prob = "high"
+            break
+        if p == "medium":
+            scoop_prob = "medium"
     if coverage:
         scoop_mit = (f"Claimed delta is already covered by "
                      f"{coverage['source_id']}; reframe the delta away "
@@ -2548,7 +3146,8 @@ def _draft_risks(topic, closest, premises, coverage):
          "provisional": True},
         {"type": "method",
          "description": "Proposed approach may not beat the baseline",
-         "probability": "medium" if max_jac >= 0.15 else "low",
+         "probability": "medium" if scoop_prob in ("medium", "high")
+         else "low",
          "impact": "medium", "mitigation": method_mit,
          "trigger": "head-to-head pilot shows no improvement over "
                     "the stated baseline on the stated outcome",
@@ -2561,8 +3160,9 @@ def _draft_risks(topic, closest, premises, coverage):
 
 def _draft_scores(topic, q, q_anchors, closest, coverage, possible,
                   premises, records, delta_sent, delta_type,
-                  differences=None, value_case=None):
+                  differences=None, value_case=None, q_prov=None):
     scores = {}
+    q_prov = q_prov or []
     fields_present = [f for f in SHARPENING_FIELDS if q.get(f)]
     ev = [_ev(q_anchors[f]) for f in fields_present]
     if not ev and topic["sentences"]:
@@ -2570,15 +3170,22 @@ def _draft_scores(topic, q, q_anchors, closest, coverage, possible,
                   claim="Topic statement contains no sharpened-question "
                         "fields in the provided materials")]
     t_score = {4: 4, 3: 3, 2: 2, 1: 1, 0: 0}[len(fields_present)]
-    if len(fields_present) == 4 and q_anchors.get("falsifiable") and \
-            (re.search(r"\d", q["falsifiable"]) or _cue_hit(
-                q["falsifiable"],
+    # Testability 5 requires a checkable threshold in the topic's
+    # own falsifiable sentence. A falsifiable restated mechanically
+    # from a hypothesis sentence is provisional and caps at 4 —
+    # the restated text must not earn the threshold it invented.
+    fals_anchor = q_anchors.get("falsifiable")
+    if len(fields_present) == 4 and fals_anchor is not None and \
+            "falsifiable" not in q_prov and \
+            (re.search(r"\d", fals_anchor["text"]) or _cue_hit(
+                fals_anchor["text"],
                 ["fails if", "not reduced", "below", "at least",
                  "低于", "不低于", "至少"])):
         t_score = 5
     scores["testability"] = {"score": t_score, "evidence": ev,
                              "provisional": True,
-                             "confidence": "high" if len(fields_present) == 4
+                             "confidence": "high"
+                             if len(fields_present) == 4 and not q_prov
                              else "medium"}
     # Novelty.
     if not records:
@@ -2590,14 +3197,11 @@ def _draft_scores(topic, q, q_anchors, closest, coverage, possible,
                       default=0.0)
         if coverage:
             n_score = 1
-        elif max_jac < 0.12:
-            n_score = 4
-        elif max_jac < 0.25:
-            n_score = 3
-        elif max_jac < 0.4:
-            n_score = 2
+        elif closest:
+            n_score = min(_overlap_band(c["overlap"])[0]
+                          for c in closest)
         else:
-            n_score = 1
+            n_score = 4
         if possible and not coverage:
             n_score = min(n_score, 2)
         # Distinct-delta lift: when the delta sentence itself barely
@@ -2621,9 +3225,15 @@ def _draft_scores(topic, q, q_anchors, closest, coverage, possible,
                                                  _tokens(s["text"])))
             if dtoks and dcont < 0.25:
                 n_score += 1
+        distorted = any(
+            c["overlap"].get("topic_tokens")
+            and c["overlap"].get("record_tokens", 0)
+            >= 3 * c["overlap"]["topic_tokens"] for c in closest)
+        max_cont = max([c["overlap"]["containment"] for c in closest],
+                       default=0.0)
         if n_score == 4 and len(closest) >= 2 and delta_type in (
                 "new_question", "new_method", "conclusion_revision") \
-                and max_jac < 0.08:
+                and max_jac < 0.08 and (not distorted or max_cont < 0.4):
             n_score = 5
         nev = []
         if delta_sent is not None:
@@ -2766,30 +3376,35 @@ def _draft_risk_score(risks, topic, closest=None, premises=None):
 
 def _mine_conflicts(records):
     conflicts = []
-    pos = ["显著提高", "显著改善", "有效", "支持", "increase*",
-           "effective", "improve*", "significant benefit"]
-    neg = ["无显著", "不显著", "无效", "不支持", "no significant",
-           "not effective", "no benefit", "decrease*"]
+    pos = ["显著提高", "显著改善", "显著优于", "明显优于", "有效", "支持",
+           "优于", "increase*", "effective", "improve*",
+           "significant benefit", "outperform*", "superior"]
+    neg = ["无显著", "不显著", "无效", "不支持", "未见显著", "无差异",
+           "no significant", "not effective", "no benefit",
+           "decrease*", "no difference", "not superior"]
+    # Precompute per-sentence token sets and polarity once: with
+    # full-paper records the naive pairwise loop re-tokenizes the
+    # same sentences quadratically.
+    prepared = []
+    for r in records:
+        rows = []
+        for s in r["sentences"]:
+            if s.get("heading"):
+                continue
+            is_neg = _cue_hit(s["text"], neg)
+            is_pos = _cue_hit(s["text"], pos) and not is_neg
+            rows.append((s, _tokens(s["text"]), is_pos, is_neg))
+        prepared.append(rows)
     for i in range(len(records)):
         for j in range(i + 1, len(records)):
             a, b = records[i], records[j]
             shared = a["tokens"] & b["tokens"]
             if len(shared) < 3:
                 continue
-            for sa in a["sentences"]:
-                if sa.get("heading"):
-                    continue
-                for sb in b["sentences"]:
-                    if sb.get("heading"):
+            for sa, toks_a, pa, na in prepared[i]:
+                for sb, toks_b, pb, nb in prepared[j]:
+                    if len(toks_a & toks_b) < 3:
                         continue
-                    if len(_tokens(sa["text"]) & _tokens(sb["text"])) < 3:
-                        continue
-                    pa = _cue_hit(sa["text"], pos) and \
-                        not _cue_hit(sa["text"], neg)
-                    na = _cue_hit(sa["text"], neg)
-                    pb = _cue_hit(sb["text"], pos) and \
-                        not _cue_hit(sb["text"], neg)
-                    nb = _cue_hit(sb["text"], neg)
                     if (pa and nb) or (na and pb):
                         na_n = re.search(r"n\s*=\s*(\d+)", sa["text"])
                         nb_n = re.search(r"n\s*=\s*(\d+)", sb["text"])
@@ -2852,45 +3467,93 @@ def _mine_search_protocol(sentences, records):
             queries.append(s["text"][:200])
     screening = {}
     pats = {
-        "identified": [r"identified\D{0,20}(\d+)", r"检索到\D{0,6}(\d+)",
-                       r"共检索\D{0,6}(\d+)"],
-        "screened": [r"screened\D{0,20}(\d+)", r"筛选后\D{0,6}(\d+)",
-                     r"去重后\D{0,6}(\d+)"],
-        "included": [r"included\D{0,20}(\d+)", r"纳入\D{0,6}(\d+)",
-                     r"最终纳入\D{0,6}(\d+)"],
+        "identified": [r"identified\D{0,20}(\d[\d,]*)",
+                       r"检索到\D{0,6}(\d[\d,]*)",
+                       r"共检索\D{0,6}(\d[\d,]*)",
+                       r"检出\D{0,6}(\d[\d,]*)",
+                       r"(\d[\d,]*)\s+(?:records?|studies|articles?|"
+                       r"papers?)\s+(?:were\s+)?identified"],
+        "screened": [r"screened\D{0,20}(\d[\d,]*)",
+                     r"筛选后\D{0,6}(\d[\d,]*)",
+                     r"去重后\D{0,6}(\d[\d,]*)",
+                     r"初筛\D{0,6}(\d[\d,]*)",
+                     r"(\d[\d,]*)\s+(?:records?|studies|articles?|"
+                     r"papers?)\s+(?:were\s+)?screened"],
+        "included": [r"included\D{0,20}(\d[\d,]*)",
+                     r"纳入\D{0,6}(\d[\d,]*)",
+                     r"最终纳入\D{0,6}(\d[\d,]*)",
+                     r"(\d[\d,]*)\s+(?:records?|studies|articles?|"
+                     r"papers?)\s+(?:were\s+)?included"],
     }
+
+    def _screen_score(text):
+        # Prefer protocol-context sentences (unit words, multiple
+        # screening keys) over incidental mentions inside abstracts
+        # ("screened 120 patients").
+        score = 0
+        if re.search(r"篇|条|records?|studies|articles?|papers?|文献",
+                     text, re.I):
+            score += 2
+        keys = sum(1 for ps in pats.values()
+                   if any(re.search(p, text, re.I) for p in ps))
+        if keys >= 2:
+            score += 2
+        if _cue_hit(text, ["检索", "筛选", "协议", "search",
+                           "screening", "protocol"]):
+            score += 1
+        return score
+
     for key, ps in pats.items():
+        best = None
         for s in sentences:
             hit = None
             for p in ps:
                 m = re.search(p, s["text"], re.I)
                 if m:
-                    hit = int(m.group(1))
+                    hit = int(m.group(1).replace(",", ""))
                     break
-            if hit is not None:
-                screening[key] = hit
-                break
+            if hit is None:
+                continue
+            sc = _screen_score(s["text"])
+            if best is None or sc > best[0]:
+                best = (sc, hit)
+        if best is not None:
+            screening[key] = best[1]
     if "included" not in screening and records:
         screening["included"] = len(records)
     excl = []
     for s in sentences:
-        m = re.search(r"排除\D{0,10}(\d+)", s["text"]) or \
-            re.search(r"excluded\D{0,20}(\d+)", s["text"], re.I)
+        m = re.search(r"排除\D{0,10}(\d[\d,]*)", s["text"]) or \
+            re.search(r"excluded\D{0,20}(\d[\d,]*)", s["text"], re.I)
         if m:
             excl.append({"reason": s["text"][:160],
-                         "count": int(m.group(1))})
+                         "count": int(m.group(1).replace(",", ""))})
     if excl:
         screening["excluded_with_reasons"] = excl
     return {"databases": dbs, "queries": queries[:10],
             "screening": screening}
 
 
-def mine_ledger(case_path, input_dir):
+def mine_ledger(case_path, input_dir, exclude_dirs=None):
     """Draft a full ledger from /input materials. Returns
     (ledger, checklist_lines, mining_summary)."""
-    files, sentences, json_docs, problems = _discover_inputs(input_dir)
+    files, sentences, json_docs, problems = _discover_inputs(
+        input_dir, exclude_dirs=exclude_dirs)
     records = _mine_sources(files, sentences, json_docs)
     topics = _mine_topics(case_path, files, sentences, json_docs)
+    # A candidate-topic chunk must never double as a source record:
+    # drop records whose sentences mostly belong to a mined topic
+    # (self-overlap would tank novelty against the topic itself).
+    topic_sent_keys = {(s["file"], s["line"], s["text"])
+                       for t in topics for s in t["sentences"]}
+    kept_records = []
+    for r in records:
+        keys = [(s["file"], s["line"], s["text"]) for s in r["sentences"]]
+        shared = sum(1 for k in keys if k in topic_sent_keys)
+        if keys and shared / len(keys) >= 0.5:
+            continue
+        kept_records.append(r)
+    records = kept_records
     constraint_sents = [s for s in sentences
                         if re.search(r"constraint|约束", s["file"], re.I)
                         or _cue_hit(s["text"],
@@ -2905,12 +3568,14 @@ def mine_ledger(case_path, input_dir):
     ledger_topics = []
     for t in topics:
         q, q_anchors, q_prov = _draft_sharpened(t, global_sents)
-        delta, delta_sent = _draft_delta(t)
+        delta, delta_sent = _draft_delta(
+            t, exclude_texts={s["text"] for s in q_anchors.values()})
         closest, coverage, possible, ranked = _overlap_analysis(
             t, records, delta_sent)
         differences = _delta_differences(t, records, closest,
                                          coverage=coverage,
-                                         delta_sent=delta_sent)
+                                         delta_sent=delta_sent,
+                                         possible=possible)
         delta["differences"] = differences
         # Dimension statements grounded in 'differs' verdicts vs the
         # nearest work (falls back to the cue-matched sentence).
@@ -2928,11 +3593,12 @@ def mine_ledger(case_path, input_dir):
         delta_type, dt_conf = _draft_delta_type(delta_sent, t, coverage)
         premises = _draft_premises(t, constraint_sents)
         risks = _draft_risks(t, closest, premises, coverage)
-        value_case = _value_case(t, records, delta)
+        value_case = _value_case(t, records, delta,
+                                 global_sents=global_sents)
         scores = _draft_scores(t, q, q_anchors, closest, coverage,
                                possible, premises, records, delta_sent,
                                delta_type, differences=differences,
-                               value_case=value_case)
+                               value_case=value_case, q_prov=q_prov)
         scores["risk_manageability"] = _draft_risk_score(
             risks, t, closest=closest, premises=premises)
         suggestions = []
@@ -2946,6 +3612,10 @@ def mine_ledger(case_path, input_dir):
                 suggestions.append(
                     f"Secure evidence for premise '{p['premise']}' "
                     f"({p['note']})")
+            elif p["note"].startswith("not mentioned"):
+                suggestions.append(
+                    f"Verify premise '{p['premise']}': not mentioned "
+                    "in provided materials (drafted as assumption)")
         if coverage:
             suggestions.append(
                 f"Delta covered by {coverage['source_id']} "
@@ -2996,7 +3666,10 @@ def mine_ledger(case_path, input_dir):
                 f"- REVIEW {t['id']} possible delta coverage by "
                 f"{possible['source_id']} at "
                 f"{_anchor(possible['sentence'])} (containment "
-                f"{possible['containment']}); set covers_delta via "
+                f"{possible['containment']}"
+                + (", paraphrase-level match" if possible.get(
+                    "paraphrase") else "")
+                + "); set covers_delta via "
                 "overrides if confirmed.")
         for p in premises:
             if p["status"] == "missing":
@@ -3004,6 +3677,12 @@ def mine_ledger(case_path, input_dir):
                     f"- MISSING {t['id']} premise {p['premise']}: "
                     f"{p['note']}. Supply evidence via overrides or "
                     "accept the feasibility cap.")
+            elif p["note"].startswith("not mentioned"):
+                checklist.append(
+                    f"- REVIEW {t['id']} premise {p['premise']}: not "
+                    "mentioned in provided materials; drafted as an "
+                    "assumption. Confirm it holds or supply evidence "
+                    "via overrides.")
         for cid, entry in scores.items():
             if entry.get("score") is None:
                 checklist.append(
@@ -3203,7 +3882,9 @@ def cmd_init(args):
     case_id, fields, problems = read_case(args.case)
     input_dir = args.input_dir or (
         os.path.dirname(os.path.abspath(args.case)) if args.case else None)
-    ledger, checklist, summary = mine_ledger(args.case, input_dir)
+    ledger, checklist, summary = mine_ledger(
+        args.case, input_dir,
+        exclude_dirs=[args.out_dir, args.work_dir])
     problems = problems + summary["problems"]
     try:
         os.makedirs(args.work_dir, exist_ok=True)

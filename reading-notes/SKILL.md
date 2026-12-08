@@ -81,10 +81,26 @@ exact-duplicate notes) with `change_log` records.
      layer under each annotation rect (margin marks anchor to the
      nearest line by vertical overlap); two-column pages are
      ordered column-major; object streams supported; encrypted
-     or undecodable files recorded as failures.
-   - **DOCX** comments with their covered text ranges; **HTML**
-     headings + `<mark>` highlights; **JSON/CSV** annotation
-     exports; **TXT/MD** heading structure + `==highlight==` marks.
+     or undecodable files recorded as failures. CID/Type0 fonts
+     decode through their ToUnicode CMaps (bfchar/bfrange), hex
+     strings inside TJ arrays and indirect `/Contents`
+     references resolve, PNG-predictor and ASCII85/ASCIIHex
+     streams decode, and comment strings with balanced nested
+     parentheses stay intact — Chinese journal PDFs extract as
+     text, not glyph-id garbage.
+   - **DOCX** comments with their covered text ranges
+     (overlapping comments keep their own ranges); **HTML**
+     headings + `<mark>` highlights (including marks nested in
+     paragraphs) and blockquotes; **JSON/CSV/TSV** annotation
+     exports (BOM and GB18030-encoded files, Zotero field names
+     and Chinese headers recognized); **BibTeX/RIS** bibliography
+     sidecars fill missing metadata with provenance;
+     **page-marked Markdown** annotation exports; **TXT/MD**
+     heading structure + `==highlight==` marks. Chinese text
+     splits into sentences at 。！？ without requiring spaces,
+     and search/overlap matching tokenizes CJK text into
+     bigrams, so unspaced Chinese material anchors, searches
+     and answers questions instead of silently matching nothing.
    - Writes `/app/work/sources/<doc>.txt` so every anchor quote
      is machine-verified at build time — quote checking never
      depends on manual transcription.
@@ -316,7 +332,9 @@ re-runnable record behind the coverage reconciliation.
 - Encrypted/corrupt/permission-denied file → recorded as an
   extraction failure with recovery note; build continues on
   readable material and status says 部分完成. Never claim its
-  annotations were processed.
+  annotations were processed. A broken symlink or a file that
+  vanishes mid-scan is recorded unreadable in the inventory —
+  it never aborts the run.
 - Scan without text layer → annotations recorded by page/rect
   with `anchor_status: "unverified"`; the checklist asks for OCR
   with a runtime tool; quote checks for that document are
@@ -367,5 +385,9 @@ rule, coverage reconciliation, or the verify gate.
   assertions: library-repair ground truth — exact duplicate,
   Chinese administrative alias consolidation, metadata recovery,
   relation triples, numeric conflicts, paragraph coverage,
-  reader-question answering, computed library-fact answers);
-  see `self-test.md`.
+  reader-question answering, computed library-fact answers) and
+  `sample/selftest_v5.py` (39 assertions: realistic Chinese
+  library — CID/ToUnicode PDF, GBK text and CSV, BOM Zotero
+  JSON, TSV and Markdown exports, BibTeX sidecar, DOCX overlap,
+  alias-in-整理说明 consolidation, broken-symlink resilience,
+  long-document timing, determinism); see `self-test.md`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Driver for the reading-annotation-knowledge skill (v3).
+"""Driver for the reading-annotation-knowledge skill (v5).
 
 Modes:
   run-case   --input-dir /input --work /app/work --out-dir /app/output
@@ -123,14 +123,75 @@ def norm_key(text):
 
 
 def sentences(text):
-    parts = re.split(r"(?<=[.!?。！？])\s+", (text or "").strip())
+    # CJK sentence-final punctuation needs no following space
+    # (v4 required \s+ after 。！？ too, so a Chinese paragraph
+    # mined as one giant "sentence" and claim mining collapsed).
+    parts = re.split(r"(?<=[。！？])\s*|(?<=[.!?])\s+",
+                     (text or "").strip())
     return [p for p in parts if p]
 
 
+_TOK_CACHE = {}
+
+
 def tokens(text):
-    t = norm(text)
-    toks = re.findall(r"[a-z0-9][a-z0-9\-]*|[\u4e00-\u9fff]{2,}", t)
-    return [x for x in toks if x not in STOP_TOKENS and len(x) > 1]
+    # CJK runs become bigrams (v4 emitted whole unspaced clauses
+    # as single tokens, so Chinese overlap/search matching
+    # silently failed). Short runs (<= 4 chars) also keep the
+    # whole run so exact term matching still works. Cached:
+    # pairwise overlap loops re-tokenized both sides per pair,
+    # which made long two-version documents quadratic-slow.
+    key = text or ""
+    hit = _TOK_CACHE.get(key)
+    if hit is not None:
+        return hit
+    t = norm(key)
+    toks = []
+    cjk_stop = set("的了是在和与或吗呢什么有没也都就还何")
+    for m in re.finditer(r"[a-z0-9][a-z0-9\-]*|[\u4e00-\u9fff]+", t):
+        w = m.group(0)
+        if w.isascii():
+            toks.append(w)
+        elif len(w) == 1:
+            toks.append(w)
+        else:
+            # bigrams carrying a function character （毒有/什么/
+            # 么影） never match note text and only dilute
+            # Chinese question scores
+            toks += [w[i:i + 2] for i in range(len(w) - 1)
+                     if w[i] not in cjk_stop
+                     and w[i + 1] not in cjk_stop]
+            if len(w) <= 4 and not any(c in cjk_stop for c in w):
+                toks.append(w)
+    out = [x for x in toks if x not in STOP_TOKENS and len(x) > 1]
+    if len(_TOK_CACHE) > 30000:
+        _TOK_CACHE.clear()
+    _TOK_CACHE[key] = out
+    return out
+
+
+def decode_bytes(raw):
+    """Decode file bytes: BOM sniff, then UTF-8, then GB18030
+    (Chinese Windows tools), else UTF-8 with replacement. v4
+    decoded everything as UTF-8/replace, silently mojibaking
+    GBK text/CSV/HTML and BOM-marked JSON into garbage."""
+    if raw.startswith(b"\xef\xbb\xbf"):
+        return raw.decode("utf-8-sig", errors="replace")
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16", errors="replace")
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        pass
+    try:
+        return raw.decode("gb18030")
+    except UnicodeDecodeError:
+        return raw.decode("utf-8", errors="replace")
+
+
+def read_text_file(path):
+    with open(path, "rb") as f:
+        return decode_bytes(f.read())
 
 
 def polarity(text):
@@ -151,8 +212,7 @@ def polarity(text):
 
 def load_json(path, default=None):
     try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f)
+        return json.loads(read_text_file(path))
     except (OSError, json.JSONDecodeError):
         return default
 
@@ -337,20 +397,108 @@ def parse_metadata_sidecar(path):
     return None, None
 
 
-def parse_version_notes(path):
-    """Extract administrative version-note entries from a text file."""
+def parse_bibtex(path):
+    """BibTeX entries -> [{citekey, metadata}]. v4 treated .bib
+    files as unmineable documents, silently losing the library's
+    metadata carrier."""
     try:
-        with open(path, encoding="utf-8", errors="replace") as f:
-            text = f.read()
+        text = read_text_file(path)
     except OSError:
         return []
     entries = []
-    for m in re.finditer(
-            r"(?im)^[^\n]*?\b(v\d+|version\s*\d+|第[一二三四五六七八九十\d]+版)"
-            r"[^\n]*$", text):
-        line = m.group(0).strip()
-        entries.append({"version": m.group(1), "note": line,
-                        "source": os.path.basename(path)})
+    for m in re.finditer(r"@\w+\s*\{\s*([^,\s]+)\s*,(.*?)\n\}",
+                         text, re.S):
+        body = m.group(2)
+        md = {}
+        for fm in re.finditer(
+                r"(\w+)\s*=\s*(\{(?:[^{}]|\{[^{}]*\})*\}|"
+                r"\"[^\"]*\"|\d+)", body):
+            key = fm.group(1).lower()
+            val = fm.group(2).strip()
+            if val.startswith("{"):
+                val = val[1:-1]
+            elif val.startswith('"'):
+                val = val[1:-1]
+            val = re.sub(r"\s+", " ", val.replace("{", "")
+                         .replace("}", "")).strip()
+            if not val:
+                continue
+            if key == "title":
+                md["title"] = val
+            elif key == "author":
+                md["authors"] = "; ".join(
+                    a.strip() for a in re.split(r"\s+and\s+", val))
+            elif key in ("year", "date"):
+                ym = re.search(r"(19|20)\d{2}", val)
+                if ym:
+                    md["year"] = ym.group(0)
+            elif key == "doi":
+                md["doi"] = val
+            elif key in ("journal", "booktitle"):
+                md["venue"] = val
+        if md:
+            entries.append({"citekey": m.group(1), "metadata": md,
+                            "source": os.path.basename(path)})
+    return entries
+
+
+def parse_ris(path):
+    """RIS records -> [{citekey, metadata}] (ID field as citekey)."""
+    try:
+        text = read_text_file(path)
+    except OSError:
+        return []
+    entries, cur = [], None
+    field_map = {"TI": "title", "T1": "title", "DO": "doi",
+                 "JO": "venue", "JF": "venue", "T2": "venue"}
+    for line in text.splitlines():
+        m = re.match(r"^([A-Z0-9]{2})\s+-\s+(.*)$", line.strip())
+        if not m:
+            continue
+        tag, val = m.group(1), m.group(2).strip()
+        if tag == "TY":
+            cur = {"citekey": "", "metadata": {},
+                   "source": os.path.basename(path), "_authors": []}
+        elif tag == "ER":
+            if cur is not None:
+                if cur["_authors"]:
+                    cur["metadata"]["authors"] = "; ".join(
+                        cur["_authors"])
+                del cur["_authors"]
+                if cur["metadata"]:
+                    entries.append(cur)
+            cur = None
+        elif cur is not None:
+            if tag in ("AU", "A1"):
+                cur["_authors"].append(val)
+            elif tag in ("PY", "Y1"):
+                ym = re.search(r"(19|20)\d{2}", val)
+                if ym:
+                    cur["metadata"]["year"] = ym.group(0)
+            elif tag == "ID":
+                cur["citekey"] = val
+            elif tag in field_map and val:
+                cur["metadata"][field_map[tag]] = val
+    return entries
+
+
+def parse_version_notes(path, alias_only=False):
+    """Extract administrative version-note entries from a text file.
+    alias_only scans just the alias-statement lines (used for
+    ordinary text files, so an alias declaration in a file whose
+    name does not say "version" is no longer silently missed)."""
+    try:
+        text = read_text_file(path)
+    except OSError:
+        return []
+    entries = []
+    if not alias_only:
+        for m in re.finditer(
+                r"(?im)^[^\n]*?\b(v\d+|version\s*\d+|第[一二三四五六七八九十\d]+版)"
+                r"[^\n]*$", text):
+            line = m.group(0).strip()
+            entries.append({"version": m.group(1), "note": line,
+                            "source": os.path.basename(path)})
     for m in re.finditer(r"(?im)^[^\n]*\balias\b[^\n]*$", text):
         line = m.group(0).strip()
         if line and all(e["note"] != line for e in entries):
@@ -383,14 +531,19 @@ def cmd_inventory(args):
             entry = {"path": rel,
                      "directory": os.path.dirname(rel) or ".",
                      "ext": os.path.splitext(name)[1].lower(),
-                     "size": os.path.getsize(path)}
+                     "size": 0}
             try:
+                # getsize follows symlinks: a broken link used to
+                # crash inventory outright (v4); record it as an
+                # unreadable file instead.
+                entry["size"] = os.path.getsize(path)
                 st = os.stat(path)
                 entry["mode_octal"] = oct(st.st_mode & 0o777)
                 entry["writable"] = os.access(path, os.W_OK)
-            except OSError:
+            except OSError as e:
                 entry["mode_octal"] = ""
                 entry["writable"] = False
+                entry["failure"] = f"stat failed: {e}"
             try:
                 entry["sha256"] = sha256_file(path)
                 entry["readable"] = True
@@ -419,6 +572,8 @@ def cmd_inventory(args):
     metadata = {}
     version_notes = []
     sidecar_paths = set()
+    bib_entries = []
+    doc_stems = {stem_key(f["path"]) for f in files}
     for f in files:
         full = os.path.join(args.input_dir, f["path"])
         if f["ext"] == ".json":
@@ -429,12 +584,44 @@ def cmd_inventory(args):
             elif json_annotations(full):
                 # pure annotation export: material, not a document
                 sidecar_paths.add(f["path"])
-        if f["ext"] == ".csv" and csv_annotations(full):
+        if f["ext"] in (".csv", ".tsv") and csv_annotations(full):
             sidecar_paths.add(f["path"])
-        if f["ext"] in (".md", ".txt") and re.search(
-                r"version|changelog|版本|修订", f["path"], re.I):
-            version_notes += parse_version_notes(full)
+        if f["ext"] in (".bib", ".ris"):
+            # bibliography sidecars carry metadata, not document
+            # text; entries match documents by file stem or
+            # citekey here, by title after extraction otherwise.
             sidecar_paths.add(f["path"])
+            entries = (parse_bibtex(full) if f["ext"] == ".bib"
+                       else parse_ris(full))
+            fstem = stem_key(f["path"])
+            for prefix in ("metadata-", "meta-"):
+                if fstem.startswith(prefix):
+                    fstem = fstem[len(prefix):]
+            for e in entries:
+                target = None
+                if fstem in doc_stems and len(entries) == 1:
+                    target = fstem
+                elif stem_key(e["citekey"]) in doc_stems:
+                    target = stem_key(e["citekey"])
+                if target:
+                    cur = metadata.setdefault(target, {})
+                    for k, v in e["metadata"].items():
+                        cur.setdefault(k, v)
+                else:
+                    bib_entries.append(e)
+        if f["ext"] == ".md" and md_annotations(full) and \
+                md_export_like(full):
+            # page-marked blockquote annotation export: material
+            sidecar_paths.add(f["path"])
+        if f["ext"] in (".md", ".txt"):
+            if re.search(r"version|changelog|版本|修订|说明|整理|"
+                         r"readme", f["path"], re.I):
+                version_notes += parse_version_notes(full)
+                sidecar_paths.add(f["path"])
+            else:
+                # alias statements hide in ordinary text files too
+                version_notes += parse_version_notes(
+                    full, alias_only=True)
 
     # alias candidates: same normalized metadata title, different stems
     title_to_stems = defaultdict(list)
@@ -448,7 +635,8 @@ def cmd_inventory(args):
     documents = []
     seen_doc_ids = {}
     for stem, paths in sorted(by_stem.items()):
-        if all(p.endswith(("case.json", "task.md")) for p in paths):
+        if all(os.path.basename(p) in ("case.json", "task.md")
+               for p in paths):
             continue
         if all(p in sidecar_paths for p in paths):
             continue
@@ -501,6 +689,7 @@ def cmd_inventory(args):
                  "version_groups": version_groups,
                  "alias_candidates": alias_candidates,
                  "version_notes": version_notes,
+                 "unmatched_metadata": bib_entries,
                  "documents": documents,
                  "directory_hierarchy": hierarchy,
                  "file_types": file_types,
@@ -1506,12 +1695,20 @@ def contract_pool(case_id, notes, annotations, index, searches,
                                 "result", "library", "清单"],
         "operation_evidence": ["operation", "evidence", "操作证据",
                                "证据", "log", "日志", "hash", "哈希",
-                               "provenance"],
+                               "provenance", "文件清单",
+                               "file_inventory", "哈希清单"],
         "failures_and_recovery": ["failure", "recovery", "失败", "恢复",
-                                  "跳过", "skip", "conflict", "冲突"],
+                                  "跳过", "skip", "conflict", "冲突",
+                                  "异常处理", "失败记录"],
+        "notes": ["笔记", "结构化笔记", "笔记条目", "知识条目",
+                  "note", "structured_notes"],
+        "questions": ["疑点", "待验证", "读者问题",
+                      "open_questions", "疑问"],
+        "uncertainties": ["不确定性", "uncertainty"],
         "case_questions": ["case_question", "questions", "问题",
                            "searches", "检索问题", "answers", "回答"],
-        "index": ["index", "索引", "retrieval", "检索"],
+        "index": ["index", "索引", "retrieval", "检索", "检索入口",
+                  "search_index"],
         "retrieval_test": ["retrieval", "检索测试", "recall", "召回",
                            "search_test", "检索验证", "误召回"],
         "coverage": ["coverage", "覆盖", "completeness", "完整性"],
@@ -1519,24 +1716,28 @@ def contract_pool(case_id, notes, annotations, index, searches,
         "annotations": ["annotation", "批注", "标注"],
         "annotation_summary": ["annotation_summary", "批注汇总",
                                "批注统计", "标注汇总", "highlights",
-                               "高亮"],
+                               "高亮", "锚点校正", "锚点", "anchor",
+                               "anchor_correction"],
         "documents": ["document", "文件", "目录", "清单", "inventory"],
         "structure_outline": ["outline", "结构大纲", "章节", "目录结构",
                               "sections", "文档结构", "tables",
                               "图表清单"],
         "version_relations": ["version", "版本", "alias", "别名",
                               "版本关系", "duplicate", "重复",
-                              "版本差异"],
+                              "版本差异", "归并", "跨版本",
+                              "版本冲突", "version_conflict"],
         "concept_cards": ["concept", "概念", "概念卡", "术语",
                           "glossary", "词表"],
         "method_cards": ["method_card", "方法卡", "方法", "methods"],
         "change_records": ["change", "变更", "修改记录", "diff",
                            "change_log"],
         "summary": ["summary", "摘要", "overview", "概述"],
-        "gain_evidence": ["gain", "增益", "comparison", "对照"],
+        "gain_evidence": ["gain", "增益", "comparison", "对照",
+                          "增益证据", "对照证据"],
         "counts": ["count", "统计", "numbers"],
         "metadata_completeness": ["metadata", "元数据", "元数据字段",
-                                  "metadata_fields", "字段完整性"],
+                                  "metadata_fields", "字段完整性",
+                                  "元数据完整性", "缺失字段"],
         "permissions": ["permission", "权限", "可读性"],
         "directory_hierarchy": ["directory", "目录层级", "层级",
                                 "hierarchy", "文件夹结构"],
@@ -2218,16 +2419,59 @@ NUMERIC_RE = re.compile(r"\d+(?:\.\d+)?\s*(%|°|degrees|mg|ml|g\b|"
 
 def _pdf_objects(data):
     objs = {}
-    for m in re.finditer(rb"(\d+)\s+(\d+)\s+obj\b(.*?)\bendobj\b",
-                         data, re.S):
-        num = int(m.group(1))
-        body = m.group(3)
+    # First pass: header positions. Stream bodies are then sliced
+    # by /Length when available (v4's regex slice truncated on
+    # stream bytes containing "endstream"/"endobj" sequences and
+    # on streams not newline-terminated).
+    headers = [(int(m.group(1)), m.end())
+               for m in re.finditer(rb"(\d+)\s+(\d+)\s+obj\b", data)]
+    raw_bodies = {}
+    for i, (num, start) in enumerate(headers):
+        end = headers[i + 1][1] if i + 1 < len(headers) else len(data)
+        raw_bodies[num] = data[start:end]
+    int_objs = {}
+    for num, body in raw_bodies.items():
+        m = re.match(rb"\s*(\d+)\s*(?:endobj|$)", body)
+        if m:
+            int_objs[num] = int(m.group(1))
+
+    def stream_length(dict_text):
+        m = re.search(rb"/Length\s+(\d+)\s+(\d+)\s+R", dict_text)
+        if m:
+            return int_objs.get(int(m.group(1)))
+        m = re.search(rb"/Length\s+(\d+)", dict_text)
+        return int(m.group(1)) if m else None
+
+    for num, body in raw_bodies.items():
         stream = None
-        sm = re.search(rb"stream\r?\n(.*?)\r?\nendstream", body, re.S)
         dict_text = body
+        sm = re.search(rb"\bstream(\r\n|\n|\r)", body)
         if sm:
-            stream = sm.group(1)
             dict_text = body[:sm.start()]
+            sstart = sm.end()
+            length = stream_length(dict_text)
+            sliced = None
+            if length is not None and sstart + length <= len(body):
+                tail = body[sstart + length:sstart + length + 12]
+                if re.match(rb"\s*endstream", tail):
+                    sliced = body[sstart:sstart + length]
+            if sliced is None:
+                em = re.search(rb"\r?\nendstream|\rendstream|"
+                               rb"endstream", body[sstart:])
+                if em:
+                    sliced = body[sstart:sstart + em.start()]
+                    if sliced.endswith(b"\r\n"):
+                        sliced = sliced[:-2]
+                    elif sliced.endswith((b"\n", b"\r")):
+                        sliced = sliced[:-1]
+            stream = sliced
+            em = re.search(rb"\bendobj\b", body[sstart:])
+            if em and stream is None:
+                dict_text = body[:sstart + em.start()]
+        else:
+            em = re.search(rb"\bendobj\b", body)
+            if em:
+                dict_text = body[:em.start()]
         objs[num] = (dict_text, stream)
     # object streams: embedded compressed objects
     for num, (dict_text, stream) in list(objs.items()):
@@ -2256,103 +2500,374 @@ def _pdf_objects(data):
     return objs
 
 
+def _pdf_unpredict(dict_text, data):
+    """Undo PNG predictors (DecodeParms /Predictor >= 10), used by
+    object/xref streams; v4 fed predictor bytes to the ObjStm
+    parser and silently lost embedded objects."""
+    pm = re.search(rb"/Predictor\s+(\d+)", dict_text)
+    if not pm or int(pm.group(1)) < 10:
+        return data
+    cm = re.search(rb"/Columns\s+(\d+)", dict_text)
+    cols = int(cm.group(1)) if cm else 1
+    colors_m = re.search(rb"/Colors\s+(\d+)", dict_text)
+    colors = int(colors_m.group(1)) if colors_m else 1
+    bpp = max(1, colors)
+    row_len = cols * bpp
+    out = bytearray()
+    prev = bytearray(row_len)
+    pos = 0
+    while pos + row_len + 1 <= len(data):
+        ftype = data[pos]
+        row = bytearray(data[pos + 1:pos + 1 + row_len])
+        pos += row_len + 1
+        if ftype == 1:
+            for i in range(bpp, row_len):
+                row[i] = (row[i] + row[i - bpp]) & 0xFF
+        elif ftype == 2:
+            for i in range(row_len):
+                row[i] = (row[i] + prev[i]) & 0xFF
+        elif ftype == 3:
+            for i in range(row_len):
+                left = row[i - bpp] if i >= bpp else 0
+                row[i] = (row[i] + ((left + prev[i]) // 2)) & 0xFF
+        elif ftype == 4:
+            for i in range(row_len):
+                a = row[i - bpp] if i >= bpp else 0
+                b = prev[i]
+                c = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pred = a if (pa <= pb and pa <= pc) else \
+                    (b if pb <= pc else c)
+                row[i] = (row[i] + pred) & 0xFF
+        out += row
+        prev = row
+    return bytes(out)
+
+
 def _pdf_decode_stream(dict_text, raw):
     if raw is None:
         return None
+    data = raw
+    if b"ASCII85Decode" in dict_text:
+        import base64
+        try:
+            data = base64.a85decode(
+                re.sub(rb"\s+", b"", data).strip(b"<~>"),
+                adobe=False)
+        except Exception:
+            return None
+    if b"ASCIIHexDecode" in dict_text:
+        hexs = re.sub(rb"[^0-9A-Fa-f]", b"", data)
+        if len(hexs) % 2:
+            hexs += b"0"
+        try:
+            data = bytes.fromhex(hexs.decode("ascii"))
+        except ValueError:
+            return None
     if b"FlateDecode" in dict_text:
         try:
-            return zlib.decompress(raw)
+            data = zlib.decompress(data)
         except zlib.error:
             try:
-                return zlib.decompress(raw.strip())
+                data = zlib.decompress(data.strip())
             except zlib.error:
                 return None
+        return _pdf_unpredict(dict_text, data)
     if b"/Filter" in dict_text:
         return None  # unsupported filter; caller records failure
-    return raw
+    return data
 
 
 def _pdf_refs(text):
     return [int(x) for x in re.findall(rb"(\d+)\s+\d+\s+R", text)]
 
 
+def _pdf_scan_string(data, i):
+    """Balanced literal-string scan starting at data[i] == '('.
+    Returns (raw_including_parens, end_index)."""
+    depth = 1
+    k = i + 1
+    n = len(data)
+    while k < n and depth:
+        c = data[k:k + 1]
+        if c == b"\\":
+            k += 2
+            continue
+        if c == b"(":
+            depth += 1
+        elif c == b")":
+            depth -= 1
+        k += 1
+    return data[i:k], k
+
+
+def _pdf_scan_value(data, i):
+    """Scan one PDF value at data[i:]; returns (raw, end)."""
+    n = len(data)
+    while i < n and data[i:i + 1] in b" \t\r\n\x00\x0c":
+        i += 1
+    if i >= n:
+        return None, i
+    c = data[i:i + 1]
+    if c == b"(":
+        return _pdf_scan_string(data, i)
+    if c == b"<" and data[i + 1:i + 2] != b"<":
+        j = data.find(b">", i)
+        return (data[i:j + 1], j + 1) if j >= 0 else (None, n)
+    if c == b"[":
+        depth = 1
+        j = i + 1
+        while j < n and depth:
+            cc = data[j:j + 1]
+            if cc == b"(":
+                _s, j = _pdf_scan_string(data, j)
+                continue
+            if cc == b"[":
+                depth += 1
+            elif cc == b"]":
+                depth -= 1
+            j += 1
+        return data[i:j], j
+    if c == b"<":
+        depth = 1
+        j = i + 2
+        while j < n and depth:
+            if data[j:j + 2] == b"<<":
+                depth += 1
+                j += 2
+                continue
+            if data[j:j + 2] == b">>":
+                depth -= 1
+                j += 2
+                continue
+            if data[j:j + 1] == b"(":
+                _s, j = _pdf_scan_string(data, j)
+                continue
+            j += 1
+        return data[i:j], j
+    m = re.match(rb"\d+\s+\d+\s+R|/[^\s<>\[\]()/%]+|"
+                 rb"-?\d+(?:\.\d+)?|true|false|null", data[i:])
+    if m:
+        return m.group(0), i + len(m.group(0))
+    return None, i + 1
+
+
 def _pdf_get(dict_text, key):
-    m = re.search(rb"/" + key + rb"\s*(\[[^\]]*\]|\([^)]*\)|"
-                  rb"<[^>]*>|/\w+|\d+\s+\d+\s+R|-?\d+(?:\.\d+)?)",
-                  dict_text)
-    return m.group(1) if m else None
+    # v4's regex truncated literal strings at the first ')',
+    # mangling annotation comments containing parentheses.
+    m = re.search(rb"/" + re.escape(key) + rb"(?![\w])", dict_text)
+    if not m:
+        return None
+    raw, _end = _pdf_scan_value(dict_text, m.end())
+    return raw
 
 
-def _pdf_string(raw):
+def _pdf_string_bytes(raw):
     if raw is None:
-        return ""
+        return b""
+    raw = raw.strip()
     if raw.startswith(b"<"):
         hexs = re.sub(rb"\s+", b"", raw[1:-1])
         if len(hexs) % 2:
             hexs += b"0"
         try:
-            b = bytes.fromhex(hexs.decode("ascii"))
+            return bytes.fromhex(hexs.decode("ascii"))
         except ValueError:
-            return ""
-    else:
-        inner = raw[1:-1]
-        out = bytearray()
-        i = 0
-        while i < len(inner):
-            c = inner[i:i + 1]
-            if c == b"\\" and i + 1 < len(inner):
-                nxt = inner[i + 1:i + 2]
-                mapping = {b"n": b"\n", b"r": b"\r", b"t": b"\t",
-                           b"b": b"\b", b"f": b"\f", b"(": b"(",
-                           b")": b")", b"\\": b"\\"}
-                if nxt in mapping:
-                    out += mapping[nxt]
-                    i += 2
-                elif nxt.isdigit():
-                    j = i + 1
-                    oct_digits = b""
-                    while j < len(inner) and len(oct_digits) < 3 and \
-                            inner[j:j + 1].isdigit():
-                        oct_digits += inner[j:j + 1]
-                        j += 1
-                    out.append(int(oct_digits, 8) & 0xFF)
-                    i = j
-                else:
-                    out += nxt
-                    i += 2
+            return b""
+    if not raw.startswith(b"("):
+        return b""
+    inner = raw[1:-1] if raw.endswith(b")") else raw[1:]
+    out = bytearray()
+    i = 0
+    while i < len(inner):
+        c = inner[i:i + 1]
+        if c == b"\\" and i + 1 < len(inner):
+            nxt = inner[i + 1:i + 2]
+            mapping = {b"n": b"\n", b"r": b"\r", b"t": b"\t",
+                       b"b": b"\b", b"f": b"\f", b"(": b"(",
+                       b")": b")", b"\\": b"\\"}
+            if nxt in mapping:
+                out += mapping[nxt]
+                i += 2
+            elif nxt in (b"\n", b"\r"):
+                i += 2
+                if nxt == b"\r" and inner[i:i + 1] == b"\n":
+                    i += 1
+            elif nxt.isdigit():
+                j = i + 1
+                oct_digits = b""
+                while j < len(inner) and len(oct_digits) < 3 and \
+                        inner[j:j + 1].isdigit():
+                    oct_digits += inner[j:j + 1]
+                    j += 1
+                out.append(int(oct_digits, 8) & 0xFF)
+                i = j
             else:
-                out += c
-                i += 1
-        b = bytes(out)
+                out += nxt
+                i += 2
+        else:
+            out += c
+            i += 1
+    return bytes(out)
+
+
+def _pdf_string(raw):
+    b = _pdf_string_bytes(raw)
     if b.startswith(b"\xfe\xff"):
         return b[2:].decode("utf-16-be", errors="replace")
+    if b.startswith(b"\xff\xfe"):
+        return b[2:].decode("utf-16-le", errors="replace")
     return b.decode("latin-1", errors="replace")
 
 
-def _pdf_content_runs(stream):
-    """Extract text runs (x, y, size, text) from a content stream."""
+def _pdf_get_string(dict_text, key, objs):
+    """String value of /key, resolving an indirect reference.
+    v4 fed the literal text '20 0 R' to the string decoder and
+    produced garbage comments for indirect /Contents."""
+    raw = _pdf_get(dict_text, key)
+    if raw is None:
+        return ""
+    m = re.match(rb"(\d+)\s+\d+\s+R", raw.strip())
+    if m and objs and int(m.group(1)) in objs:
+        body = objs[int(m.group(1))][0].strip()
+        val, _e = _pdf_scan_value(body, 0)
+        return _pdf_string(val)
+    return _pdf_string(raw)
+
+
+def _pdf_get_array_nums(dict_text, key, objs):
+    raw = _pdf_get(dict_text, key)
+    if raw is None:
+        return []
+    m = re.match(rb"(\d+)\s+\d+\s+R", raw.strip())
+    if m and objs and int(m.group(1)) in objs:
+        raw = objs[int(m.group(1))][0]
+    return [float(v) for v in
+            re.findall(rb"-?\d+(?:\.\d+)?", raw or b"")]
+
+
+def _pdf_tounicode(objs, font_num):
+    """(code_length, {code: str}) from a font's /ToUnicode CMap.
+    Without this, CID-font text (most Chinese PDFs) decoded as
+    raw glyph-id bytes — silent garbage (v4)."""
+    if font_num not in objs:
+        return None
+    raw = _pdf_get(objs[font_num][0], b"ToUnicode")
+    if raw is None:
+        return None
+    m = re.match(rb"(\d+)\s+\d+\s+R", raw.strip())
+    if not m or int(m.group(1)) not in objs:
+        return None
+    tnum = int(m.group(1))
+    data = _pdf_decode_stream(objs[tnum][0], objs[tnum][1])
+    if not data:
+        return None
+    codelen = 2
+    cm = re.search(rb"begincodespacerange\s*<([0-9A-Fa-f]+)>", data)
+    if cm:
+        codelen = max(1, len(cm.group(1)) // 2)
+    mapping = {}
+
+    def dst_text(hexs):
+        b = bytes.fromhex(hexs.decode("ascii"))
+        return b.decode("utf-16-be", errors="replace")
+
+    for bm in re.finditer(rb"beginbfchar(.*?)endbfchar", data, re.S):
+        for pm in re.finditer(rb"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>",
+                              bm.group(1)):
+            mapping[int(pm.group(1), 16)] = dst_text(pm.group(2))
+    for bm in re.finditer(rb"beginbfrange(.*?)endbfrange", data, re.S):
+        for pm in re.finditer(
+                rb"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*"
+                rb"(?:<([0-9A-Fa-f]+)>|\[(.*?)\])",
+                bm.group(1), re.S):
+            lo, hi = int(pm.group(1), 16), int(pm.group(2), 16)
+            if pm.group(3):
+                base = int(pm.group(3), 16)
+                width = len(pm.group(3))
+                for code in range(lo, hi + 1):
+                    mapping[code] = dst_text(
+                        ("%0*X" % (width, base + code - lo))
+                        .encode("ascii"))
+            else:
+                dsts = re.findall(rb"<([0-9A-Fa-f]+)>", pm.group(4))
+                for i, d in enumerate(dsts):
+                    if lo + i <= hi:
+                        mapping[lo + i] = dst_text(d)
+    return (codelen, mapping) if mapping else None
+
+
+def _pdf_font_maps(page_dict, objs):
+    """{resource_name: (codelen, map)} for fonts with ToUnicode."""
+    out = {}
+    raw = _pdf_get(page_dict, b"Resources")
+    if raw is None:
+        return out
+    m = re.match(rb"(\d+)\s+\d+\s+R", raw.strip())
+    res_text = objs[int(m.group(1))][0] \
+        if m and int(m.group(1)) in objs else raw
+    fraw = _pdf_get(res_text, b"Font")
+    if fraw is None:
+        return out
+    m = re.match(rb"(\d+)\s+\d+\s+R", fraw.strip())
+    font_text = objs[int(m.group(1))][0] \
+        if m and int(m.group(1)) in objs else fraw
+    for fm in re.finditer(rb"/([^\s<>\[\]()/%]+)\s+(\d+)\s+\d+\s+R",
+                          font_text):
+        name = fm.group(1).decode("latin-1")
+        tu = _pdf_tounicode(objs, int(fm.group(2)))
+        if tu:
+            out[name] = tu
+    return out
+
+
+def _pdf_content_runs(stream, font_maps=None):
+    """Extract text runs (x, y, size, text) from a content stream.
+    font_maps: {resource name: (code_length, {code: str})} from
+    /ToUnicode CMaps; CID text is decoded through the current
+    font's map instead of as raw glyph-id bytes."""
+    font_maps = font_maps or {}
     runs = []
-    x = y = 0.0
+    tx = ty = 0.0
     size = 10.0
     leading = 12.0
+    font_name = None
+    ctm = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+    ctm_stack = []
     i = 0
     n = len(stream)
     operands = []
 
-    def read_string(j):
-        depth = 1
-        k = j + 1
-        while k < n and depth:
-            c = stream[k:k + 1]
-            if c == b"\\":
-                k += 2
-                continue
-            if c == b"(":
-                depth += 1
-            elif c == b")":
-                depth -= 1
-            k += 1
-        return stream[j:k], k
+    def decode(b):
+        tu = font_maps.get(font_name) if font_name else None
+        if not tu:
+            if b.startswith(b"\xfe\xff"):
+                return b[2:].decode("utf-16-be", errors="replace")
+            if b.startswith(b"\xff\xfe"):
+                return b[2:].decode("utf-16-le", errors="replace")
+            return b.decode("latin-1", errors="replace")
+        codelen, mapping = tu
+        out = []
+        for k in range(0, len(b) - codelen + 1, codelen):
+            code = int.from_bytes(b[k:k + codelen], "big")
+            ch = mapping.get(code)
+            if ch is None:
+                ch = chr(code) if 0x20 <= code < 0x7F else ""
+            out.append(ch)
+        return "".join(out)
+
+    def emit(text):
+        a, b_, c_, d, e, f = ctm
+        x = a * tx + c_ * ty + e
+        y = b_ * tx + d * ty + f
+        scale = (a * a + b_ * b_) ** 0.5 or 1.0
+        runs.append((x, y, size * scale, text))
+
+    def advance(text):
+        nonlocal tx
+        w = sum(1.0 if ord(ch) > 0x2E7F else 0.5 for ch in text)
+        tx += w * size
 
     while i < n:
         c = stream[i:i + 1]
@@ -2364,15 +2879,20 @@ def _pdf_content_runs(stream):
             i = n if j < 0 else j + 1
             continue
         if c == b"(":
-            s, i = read_string(i)
-            operands.append(("str", _pdf_string(s)))
+            s, i = _pdf_scan_string(stream, i)
+            operands.append(("str", _pdf_string_bytes(s)))
             continue
         if c == b"<" and stream[i + 1:i + 2] != b"<":
             j = stream.find(b">", i)
             if j < 0:
                 break
-            operands.append(("str", _pdf_string(stream[i:j + 1])))
+            operands.append(
+                ("str", _pdf_string_bytes(stream[i:j + 1])))
             i = j + 1
+            continue
+        if c == b"<":
+            _raw, i = _pdf_scan_value(stream, i)
+            operands.append(("dict", None))
             continue
         if c == b"[":
             depth = 1
@@ -2381,8 +2901,18 @@ def _pdf_content_runs(stream):
             while j < n and depth:
                 cc = stream[j:j + 1]
                 if cc == b"(":
-                    s, j = read_string(j)
-                    parts.append(("str", _pdf_string(s)))
+                    s, j = _pdf_scan_string(stream, j)
+                    parts.append(("str", _pdf_string_bytes(s)))
+                    continue
+                if cc == b"<" and stream[j + 1:j + 2] != b"<":
+                    # hex strings inside TJ arrays (v4 skipped
+                    # them, losing whole CID-font lines)
+                    k = stream.find(b">", j)
+                    if k < 0:
+                        break
+                    parts.append(
+                        ("str", _pdf_string_bytes(stream[j:k + 1])))
+                    j = k + 1
                     continue
                 if cc == b"[":
                     depth += 1
@@ -2400,7 +2930,8 @@ def _pdf_content_runs(stream):
             continue
         m = re.match(rb"/[^\s<>\[\]()/%]+", stream[i:])
         if m:
-            operands.append(("name", m.group(0).decode("latin-1")))
+            operands.append(
+                ("name", m.group(0)[1:].decode("latin-1")))
             i += len(m.group(0))
             continue
         m = re.match(rb"-?\d+(?:\.\d+)?", stream[i:])
@@ -2414,35 +2945,57 @@ def _pdf_content_runs(stream):
             i += len(m.group(0))
             nums = [v for t, v in operands if t == "num"]
             strs = [v for t, v in operands if t == "str"]
-            if op == "Tm" and len(nums) >= 6:
-                x, y = nums[4], nums[5]
+            names = [v for t, v in operands if t == "name"]
+            if op == "q":
+                ctm_stack.append(ctm)
+            elif op == "Q":
+                if ctm_stack:
+                    ctm = ctm_stack.pop()
+            elif op == "cm" and len(nums) >= 6:
+                ma, mb, mc, md, me, mf = nums[-6:]
+                a, b_, c_, d, e, f = ctm
+                ctm = (ma * a + mb * c_, ma * b_ + mb * d,
+                       mc * a + md * c_, mc * b_ + md * d,
+                       me * a + mf * c_ + e, me * b_ + mf * d + f)
+            elif op == "BT":
+                tx = ty = 0.0
+            elif op == "Tm" and len(nums) >= 6:
+                tx, ty = nums[4], nums[5]
             elif op in ("Td", "TD") and len(nums) >= 2:
-                x += nums[0]
-                y += nums[1]
+                tx += nums[0]
+                ty += nums[1]
+                if op == "TD":
+                    leading = -nums[1]
             elif op == "TL" and nums:
                 leading = nums[0]
             elif op == "T*":
-                y -= leading
-                x = 0.0
+                ty -= leading
+                tx = 0.0
             elif op == "Tf" and nums:
                 size = nums[-1]
+                if names:
+                    font_name = names[-1]
             elif op == "Tj" and strs:
-                runs.append((x, y, size, strs[-1]))
-                x += len(strs[-1]) * size * 0.5
+                text = decode(strs[-1])
+                emit(text)
+                advance(text)
             elif op == "TJ":
                 arrs = [v for t, v in operands if t == "arr"]
                 if arrs:
                     text = ""
                     for t, v in arrs[-1]:
                         if t == "str":
-                            text += v
+                            text += decode(v)
                         elif t == "num" and v < -120:
                             text += " "
-                    runs.append((x, y, size, text))
-                    x += len(text) * size * 0.5
+                    emit(text)
+                    advance(text)
             elif op in ("'", '"') and strs:
-                y -= leading
-                runs.append((x, y, size, strs[-1]))
+                ty -= leading
+                tx = 0.0
+                text = decode(strs[-1])
+                emit(text)
+                advance(text)
             operands = []
             continue
         i += 1
@@ -2561,6 +3114,7 @@ def pdf_extract(path):
         page = {"page": pno, "lines": [], "columns": 1,
                 "annotations": [], "text": ""}
         runs = []
+        font_maps = _pdf_font_maps(dt, objs)
         contents = _pdf_get(dt, b"Contents")
         content_refs = _pdf_refs(contents) if contents else []
         for cref in content_refs:
@@ -2572,7 +3126,7 @@ def pdf_extract(path):
                         f"page {pno}: content stream filter "
                         f"unsupported")
                 else:
-                    runs += _pdf_content_runs(raw)
+                    runs += _pdf_content_runs(raw, font_maps)
         lines, columns = _pdf_lines(runs)
         page["lines"] = lines
         page["columns"] = columns
@@ -2597,39 +3151,33 @@ def pdf_extract(path):
             if kind is None:
                 continue
             rect = None
-            quad = _pdf_get(adt, b"QuadPoints")
-            rect_raw = _pdf_get(adt, b"Rect")
-            nums = []
-            if quad:
-                nums = [float(v) for v in
-                        re.findall(rb"-?\d+(?:\.\d+)?", quad)]
+            nums = _pdf_get_array_nums(adt, b"QuadPoints", objs)
             if len(nums) >= 8:
                 xs = nums[0::2]
                 ys = nums[1::2]
                 rect = [min(xs), min(ys), max(xs), max(ys)]
-            elif rect_raw:
-                nums = [float(v) for v in
-                        re.findall(rb"-?\d+(?:\.\d+)?", rect_raw)]
+            else:
+                nums = _pdf_get_array_nums(adt, b"Rect", objs)
                 if len(nums) == 4:
                     rect = [min(nums[0], nums[2]), min(nums[1], nums[3]),
                             max(nums[0], nums[2]),
                             max(nums[1], nums[3])]
             color = ""
-            craw = _pdf_get(adt, b"C")
-            if craw:
-                cnums = [float(v) for v in
-                         re.findall(rb"-?\d+(?:\.\d+)?", craw)]
-                if len(cnums) == 3:
-                    color = "#%02X%02X%02X" % tuple(
-                        max(0, min(255, round(c * 255)))
-                        for c in cnums)
-            contents_text = _pdf_string(_pdf_get(adt, b"Contents"))
-            author = _pdf_string(_pdf_get(adt, b"T"))
+            cnums = _pdf_get_array_nums(adt, b"C", objs)
+            if len(cnums) == 3:
+                color = "#%02X%02X%02X" % tuple(
+                    max(0, min(255, round(c * 255)))
+                    for c in cnums)
+            contents_text = _pdf_get_string(adt, b"Contents", objs)
+            author = _pdf_get_string(adt, b"T", objs)
             covered = ""
             if rect and runs:
+                def run_center(r):
+                    w = sum(1.0 if ord(ch) > 0x2E7F else 0.5
+                            for ch in r[3]) * r[2]
+                    return r[0] + w / 2
                 picked = [r for r in runs
-                          if rect[0] - 2 <= (r[0] + len(r[3]) *
-                                             r[2] * 0.25)
+                          if rect[0] - 2 <= run_center(r)
                           <= rect[2] + 2
                           and rect[1] - r[2] <= r[1]
                           <= rect[3] + r[2] * 0.35]
@@ -2705,18 +3253,20 @@ def docx_extract(path):
         result["failures"].append(f"docx document.xml unreadable: {e}")
         return result
     covered = {}
-    current = None
-    buf = []
+    active = {}
     for elem in root.iter():
         if elem.tag == W + "commentRangeStart":
-            current = elem.get(W + "id")
-            buf = []
+            # Word allows overlapping comment ranges; v4 tracked a
+            # single "current" range, so the outer comment lost
+            # its covered text and the inner one was truncated.
+            active[elem.get(W + "id")] = []
         elif elem.tag == W + "commentRangeEnd":
-            if current is not None:
-                covered[current] = "".join(buf).strip()
-            current = None
-        elif elem.tag == W + "t" and current is not None:
-            buf.append(elem.text or "")
+            cid = elem.get(W + "id")
+            if cid in active:
+                covered[cid] = "".join(active.pop(cid)).strip()
+        elif elem.tag == W + "t":
+            for buf in active.values():
+                buf.append(elem.text or "")
     for p in root.iter(W + "p"):
         style = ""
         ppr = p.find(W + "pPr")
@@ -2743,8 +3293,7 @@ def docx_extract(path):
 def html_extract(path):
     result = {"paragraphs": [], "annotations": [], "failures": []}
     try:
-        with open(path, encoding="utf-8", errors="replace") as f:
-            raw = f.read()
+        raw = read_text_file(path)
     except OSError as e:
         result["failures"].append(f"html unreadable: {e}")
         return result
@@ -2752,11 +3301,21 @@ def html_extract(path):
     raw = re.sub(r"(?s)<!--.*?-->", " ", raw)
     heading = ""
     token_re = re.compile(
-        r"(?is)<(h[1-6]|p|li|mark)\b[^>]*>(.*?)</\1>")
+        r"(?is)<(h[1-6]|p|li|mark|blockquote)\b[^>]*>(.*?)</\1>")
+    mark_re = re.compile(r"(?is)<mark\b[^>]*>(.*?)</mark>")
 
     def clean(s):
         s = re.sub(r"(?s)<[^>]+>", " ", s)
         return re.sub(r"\s+", " ", html_lib.unescape(s)).strip()
+
+    def add_mark(inner):
+        text = clean(inner)
+        if text:
+            result["annotations"].append({
+                "kind": "highlight", "page": None, "color": "",
+                "quote": text, "comment": "", "author": "",
+                "anchor_status": "verified",
+                "locator": heading or "html"})
 
     for m in token_re.finditer(raw):
         tag, inner = m.group(1).lower(), m.group(2)
@@ -2768,14 +3327,15 @@ def html_extract(path):
             result["paragraphs"].append(
                 {"text": text, "style": "heading", "page": None})
         elif tag == "mark":
-            result["annotations"].append({
-                "kind": "highlight", "page": None, "color": "",
-                "quote": text, "comment": "", "author": "",
-                "anchor_status": "verified",
-                "locator": heading or "html"})
+            add_mark(inner)
             result["paragraphs"].append(
                 {"text": text, "style": "", "page": None})
         else:
+            # marks nested inside p/li/blockquote were consumed
+            # by the outer match in v4 and never became
+            # annotations — the common web-clip shape.
+            for mm in mark_re.finditer(inner):
+                add_mark(mm.group(1))
             result["paragraphs"].append(
                 {"text": text, "style": "", "page": None})
     if not result["paragraphs"]:
@@ -2789,8 +3349,7 @@ def html_extract(path):
 def text_extract(path):
     result = {"paragraphs": [], "annotations": [], "failures": []}
     try:
-        with open(path, encoding="utf-8", errors="replace") as f:
-            raw = f.read()
+        raw = read_text_file(path)
     except OSError as e:
         result["failures"].append(f"text unreadable: {e}")
         return result
@@ -2842,38 +3401,60 @@ def text_extract(path):
     return result
 
 
+def _rec_key(k):
+    return re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", str(k).lower())
+
+
 def _annotation_from_record(rec, source_file):
+    # Keys are matched after stripping case/punctuation, and the
+    # alias sets cover Zotero camelCase exports and Chinese
+    # spreadsheet headers — v4 matched exact lowercase English
+    # keys only, so those exports silently yielded zero records.
+    norm_rec = {}
+    for rk, rv in rec.items():
+        norm_rec.setdefault(_rec_key(rk), rv)
+
     def pick(*keys):
         for k in keys:
-            for rk, rv in rec.items():
-                if rk.lower() == k and rv not in (None, ""):
-                    return rv
+            rv = norm_rec.get(_rec_key(k))
+            if rv not in (None, ""):
+                return rv
         return None
 
     quote = pick("quote", "highlight", "selected_text", "text",
-                 "content", "passage")
-    comment = pick("comment", "note", "annotation", "remark") or ""
+                 "content", "passage", "annotationText",
+                 "highlighted_text", "excerpt", "原文", "划线文本",
+                 "高亮文本", "选中文本", "摘录")
+    comment = pick("comment", "note", "annotation", "remark",
+                   "annotationComment", "批注", "注释", "评论",
+                   "备注", "笔记") or ""
     if quote is None and not comment:
         return None
-    page = pick("page", "page_number", "pageno")
-    try:
-        page = int(page) if page is not None else None
-    except (TypeError, ValueError):
-        page = None
-    kind_raw = str(pick("kind", "type", "annotation_type") or
+    page = pick("page", "page_number", "pageno",
+                "annotationPageLabel", "页码", "页")
+    if page is not None and not isinstance(page, int):
+        pm = re.search(r"\d+", str(page))
+        page = int(pm.group(0)) if pm else None
+    kind_raw = str(pick("kind", "type", "annotation_type",
+                        "annotationType", "类型") or
                    "highlight").lower()
     kind = {"highlight": "highlight", "underline": "underline",
             "note": "margin_note", "comment": "comment",
             "margin": "margin_note", "handwriting": "handwriting",
-            "clip": "clip", "bookmark": "bookmark"}.get(
-                kind_raw, "highlight")
+            "ink": "handwriting", "text": "margin_note",
+            "image": "clip", "clip": "clip",
+            "bookmark": "bookmark", "高亮": "highlight",
+            "划线": "underline", "批注": "margin_note",
+            "手写": "handwriting"}.get(kind_raw, "highlight")
     return {"kind": kind, "page": page,
-            "color": str(pick("color", "colour") or ""),
+            "color": str(pick("color", "colour", "annotationColor",
+                              "颜色") or ""),
             "quote": str(quote or "").strip(),
             "comment": str(comment).strip(),
-            "author": str(pick("author", "creator") or ""),
+            "author": str(pick("author", "creator", "作者") or ""),
             "doc_hint": str(pick("doc_id", "file", "document",
-                                 "source") or ""),
+                                 "source", "文件", "来源", "文献")
+                            or ""),
             "anchor_status": "unverified",
             "locator": (f"p.{page}" if page else "export"),
             "source_file": source_file}
@@ -2888,10 +3469,16 @@ def json_annotations(path):
             for item in node:
                 walk(item)
         elif isinstance(node, dict):
-            keys = {k.lower() for k in node}
-            if keys & {"quote", "highlight", "selected_text"} and \
+            keys = {_rec_key(k) for k in node}
+            if keys & {"quote", "highlight", "selectedtext",
+                       "annotationtext", "highlightedtext",
+                       "excerpt", "原文", "划线文本"} and \
                     keys & {"page", "comment", "note", "color",
-                            "kind", "type", "annotation"}:
+                            "kind", "type", "annotation",
+                            "annotationcomment",
+                            "annotationpagelabel",
+                            "annotationcolor", "annotationtype",
+                            "批注", "页码", "颜色", "类型"}:
                 rec = _annotation_from_record(
                     node, os.path.basename(path))
                 if rec:
@@ -2906,24 +3493,96 @@ def json_annotations(path):
 def csv_annotations(path):
     found = []
     try:
-        with open(path, encoding="utf-8", errors="replace",
-                  newline="") as f:
-            reader = csv.DictReader(f)
-            if not reader.fieldnames:
-                return found
-            keys = {k.lower() for k in reader.fieldnames if k}
-            if not (keys & {"quote", "highlight", "selected_text",
-                            "text"}):
-                return found
-            for row in reader:
-                rec = _annotation_from_record(
-                    {k: v for k, v in row.items() if k},
-                    os.path.basename(path))
-                if rec:
-                    found.append(rec)
+        text = read_text_file(path)
     except OSError:
-        pass
+        return found
+    try:
+        dialect = csv.Sniffer().sniff(text[:4096],
+                                      delimiters=",\t;|")
+    except csv.Error:
+        dialect = csv.excel
+    reader = csv.DictReader(io.StringIO(text), dialect=dialect)
+    if not reader.fieldnames:
+        return found
+    keys = {_rec_key(k) for k in reader.fieldnames if k}
+    if not (keys & {"quote", "highlight", "selectedtext", "text",
+                    "annotationtext", "excerpt", "原文", "划线文本",
+                    "高亮文本", "摘录"}):
+        return found
+    for row in reader:
+        rec = _annotation_from_record(
+            {k: v for k, v in row.items() if k},
+            os.path.basename(path))
+        if rec:
+            found.append(rec)
     return found
+
+
+_MD_QUOTE_RE = re.compile(
+    r"^>\s*[\"“「]?(.*?)[\"”」]?\s*"
+    r"(?:\(\s*(?:p\.?|page)\s*(\d+)\s*\)|"
+    r"[（(]\s*第\s*(\d+)\s*页\s*[）)]|"
+    r"[-—]\s*(?:p\.?|第)\s*(\d+)\s*页?)\s*$")
+
+
+def md_annotations(path):
+    """Page-marked blockquote annotation exports (Zotero/Readwise
+    style): `> "quote" (p. 3)` plus an optional comment line.
+    v4 mined such files as ordinary document text and produced
+    no annotation records."""
+    try:
+        text = read_text_file(path)
+    except OSError:
+        return []
+    found = []
+    heading = ""
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        hm = re.match(r"^#{1,6}\s+(.+)$", line.strip())
+        if hm:
+            heading = hm.group(1).strip()
+            continue
+        m = _MD_QUOTE_RE.match(line.strip())
+        if not m:
+            continue
+        quote = re.sub(r"\s+", " ", m.group(1)).strip(" \"“”")
+        if len(quote) < 4:
+            continue
+        page = next((int(g) for g in m.groups()[1:] if g), None)
+        comment = ""
+        for nxt in lines[i + 1:i + 3]:
+            s = nxt.strip()
+            if s and not s.startswith(("#", ">")):
+                comment = s
+                break
+            if s.startswith("#"):
+                break
+        found.append({
+            "kind": "highlight", "page": page, "color": "",
+            "quote": quote, "comment": comment, "author": "",
+            "doc_hint": heading,
+            "anchor_status": "unverified",
+            "locator": (f"p.{page}" if page else "export"),
+            "source_file": os.path.basename(path)})
+    return found
+
+
+def md_export_like(path):
+    """True when most non-empty lines belong to a page-marked
+    blockquote export, so the file is annotation material rather
+    than a document in its own right."""
+    try:
+        text = read_text_file(path)
+    except OSError:
+        return False
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if not lines:
+        return False
+    export_lines = sum(
+        1 for ln in lines
+        if ln.startswith(("#", ">")) or _MD_QUOTE_RE.match(ln))
+    quoted = sum(1 for ln in lines if _MD_QUOTE_RE.match(ln))
+    return quoted >= 1 and export_lines / len(lines) >= 0.5
 
 
 # ------------------------------------------------------------ structure
@@ -3017,7 +3676,11 @@ def mine_sentences(paragraphs):
     for pi, p in enumerate(paragraphs):
         for si, s in enumerate(sentences(p["text"])):
             s = s.strip()
-            if len(s) < 12:
+            # CJK chars carry more content per character: a
+            # 12-char floor silently dropped short Chinese
+            # claim sentences ("产率提高了。").
+            cjk = len(re.findall(r"[\u4e00-\u9fff]", s))
+            if len(s) < (6 if cjk * 2 >= len(s) else 12):
                 continue
             out.append({"text": s, "section": p["section"],
                         "locator": p["locator"], "page": p.get("page"),
@@ -3401,6 +4064,10 @@ def recover_metadata(doc, sdoc):
 
     if not md.get("doi"):
         m = _DOI_RE.search(text)
+        if not m:
+            # DOI split across a line break after the slash
+            m = _DOI_RE.search(
+                re.sub(r"(10\.\d{4,9}/)\s+", r"\1", text))
         if m:
             doi = m.group(0).rstrip(").,;")
             md["doi"] = doi
@@ -3415,7 +4082,8 @@ def recover_metadata(doc, sdoc):
         for s in sents[:40]:
             m = _YEAR_RE.search(s["text"])
             if m and re.search(r"publish|©|copyright|发表|出版|"
-                               r"received|accepted|20\d{2}\s*年",
+                               r"received|accepted|收稿|修回|录用|"
+                               r"刊登|20\d{2}\s*年",
                                s["text"], re.I):
                 md["year"] = m.group(0)
                 provenance["year"] = {
@@ -3427,27 +4095,62 @@ def recover_metadata(doc, sdoc):
                                 "doc_id": doc["doc_id"]})
                 break
     if not md.get("title") or md.get("title") == doc["doc_id"]:
+        masthead = re.compile(
+            r"issn|vol\.?\s*\d|第\s*\d+\s*卷|"
+            r"no\.\s*\d+\s*,?\s*(19|20)\d\d", re.I)
+        candidates = []
         for p in sdoc.get("paragraphs") or []:
             t = (p.get("text") or "").strip()
-            if t and len(t) >= 8 and p.get("section") in (
-                    "(front matter)", None) or (
-                    t and _is_heading(t)):
-                if t and len(t) >= 8:
-                    md["title"] = t[:160]
-                    provenance["title"] = {
-                        "source": "document text (first heading)",
-                        "quote": _trim_quote(t),
-                        "locator": p.get("locator", "")}
-                    records.append({"field": "title",
-                                    "value": md["title"],
-                                    "doc_id": doc["doc_id"]})
-                    break
+            if t and p.get("section") in ("(front matter)", None) \
+                    and len(t) >= 8 and not masthead.search(t):
+                candidates.append((0, p, t))
+        for sec in sdoc.get("sections") or []:
+            t = (sec.get("title") or "").strip()
+            bare = re.sub(r"^\d+(\.\d+)*[\s.、]\s*", "", t).lower()
+            if len(t) >= 4 and t != "(front matter)" and \
+                    bare not in SECTION_LEADS and \
+                    not masthead.search(t):
+                # heading-carried titles (HTML/DOCX) have no
+                # front-matter paragraph; section title is the
+                # fallback, never preferred over front matter.
+                candidates.append(
+                    (1, {"locator": sec.get("locator", "")}, t))
+                break
+        if candidates:
+            _rank, p, t = sorted(
+                candidates, key=lambda c: c[0])[0]
+            # a merged front-matter block (title + authors +
+            # dates on joined lines) is cut at the first
+            # administrative cue so the title stays a title
+            head = re.split(
+                r"\s*(?:作者[:：]|Authors?[:：]|收稿日期|"
+                r"DOI[:：]|摘要[:：]?)\s*", t)[0].strip()
+            if len(head) >= 8:
+                t = head
+            md["title"] = t[:160]
+            provenance["title"] = {
+                "source": "document text (first heading)",
+                "quote": _trim_quote(t),
+                "locator": p.get("locator", "")}
+            records.append({"field": "title",
+                            "value": md["title"],
+                            "doc_id": doc["doc_id"]})
     if not md.get("authors"):
         for s in sents[:25]:
-            m = re.match(r"(?:authors?|by|作者)[:：]?\s+(.+)",
-                         s["text"].strip(), re.I)
-            if m and len(m.group(1)) >= 3:
-                md["authors"] = m.group(1).strip(" .")[:160]
+            # "作者：张三" has no space after the colon, and the
+            # author line often sits mid-sentence in a merged
+            # front-matter paragraph; v4's anchored match missed
+            # both shapes.
+            m = re.search(
+                r"(?:^|[。；;]\s*)(?:authors?|by)[:：]?\s+"
+                r"([^\n。；;]{3,80})", s["text"].strip(), re.I) or \
+                re.search(r"(?:^|[。；;\s])作者[:：]\s*"
+                          r"([^\n。；;]{2,80})", s["text"].strip())
+            if m and len(m.group(1).strip()) >= 2:
+                aval = re.split(
+                    r"\s*(?:收稿|修回|录用|DOI[:：]|日期|摘要|"
+                    r"Received|Accepted)", m.group(1))[0]
+                md["authors"] = aval.strip(" .")[:160]
                 provenance["authors"] = {
                     "source": "document text",
                     "quote": _trim_quote(s["text"]),
@@ -3477,7 +4180,7 @@ AUTO_TAGS = {
     "summary": "section-level summary anchored to its lead sentence",
 }
 
-MAX_DRAFT_PER_DOC = 30
+MAX_DRAFT_PER_DOC = 60
 
 
 def _version_rank(fname):
@@ -3552,8 +4255,11 @@ def extract_document(doc, input_dir):
                             f"not mined mechanically")
         per_file.append(entry)
 
+    # Prefer the newest text-bearing version: a scanned v2 must
+    # not blank out a readable v1 (v4 picked by version alone).
     primary = max(per_file, key=lambda e: (
-        _version_rank(e["file"]), len(e["paragraphs"])))
+        bool(e["paragraphs"]), _version_rank(e["file"]),
+        len(e["paragraphs"])))
     # merge consecutive PDF lines into paragraphs per page
     paras = []
     if primary["carrier"] == "pdf":
@@ -3598,14 +4304,18 @@ def extract_document(doc, input_dir):
             _secs, enr = build_structure(e["paragraphs"])
             by_version[e["version"]] = mine_sentences(enr)
         versions = sorted(by_version)
+        prepared = {v: [(s, numeric_tokens(s["text"]),
+                         set(tokens(s["text"])))
+                        for s in by_version[v]]
+                    for v in versions}
         for i, va in enumerate(versions):
             for vb in versions[i + 1:]:
-                for sa in by_version[va]:
-                    for sb in by_version[vb]:
-                        if numeric_tokens(sa["text"]) == \
-                                numeric_tokens(sb["text"]):
+                for sa, na, ta in prepared[va]:
+                    for sb, nb, tb in prepared[vb]:
+                        if na == nb:
                             continue
-                        if token_overlap(sa["text"], sb["text"]) >= 0.8:
+                        if ta and tb and \
+                                len(ta & tb) / len(ta | tb) >= 0.8:
                             conflicts.append({
                                 "doc_id": doc["doc_id"],
                                 "versions": [va, vb],
@@ -3621,8 +4331,14 @@ def extract_document(doc, input_dir):
         raw_annotations += e["annotations"]
     for a in raw_annotations:
         fp = norm(a.get("quote"))
-        if fp and fp in by_fp:
-            rec = by_fp[fp]
+        # page-aware fingerprint: the same sentence highlighted
+        # on two pages of one version is two annotations; the
+        # fuzzy pass below still merges it across versions.
+        key = (fp, a.get("page"))
+        if fp and a.get("page") is None:
+            key = next((k for k in by_fp if k[0] == fp), key)
+        if fp and key in by_fp:
+            rec = by_fp[key]
             if a.get("version") not in rec["versions"]:
                 rec["versions"].append(a.get("version"))
             rec["version_locators"].append(
@@ -3637,7 +4353,7 @@ def extract_document(doc, input_dir):
              "locator": a.get("locator")}]
         annotations.append(rec)
         if fp:
-            by_fp[fp] = rec
+            by_fp[key] = rec
     # fuzzy pass: same-kind annotations whose quotes nearly match
     # across versions merge too; changed numbers become an
     # annotation-level version conflict instead of a silent skip
@@ -3710,9 +4426,28 @@ def extract_document(doc, input_dir):
     }
 
 
+def _contained(quote, text_norm):
+    """Verbatim containment, whitespace-insensitive for CJK
+    quotes (PDF line joining inserts spaces inside Chinese
+    sentences, so a spaceless export quote never substring-
+    matched the extracted text in v4)."""
+    q = norm(quote)
+    if not q or not text_norm:
+        return False
+    if q in text_norm:
+        return True
+    if re.search(r"[\u4e00-\u9fff]", q):
+        return re.sub(r"\s+", "", q) in \
+            re.sub(r"\s+", "", text_norm)
+    return False
+
+
 def correct_anchors(annotations, doc_texts, doc_sentences):
     """Verify annotation quotes; fuzzy re-anchor drifted quotes."""
     corrections = []
+    sent_tokens = {did: [(s, set(tokens(s["text"])))
+                         for s in sents]
+                   for did, sents in doc_sentences.items()}
     for a in annotations:
         quote = (a.get("quote") or "").strip()
         did = a.get("doc_id")
@@ -3724,12 +4459,15 @@ def correct_anchors(annotations, doc_texts, doc_sentences):
                     "no covered text could be extracted "
                     "(scanned or unpositioned annotation)")
             continue
-        if text_norm and norm(quote) in text_norm:
+        if _contained(quote, text_norm):
             a["anchor_status"] = "verified"
             continue
+        qtoks = set(tokens(quote))
         best, best_score = None, 0.0
-        for s in doc_sentences.get(did, []):
-            score = token_overlap(quote, s["text"])
+        for s, stoks in sent_tokens.get(did, []):
+            if not qtoks or not stoks:
+                continue
+            score = len(qtoks & stoks) / len(qtoks | stoks)
             if score > best_score:
                 best, best_score = s, score
         if best is not None and best_score >= 0.6:
@@ -3997,10 +4735,38 @@ def draft_content(notes, annotations, case_questions, extraction,
         for a in n.get("anchors") or []:
             fp_note[(a.get("doc_id"), norm(a.get("quote")))] = n
 
+    def attach_anchors(host, note):
+        # A merged-away twin must not take its provenance with
+        # it: its anchors (annotation ids, sections, pages)
+        # move onto the host note, or annotation/section
+        # coverage silently loses them.
+        if host is None:
+            return
+        have = {(x.get("doc_id"), norm(x.get("quote")),
+                 x.get("page"), x.get("paragraph"),
+                 x.get("section"), x.get("annotation_id"))
+                for x in host.get("anchors") or []}
+        for a in note["anchors"]:
+            key = (a.get("doc_id"), norm(a.get("quote")),
+                   a.get("page"), a.get("paragraph"),
+                   a.get("section"), a.get("annotation_id"))
+            if key not in have:
+                host["anchors"].append(dict(a))
+                have.add(key)
+                existing_fp.add((a.get("doc_id"),
+                                 norm(a.get("quote"))))
+                fp_note[(a.get("doc_id"),
+                         norm(a.get("quote")))] = host
+
     def add_note(note, force=False):
         fp = {(a.get("doc_id"), norm(a.get("quote")))
               for a in note["anchors"]}
         if not force and fp & existing_fp:
+            # sorted(): set iteration order varies across
+            # processes (hash randomization) and would make
+            # merge outcomes — hence outputs — nondeterministic
+            host = fp_note.get(sorted(fp & existing_fp)[0])
+            attach_anchors(host, note)
             return None
         if not force:
             # near-duplicate quotes (annotation fragment vs full
@@ -4012,7 +4778,7 @@ def draft_content(notes, annotations, case_questions, extraction,
             # fragment lacked), merge its content into the
             # existing note instead of dropping it.
             for a in note["anchors"]:
-                for (edoc, equote) in existing_fp:
+                for (edoc, equote) in sorted(existing_fp):
                     if edoc != a.get("doc_id") or not equote:
                         continue
                     ta = set(tokens(a.get("quote")))
@@ -4034,12 +4800,7 @@ def draft_content(notes, annotations, case_questions, extraction,
                             old["structured"] = new_st
                             old["body"] = note["body"]
                             old["title"] = note["title"]
-                            old["anchors"].append(a)
-                            existing_fp.add(
-                                (a.get("doc_id"),
-                                 norm(a.get("quote"))))
-                            fp_note[(a.get("doc_id"),
-                                     norm(a.get("quote")))] = old
+                        attach_anchors(old, note)
                         return None
         note["note_id"] = next_id()
         note["drafted_by"] = "extract"
@@ -4778,21 +5539,31 @@ def draft_content(notes, annotations, case_questions, extraction,
                 not cq.get("draft"):
             continue
         qtext = cq.get("text") or ""
-        lib_kind = next((k for k, pat in LIBRARY_Q_PATTERNS
-                         if pat.search(qtext)), None)
-        if lib_kind:
-            answer, citations, _r = _library_answer(
-                lib_kind, inventory, extraction, notes, coverage_now)
-            if answer:
+        # a question can ask about several library facts at
+        # once ("哪些文件是重复或别名？"); answer each matched
+        # kind instead of only the first pattern that hits.
+        lib_kinds = [k for k, pat in LIBRARY_Q_PATTERNS
+                     if pat.search(qtext)][:3]
+        if lib_kinds:
+            answers, citations = [], []
+            for lib_kind in lib_kinds:
+                a2, c2, _r = _library_answer(
+                    lib_kind, inventory, extraction, notes,
+                    coverage_now)
+                if a2:
+                    answers.append(a2)
+                    citations += [c for c in c2
+                                  if c not in citations]
+            if answers:
                 cq["status"] = "answered"
-                cq["answer"] = answer
+                cq["answer"] = " | ".join(answers)
                 cq["citations"] = citations
                 cq["reason"] = ""
                 cq["draft"] = True
                 checklist.append(
                     f"CONFIRM {cq.get('qid')}: library-fact answer "
                     f"computed from inventory/extraction records "
-                    f"({lib_kind}) — verify against "
+                    f"({', '.join(lib_kinds)}) — verify against "
                     f"operation-log.json, then remove the draft "
                     f"flag")
                 continue
@@ -4921,42 +5692,84 @@ def alias_groups(notes, inventory, extraction_docs):
             return 0.0
         return token_overlap(ta[:4000], tb[:4000])
 
-    # (b) administrative alias statements — authoritative
+    # Union-find over statement pairs and equal-title groups.
+    # v4 subtracted already-grouped members from title groups,
+    # orphaning a third same-title document (e.g. the PDF beside
+    # a TXT + its alias) and failing alias reconciliation.
+    parent = {d: d for d in doc_ids}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
     stmt_pairs = []
     for vn in (inventory or {}).get("version_notes", []):
         stmt_pairs += _alias_statement_pairs(vn.get("note", ""),
                                              doc_ids)
-    seen_stmt = set()
+    stmt_members = set()
     for a, b in stmt_pairs:
-        key = tuple(sorted((a, b)))
-        if key in seen_stmt or a not in doc_ids or b not in doc_ids:
-            continue
-        seen_stmt.add(key)
-        groups.append({"members": sorted((a, b)),
-                       "basis": "administrative version-note alias "
-                                "statement",
-                       "consolidate": True})
-    # (a) equal metadata titles, corroborated by text overlap
+        if a in doc_ids and b in doc_ids and a != b:
+            union(a, b)
+            stmt_members |= {a, b}
     title_groups = defaultdict(list)
     for d in documents.values():
         if d.get("merged_into"):
             continue
         title_groups[norm_key(d.get("title"))].append(d.get("doc_id"))
-    grouped = {m for g in groups for m in g["members"]}
+    title_corroborated = {}
     for tkey, ids in sorted(title_groups.items()):
-        ids = sorted(set(ids) - grouped)
+        ids = sorted(set(ids))
         if len(ids) < 2 or not tkey:
             continue
         overlaps = [text_overlap(ids[0], x) for x in ids[1:]]
-        corroborated = all(o >= 0.5 for o in overlaps)
+        title_corroborated[tuple(ids)] = all(
+            o >= 0.5 for o in overlaps)
+        for x in ids[1:]:
+            union(ids[0], x)
+    components = defaultdict(list)
+    for d in sorted(doc_ids):
+        components[find(d)].append(d)
+    for members in sorted(components.values()):
+        if len(members) < 2:
+            continue
+        members = sorted(members)
+        stmt_sub = [m for m in members if m in stmt_members]
+        if stmt_sub:
+            # statement-connected members merge; same-title
+            # members join the merge only with corroborating
+            # text overlap against a statement member, so a
+            # generic-title stranger is declared, not absorbed.
+            merge_members = list(stmt_sub)
+            for m in members:
+                if m in merge_members:
+                    continue
+                if any(text_overlap(m, s) >= 0.5
+                       for s in stmt_sub):
+                    merge_members.append(m)
+            basis = ("administrative version-note alias statement"
+                     + (" + equal titles with text overlap "
+                        ">= 0.5" if len(merge_members) > len(
+                            stmt_sub) else ""))
+        else:
+            corroborated = title_corroborated.get(
+                tuple(members), False)
+            merge_members = list(members) if corroborated else []
+            basis = ("equal normalized metadata titles"
+                     + (" + text overlap >= 0.5" if corroborated
+                        else "; text overlap below 0.5, "
+                             "declared only"))
         groups.append({
-            "members": ids,
-            "basis": ("equal normalized metadata titles"
-                      + (f" + text overlap "
-                         f"{min(overlaps):.2f}" if corroborated
-                         else "; text overlap below 0.5, declared "
-                              "only")),
-            "consolidate": corroborated})
+            "members": members,
+            "basis": basis,
+            "consolidate": len(merge_members) >= 2,
+            "consolidate_members": sorted(merge_members)})
     return groups
 
 
@@ -5004,10 +5817,14 @@ def consolidate_aliases(notes, inventory, extraction_docs, checklist):
                 f"work; consolidation was not executed "
                 f"automatically")
             continue
-        canonical = _canonical_of(members, documents, sdoc_by_id)
+        merge_members = [m for m in
+                         group.get("consolidate_members") or members
+                         if m in documents]
+        canonical = _canonical_of(merge_members, documents,
+                                  sdoc_by_id)
         csdoc = sdoc_by_id.get(canonical)
         cdoc = documents[canonical]
-        for alias in members:
+        for alias in merge_members:
             if alias == canonical:
                 continue
             adoc = documents[alias]
@@ -5154,6 +5971,43 @@ def cmd_extract(args):
             notes.setdefault("change_log", []).append({
                 "metadata_recovery": rec,
                 "by": "notes_build.py extract"})
+    # bibliography entries that matched no stem/citekey at
+    # inventory time match by title against the recovered
+    # document title; gaps fill with provenance, never invented.
+    for entry in inventory.get("unmatched_metadata", []):
+        etitle = norm_key((entry.get("metadata") or {}).get("title"))
+        if not etitle:
+            continue
+        for sdoc in extraction_docs:
+            ndoc = notes_docs.get(sdoc["doc_id"])
+            if ndoc is None:
+                continue
+            if norm_key(ndoc.get("title")) != etitle:
+                continue
+            md = dict(ndoc.get("metadata") or {})
+            prov = dict(md.get("_provenance") or {})
+            filled = []
+            for k, v in entry["metadata"].items():
+                if v and not md.get(k):
+                    md[k] = v
+                    prov[k] = {"source": "bibliography file "
+                                         f"{entry.get('source')}",
+                               "citekey": entry.get("citekey", "")}
+                    filled.append(k)
+            if filled:
+                md["_provenance"] = prov
+                ndoc["metadata"] = md
+                ndoc["metadata_missing"] = [
+                    k for k in ("title", "authors", "year", "doi")
+                    if not md.get(k)]
+                if md.get("title"):
+                    ndoc["title"] = md["title"]
+                recovery_operations.append({
+                    "operation": "bibliography_metadata",
+                    "doc_id": sdoc["doc_id"], "fields": filled,
+                    "basis": f"title match in "
+                             f"{entry.get('source')}"})
+            break
     # alias consolidation executes the recovery merge (v3 only
     # declared aliases and left documents split)
     recovery_operations += consolidate_aliases(
@@ -5181,18 +6035,31 @@ def cmd_extract(args):
         found = []
         if f["ext"] == ".json":
             found = json_annotations(path)
-        elif f["ext"] == ".csv":
+        elif f["ext"] in (".csv", ".tsv"):
             found = csv_annotations(path)
+        elif f["ext"] == ".md":
+            found = md_annotations(path)
         for rec in found:
             hint = stem_key(rec.get("doc_hint") or "")
             target = hint if hint in doc_ids else None
+            if target is None and hint:
+                # headings like "paper-gbk 批注导出" carry the
+                # document stem as a substring
+                cands = [d for d in doc_ids
+                         if len(d) >= 4 and (d in hint or
+                                             hint in d)]
+                if len(cands) == 1:
+                    target = cands[0]
             if target is None:
                 # fallback: associate by quote containment in a
                 # document's text (v3 dropped such records)
                 quote = norm(rec.get("quote"))
+                quote_ns = re.sub(r"\s+", "", quote)
                 best, best_score = None, 0.0
                 for did, text in doc_texts.items():
-                    if quote and quote in text:
+                    if quote and (quote in text or
+                                  (quote_ns and quote_ns in
+                                   re.sub(r"\s+", "", text))):
                         best, best_score = did, 1.0
                         break
                     score = max((token_overlap(rec.get("quote"),
@@ -5218,29 +6085,35 @@ def cmd_extract(args):
             for sdoc in extraction_docs:
                 if sdoc["doc_id"] == target:
                     sdoc["annotations"].append(rec)
-    # merge annotations: extracted + existing agent records
-    def ann_fp(a):
+    # merge annotations: extracted + existing agent records.
+    # Dedupe is page-aware: the same sentence highlighted on two
+    # pages is two annotations (v4 collapsed them into one).
+    def ann_key(a):
         q = norm(a.get("quote"))
         if not q:
-            q = (f"empty:{a.get('page')}:{a.get('rect')}:"
+            q = (f"empty:{a.get('rect')}:"
                  f"{norm(a.get('comment'))}")
         return (a.get("doc_id"), q, a.get("kind"))
 
     merged = []
-    seen_fp = set()
+
+    def is_dup(a):
+        key = ann_key(a)
+        for m in merged:
+            if ann_key(m) != key:
+                continue
+            pa, pm = a.get("page"), m.get("page")
+            if pa is None or pm is None or pa == pm:
+                return True
+        return False
+
     for sdoc in extraction_docs:
         for a in sdoc["annotations"]:
-            fp = ann_fp(a)
-            if fp in seen_fp:
-                continue
-            seen_fp.add(fp)
-            merged.append(a)
+            if not is_dup(a):
+                merged.append(a)
     for a in annotations.get("annotations", []):
-        fp = ann_fp(a)
-        if fp in seen_fp:
-            continue
-        seen_fp.add(fp)
-        merged.append(a)
+        if not is_dup(a):
+            merged.append(a)
     max_a = 0
     for a in merged:
         m = re.match(r"a(\d+)$", a.get("annotation_id") or "")
