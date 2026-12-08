@@ -1,0 +1,174 @@
+{
+  "input_file": "samples/dirty_glucose.csv",
+  "input_sha256": "b4fb65389170e389ff0fa226469e29ea51427f5724134aca8ca5e25d6c28fd8c",
+  "input_encoding": "utf-8-sig",
+  "rules_version": "glucose-demo-2.0",
+  "rows_in": 20,
+  "rows_out": 18,
+  "conservation": {
+    "rows_in": 20,
+    "rows_kept": 18,
+    "rows_quarantined": 2,
+    "equation": "rows_in == rows_kept + rows_quarantined",
+    "equation_holds": true,
+    "quarantine_by_reason": {
+      "dup_exact": 1,
+      "dup_near": 1
+    },
+    "steps": [
+      {
+        "step": "category_mapping",
+        "rows_affected": 2,
+        "cells_affected": 2
+      },
+      {
+        "step": "date_conversion",
+        "rows_affected": 4,
+        "cells_affected": 4
+      },
+      {
+        "step": "format_normalisation",
+        "rows_affected": 4,
+        "cells_affected": 5
+      },
+      {
+        "step": "missing_normalisation",
+        "rows_affected": 2,
+        "cells_affected": 2
+      },
+      {
+        "step": "outlier_flagging",
+        "rows_affected": 2,
+        "cells_affected": 2
+      },
+      {
+        "step": "quarantine",
+        "rows_affected": 2,
+        "cells_affected": 2
+      },
+      {
+        "step": "unit_conversion",
+        "rows_affected": 3,
+        "cells_affected": 5
+      }
+    ]
+  },
+  "cells_changed": 20,
+  "defects_before": {
+    "below_detection_limit": 1,
+    "category_not_in_allowed_set": 1,
+    "category_variant": 1,
+    "dup_exact": 1,
+    "dup_near": 1,
+    "embedded_unit": 1,
+    "invalid_out_of_range": 1,
+    "missing": 2,
+    "non_iso_date": 4,
+    "outlier_consensus": 1,
+    "unit_converted": 2,
+    "whitespace": 1
+  },
+  "defects_after": {
+    "below_detection_limit": 1,
+    "category_not_in_allowed_set": 1,
+    "invalid_out_of_range": 1,
+    "missing": 2,
+    "outlier_consensus": 1
+  },
+  "missing_matrix": {
+    "sample_id": {
+      "by_mechanism": {},
+      "total": 0,
+      "pct_of_data_rows": 0.0,
+      "band": "<5%",
+      "analysis_ready": true,
+      "disposition": "retain missing with mechanism recorded; no imputation"
+    },
+    "group": {
+      "by_mechanism": {},
+      "total": 0,
+      "pct_of_data_rows": 0.0,
+      "band": "<5%",
+      "analysis_ready": true,
+      "disposition": "retain missing with mechanism recorded; no imputation"
+    },
+    "collected_on": {
+      "by_mechanism": {},
+      "total": 0,
+      "pct_of_data_rows": 0.0,
+      "band": "<5%",
+      "analysis_ready": true,
+      "disposition": "retain missing with mechanism recorded; no imputation"
+    },
+    "glucose": {
+      "by_mechanism": {
+        "below_limit": 1,
+        "sentinel": 2
+      },
+      "total": 3,
+      "pct_of_data_rows": 15.0,
+      "band": "5-20%",
+      "analysis_ready": true,
+      "disposition": "retain missing with mechanism recorded; no imputation"
+    },
+    "unit_note": {
+      "by_mechanism": {},
+      "total": 0,
+      "pct_of_data_rows": 0.0,
+      "band": "<5%",
+      "analysis_ready": true,
+      "disposition": "retain missing with mechanism recorded; no imputation"
+    }
+  },
+  "duplicates": {
+    "tier1_exact": 1,
+    "tier2_near": 1,
+    "tier3_conflict_groups": 0,
+    "tier3_conflict_rows": 0,
+    "key": [
+      "sample_id",
+      "collected_on"
+    ],
+    "keep": "most_complete"
+  },
+  "outliers": {
+    "glucose|_column": {
+      "n": 15,
+      "valid_range": [
+        1.0,
+        30.0
+      ],
+      "distribution_tests": "applied",
+      "flagged": [
+        {
+          "row_id": 17,
+          "value": 48.7,
+          "code": "invalid_out_of_range",
+          "verdicts": {
+            "range": "fail",
+            "iqr": "flag",
+            "z": "flag",
+            "mad": "flag"
+          }
+        },
+        {
+          "row_id": 21,
+          "value": 10.5,
+          "code": "outlier_consensus",
+          "verdicts": {
+            "range": "pass",
+            "iqr": "flag",
+            "z": "pass",
+            "mad": "flag"
+          }
+        }
+      ]
+    }
+  },
+  "notes": [
+    "defects_after counts defects deliberately retained with a qc_flag (adjudicated outliers, unknown categories/units/metrics, censored below-limit values, missing cells, key conflicts). Zero means resolved.",
+    "Conservation: every input row is either in the cleaned table or in quarantine.csv with a closed-set reason_code.",
+    "No missing or invalid source value was imputed; no population statistic was inferred. Distribution tests flag only.",
+    "Raw input file was not modified; verify via input_sha256."
+  ]
+}

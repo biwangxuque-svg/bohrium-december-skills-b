@@ -1,0 +1,136 @@
+{
+ "schema_version": "1.0",
+ "source": {
+  "file": "sample/sample-layout.json",
+  "pages_total": 2,
+  "extraction": {
+   "mode": "layout",
+   "tool": "hand-built layout sample"
+  }
+ },
+ "metadata": {
+  "title": "Visible-Light Activity of Nitrogen-Doped Titania",
+  "title_anchor": {
+   "page": 1,
+   "line_start": 0,
+   "line_end": 0,
+   "block": "p1b0"
+  },
+  "authors": [
+   "A. Example, B. Sample"
+  ],
+  "affiliations": [
+   "Department of Chemistry, Example University"
+  ]
+ },
+ "sections": [
+  {
+   "id": "S0",
+   "level": 0,
+   "number": null,
+   "title": "(front matter)",
+   "anchor": {
+    "page": 1,
+    "line_start": 3,
+    "line_end": 6,
+    "block": "p1b3"
+   },
+   "paragraphs": [
+    {
+     "id": "P4",
+     "text": "LEFT column line one: titania is a common photocatalyst whose wide band gap limits visible-light activity. Nitrogen doping narrows the band gap to 2.9 eV.",
+     "joins": [],
+     "anchor": {
+      "page": 1,
+      "line_start": 3,
+      "line_end": 6,
+      "block": "p1b3"
+     }
+    },
+    {
+     "id": "P5",
+     "text": "RIGHT column line one: the doped catalyst removed 92% of methylene blue in 120 min, whereas undoped titania removed 41%.",
+     "joins": [],
+     "anchor": {
+      "page": 1,
+      "line_start": 7,
+      "line_end": 9,
+      "block": "p1b7"
+     }
+    },
+    {
+     "id": "P6",
+     "text": "RIGHT column line two: kinetics followed pseudo-first-order behaviour with k = 0.021. Page two continues the discussion of stability and reuse.",
+     "joins": [],
+     "anchor": {
+      "page": 1,
+      "line_start": 10,
+      "line_end": 0,
+      "block": "p1b10"
+     }
+    }
+   ]
+  }
+ ],
+ "tables": [],
+ "figures": [],
+ "formulas": [],
+ "footnotes": [],
+ "references": [],
+ "supplementary": [],
+ "stripped": [
+  {
+   "page": 1,
+   "kind": "header",
+   "text": "J. Synthetic Catalysis 12 (2026)",
+   "reason": "repeated margin line"
+  },
+  {
+   "page": 1,
+   "kind": "footer",
+   "text": "J. Synthetic Catalysis 12 (2026)",
+   "reason": "repeated margin line"
+  },
+  {
+   "page": 1,
+   "kind": "pagenum",
+   "text": "101",
+   "reason": "page number in margin zone"
+  },
+  {
+   "page": 2,
+   "kind": "header",
+   "text": "J. Synthetic Catalysis 12 (2026)",
+   "reason": "repeated margin line"
+  },
+  {
+   "page": 2,
+   "kind": "footer",
+   "text": "J. Synthetic Catalysis 12 (2026)",
+   "reason": "repeated margin line"
+  },
+  {
+   "page": 2,
+   "kind": "pagenum",
+   "text": "102",
+   "reason": "page number in margin zone"
+  }
+ ],
+ "damage": [],
+ "validation": {
+  "required_fields": {
+   "title": true,
+   "authors": true,
+   "abstract": false,
+   "sections": true,
+   "references": false
+  },
+  "anchor_coverage": 1.0,
+  "elements_total": 4,
+  "reference_parse_rate": null,
+  "hyphenation_joins": 0,
+  "damage_items": 0,
+  "reading_order_mode": "column-reconstructed",
+  "warnings": []
+ }
+}

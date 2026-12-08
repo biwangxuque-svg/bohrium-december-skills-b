@@ -1,0 +1,15 @@
+sample_id,group,dose,response,batch
+S01,control,0,12.4,B1
+S02,control,0,11.8,B1
+S04,control,0,13.1,B2
+S05,control,0,12.9,B2
+S06,low,5,18.2,B1
+S07,low,5,17.5,B1
+S08,low,5,19.0,B2
+S10,low,5,18.8,B2
+S11,high,20,31.5,B1
+S12,high,20,29.8,B1
+S13,high,20,33.2,B2
+S14,high,20,30.6,B2
+S15,high,20,87.9,B2
+S16,high,20,32.1,B1

@@ -1,0 +1,175 @@
+{
+ "anomaly_handling": [
+  "<predefined rule: outliers, missing data, failed controls, out-of-range parameters>"
+ ],
+ "budget": {
+  "cap": 0.0,
+  "currency": "<from case contract>",
+  "lines": [
+   {
+    "item": "<line item>",
+    "line_total": 0.0,
+    "price_source": "<contract location>",
+    "quantity": 0,
+    "unit_price": 0.0
+   }
+  ],
+  "status": "priced | to-be-determined",
+  "total": 0.0
+ },
+ "case_id": "<case id from /input/case.json>",
+ "comparisons": [
+  {
+   "controls": [
+    {
+     "excludes": "<confound or artifact this control excludes>",
+     "type": "blank | negative | positive | vehicle | gradient | reference"
+    }
+   ],
+   "name": "<comparison the hypothesis needs>",
+   "randomization_blocking_blinding": "<concrete scheme or 'not applicable: reason'>"
+  }
+ ],
+ "confirmations": {
+  "equipment_availability": "<...>",
+  "ethics": "<...>",
+  "expert": "<...>",
+  "safety": "<item for responsible humans, or 'not-applicable: reason'>"
+ },
+ "decision_points": [
+  {
+   "options": "<candidate options and what evidence would decide>",
+   "parameter": "<parameter name, for to-be-determined parameters>",
+   "topic": "<or topic name>"
+  }
+ ],
+ "hypothesis": "<falsifiable hypothesis: direction + observable consequence>",
+ "parameters": [
+  {
+   "basis": "provided",
+   "basis_detail": "<source location in case material, or the arithmetic, or the assumption to confirm>",
+   "domain": [
+    0.0,
+    0.0
+   ],
+   "name": "<parameter name>",
+   "out_of_range_handling": "<repeat / exclude / stop rule decided in advance>",
+   "unit": "<unit>",
+   "value": 0.0
+  }
+ ],
+ "plan_version": "v1",
+ "question": "<one testable question>",
+ "readout_criteria": {
+  "analysis_method": "<method matched to variable types>",
+  "decision_on_outcome": "<proceed / revise / stop per outcome>",
+  "primary_endpoint": "<the endpoint the hypothesis is judged on>",
+  "success_threshold": "<pre-registered threshold>"
+ },
+ "recommendation": {
+  "change_record": [
+   "<change vs source variant + why>"
+  ],
+  "chosen": "<candidate plan name/version>",
+  "sensitivity": "<the single assumption whose failure most changes the choice>"
+ },
+ "resources": {
+  "equipment": [
+   {
+    "id": "EQ1",
+    "name": "<model/range from material, or required capability>",
+    "substitutable": false,
+    "substitute_must_preserve": "<range/precision>"
+   }
+  ],
+  "materials": [
+   {
+    "id": "M1",
+    "name": "<reagent/consumable + spec>",
+    "substitutable": true,
+    "substitute_must_preserve": "<chemistry/spec>"
+   }
+  ]
+ },
+ "risks": [
+  {
+   "alternative_path": "<what happens after the stop point>",
+   "failure_mode": "<e.g. contamination, no signal, poor repeatability, sample shortage, booking conflict>",
+   "impact": "<effect on interpretability>",
+   "indicator": "<early observable sign>",
+   "mitigation": "<preventive measure>",
+   "stop_point": "<observable condition to halt/reroute>"
+  }
+ ],
+ "samples": {
+  "groups": 0,
+  "repeats": 1,
+  "replicates_per_group": 0,
+  "replication_basis": "<technical vs independent replicates; what supports n, or n flagged as decision point>",
+  "total": 0
+ },
+ "schedule": {
+  "critical_path_hours": 0.0,
+  "total_hours": 0.0
+ },
+ "sources": [
+  "<material file + location for provided facts>"
+ ],
+ "steps": [
+  {
+   "action": "<what is done, to what, producing what>",
+   "depends_on": [],
+   "duration_hours": 0.0,
+   "equipment": [
+    "EQ1"
+   ],
+   "id": "S1",
+   "materials": [
+    "M1"
+   ]
+  }
+ ],
+ "uncertainties": [
+  "<what is not established and why>"
+ ],
+ "variables": [
+  {
+   "allowed_range": "<range or domain reference>",
+   "measurement_method": "<method + instrument>",
+   "name": "<variable name>",
+   "operational_definition": "<exactly how it is set or measured>",
+   "role": "independent",
+   "unit": "<unit>"
+  },
+  {
+   "allowed_range": "<range>",
+   "measurement_method": "<method + instrument>",
+   "name": "<dependent variable name>",
+   "operational_definition": "<exactly how it is measured>",
+   "role": "dependent",
+   "unit": "<unit>"
+  },
+  {
+   "allowed_range": "<monitored range>",
+   "measurement_method": "<how it is monitored>",
+   "name": "<confounder name>",
+   "operational_definition": "<how it is observed>",
+   "role": "confounder",
+   "unit": "<unit>"
+  }
+ ],
+ "variants": [
+  {
+   "constraint_violations": [],
+   "criteria": {
+    "cost": "<computed budget>",
+    "feasibility": "<under stated contracts/domains>",
+    "information_gain": "<score or statement>",
+    "risk": "<register exposure>",
+    "time": "<critical path>"
+   },
+   "feasible": true,
+   "name": "<candidate plan name/version>"
+  }
+ ]
+}

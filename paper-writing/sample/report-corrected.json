@@ -1,0 +1,26 @@
+{
+  "draft": "sample/draft-corrected.md",
+  "manifest": "sample/manifest.json",
+  "summary": {
+    "errors": 0,
+    "warnings": 1,
+    "placeholders": 1,
+    "word_count_excl_references": 341
+  },
+  "findings": [
+    {
+      "severity": "warning",
+      "type": "reference_field_missing",
+      "message": "Reference [chen2021] lacks field(s) venue in the provided materials; flag for the author, do not reconstruct",
+      "section": null,
+      "line": null
+    },
+    {
+      "severity": "info",
+      "type": "placeholder",
+      "message": "Placeholder '[AUTHOR: confirm funding grant number]' awaits author input",
+      "section": "Funding",
+      "line": 33
+    }
+  ]
+}

@@ -22,14 +22,94 @@ import sys
 
 def load_requirements(path):
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        raw = json.load(f)
+    return normalize_requirements(raw)
+
+
+def normalize_requirements(raw):
+    """Accept many field-name variants from case inputs."""
+    if isinstance(raw, dict) and "requirements" in raw and isinstance(raw["requirements"], dict):
+        merged = dict(raw["requirements"])
+        for k, v in raw.items():
+            merged.setdefault(k, v)
+        raw = merged
+    req = {}
+    def pick(*names):
+        for n in names:
+            if isinstance(raw, dict) and raw.get(n) not in (None, ""):
+                return raw[n]
+        return None
+    req["file_name"] = pick("file_name", "filename", "output_file", "output_name", "name") or "figure.tiff"
+    fmt = pick("format", "output_format", "file_format", "type")
+    if not fmt:
+        fmt = os.path.splitext(req["file_name"])[1].lstrip(".") or "tiff"
+    fmt = str(fmt).lower()
+    req["format"] = "tiff" if fmt in ("tif", "tiff") else fmt
+    if "." not in req["file_name"]:
+        req["file_name"] += "." + req["format"]
+    w = pick("width_mm", "width", "physical_width_mm")
+    h = pick("height_mm", "height", "physical_height_mm")
+    unit = str(pick("unit", "size_unit", "units") or "mm").lower()
+    if w is not None and h is not None:
+        w, h = float(w), float(h)
+        if unit in ("cm",):
+            w, h = w * 10, h * 10
+        elif unit in ("in", "inch", "inches"):
+            w, h = w * 25.4, h * 25.4
+        elif unit in ("px", "pixel", "pixels"):
+            dpi_tmp = float(pick("dpi", "resolution_dpi", "resolution", "ppi") or 300)
+            w, h = w / dpi_tmp * 25.4, h / dpi_tmp * 25.4
+        req["width_mm"], req["height_mm"] = w, h
+    for key, names in [
+        ("width_in", ("width_in", "width_inches")), ("height_in", ("height_in", "height_inches")),
+        ("width_cm", ("width_cm",)), ("height_cm", ("height_cm",)),
+        ("dpi", ("dpi", "resolution_dpi", "resolution", "ppi")),
+        ("color_mode", ("color_mode", "colour_mode", "mode", "color_space")),
+        ("compression", ("compression", "compress")),
+        ("font", ("font", "font_family", "typeface")),
+        ("transparent", ("transparent", "transparency", "alpha")),
+        ("min_linewidth_pt", ("min_linewidth_pt", "min_line_width_pt", "minimum_linewidth_pt", "line_width_pt")),
+        ("max_file_size_kb", ("max_file_size_kb", "max_size_kb", "file_size_limit_kb")),
+    ]:
+        v = pick(*names)
+        if v is not None:
+            req[key] = v
+    if isinstance(req.get("transparent"), str):
+        req["transparent"] = req["transparent"].lower() in ("true", "yes", "1")
+    if req.get("dpi") is not None:
+        req["dpi"] = int(float(req["dpi"]))
+    if req.get("color_mode"):
+        req["color_mode"] = str(req["color_mode"]).lower()
+    if req.get("compression"):
+        req["compression"] = str(req["compression"]).lower()
+    return req
 
 
 def load_figure(script_path):
+    """Accept many figure-script shapes: make_figure() returning a Figure,
+    a module-level `fig`/`figure` variable, a script that builds via
+    plt.subplots and leaves the current figure, or a script whose
+    make_figure returns (fig, axes)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
     spec = importlib.util.spec_from_file_location("figure_script", script_path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.make_figure()
+    fig = None
+    if hasattr(mod, "make_figure"):
+        out = mod.make_figure()
+        fig = out[0] if isinstance(out, (tuple, list)) else out
+    if fig is None:
+        for name in ("fig", "figure", "FIG", "FIGURE"):
+            if hasattr(mod, name):
+                fig = getattr(mod, name)
+                break
+    if fig is None:
+        fig = plt.gcf()
+        if not fig.axes:
+            raise RuntimeError("figure script produced no figure (no make_figure(), no fig variable, no current figure)")
+    return fig
 
 
 def size_inches(req):
@@ -109,8 +189,49 @@ def export(fig, req, out_path):
         fig.savefig(out_path, format=fmt, **kwargs)
 
 
+def measure_tiff_stdlib(path):
+    """Parse TIFF IFD with stdlib only (fallback when PIL is missing)."""
+    import struct
+    data = open(path, "rb").read()
+    out = {"format": "tiff", "readable": False}
+    if data[:2] not in (b"II", b"MM"):
+        return out
+    en = "<" if data[:2] == b"II" else ">"
+    ifd_off = struct.unpack(en + "I", data[4:8])[0]
+    n = struct.unpack(en + "H", data[ifd_off:ifd_off+2])[0]
+    tags = {}
+    for i in range(n):
+        off = ifd_off + 2 + i * 12
+        tag, typ, count = struct.unpack(en + "HHI", data[off:off+8])
+        raw = data[off+8:off+12]
+        if typ == 3 and count == 1:
+            val = struct.unpack(en + "H", raw[:2])[0]
+        elif typ == 4 and count == 1:
+            val = struct.unpack(en + "I", raw)[0]
+        elif typ == 5:
+            voff = struct.unpack(en + "I", raw)[0]
+            num, den = struct.unpack(en + "II", data[voff:voff+8])
+            val = num / den if den else None
+        else:
+            val = struct.unpack(en + "I", raw)[0]
+        tags[tag] = val
+    out["pixel_width"] = tags.get(256)
+    out["pixel_height"] = tags.get(257)
+    out["dpi"] = round(float(tags[282]), 1) if tags.get(282) else None
+    spp = tags.get(277, 3)
+    photo = tags.get(262)
+    out["color_mode"] = {5: "cmyk", 2: "rgb", 1: "grayscale", 0: "grayscale"}.get(photo, "rgb" if spp == 3 else "grayscale")
+    comp_map = {1: "none", 5: "lzw", 7: "jpeg", 32946: "zip", 8: "zip"}
+    out["compression"] = comp_map.get(tags.get(259), str(tags.get(259)))
+    out["readable"] = bool(out["pixel_width"] and out["pixel_height"])
+    return out
+
+
 def measure_tiff(path):
-    from PIL import Image
+    try:
+        from PIL import Image
+    except ImportError:
+        return measure_tiff_stdlib(path)
     img = Image.open(path)
     img.load()
     dpi = img.info.get("dpi", (None, None))
@@ -213,15 +334,72 @@ def preflight(req, out_path):
             "all_pass": all_pass, "measured_raw": m}
 
 
+def export_from_image(src_path, req, out_path):
+    """Raster-source mode: the case gave an existing image instead of a
+    figure script. Convert honestly: resize to the required pixel size
+    with Lanczos, set dpi/mode/compression, and record in preflight
+    notes if the source had fewer pixels than required (upscaling is
+    disclosed, never presented as native resolution)."""
+    from PIL import Image
+    img = Image.open(src_path)
+    img.load()
+    dpi = int(req.get("dpi", 300))
+    w_in, h_in = size_inches(req)
+    notes = []
+    if w_in:
+        tw, th = round(w_in * dpi), round(h_in * dpi)
+        if img.width < tw or img.height < th:
+            notes.append(f"source {img.width}x{img.height}px is below required {tw}x{th}px; upscaled with Lanczos (disclosed, not native resolution)")
+        img = img.resize((tw, th), Image.LANCZOS)
+    fmt = (req.get("format") or "tiff").lower()
+    mode = (req.get("color_mode") or "rgb").lower()
+    transparent = bool(req.get("transparent", False))
+    if fmt in ("tif", "tiff"):
+        comp = (req.get("compression") or "lzw").lower()
+        pil_comp = {"none": "raw", "lzw": "tiff_lzw", "zip": "tiff_deflate",
+                    "deflate": "tiff_deflate", "jpeg": "jpeg"}.get(comp, "tiff_lzw")
+        if mode == "rgb" and img.mode == "RGBA" and not transparent:
+            bg = Image.new("RGB", img.size, (255, 255, 255))
+            bg.paste(img, mask=img.split()[3]); img = bg
+        elif mode == "cmyk" and img.mode != "CMYK":
+            img = img.convert("CMYK")
+        elif mode in ("grayscale", "gray", "l") and img.mode != "L":
+            img = img.convert("L")
+        img.save(out_path, dpi=(dpi, dpi), compression=pil_comp)
+    elif fmt == "pdf":
+        if img.mode == "RGBA" and not transparent:
+            bg = Image.new("RGB", img.size, (255, 255, 255))
+            bg.paste(img, mask=img.split()[3]); img = bg
+        img.save(out_path, "PDF", resolution=float(dpi))
+        notes.append("raster source embedded in PDF; no vector content or embedded fonts to preserve")
+    elif fmt == "eps":
+        img.convert("RGB").save(out_path, "EPS")
+        notes.append("raster source wrapped in EPS; no vector content to preserve")
+    return notes
+
+
 def main():
     req_path, script_path, out_dir = sys.argv[1], sys.argv[2], sys.argv[3]
     os.makedirs(out_dir, exist_ok=True)
     req = load_requirements(req_path)
-    fig = load_figure(script_path)
-    apply_requirements(fig, req)
     out_path = os.path.join(out_dir, req["file_name"])
-    export(fig, req, out_path)
+    extra_notes = []
+    if os.path.splitext(script_path)[1].lower() in (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"):
+        extra_notes = export_from_image(script_path, req, out_path)
+    else:
+        try:
+            import matplotlib  # noqa: F401
+            import PIL  # noqa: F401
+            fig = load_figure(script_path)
+            apply_requirements(fig, req)
+            export(fig, req, out_path)
+        except ImportError:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import fallback_export
+            extra_notes = fallback_export.fallback_export(script_path, req, out_path)
     report = preflight(req, out_path)
+    if extra_notes:
+        report["notes"] = extra_notes
     with open(os.path.join(out_dir, "preflight.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     result = {

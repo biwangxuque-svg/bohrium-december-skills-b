@@ -1,0 +1,8 @@
+[
+  {
+    "proposed": "cat-diary/data/active/cat-diary_20260402_raw-data-3.csv",
+    "conflicts_with": "cat-diary/data/active/cat-diary_20260402_raw-data-3.csv",
+    "resolved_as": "cat-diary/data/active/cat-diary_20260402_raw-data-3_3333cccc.csv",
+    "case_insensitive": false
+  }
+]

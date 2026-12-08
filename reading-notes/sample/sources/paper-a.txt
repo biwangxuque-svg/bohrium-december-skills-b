@@ -1,0 +1,14 @@
+Constructed sample source text for self-test only. Not a real paper.
+
+Abstract. We study catalyst X in batch reactors. Under condition C
+(80 degrees, pH 7), catalyst X increases the yield from 41% to 63%
+relative to the uncatalyzed baseline. The effect disappears above
+pH 9. Catalyst X is prepared by impregnation of the support with
+the precursor solution, followed by drying at 120 degrees for
+6 hours and calcination at 450 degrees for 3 hours.
+
+Results. Across five replicate batches, the mean yield with
+catalyst X under condition C was 63.1% (sd 1.8). Without catalyst
+the mean yield was 41.2% (sd 2.4). We note that the reaction
+mixture darkens after 30 minutes, which may indicate fouling of
+the catalyst surface; this was not quantified.

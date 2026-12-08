@@ -1,0 +1,36 @@
+{
+  "step_id": "s3_describe",
+  "op": "describe",
+  "status": "passed",
+  "input_versions": {
+    "clean": "3857679d45a699f5"
+  },
+  "output_version": null,
+  "checks": [
+    {
+      "type": "columns_present",
+      "passed": true,
+      "observed": [
+        "sample_id",
+        "group",
+        "dose",
+        "response",
+        "batch"
+      ],
+      "expected": "contains ['dose', 'response']"
+    },
+    {
+      "type": "summary_produced",
+      "passed": true,
+      "observed": "summary object",
+      "expected": "non-empty"
+    }
+  ],
+  "meta": {
+    "columns_described": [
+      "dose",
+      "response"
+    ]
+  },
+  "duration_s": 0.001
+}

@@ -1,0 +1,19 @@
+{
+  "step_id": "s5_corr",
+  "op": "correlate",
+  "status": "passed",
+  "input_versions": {
+    "clean": "3857679d45a699f5"
+  },
+  "output_version": null,
+  "checks": [
+    {
+      "type": "summary_produced",
+      "passed": true,
+      "observed": "summary object",
+      "expected": "non-empty"
+    }
+  ],
+  "meta": {},
+  "duration_s": 0.001
+}

@@ -1,0 +1,36 @@
+{
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "slides": 6,
+    "allocated_minutes": 10.0,
+    "ok": true
+  },
+  "build": {
+    "mode": "minimal",
+    "slides": 6
+  },
+  "render": {
+    "rendered": true,
+    "pdf": "deck.pdf",
+    "png_previews": [
+      "slide-1.png",
+      "slide-2.png",
+      "slide-3.png",
+      "slide-4.png",
+      "slide-5.png",
+      "slide-6.png"
+    ],
+    "engine": "LibreOffice headless"
+  },
+  "pptx": "deck.pptx",
+  "pptx_sha256": "34f6b9a44db8a57267ad8ebb9e52b2bdbf2042d53442bd6eb799f8bc141c1e91",
+  "outputs": [
+    "deck.pptx",
+    "outline.md",
+    "speaker_notes.md",
+    "evidence_map.json",
+    "evidence_map.csv",
+    "previews/"
+  ]
+}

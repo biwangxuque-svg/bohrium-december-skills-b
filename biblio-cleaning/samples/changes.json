@@ -1,0 +1,482 @@
+[
+  {
+    "after": "Zhang W.; Li N.",
+    "before": "Zhang, Wei; Li, Na",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R01",
+    "rule_id": "R-AU-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper A"
+  },
+  {
+    "after": "Journal of Hazardous Materials",
+    "before": "J. Hazard. Mater.",
+    "field": "journal",
+    "reason": "journal variant unified via mapping table (exact match)",
+    "record_id": "R01",
+    "rule_id": "R-JN-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper A"
+  },
+  {
+    "after": "10.1016/j.jhazmat.2023.131234",
+    "before": "https://doi.org/10.1016/J.JHAZMAT.2023.131234",
+    "field": "doi",
+    "reason": "DOI prefix stripped, lowercased",
+    "record_id": "R02",
+    "rule_id": "R-ID-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper A"
+  },
+  {
+    "after": "Zhang W.; Li N.",
+    "before": "Wei Zhang; Na Li",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R02",
+    "rule_id": "R-AU-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper A"
+  },
+  {
+    "after": "TiO2",
+    "before": "titanium dioxide",
+    "field": "substance",
+    "reason": "synonym unified via explicit table (exact match)",
+    "record_id": "R02",
+    "rule_id": "R-SY-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper A"
+  },
+  {
+    "after": "degradation efficiency",
+    "before": "降解率",
+    "field": "indicator",
+    "reason": "synonym unified via explicit table (exact match)",
+    "record_id": "R02",
+    "rule_id": "R-SY-02",
+    "source_location": "Table 2",
+    "source_paper": "Paper A"
+  },
+  {
+    "after": "Zhang W.; Li N.",
+    "before": "Zhang, Wei; Li, Na",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R03",
+    "rule_id": "R-AU-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper A"
+  },
+  {
+    "after": "Journal of Hazardous Materials",
+    "before": "J. Hazard. Mater.",
+    "field": "journal",
+    "reason": "journal variant unified via mapping table (exact match)",
+    "record_id": "R03",
+    "rule_id": "R-JN-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper A"
+  },
+  {
+    "after": "Zhang W.; Li N.",
+    "before": "Zhang, Wei; Li, Na",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R04",
+    "rule_id": "R-AU-01",
+    "source_location": "Fig. 3",
+    "source_paper": "Paper A"
+  },
+  {
+    "after": "Journal of Hazardous Materials",
+    "before": "J. Hazard. Mater.",
+    "field": "journal",
+    "reason": "journal variant unified via mapping table (exact match)",
+    "record_id": "R04",
+    "rule_id": "R-JN-01",
+    "source_location": "Fig. 3",
+    "source_paper": "Paper A"
+  },
+  {
+    "after": "Degradation of Î²-naphthol & phenol by ZnO",
+    "before": "Degradation of Î²-naphthol &amp; phenol by ZnO",
+    "field": "title",
+    "reason": "HTML entities unescaped",
+    "record_id": "R05",
+    "rule_id": "R-ENC-01",
+    "source_location": "Table 1",
+    "source_paper": "Paper B"
+  },
+  {
+    "after": "Degradation of β-naphthol & phenol by ZnO",
+    "before": "Degradation of Î²-naphthol & phenol by ZnO",
+    "field": "title",
+    "reason": "UTF-8 mojibake repaired via cp1252 round-trip",
+    "record_id": "R05",
+    "rule_id": "R-ENC-03",
+    "source_location": "Table 1",
+    "source_paper": "Paper B"
+  },
+  {
+    "after": "Smith J.; Doe J.",
+    "before": "Smith, John; Doe, Jane",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R05",
+    "rule_id": "R-AU-01",
+    "source_location": "Table 1",
+    "source_paper": "Paper B"
+  },
+  {
+    "after": "Environmental Science & Technology",
+    "before": "Environ. Sci. Technol.",
+    "field": "journal",
+    "reason": "journal variant unified via mapping table (exact match)",
+    "record_id": "R05",
+    "rule_id": "R-JN-01",
+    "source_location": "Table 1",
+    "source_paper": "Paper B"
+  },
+  {
+    "after": "ZnO",
+    "before": "氧化锌",
+    "field": "substance",
+    "reason": "synonym unified via explicit table (exact match)",
+    "record_id": "R05",
+    "rule_id": "R-SY-01",
+    "source_location": "Table 1",
+    "source_paper": "Paper B"
+  },
+  {
+    "after": "degradation efficiency",
+    "before": "去除率",
+    "field": "indicator",
+    "reason": "synonym unified via explicit table (exact match)",
+    "record_id": "R05",
+    "rule_id": "R-SY-02",
+    "source_location": "Table 1",
+    "source_paper": "Paper B"
+  },
+  {
+    "after": "10.1016",
+    "before": "10.1016",
+    "field": "doi",
+    "reason": "DOI fails syntax ^10.\\d{4,9}/\\S+$; kept, not invented",
+    "record_id": "R06",
+    "rule_id": "R-ID-02",
+    "source_location": "Table 1",
+    "source_paper": "Paper C"
+  },
+  {
+    "after": "Fang W.",
+    "before": "Wang Fang",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R06",
+    "rule_id": "R-AU-01",
+    "source_location": "Table 1",
+    "source_paper": "Paper C"
+  },
+  {
+    "after": "Applied Catalysis B: Environmental",
+    "before": "Appl. Catal. B",
+    "field": "journal",
+    "reason": "journal variant unified via mapping table (exact match)",
+    "record_id": "R06",
+    "rule_id": "R-JN-01",
+    "source_location": "Table 1",
+    "source_paper": "Paper C"
+  },
+  {
+    "after": "TiO2",
+    "before": "二氧化钛",
+    "field": "substance",
+    "reason": "synonym unified via explicit table (exact match)",
+    "record_id": "R06",
+    "rule_id": "R-SY-01",
+    "source_location": "Table 1",
+    "source_paper": "Paper C"
+  },
+  {
+    "after": "band gap",
+    "before": "带隙",
+    "field": "indicator",
+    "reason": "synonym unified via explicit table (exact match)",
+    "record_id": "R06",
+    "rule_id": "R-SY-02",
+    "source_location": "Table 1",
+    "source_paper": "Paper C"
+  },
+  {
+    "after": "Chen L.",
+    "before": "Chen, Lei",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R07",
+    "rule_id": "R-AU-01",
+    "source_location": "Table 3",
+    "source_paper": "Paper D"
+  },
+  {
+    "after": "Water Research",
+    "before": "Water Res.",
+    "field": "journal",
+    "reason": "journal variant unified via mapping table (exact match)",
+    "record_id": "R07",
+    "rule_id": "R-JN-01",
+    "source_location": "Table 3",
+    "source_paper": "Paper D"
+  },
+  {
+    "after": "rhodamine B",
+    "before": "RhB",
+    "field": "substance",
+    "reason": "synonym unified via explicit table (exact match)",
+    "record_id": "R07",
+    "rule_id": "R-SY-01",
+    "source_location": "Table 3",
+    "source_paper": "Paper D"
+  },
+  {
+    "after": "500–1000",
+    "before": "0.5–1.0",
+    "field": "value",
+    "reason": "interval bounds converted × 1000 (g/L -> mg/L)",
+    "record_id": "R07",
+    "rule_id": "R-UN-03",
+    "source_location": "Table 3",
+    "source_paper": "Paper D"
+  },
+  {
+    "after": "10.1039/d2ra01234a",
+    "before": "10.1039/D2RA01234A",
+    "field": "doi",
+    "reason": "DOI prefix stripped, lowercased",
+    "record_id": "R08",
+    "rule_id": "R-ID-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper E"
+  },
+  {
+    "after": "Garcia M.",
+    "before": "Garcia, Maria",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R08",
+    "rule_id": "R-AU-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper E"
+  },
+  {
+    "after": "12.3 ± 0.4",
+    "before": "12.3 ± 0.4",
+    "field": "value",
+    "reason": "'a ± b' split into value + uncertainty",
+    "record_id": "R08",
+    "rule_id": "R-VA-02",
+    "source_location": "Table 2",
+    "source_paper": "Paper E"
+  },
+  {
+    "after": "Kim S.",
+    "before": "Kim, Soo",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R09",
+    "rule_id": "R-AU-01",
+    "source_location": "Table 4",
+    "source_paper": "Paper F"
+  },
+  {
+    "after": "degradation efficiency",
+    "before": "removal efficiency",
+    "field": "indicator",
+    "reason": "synonym unified via explicit table (exact match)",
+    "record_id": "R09",
+    "rule_id": "R-SY-02",
+    "source_location": "Table 4",
+    "source_paper": "Paper F"
+  },
+  {
+    "after": "arb. units",
+    "before": "arb. units",
+    "field": "unit",
+    "reason": "unit not in conversion table; value left untouched",
+    "record_id": "R09",
+    "rule_id": "R-UN-04",
+    "source_location": "Table 4",
+    "source_paper": "Paper F"
+  },
+  {
+    "after": "Tanaka Y.",
+    "before": "Tanaka, Yuki",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R10",
+    "rule_id": "R-AU-01",
+    "source_location": "Table 1",
+    "source_paper": "Paper G"
+  },
+  {
+    "after": "ZnO",
+    "before": "zinc oxide",
+    "field": "substance",
+    "reason": "synonym unified via explicit table (exact match)",
+    "record_id": "R10",
+    "rule_id": "R-SY-01",
+    "source_location": "Table 1",
+    "source_paper": "Paper G"
+  },
+  {
+    "after": "specific surface area",
+    "before": "比表面积",
+    "field": "indicator",
+    "reason": "synonym unified via explicit table (exact match)",
+    "record_id": "R10",
+    "rule_id": "R-SY-02",
+    "source_location": "Table 1",
+    "source_paper": "Paper G"
+  },
+  {
+    "after": "m²/g",
+    "before": "m2/g",
+    "field": "unit",
+    "reason": "unit string alias normalised",
+    "record_id": "R10",
+    "rule_id": "R-UN-01",
+    "source_location": "Table 1",
+    "source_paper": "Paper G"
+  },
+  {
+    "after": "",
+    "before": "未报告",
+    "field": "year",
+    "reason": "missing token normalised to marker; value not invented",
+    "record_id": "R11",
+    "rule_id": "R-MS-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper H"
+  },
+  {
+    "after": "",
+    "before": "未报告",
+    "field": "value",
+    "reason": "missing token normalised to marker; value not invented",
+    "record_id": "R11",
+    "rule_id": "R-MS-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper H"
+  },
+  {
+    "after": "Novak P.",
+    "before": "Novak, Petr",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R11",
+    "rule_id": "R-AU-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper H"
+  },
+  {
+    "after": "Ahmed S.",
+    "before": "Ahmed, Sara",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R13",
+    "rule_id": "R-AU-01",
+    "source_location": "Table 5",
+    "source_paper": "Paper I"
+  },
+  {
+    "after": "Journal of Hazardous Materials",
+    "before": "J Hazard Mater",
+    "field": "journal",
+    "reason": "journal variant unified via mapping table (exact match)",
+    "record_id": "R13",
+    "rule_id": "R-JN-01",
+    "source_location": "Table 5",
+    "source_paper": "Paper I"
+  },
+  {
+    "after": "<0.0001",
+    "before": "<0.1",
+    "field": "value",
+    "reason": "censored bound kept as bound, not as a measured value",
+    "record_id": "R13",
+    "rule_id": "R-VA-03",
+    "source_location": "Table 5",
+    "source_paper": "Paper I"
+  },
+  {
+    "after": "mg/L",
+    "before": "μg/L",
+    "field": "unit",
+    "reason": "× 0.001 (μg/L -> mg/L)",
+    "record_id": "R13",
+    "rule_id": "R-UN-02",
+    "source_location": "Table 5",
+    "source_paper": "Paper I"
+  },
+  {
+    "after": "Liu Y.; Park J.W.",
+    "before": "Liu, Yang; Park, Ji-Woo",
+    "field": "authors",
+    "reason": "authors normalised to 'Surname I.' convention; original preserved",
+    "record_id": "R14",
+    "rule_id": "R-AU-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper J"
+  },
+  {
+    "after": "methylene blue",
+    "before": "亚甲基蓝",
+    "field": "substance",
+    "reason": "synonym unified via explicit table (exact match)",
+    "record_id": "R14",
+    "rule_id": "R-SY-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper J"
+  },
+  {
+    "after": "1250",
+    "before": "1,250",
+    "field": "value",
+    "reason": "numeric format normalised (separators/notation)",
+    "record_id": "R14",
+    "rule_id": "R-VA-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper J"
+  },
+  {
+    "after": "R01",
+    "before": "R02",
+    "field": "record",
+    "reason": "duplicate record: same paper+indicator+substance+conditions and equal converted value; most complete kept",
+    "record_id": "R02",
+    "rule_id": "R-DD-01",
+    "source_location": "Table 2",
+    "source_paper": "Paper A"
+  },
+  {
+    "after": "48",
+    "before": "92",
+    "field": "value",
+    "reason": "same identity key, different values: both kept; scientific adjudication required, not merged",
+    "record_id": "R04",
+    "rule_id": "R-DD-02",
+    "source_location": "Fig. 3",
+    "source_paper": "Paper A"
+  },
+  {
+    "after": "Degradation of β-naphthol and phenol by ZnO",
+    "before": "Degradation of β-naphthol and phenol by ZnO",
+    "field": "title",
+    "reason": "fuzzy pair with R05 (similarity 0.949); queued, not merged",
+    "record_id": "R12",
+    "rule_id": "R-DD-03",
+    "source_location": "Table 1",
+    "source_paper": "Paper B (re-extraction)"
+  }
+]

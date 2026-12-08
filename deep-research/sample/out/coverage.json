@@ -1,0 +1,183 @@
+{
+  "research_question": "磁性纳米颗粒吸附剂去除水中磷酸盐的实际效果与适用边界是什么？",
+  "scope": {
+    "in": [
+      "磁性铁氧化物基吸附剂",
+      "水相磷酸盐去除",
+      "实验室与真实水体证据"
+    ],
+    "out": [
+      "非磁性吸附剂",
+      "气相/土壤体系",
+      "磷的回收工艺经济性（仅记录再生次数证据）"
+    ]
+  },
+  "sub_question_order": [
+    "SQ1",
+    "SQ2",
+    "SQ3"
+  ],
+  "sub_questions": {
+    "SQ1": {
+      "question": "在受控实验室条件下，磁性纳米颗粒吸附剂对磷酸盐的去除效率与吸附容量如何？",
+      "depends_on": [],
+      "state": "sufficient",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "evidence_count": 3,
+      "quality_counts": {
+        "high": 1,
+        "moderate": 2,
+        "low": 0,
+        "unrated": 0
+      },
+      "direction_counts": {
+        "contradicts": 0,
+        "descriptive": 0,
+        "mixed": 0,
+        "supports": 3
+      },
+      "search": {
+        "executed": true,
+        "sources": [
+          "provided corpus: batch adsorption studies"
+        ],
+        "queries": [
+          "magnetic nanoparticle phosphate adsorption capacity",
+          "Fe3O4 phosphate removal efficiency isotherm"
+        ],
+        "stopping": "two consecutive query rounds added no new admissible study",
+        "hits": 41,
+        "screened": 9
+      }
+    },
+    "SQ2": {
+      "question": "在真实水体基质（共存离子、pH 波动、天然有机物）中，去除效果是否保持？",
+      "depends_on": [
+        "SQ1"
+      ],
+      "state": "conflicting",
+      "evidence_ids": [
+        "E4",
+        "E5"
+      ],
+      "evidence_count": 2,
+      "quality_counts": {
+        "high": 1,
+        "moderate": 1,
+        "low": 0,
+        "unrated": 0
+      },
+      "direction_counts": {
+        "contradicts": 1,
+        "descriptive": 0,
+        "mixed": 0,
+        "supports": 1
+      },
+      "search": {
+        "executed": true,
+        "sources": [
+          "provided corpus: real-water and pilot studies"
+        ],
+        "queries": [
+          "magnetic adsorbent phosphate real wastewater matrix effect",
+          "phosphate adsorption competing anions bicarbonate sulfate"
+        ],
+        "stopping": "all corpus items with real-matrix conditions screened",
+        "hits": 27,
+        "screened": 7
+      }
+    },
+    "SQ3": {
+      "question": "吸附剂的再生循环稳定性与多次使用后的容量衰减如何？",
+      "depends_on": [
+        "SQ1",
+        "SQ2"
+      ],
+      "state": "thin_weak_only",
+      "evidence_ids": [
+        "E6"
+      ],
+      "evidence_count": 1,
+      "quality_counts": {
+        "high": 0,
+        "moderate": 0,
+        "low": 1,
+        "unrated": 0
+      },
+      "direction_counts": {
+        "contradicts": 0,
+        "descriptive": 1,
+        "mixed": 0,
+        "supports": 0
+      },
+      "search": {
+        "executed": true,
+        "sources": [
+          "provided corpus: regeneration sections and vendor notes"
+        ],
+        "queries": [
+          "magnetic phosphate adsorbent regeneration cycles capacity retention"
+        ],
+        "stopping": "corpus exhausted for regeneration data beyond 3 cycles",
+        "hits": 12,
+        "screened": 4
+      }
+    }
+  },
+  "claims": {
+    "C1": {
+      "text": "受控实验室条件下，铁氧化物磁性纳米吸附剂对磷酸盐有明确去除效果，容量约 10–35 mg P/g，动力学在 30 分钟量级达到高去除率。",
+      "sub_question": "SQ1",
+      "status": "established",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "sub_question_state": "sufficient"
+    },
+    "C2": {
+      "text": "真实水体基质是否显著削弱去除效果，现有证据冲突：市政出水试验显示大幅下降，湖水单离子试验显示影响有限；差异可能来自基质复杂度与 pH，尚不能合并为单一结论。",
+      "sub_question": "SQ2",
+      "status": "contested",
+      "evidence_ids": [
+        "E4",
+        "E5"
+      ],
+      "sub_question_state": "conflicting"
+    },
+    "C3": {
+      "text": "再生循环稳定性（>3 个循环的容量保持率）目前无法确定：语料内仅有无数据的厂商宣称。",
+      "sub_question": "SQ3",
+      "status": "unknown",
+      "evidence_ids": [
+        "E6"
+      ],
+      "sub_question_state": "thin_weak_only"
+    }
+  },
+  "gaps": [
+    {
+      "sub_question": "SQ3",
+      "kind": "weak_evidence_only",
+      "basis": "only low/unrated evidence; treat as open"
+    }
+  ],
+  "problems": [],
+  "warnings": [],
+  "summary": {
+    "sub_questions": 3,
+    "sources": 6,
+    "evidence": 6,
+    "claims": 3,
+    "states": {
+      "conflicting": 1,
+      "sufficient": 1,
+      "thin_weak_only": 1
+    }
+  }
+}

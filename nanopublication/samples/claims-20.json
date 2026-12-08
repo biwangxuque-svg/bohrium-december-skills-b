@@ -1,0 +1,642 @@
+{
+  "case_id": "selftest-nanopub-20",
+  "source": {
+    "source_id": "synthetic-excerpt-1",
+    "title": "Synthetic self-test excerpt on compound KX-7 (fictional)",
+    "authors": [
+      "Self-Test Fixture"
+    ],
+    "year": 2026,
+    "doi": "",
+    "version": "self-test v1"
+  },
+  "claims": [
+    {
+      "id": "c001",
+      "assertion_text": "At 10 µM, KX-7 decreased E. coli colony counts by 58% after 24 h (p = 0.004).",
+      "subject": {
+        "label": "KX-7",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "decreases",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "E. coli colony counts",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "organism": "E. coli cultures",
+        "conditions": "10 µM, 24 h, n = 6 per group",
+        "value": "-58%, p = 0.004"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-002",
+          "quote": "At 10 µM, KX-7 reduced colony counts by 58% (p = 0.004, two-sided t-test).",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c002",
+      "assertion_text": "At 1 µM, KX-7 showed no significant change in E. coli colony counts (p = 0.41).",
+      "subject": {
+        "label": "KX-7",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "associated_with",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "E. coli colony counts",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "organism": "E. coli cultures",
+        "conditions": "1 µM, 24 h",
+        "hedge": "no significant change observed"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-002",
+          "quote": "At 1 µM, no significant change was observed (p = 0.41).",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c003",
+      "assertion_text": "KX-7 increased membrane permeability in E. coli cultures (fluorescence 2.3x control, p = 0.01).",
+      "subject": {
+        "label": "KX-7",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "increases",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "membrane permeability",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "organism": "E. coli cultures",
+        "value": "2.3x control, p = 0.01"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-002",
+          "quote": "KX-7 also increased membrane permeability in the same cultures (fluorescence 2.3x control, p = 0.01).",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c004",
+      "assertion_text": "KX-7 treatment was associated with reduced colony counts after 24 h (mean 41 vs 98 CFU/mL in controls).",
+      "subject": {
+        "label": "KX-7 treatment",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "associated_with",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "reduced colony counts",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "organism": "E. coli cultures",
+        "value": "mean 41 vs 98 CFU/mL, n = 6"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-001",
+          "quote": "KX-7 treatment was associated with reduced colony counts after 24 h (mean 41 vs 98 CFU/mL in controls, n = 6 per group).",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c005",
+      "assertion_text": "The authors suggest KX-7 may inhibit E. coli growth under the tested conditions.",
+      "subject": {
+        "label": "KX-7",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "inhibits",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "E. coli growth",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "organism": "E. coli cultures",
+        "hedge": "suggest / may"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-003",
+          "quote": "These results suggest that KX-7 may inhibit E. coli growth under the tested conditions.",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "medium",
+        "basis": "hedged discussion claim, hedge preserved"
+      }
+    },
+    {
+      "id": "c006",
+      "assertion_text": "Whether KX-7 is effective in other species remains unknown.",
+      "subject": {
+        "label": "KX-7",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "associated_with",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "effectiveness in other species",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "hedge": "remains unknown"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-003",
+          "quote": "Whether KX-7 is effective in other species or in vivo remains unknown.",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "low",
+        "basis": "explicit unknown in source; recorded as open question, not a finding"
+      }
+    },
+    {
+      "id": "c007",
+      "assertion_text": "Whether KX-7 is effective in vivo remains unknown.",
+      "subject": {
+        "label": "KX-7",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "associated_with",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "in vivo effectiveness",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "hedge": "remains unknown"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-003",
+          "quote": "Whether KX-7 is effective in other species or in vivo remains unknown.",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "low",
+        "basis": "explicit unknown in source"
+      }
+    },
+    {
+      "id": "c008",
+      "assertion_text": "Colony counts were measured after 24 h of KX-7 treatment.",
+      "subject": {
+        "label": "colony count measurement",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "measures",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "E. coli growth",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "conditions": "24 h"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-001",
+          "quote": "KX-7 treatment was associated with reduced colony counts after 24 h (mean 41 vs 98 CFU/mL in controls, n = 6 per group).",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c009",
+      "assertion_text": "The 10 µM comparison used a two-sided t-test.",
+      "subject": {
+        "label": "two-sided t-test",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "measures",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "colony count difference at 10 µM",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "organism": "E. coli cultures"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-002",
+          "quote": "At 10 µM, KX-7 reduced colony counts by 58% (p = 0.004, two-sided t-test).",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c010",
+      "assertion_text": "Membrane permeability was assessed by fluorescence in the same cultures.",
+      "subject": {
+        "label": "fluorescence assay",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "measures",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "membrane permeability",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "organism": "E. coli cultures"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-002",
+          "quote": "KX-7 also increased membrane permeability in the same cultures (fluorescence 2.3x control, p = 0.01).",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c011",
+      "assertion_text": "Control cultures averaged 98 CFU/mL after 24 h.",
+      "subject": {
+        "label": "control cultures",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "associated_with",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "98 CFU/mL colony count",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "value": "98 CFU/mL"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-001",
+          "quote": "mean 41 vs 98 CFU/mL in controls, n = 6 per group",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c012",
+      "assertion_text": "KX-7-treated cultures averaged 41 CFU/mL after 24 h.",
+      "subject": {
+        "label": "KX-7-treated cultures",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "associated_with",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "41 CFU/mL colony count",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "value": "41 CFU/mL"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-001",
+          "quote": "mean 41 vs 98 CFU/mL in controls, n = 6 per group",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c013",
+      "assertion_text": "Each group in the abstract comparison had n = 6.",
+      "subject": {
+        "label": "abstract comparison",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "associated_with",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "group size n = 6",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "value": "n = 6 per group"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-001",
+          "quote": "mean 41 vs 98 CFU/mL in controls, n = 6 per group",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c014",
+      "assertion_text": "The 58% reduction at 10 µM was statistically significant at p = 0.004.",
+      "subject": {
+        "label": "10 µM KX-7 result",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "associated_with",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "statistical significance p = 0.004",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "organism": "E. coli cultures"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-002",
+          "quote": "At 10 µM, KX-7 reduced colony counts by 58% (p = 0.004, two-sided t-test).",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c015",
+      "assertion_text": "The 1 µM result was not statistically significant (p = 0.41).",
+      "subject": {
+        "label": "1 µM KX-7 result",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "associated_with",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "non-significance p = 0.41",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "hedge": "not significant is not evidence of no effect"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-002",
+          "quote": "At 1 µM, no significant change was observed (p = 0.41).",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c016",
+      "assertion_text": "Membrane permeability fluorescence was 2.3x the control level under KX-7.",
+      "subject": {
+        "label": "KX-7",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "increases",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "membrane permeability fluorescence",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "value": "2.3x control"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-002",
+          "quote": "fluorescence 2.3x control, p = 0.01",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c017",
+      "assertion_text": "The study organism was E. coli in culture.",
+      "subject": {
+        "label": "study",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "associated_with",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "E. coli cultures",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "organism": "E. coli cultures"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-001",
+          "quote": "We studied whether compound KX-7 affects bacterial growth in E. coli cultures.",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c018",
+      "assertion_text": "The study question was whether KX-7 affects bacterial growth in E. coli cultures.",
+      "subject": {
+        "label": "study",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "associated_with",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "KX-7 effect on bacterial growth",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "organism": "E. coli cultures"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-001",
+          "quote": "We studied whether compound KX-7 affects bacterial growth in E. coli cultures.",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c019",
+      "assertion_text": "The discussion claim about inhibition is limited to the tested conditions.",
+      "subject": {
+        "label": "inhibition claim",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "part_of",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "tested-conditions scope",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "hedge": "under the tested conditions"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-003",
+          "quote": "These results suggest that KX-7 may inhibit E. coli growth under the tested conditions.",
+          "evidence_type": "direct"
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "basis": "direct statement in synthetic excerpt"
+      }
+    },
+    {
+      "id": "c020",
+      "assertion_text": "The p-002 results support the abstract association statement.",
+      "subject": {
+        "label": "p-002 results",
+        "grounding": "source"
+      },
+      "predicate": {
+        "label": "supports",
+        "grounding": "vocabulary"
+      },
+      "object": {
+        "label": "abstract association statement",
+        "grounding": "source"
+      },
+      "qualifiers": {
+        "conditions": "10 µM arm"
+      },
+      "evidence": [
+        {
+          "source_id": "synthetic-excerpt-1",
+          "locator": "p-002",
+          "quote": "At 10 µM, KX-7 reduced colony counts by 58% (p = 0.004, two-sided t-test).",
+          "evidence_type": "indirect"
+        }
+      ],
+      "confidence": {
+        "level": "medium",
+        "basis": "cross-section support link, stated as support not identity"
+      }
+    }
+  ]
+}

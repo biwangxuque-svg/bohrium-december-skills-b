@@ -1,0 +1,326 @@
+{
+  "run_id": "efa97dcefbfdcf77",
+  "tracking_question": "New methods and evaluations for retrieval-augmented generation in biomedical question answering",
+  "window": {
+    "start_exclusive": "2026-12-01",
+    "end_inclusive": "2026-12-08",
+    "timezone_offset_hours": 8.0
+  },
+  "baseline_size": 4,
+  "window_records": 8,
+  "canonical_items": 7,
+  "duplicates_absorbed": 1,
+  "counts_reconcile": true,
+  "triage_counts": {
+    "version_update": 1,
+    "genuinely_new": 2,
+    "previously_seen": 1,
+    "late_indexed": 1,
+    "retraction_correction": 1,
+    "out_of_window": 1
+  },
+  "items": [
+    {
+      "id": "U1",
+      "title": "Adaptive Retrieval for Clinical Question Answering with Small Language Models",
+      "triage": "version_update",
+      "triage_reason": "newer version of baseline B1 (arxiv exact); chain linked, not a new discovery",
+      "relevance_grade": "high",
+      "relevance_reason": "matched blocks [method: retrieval-augmented; domain: clinical; evaluation: evaluation, dataset]",
+      "facet_matches": {
+        "method": [
+          "retrieval-augmented"
+        ],
+        "domain": [
+          "clinical"
+        ],
+        "evaluation": [
+          "evaluation",
+          "dataset"
+        ]
+      },
+      "alert": "digest",
+      "alert_key": "10.1000/clin.2026.88|version_update|2026-12-08",
+      "date_missing": false,
+      "version_chain": [
+        {
+          "id": "U1",
+          "type": "article",
+          "doi": "10.1000/clin.2026.88",
+          "arxiv_id": "2511.01001"
+        },
+        {
+          "id": "B1",
+          "type": "preprint",
+          "doi": null,
+          "arxiv_id": "2511.01001",
+          "in_baseline": true
+        }
+      ],
+      "duplicate_ids": [],
+      "metadata": {
+        "doi": "10.1000/clin.2026.88",
+        "arxiv_id": "2511.01001",
+        "year": 2026,
+        "journal": "J Am Med Inform Assoc",
+        "type": "article",
+        "published_date": "2026-12-04",
+        "indexed_date": "2026-12-05",
+        "source": "crossref"
+      }
+    },
+    {
+      "id": "U2",
+      "title": "Hybrid Sparse-Dense Retrieval-Augmented Generation for Biomedical Question Answering: A Multi-Site Evaluation",
+      "triage": "genuinely_new",
+      "triage_reason": "no baseline match by DOI/arXiv/title keys; indexed inside window; absorbed 1 duplicate export(s): U3",
+      "relevance_grade": "high",
+      "relevance_reason": "matched blocks [method: retrieval-augmented, dense retrieval; domain: biomedical, medical; evaluation: benchmark, accuracy, evaluation, dataset]",
+      "facet_matches": {
+        "method": [
+          "retrieval-augmented",
+          "dense retrieval"
+        ],
+        "domain": [
+          "biomedical",
+          "medical"
+        ],
+        "evaluation": [
+          "benchmark",
+          "accuracy",
+          "evaluation",
+          "dataset"
+        ]
+      },
+      "alert": "immediate",
+      "alert_key": "10.1000/bioqa.2026.201|genuinely_new|2026-12-08",
+      "date_missing": false,
+      "version_chain": [
+        {
+          "id": "U2",
+          "type": "article",
+          "doi": "10.1000/bioqa.2026.201",
+          "arxiv_id": null
+        },
+        {
+          "id": "U3",
+          "type": "article",
+          "doi": "10.1000/bioqa.2026.201",
+          "arxiv_id": null
+        }
+      ],
+      "duplicate_ids": [
+        "U3"
+      ],
+      "metadata": {
+        "doi": "10.1000/bioqa.2026.201",
+        "arxiv_id": null,
+        "year": 2026,
+        "journal": "Nature Communications",
+        "type": "article",
+        "published_date": "2026-12-03",
+        "indexed_date": "2026-12-04",
+        "source": "crossref"
+      }
+    },
+    {
+      "id": "U4",
+      "title": "Dense Retrieval Baselines for Biomedical Search",
+      "triage": "previously_seen",
+      "triage_reason": "matches baseline B2 (doi exact), same version level",
+      "relevance_grade": null,
+      "relevance_reason": null,
+      "facet_matches": null,
+      "alert": "suppressed",
+      "alert_key": null,
+      "date_missing": false,
+      "version_chain": [
+        {
+          "id": "U4",
+          "type": "article",
+          "doi": "10.1000/bio.2025.114",
+          "arxiv_id": null
+        },
+        {
+          "id": "B2",
+          "type": "article",
+          "doi": "10.1000/bio.2025.114",
+          "arxiv_id": null,
+          "in_baseline": true
+        }
+      ],
+      "duplicate_ids": [],
+      "metadata": {
+        "doi": "10.1000/bio.2025.114",
+        "arxiv_id": null,
+        "year": 2025,
+        "journal": "J Biomed Inform",
+        "type": "article",
+        "published_date": "2025-09-12",
+        "indexed_date": "2026-12-02",
+        "source": "europepmc"
+      }
+    },
+    {
+      "id": "U5",
+      "title": "Clinical RAG with Citation Verification",
+      "triage": "late_indexed",
+      "triage_reason": "published 2026-11-20 before window but indexed 2026-12-05 inside it — database-lag backfill",
+      "relevance_grade": "high",
+      "relevance_reason": "matched blocks [method: retrieval-augmented, rag; domain: clinical; evaluation: accuracy]",
+      "facet_matches": {
+        "method": [
+          "retrieval-augmented",
+          "rag"
+        ],
+        "domain": [
+          "clinical"
+        ],
+        "evaluation": [
+          "accuracy"
+        ]
+      },
+      "alert": "immediate",
+      "alert_key": "10.1000/clinrag.2026.55|late_indexed|2026-12-08",
+      "date_missing": false,
+      "version_chain": [
+        {
+          "id": "U5",
+          "type": "article",
+          "doi": "10.1000/clinrag.2026.55",
+          "arxiv_id": null
+        }
+      ],
+      "duplicate_ids": [],
+      "metadata": {
+        "doi": "10.1000/clinrag.2026.55",
+        "arxiv_id": null,
+        "year": 2026,
+        "journal": "NPJ Digit Med",
+        "type": "article",
+        "published_date": "2026-11-20",
+        "indexed_date": "2026-12-05",
+        "source": "crossref"
+      }
+    },
+    {
+      "id": "U6",
+      "title": "Retraction: Graph Retrieval for Drug Interaction Questions",
+      "triage": "retraction_correction",
+      "triage_reason": "retraction record touching baseline B4 (doi exact)",
+      "relevance_grade": "noise",
+      "relevance_reason": "no facet block matched; missing blocks: method, domain, evaluation",
+      "facet_matches": {
+        "method": [],
+        "domain": [],
+        "evaluation": []
+      },
+      "alert": "immediate",
+      "alert_key": "10.1000/drug.2026.31|retraction_correction|2026-12-08",
+      "date_missing": false,
+      "version_chain": [
+        {
+          "id": "U6",
+          "type": "retraction",
+          "doi": "10.1000/drug.2026.31",
+          "arxiv_id": null
+        },
+        {
+          "id": "B4",
+          "type": "article",
+          "doi": "10.1000/drug.2026.31",
+          "arxiv_id": null,
+          "in_baseline": true
+        }
+      ],
+      "duplicate_ids": [],
+      "metadata": {
+        "doi": "10.1000/drug.2026.31",
+        "arxiv_id": null,
+        "year": 2026,
+        "journal": null,
+        "type": "retraction",
+        "published_date": "2026-12-06",
+        "indexed_date": "2026-12-06",
+        "source": "crossref"
+      }
+    },
+    {
+      "id": "U7",
+      "title": "Retrieval-Augmented Triage Notes Summarization",
+      "triage": "out_of_window",
+      "triage_reason": "indexed 2026-11-15 outside (2026-12-01, 2026-12-08]",
+      "relevance_grade": null,
+      "relevance_reason": null,
+      "facet_matches": null,
+      "alert": "suppressed",
+      "alert_key": null,
+      "date_missing": false,
+      "version_chain": [
+        {
+          "id": "U7",
+          "type": "article",
+          "doi": "10.1000/triage.2026.9",
+          "arxiv_id": null
+        }
+      ],
+      "duplicate_ids": [],
+      "metadata": {
+        "doi": "10.1000/triage.2026.9",
+        "arxiv_id": null,
+        "year": 2026,
+        "journal": null,
+        "type": "article",
+        "published_date": "2026-11-10",
+        "indexed_date": "2026-11-15",
+        "source": "europepmc"
+      }
+    },
+    {
+      "id": "U8",
+      "title": "Perovskite Solar Cell Stability Under Humid Conditions",
+      "triage": "genuinely_new",
+      "triage_reason": "no baseline match by DOI/arXiv/title keys; indexed inside window",
+      "relevance_grade": "noise",
+      "relevance_reason": "no facet block matched; missing blocks: method, domain, evaluation",
+      "facet_matches": {
+        "method": [],
+        "domain": [],
+        "evaluation": []
+      },
+      "alert": "suppressed",
+      "alert_key": null,
+      "date_missing": false,
+      "version_chain": [
+        {
+          "id": "U8",
+          "type": "article",
+          "doi": "10.1000/solar.2026.77",
+          "arxiv_id": null
+        }
+      ],
+      "duplicate_ids": [],
+      "metadata": {
+        "doi": "10.1000/solar.2026.77",
+        "arxiv_id": null,
+        "year": 2026,
+        "journal": "Adv Mater",
+        "type": "article",
+        "published_date": "2026-12-02",
+        "indexed_date": "2026-12-03",
+        "source": "crossref"
+      }
+    }
+  ],
+  "watermark_decision": {
+    "advance": true,
+    "new_watermark": "2026-12-08",
+    "basis": "all sources in spec succeeded"
+  },
+  "alert_keys_emitted": [
+    "10.1000/clin.2026.88|version_update|2026-12-08",
+    "10.1000/bioqa.2026.201|genuinely_new|2026-12-08",
+    "10.1000/clinrag.2026.55|late_indexed|2026-12-08",
+    "10.1000/drug.2026.31|retraction_correction|2026-12-08"
+  ]
+}

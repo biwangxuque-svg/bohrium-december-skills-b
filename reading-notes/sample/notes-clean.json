@@ -1,0 +1,124 @@
+{
+  "change_log": [],
+  "documents": [
+    {
+      "aliases": [],
+      "doc_id": "paper-a",
+      "sha256": "sample-hash-a",
+      "source_file": "paper-a.pdf",
+      "title": "Catalyst X in batch reactors (constructed sample)",
+      "versions": [
+        "v1"
+      ]
+    },
+    {
+      "aliases": [],
+      "doc_id": "paper-b",
+      "sha256": "sample-hash-b",
+      "source_file": "paper-b.pdf",
+      "title": "Catalyst X in continuous flow (constructed sample)",
+      "versions": [
+        "v1"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "anchors": [
+        {
+          "annotation_id": "a001",
+          "doc_id": "paper-a",
+          "locator": "Abstract",
+          "page": 1,
+          "quote": "catalyst X increases the yield from 41% to 63%"
+        }
+      ],
+      "body": "In batch reactors under condition C (80 degrees, pH 7), catalyst X increases yield from 41% to 63% versus the uncatalyzed baseline; five replicates gave 63.1% (sd 1.8) versus 41.2% (sd 2.4).",
+      "entities": [
+        "catalyst X"
+      ],
+      "links": [
+        {
+          "basis": "same catalyst and nominal condition (80 degrees, pH 7), opposite yield direction in flow vs batch",
+          "relation": "contradicts",
+          "to": "n002"
+        }
+      ],
+      "note_id": "n001",
+      "origin": "paraphrase",
+      "status": "active",
+      "title": "Catalyst X raises batch yield 41% to 63% under condition C",
+      "topics": [
+        "catalysis",
+        "yield"
+      ],
+      "type": "claim"
+    },
+    {
+      "anchors": [
+        {
+          "annotation_id": "a003",
+          "doc_id": "paper-b",
+          "locator": "Results",
+          "page": 2,
+          "quote": "catalyst X decreases the yield relative to the empty reactor"
+        }
+      ],
+      "body": "In continuous flow at pH 7 and 80 degrees, catalyst X decreases yield versus the empty reactor (38% versus 44%); the authors attribute this to residence-time distribution and warn batch and flow are not directly comparable.",
+      "entities": [
+        "catalyst X"
+      ],
+      "links": [],
+      "note_id": "n002",
+      "origin": "paraphrase",
+      "status": "active",
+      "title": "Catalyst X lowers flow yield 44% to 38%",
+      "topics": [
+        "catalysis",
+        "yield"
+      ],
+      "type": "claim"
+    },
+    {
+      "anchors": [
+        {
+          "annotation_id": "a002",
+          "doc_id": "paper-a",
+          "locator": "Results, last paragraph",
+          "page": 4,
+          "quote": "the reaction mixture darkens after 30 minutes"
+        }
+      ],
+      "body": "The mixture darkens after 30 minutes, which the authors say may indicate catalyst surface fouling; fouling was not quantified, so reuse-cycle stability is unknown.",
+      "entities": [
+        "catalyst X"
+      ],
+      "links": [
+        {
+          "basis": "question raised by the unquantified fouling observation",
+          "relation": "about",
+          "to": "paper-a"
+        }
+      ],
+      "note_id": "n003",
+      "origin": "paraphrase",
+      "status": "active",
+      "title": "Possible fouling after 30 min, not quantified",
+      "topics": [
+        "catalysis",
+        "stability"
+      ],
+      "type": "critique"
+    }
+  ],
+  "questions": [
+    {
+      "note_refs": [
+        "n003"
+      ],
+      "qid": "q001",
+      "status": "open",
+      "text": "How many reuse cycles does catalyst X survive before fouling reduces yield?"
+    }
+  ]
+}

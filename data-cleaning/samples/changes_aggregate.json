@@ -1,0 +1,294 @@
+{
+  "input_sha256": "63b3cc1ea8c015703e09a1306a3b492df3b5e64cd8c99dfdecb25f4fbec1e394",
+  "rules_version": "aggregate-demo-2.0",
+  "changes": [
+    {
+      "row_id": 2,
+      "column": "value",
+      "before": "＜2.0",
+      "after": "<2.0",
+      "rule_id": "storage:char_map",
+      "reason": "1 storage-corrupted character(s) repaired via declared char map"
+    },
+    {
+      "row_id": 4,
+      "column": "value",
+      "before": "−999",
+      "after": "-999",
+      "rule_id": "storage:char_map",
+      "reason": "1 storage-corrupted character(s) repaired via declared char map"
+    },
+    {
+      "row_id": 10,
+      "column": "unit",
+      "before": "Î¼g/mL",
+      "after": "Î¼g/mL",
+      "rule_id": "storage:encoding",
+      "reason": "mojibake markers remain after char-map repair; value retained and flagged for human review"
+    },
+    {
+      "row_id": 32,
+      "column": "*",
+      "before": "<row>",
+      "after": "<quarantined>",
+      "rule_id": "structure:non_data",
+      "reason": "non_data_row: repeated header row; not a data record"
+    },
+    {
+      "row_id": 33,
+      "column": "metric",
+      "before": "注：*与对照组比较 P<0.05",
+      "after": "注:*与对照组比较 P<0.05",
+      "rule_id": "storage:char_map",
+      "reason": "1 storage-corrupted character(s) repaired via declared char map"
+    },
+    {
+      "row_id": 33,
+      "column": "*",
+      "before": "<row>",
+      "after": "<quarantined>",
+      "rule_id": "structure:non_data",
+      "reason": "non_data_row: footnote row; not a data record"
+    },
+    {
+      "row_id": 34,
+      "column": "metric",
+      "before": "合计",
+      "after": "合计",
+      "rule_id": "structure:total_row",
+      "reason": "aggregate total/subtotal row: kept, excluded from deduplication and outlier statistics"
+    },
+    {
+      "row_id": 36,
+      "column": "value",
+      "before": "１２.５",
+      "after": "12.5",
+      "rule_id": "storage:char_map",
+      "reason": "3 storage-corrupted character(s) repaired via declared char map"
+    },
+    {
+      "row_id": 36,
+      "column": "unit",
+      "before": "ｍｇ／ｄＬ",
+      "after": "mg/dL",
+      "rule_id": "storage:char_map",
+      "reason": "5 storage-corrupted character(s) repaired via declared char map"
+    },
+    {
+      "row_id": 2,
+      "column": "value",
+      "before": "＜2.0",
+      "after": "",
+      "rule_id": "value:below_limit",
+      "reason": "below detection limit; recorded as censored, not as 0 and not imputed"
+    },
+    {
+      "row_id": 3,
+      "column": "value",
+      "before": "未检测",
+      "after": "",
+      "rule_id": "value:missing",
+      "reason": "mechanism=not_measured; normalised to missing marker, value not imputed"
+    },
+    {
+      "row_id": 4,
+      "column": "value",
+      "before": "−999",
+      "after": "",
+      "rule_id": "value:missing",
+      "reason": "mechanism=sentinel; normalised to missing marker, value not imputed"
+    },
+    {
+      "row_id": 5,
+      "column": "value",
+      "before": "12.3*",
+      "after": "12.3",
+      "rule_id": "value:footnote",
+      "reason": "footnote marker '*' stripped from numeric cell; marker preserved here"
+    },
+    {
+      "row_id": 6,
+      "column": "value",
+      "before": "12.3*",
+      "after": "12.3",
+      "rule_id": "value:footnote",
+      "reason": "footnote marker '*' stripped from numeric cell; marker preserved here"
+    },
+    {
+      "row_id": 7,
+      "column": "value",
+      "before": "94",
+      "after": "5.217",
+      "rule_id": "value:unit",
+      "reason": "converted mg/dL -> mmol/L (factor 0.0555)"
+    },
+    {
+      "row_id": 7,
+      "column": "unit",
+      "before": "mg/dL",
+      "after": "mmol/L",
+      "rule_id": "value:unit",
+      "reason": "unit column updated to match converted value; original unit preserved here"
+    },
+    {
+      "row_id": 9,
+      "column": "value",
+      "before": "6.1 ± 0.8",
+      "after": "6.1",
+      "rule_id": "value:compound",
+      "reason": "mean±sd compound split: value=6.1, value_sd=0.8"
+    },
+    {
+      "row_id": 10,
+      "column": "value",
+      "before": "5200",
+      "after": "5200",
+      "rule_id": "value:unit",
+      "reason": "unit 'Î¼g/mL' not in declared unit_map; numeric part kept, flagged for human review"
+    },
+    {
+      "row_id": 11,
+      "column": "value",
+      "before": "22.1-24.3",
+      "after": "22.1-24.3",
+      "rule_id": "value:range",
+      "reason": "range-valued cell retained verbatim; splitting a range is a modelling choice, flagged for review"
+    },
+    {
+      "row_id": 13,
+      "column": "value",
+      "before": "23 (57.5%)",
+      "after": "23",
+      "rule_id": "value:compound",
+      "reason": "count (pct) compound split: count=23, value_pct=57.5"
+    },
+    {
+      "row_id": 14,
+      "column": "value",
+      "before": "25 (52.1%)",
+      "after": "25",
+      "rule_id": "value:compound",
+      "reason": "count (pct) compound split: count=25, value_pct=52.1"
+    },
+    {
+      "row_id": 15,
+      "column": "value",
+      "before": "NA",
+      "after": "",
+      "rule_id": "value:missing",
+      "reason": "mechanism=na_token; normalised to missing marker, value not imputed"
+    },
+    {
+      "row_id": 18,
+      "column": "value",
+      "before": "16.0",
+      "after": "16",
+      "rule_id": "value:unit",
+      "reason": "unit 'kPa' not in declared unit_map; numeric part kept, flagged for human review"
+    },
+    {
+      "row_id": 19,
+      "column": "value",
+      "before": "18",
+      "after": "18",
+      "rule_id": "value:unit",
+      "reason": "unit 'mm/h' not in declared unit_map; numeric part kept, flagged for human review"
+    },
+    {
+      "row_id": 31,
+      "column": "value",
+      "before": "30.0",
+      "after": "30",
+      "rule_id": "value:format",
+      "reason": "numeric format normalised (value unchanged)"
+    },
+    {
+      "row_id": 35,
+      "column": "value",
+      "before": "5.0",
+      "after": "5",
+      "rule_id": "value:unit",
+      "reason": "unit 'mmol/L' not in declared unit_map; numeric part kept, flagged for human review"
+    },
+    {
+      "row_id": 35,
+      "column": "*",
+      "before": "<row>",
+      "after": "<quarantined>",
+      "rule_id": "metric:missing",
+      "reason": "missing_key_field: declared key field metric missing (mechanism blank); row identity cannot be verified"
+    },
+    {
+      "row_id": 36,
+      "column": "value",
+      "before": "１２.５",
+      "after": "125",
+      "rule_id": "value:unit",
+      "reason": "converted mg/dL -> mg/L (factor 10.0)"
+    },
+    {
+      "row_id": 36,
+      "column": "unit",
+      "before": "mg/dL",
+      "after": "mg/L",
+      "rule_id": "value:unit",
+      "reason": "unit column updated to match converted value; original unit preserved here"
+    },
+    {
+      "row_id": 6,
+      "column": "*",
+      "before": "<row>",
+      "after": "<quarantined>",
+      "rule_id": "dedupe:tier1",
+      "reason": "dup_exact: exact duplicate of row 5 on key ['metric', 'group']"
+    },
+    {
+      "row_id": 8,
+      "column": "*",
+      "before": "<row>",
+      "after": "<quarantined>",
+      "rule_id": "dedupe:tier2",
+      "reason": "dup_near: near duplicate of row 7: key equal after normalisation and all measured fields equal after cleaning (incl. unit conversion); survivor chosen by keep=most_complete"
+    },
+    {
+      "row_id": 17,
+      "column": "metric,group",
+      "before": "('sbp', 'treatment')",
+      "after": "('sbp', 'treatment')",
+      "rule_id": "dedupe:tier3",
+      "reason": "key conflict with row 16 on key ['metric', 'group']; differing fields — value: row 16='128' vs row 17='131'. Both rows retained and flagged; resolution needs human judgement"
+    },
+    {
+      "row_id": 10,
+      "column": "value",
+      "before": "5200",
+      "after": "5200",
+      "rule_id": "value:outlier",
+      "reason": "adjudication=invalid_out_of_range; verdicts={'range': 'fail', 'iqr': 'insufficient_n', 'z': 'insufficient_n', 'mad': 'insufficient_n'}; ; valid_range=[1.0, 30.0]; value retained and flagged (quarantine requires a workorder-declared rule)"
+    },
+    {
+      "row_id": 18,
+      "column": "value",
+      "before": "16",
+      "after": "16",
+      "rule_id": "value:outlier",
+      "reason": "adjudication=invalid_out_of_range; verdicts={'range': 'fail', 'iqr': 'insufficient_n', 'z': 'insufficient_n', 'mad': 'insufficient_n'}; ; valid_range=[60, 260]; value retained and flagged (quarantine requires a workorder-declared rule)"
+    },
+    {
+      "row_id": 30,
+      "column": "value",
+      "before": "8.9",
+      "after": "8.9",
+      "rule_id": "value:outlier",
+      "reason": "adjudication=outlier_single_method; verdicts={'range': 'pass', 'iqr': 'flag', 'z': 'pass', 'mad': 'degenerate_mad'}; iqr_fences=[6.5,6.5] z=0.03576959471 mad_z=n/a; valid_range=[2, 20]; value retained and flagged (quarantine requires a workorder-declared rule)"
+    },
+    {
+      "row_id": 31,
+      "column": "value",
+      "before": "30",
+      "after": "30",
+      "rule_id": "value:outlier",
+      "reason": "adjudication=invalid_out_of_range; verdicts={'range': 'fail', 'iqr': 'flag', 'z': 'flag', 'mad': 'degenerate_mad'}; iqr_fences=[6.5,6.5] z=3.158825243 mad_z=n/a; valid_range=[2, 20]; value retained and flagged (quarantine requires a workorder-declared rule)"
+    }
+  ]
+}

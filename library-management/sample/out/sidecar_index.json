@@ -1,0 +1,220 @@
+{
+  "cat-diary/papers/active/cat-diary_20260201_smith2024.pdf": {
+    "old_path": "cat-diary/papers/active/cat-diary_20260201_smith2024.pdf",
+    "aliases": [],
+    "hash": "dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444",
+    "size": 800000,
+    "mtime": "2026-02-01T10:00:00",
+    "metadata": {
+      "project": "cat-diary",
+      "status": "active"
+    },
+    "relations": {
+      "duplicate_group": [
+        "下载/smith2024.pdf",
+        "李娜/smith2024 (1).pdf",
+        "cat-diary/papers/active/cat-diary_20260201_smith2024.pdf"
+      ]
+    },
+    "provenance": {
+      "project": "provided",
+      "hash": "provided"
+    }
+  },
+  "cat-diary/papers/reference/cat-diary_20260201_smith2024.pdf": {
+    "old_path": "下载/smith2024.pdf",
+    "aliases": [],
+    "hash": "dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444",
+    "size": 800000,
+    "mtime": "2026-02-01T10:00:00",
+    "metadata": {
+      "project": "cat-diary",
+      "status": "reference"
+    },
+    "relations": {
+      "duplicate_group": [
+        "下载/smith2024.pdf",
+        "李娜/smith2024 (1).pdf",
+        "cat-diary/papers/active/cat-diary_20260201_smith2024.pdf"
+      ]
+    },
+    "provenance": {
+      "project": "provided",
+      "hash": "provided"
+    }
+  },
+  "cat-diary/images/active/cat-diary_20260403_scan-001.tif": {
+    "old_path": "仪器导出/scan_001.tif",
+    "aliases": [],
+    "hash": null,
+    "size": 9000000,
+    "mtime": "2026-04-03T08:00:00",
+    "metadata": {
+      "project": "cat-diary",
+      "status": "active"
+    },
+    "relations": {},
+    "provenance": {
+      "project": "provided",
+      "hash": "unknown"
+    }
+  },
+  "cat-diary/manuscripts/active/cat-diary_20260309_论文初稿_v03.docx": {
+    "old_path": "备份/论文初稿_终稿.docx",
+    "aliases": [
+      "终稿2"
+    ],
+    "hash": "cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333",
+    "size": 54500,
+    "mtime": "2026-03-09T09:00:00",
+    "metadata": {
+      "aliases": [
+        "终稿2"
+      ],
+      "project": "cat-diary",
+      "status": "active"
+    },
+    "relations": {
+      "chain": "chain:论文初稿.docx",
+      "role": "current"
+    },
+    "provenance": {
+      "project": "provided",
+      "hash": "provided"
+    }
+  },
+  "cat-diary/manuscripts/active/cat-diary_20260301_论文初稿_v01.docx": {
+    "old_path": "张伟/论文初稿.docx",
+    "aliases": [],
+    "hash": "aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111",
+    "size": 52000,
+    "mtime": "2026-03-01T09:00:00",
+    "metadata": {
+      "project": "cat-diary",
+      "status": "active"
+    },
+    "relations": {
+      "chain": "chain:论文初稿.docx",
+      "role": "superseded"
+    },
+    "provenance": {
+      "project": "provided",
+      "hash": "provided"
+    }
+  },
+  "cat-diary/manuscripts/active/cat-diary_20260305_论文初稿_v02.docx": {
+    "old_path": "张伟/论文初稿_v2.docx",
+    "aliases": [],
+    "hash": "bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222",
+    "size": 54000,
+    "mtime": "2026-03-05T09:00:00",
+    "metadata": {
+      "project": "cat-diary",
+      "status": "active"
+    },
+    "relations": {
+      "chain": "chain:论文初稿.docx",
+      "role": "superseded"
+    },
+    "provenance": {
+      "project": "provided",
+      "hash": "provided"
+    }
+  },
+  "cat-diary/data/active/cat-diary_20260401_raw-data-3.csv": {
+    "old_path": "数据/raw data #3.csv",
+    "aliases": [],
+    "hash": "eeee5555eeee5555eeee5555eeee5555eeee5555eeee5555eeee5555eeee5555",
+    "size": 12000,
+    "mtime": "2026-04-01T08:00:00",
+    "metadata": {
+      "project": "cat-diary",
+      "status": "active"
+    },
+    "relations": {},
+    "provenance": {
+      "project": "provided",
+      "hash": "provided"
+    }
+  },
+  "cat-diary/data/active/cat-diary_20260402_raw-data-3.csv": {
+    "old_path": "数据/raw-data-3.csv",
+    "aliases": [],
+    "hash": "ffff6666ffff6666ffff6666ffff6666ffff6666ffff6666ffff6666ffff6666",
+    "size": 12000,
+    "mtime": "2026-04-02T08:00:00",
+    "metadata": {
+      "project": "cat-diary",
+      "status": "active"
+    },
+    "relations": {},
+    "provenance": {
+      "project": "provided",
+      "hash": "provided"
+    }
+  },
+  "unclassified/notes/active/unclassified_20260115_readme.md": {
+    "old_path": "杂项/README.md",
+    "aliases": [],
+    "hash": "1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa",
+    "size": 800,
+    "mtime": "2026-01-15T08:00:00",
+    "metadata": {},
+    "relations": {},
+    "provenance": {
+      "project": "unknown",
+      "hash": "provided"
+    }
+  },
+  "unclassified/notes/active/unclassified_20260116_readme.md": {
+    "old_path": "杂项/readme.md",
+    "aliases": [],
+    "hash": "2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb",
+    "size": 900,
+    "mtime": "2026-01-16T08:00:00",
+    "metadata": {},
+    "relations": {},
+    "provenance": {
+      "project": "unknown",
+      "hash": "provided"
+    }
+  },
+  "cat-diary/papers/reference/cat-diary_20260203_smith2024.pdf": {
+    "old_path": "李娜/smith2024 (1).pdf",
+    "aliases": [],
+    "hash": "dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444",
+    "size": 800000,
+    "mtime": "2026-02-03T10:00:00",
+    "metadata": {
+      "project": "cat-diary",
+      "status": "reference"
+    },
+    "relations": {
+      "duplicate_group": [
+        "下载/smith2024.pdf",
+        "李娜/smith2024 (1).pdf",
+        "cat-diary/papers/active/cat-diary_20260201_smith2024.pdf"
+      ]
+    },
+    "provenance": {
+      "project": "provided",
+      "hash": "provided"
+    }
+  },
+  "cat-diary/data/active/cat-diary_20260402_raw-data-3_3333cccc.csv": {
+    "old_path": "王强/raw_data_3.csv",
+    "aliases": [],
+    "hash": "3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc",
+    "size": 12500,
+    "mtime": "2026-04-02T09:00:00",
+    "metadata": {
+      "project": "cat-diary",
+      "status": "active"
+    },
+    "relations": {},
+    "provenance": {
+      "project": "provided",
+      "hash": "provided"
+    }
+  }
+}

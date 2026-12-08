@@ -1,0 +1,894 @@
+{
+  "input_records": 11,
+  "clusters": 8,
+  "duplicates_removed": 3,
+  "merged_records": [
+    {
+      "cluster_id": "C001",
+      "record_count": 1,
+      "member_records": [
+        "europepmc#34265501"
+      ],
+      "sources": [
+        "europepmc"
+      ],
+      "merged": {
+        "title": "Efficacy of Continuous Glucose Monitoring in Type 2 Diabetes: A Systematic Review and Meta-Analysis",
+        "authors": [
+          {
+            "surname": "Kim",
+            "initials": "H"
+          },
+          {
+            "surname": "Park",
+            "initials": "J"
+          }
+        ],
+        "journal": "Diabetes Research and Clinical Practice",
+        "year": 2021,
+        "doi": "10.1016/j.diabres.2021.108951",
+        "pmid": "34265501",
+        "abstract": "A meta-analysis of 15 trials: CGM reduced HbA1c by 0.35 percentage points overall in type 2 diabetes.",
+        "type": "review",
+        "volume": null,
+        "pages": null,
+        "status": null
+      },
+      "field_provenance": {
+        "title": [
+          "europepmc#34265501"
+        ],
+        "authors": [
+          "europepmc#34265501"
+        ],
+        "journal": [
+          "europepmc#34265501"
+        ],
+        "year": [
+          "europepmc#34265501"
+        ],
+        "doi": [
+          "europepmc#34265501"
+        ],
+        "pmid": [
+          "europepmc#34265501"
+        ],
+        "abstract": [
+          "europepmc#34265501"
+        ],
+        "type": [
+          "europepmc#34265501"
+        ],
+        "volume": [
+          "europepmc#34265501"
+        ],
+        "pages": [
+          "europepmc#34265501"
+        ]
+      },
+      "conflicts": [],
+      "missing_everywhere": [
+        "volume",
+        "pages"
+      ],
+      "version_pair_suspected": false
+    },
+    {
+      "cluster_id": "C002",
+      "record_count": 2,
+      "member_records": [
+        "pubmed#34928379",
+        "europepmc#34928379"
+      ],
+      "sources": [
+        "europepmc",
+        "pubmed"
+      ],
+      "merged": {
+        "title": "Use of Continuous Glucose Monitoring in Type 2 Diabetes: A Real-World Analysis",
+        "authors": [
+          {
+            "surname": "Wright",
+            "initials": "EE"
+          },
+          {
+            "surname": "Morgan",
+            "initials": "LA"
+          }
+        ],
+        "journal": "Diabetes Care",
+        "year": 2022,
+        "doi": "10.2337/dc21-1697",
+        "pmid": "34928379",
+        "abstract": "Continuous glucose monitoring (CGM) use was associated with improved time in range and reduced HbA1c in insulin-treated type 2 diabetes.",
+        "type": "article",
+        "volume": "45",
+        "pages": "204-211",
+        "status": null
+      },
+      "field_provenance": {
+        "title": [
+          "pubmed#34928379",
+          "europepmc#34928379"
+        ],
+        "authors": [
+          "pubmed#34928379"
+        ],
+        "journal": [
+          "pubmed#34928379",
+          "europepmc#34928379"
+        ],
+        "year": [
+          "pubmed#34928379",
+          "europepmc#34928379"
+        ],
+        "doi": [
+          "pubmed#34928379",
+          "europepmc#34928379"
+        ],
+        "pmid": [
+          "pubmed#34928379",
+          "europepmc#34928379"
+        ],
+        "abstract": [
+          "pubmed#34928379"
+        ],
+        "type": [
+          "pubmed#34928379",
+          "europepmc#34928379"
+        ],
+        "volume": [
+          "pubmed#34928379",
+          "europepmc#34928379"
+        ],
+        "pages": [
+          "pubmed#34928379",
+          "europepmc#34928379"
+        ]
+      },
+      "conflicts": [],
+      "missing_everywhere": [],
+      "version_pair_suspected": false
+    },
+    {
+      "cluster_id": "C003",
+      "record_count": 1,
+      "member_records": [
+        "europepmc#36095123"
+      ],
+      "sources": [
+        "europepmc"
+      ],
+      "merged": {
+        "title": "Continuous Glucose Monitoring in Type 2 Diabetes: Where Next?",
+        "authors": [
+          {
+            "surname": "Brown",
+            "initials": "S"
+          }
+        ],
+        "journal": "Diabetes Care",
+        "year": 2022,
+        "doi": "10.2337/dci22-0042",
+        "pmid": "36095123",
+        "abstract": "Editorial: sensor technology is reshaping diabetes care, but evidence gaps remain for non-insulin-treated patients.",
+        "type": "editorial",
+        "volume": null,
+        "pages": null,
+        "status": null
+      },
+      "field_provenance": {
+        "title": [
+          "europepmc#36095123"
+        ],
+        "authors": [
+          "europepmc#36095123"
+        ],
+        "journal": [
+          "europepmc#36095123"
+        ],
+        "year": [
+          "europepmc#36095123"
+        ],
+        "doi": [
+          "europepmc#36095123"
+        ],
+        "pmid": [
+          "europepmc#36095123"
+        ],
+        "abstract": [
+          "europepmc#36095123"
+        ],
+        "type": [
+          "europepmc#36095123"
+        ],
+        "volume": [
+          "europepmc#36095123"
+        ],
+        "pages": [
+          "europepmc#36095123"
+        ]
+      },
+      "conflicts": [],
+      "missing_everywhere": [
+        "volume",
+        "pages"
+      ],
+      "version_pair_suspected": false
+    },
+    {
+      "cluster_id": "C004",
+      "record_count": 1,
+      "member_records": [
+        "pubmed#27634580"
+      ],
+      "sources": [
+        "pubmed"
+      ],
+      "merged": {
+        "title": "Novel glucose-sensing technology and hypoglycaemia in type 1 diabetes: a multicentre, non-masked, randomised controlled trial",
+        "authors": [
+          {
+            "surname": "Bolinder",
+            "initials": "J"
+          },
+          {
+            "surname": "Ajjan",
+            "initials": "R"
+          }
+        ],
+        "journal": "Lancet",
+        "year": 2016,
+        "doi": "10.1016/s0140-6736(16)31535-5",
+        "pmid": "27634580",
+        "abstract": "Flash glucose monitoring reduced hypoglycaemia exposure in type 2 diabetes patients on intensive insulin therapy.",
+        "type": "article",
+        "volume": "388",
+        "pages": "2254-2263",
+        "status": null
+      },
+      "field_provenance": {
+        "title": [
+          "pubmed#27634580"
+        ],
+        "authors": [
+          "pubmed#27634580"
+        ],
+        "journal": [
+          "pubmed#27634580"
+        ],
+        "year": [
+          "pubmed#27634580"
+        ],
+        "doi": [
+          "pubmed#27634580"
+        ],
+        "pmid": [
+          "pubmed#27634580"
+        ],
+        "abstract": [
+          "pubmed#27634580"
+        ],
+        "type": [
+          "pubmed#27634580"
+        ],
+        "volume": [
+          "pubmed#27634580"
+        ],
+        "pages": [
+          "pubmed#27634580"
+        ]
+      },
+      "conflicts": [],
+      "missing_everywhere": [],
+      "version_pair_suspected": false
+    },
+    {
+      "cluster_id": "C005",
+      "record_count": 2,
+      "member_records": [
+        "pubmed#28973224",
+        "scopus#2-s2.0-85030312345"
+      ],
+      "sources": [
+        "pubmed",
+        "scopus"
+      ],
+      "merged": {
+        "title": "Effect of Continuous Glucose Monitoring on Glycemic Control in Adults With Type 2 Diabetes Treated With Basal Insulin: A Randomized Clinical Trial",
+        "authors": [
+          {
+            "surname": "Beck",
+            "initials": "D"
+          },
+          {
+            "surname": "Bergenstal",
+            "initials": "RW"
+          }
+        ],
+        "journal": "JAMA - Journal of the American Medical Association",
+        "year": 2017,
+        "doi": "10.1001/jama.2017.14503",
+        "pmid": "28973224",
+        "abstract": "In this randomized trial, 158 adults with type 2 diabetes were assigned to continuous glucose monitoring or self-monitoring. HbA1c fell by 0.8 percentage points more in the CGM group at 24 weeks.",
+        "type": "article",
+        "volume": "318",
+        "pages": "2254-2263",
+        "status": null
+      },
+      "field_provenance": {
+        "title": [
+          "pubmed#28973224",
+          "scopus#2-s2.0-85030312345"
+        ],
+        "authors": [
+          "pubmed#28973224"
+        ],
+        "journal": [
+          "scopus#2-s2.0-85030312345"
+        ],
+        "year": [
+          "pubmed#28973224",
+          "scopus#2-s2.0-85030312345"
+        ],
+        "doi": [
+          "pubmed#28973224",
+          "scopus#2-s2.0-85030312345"
+        ],
+        "pmid": [
+          "pubmed#28973224",
+          "scopus#2-s2.0-85030312345"
+        ],
+        "abstract": [
+          "pubmed#28973224"
+        ],
+        "type": [
+          "pubmed#28973224",
+          "scopus#2-s2.0-85030312345"
+        ],
+        "volume": [
+          "pubmed#28973224",
+          "scopus#2-s2.0-85030312345"
+        ],
+        "pages": [
+          "pubmed#28973224",
+          "scopus#2-s2.0-85030312345"
+        ]
+      },
+      "conflicts": [
+        {
+          "field": "journal",
+          "values": [
+            "JAMA",
+            "JAMA - Journal of the American Medical Association"
+          ],
+          "resolution": "journal of record (longest full name) kept; preprint-server/abbreviation variants listed"
+        }
+      ],
+      "missing_everywhere": [],
+      "version_pair_suspected": false
+    },
+    {
+      "cluster_id": "C006",
+      "record_count": 2,
+      "member_records": [
+        "pubmed#4",
+        "scopus#2-s2.0-85190123456"
+      ],
+      "sources": [
+        "pubmed",
+        "scopus"
+      ],
+      "merged": {
+        "title": "Continuous Glucose Monitoring and HbA1c Reduction in Type 2 Diabetes: A Pragmatic Trial",
+        "authors": [
+          {
+            "surname": "Chen",
+            "initials": "A"
+          },
+          {
+            "surname": "Liu",
+            "initials": "M"
+          }
+        ],
+        "journal": "Diabetes Care",
+        "year": 2024,
+        "doi": "10.2337/dc23-2010",
+        "pmid": null,
+        "abstract": "Pragmatic trial results published after peer review; CGM lowered HbA1c by 0.6 points versus usual care.",
+        "type": "article",
+        "volume": null,
+        "pages": null,
+        "status": null
+      },
+      "field_provenance": {
+        "title": [
+          "pubmed#4",
+          "scopus#2-s2.0-85190123456"
+        ],
+        "authors": [
+          "scopus#2-s2.0-85190123456"
+        ],
+        "journal": [
+          "scopus#2-s2.0-85190123456"
+        ],
+        "year": [
+          "scopus#2-s2.0-85190123456"
+        ],
+        "doi": [
+          "scopus#2-s2.0-85190123456"
+        ],
+        "pmid": [
+          "pubmed#4",
+          "scopus#2-s2.0-85190123456"
+        ],
+        "abstract": [
+          "scopus#2-s2.0-85190123456"
+        ],
+        "type": [
+          "scopus#2-s2.0-85190123456"
+        ],
+        "volume": [
+          "pubmed#4",
+          "scopus#2-s2.0-85190123456"
+        ],
+        "pages": [
+          "pubmed#4",
+          "scopus#2-s2.0-85190123456"
+        ]
+      },
+      "conflicts": [
+        {
+          "field": "journal",
+          "values": [
+            "Diabetes Care",
+            "medRxiv"
+          ],
+          "resolution": "journal of record (longest full name) kept; preprint-server/abbreviation variants listed"
+        },
+        {
+          "field": "year",
+          "values": [
+            2023,
+            2024
+          ],
+          "resolution": "published version's year kept as primary; preprint year listed"
+        },
+        {
+          "field": "doi",
+          "values": [
+            "10.1101/2023.05.01.23289456",
+            "10.2337/dc23-2010"
+          ],
+          "resolution": "multiple distinct identifiers — typical of preprint/published pair; published version's identifier is primary, all kept in cluster record"
+        },
+        {
+          "field": "type",
+          "values": [
+            "article",
+            "preprint"
+          ],
+          "resolution": "types differ across sources (e.g. preprint vs article); published type is primary, all retained in cluster detail"
+        }
+      ],
+      "missing_everywhere": [
+        "pmid",
+        "volume",
+        "pages"
+      ],
+      "version_pair_suspected": true
+    },
+    {
+      "cluster_id": "C007",
+      "record_count": 1,
+      "member_records": [
+        "scopus#2-s2.0-85055500011"
+      ],
+      "sources": [
+        "scopus"
+      ],
+      "merged": {
+        "title": "Continuous Glucose Monitoring Halves HbA1c in One Week: A Single-Centre Report",
+        "authors": [
+          {
+            "surname": "Garcia",
+            "initials": "M"
+          }
+        ],
+        "journal": "Journal of Rapid Results",
+        "year": 2020,
+        "doi": "10.9999/fake.2020.001",
+        "pmid": null,
+        "abstract": "RETRACTED: data fabrication identified by the publisher; article withdrawn.",
+        "type": "article",
+        "volume": null,
+        "pages": null,
+        "status": "retracted"
+      },
+      "field_provenance": {
+        "title": [
+          "scopus#2-s2.0-85055500011"
+        ],
+        "authors": [
+          "scopus#2-s2.0-85055500011"
+        ],
+        "journal": [
+          "scopus#2-s2.0-85055500011"
+        ],
+        "year": [
+          "scopus#2-s2.0-85055500011"
+        ],
+        "doi": [
+          "scopus#2-s2.0-85055500011"
+        ],
+        "pmid": [
+          "scopus#2-s2.0-85055500011"
+        ],
+        "abstract": [
+          "scopus#2-s2.0-85055500011"
+        ],
+        "type": [
+          "scopus#2-s2.0-85055500011"
+        ],
+        "volume": [
+          "scopus#2-s2.0-85055500011"
+        ],
+        "pages": [
+          "scopus#2-s2.0-85055500011"
+        ]
+      },
+      "conflicts": [
+        {
+          "field": "status",
+          "values": [
+            "retracted"
+          ],
+          "resolution": "retraction flag propagated to merged record; record kept and flagged, never silently dropped"
+        }
+      ],
+      "missing_everywhere": [
+        "pmid",
+        "volume",
+        "pages"
+      ],
+      "version_pair_suspected": false
+    },
+    {
+      "cluster_id": "C008",
+      "record_count": 1,
+      "member_records": [
+        "scopus#2-s2.0-85170098765"
+      ],
+      "sources": [
+        "scopus"
+      ],
+      "merged": {
+        "title": "Sensor Wear-Time and Glycemic Outcomes in Type 2 Diabetes: Interim Cohort Results",
+        "authors": [
+          {
+            "surname": "Patel",
+            "initials": "S"
+          },
+          {
+            "surname": "Nguyen",
+            "initials": "T"
+          }
+        ],
+        "journal": "Diabetes",
+        "year": 2023,
+        "doi": "10.2337/db23-1234-p",
+        "pmid": null,
+        "abstract": "Conference abstract: sensor wear-time predicts HbA1c change in a single-centre cohort.",
+        "type": "conference",
+        "volume": null,
+        "pages": null,
+        "status": null
+      },
+      "field_provenance": {
+        "title": [
+          "scopus#2-s2.0-85170098765"
+        ],
+        "authors": [
+          "scopus#2-s2.0-85170098765"
+        ],
+        "journal": [
+          "scopus#2-s2.0-85170098765"
+        ],
+        "year": [
+          "scopus#2-s2.0-85170098765"
+        ],
+        "doi": [
+          "scopus#2-s2.0-85170098765"
+        ],
+        "pmid": [
+          "scopus#2-s2.0-85170098765"
+        ],
+        "abstract": [
+          "scopus#2-s2.0-85170098765"
+        ],
+        "type": [
+          "scopus#2-s2.0-85170098765"
+        ],
+        "volume": [
+          "scopus#2-s2.0-85170098765"
+        ],
+        "pages": [
+          "scopus#2-s2.0-85170098765"
+        ]
+      },
+      "conflicts": [],
+      "missing_everywhere": [
+        "pmid",
+        "volume",
+        "pages"
+      ],
+      "version_pair_suspected": false
+    }
+  ],
+  "dedup_decisions": [
+    {
+      "pair": [
+        "pubmed#28973224",
+        "scopus#2-s2.0-85030312345"
+      ],
+      "decision": "duplicate",
+      "reason": "identical DOI 10.1001/jama.2017.14503"
+    },
+    {
+      "pair": [
+        "pubmed#34928379",
+        "europepmc#34928379"
+      ],
+      "decision": "duplicate",
+      "reason": "identical DOI 10.2337/dc21-1697"
+    },
+    {
+      "pair": [
+        "pubmed#4",
+        "scopus#2-s2.0-85190123456"
+      ],
+      "decision": "duplicate",
+      "reason": "identical normalized title + same first author + year within 1"
+    }
+  ],
+  "coverage": {
+    "per_source": {
+      "pubmed": {
+        "profile": "pubmed",
+        "records_retrieved": 4,
+        "clusters_contributed": 4,
+        "unique_clusters": [
+          "C004"
+        ],
+        "unique_count": 1,
+        "field_coverage": {
+          "title": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "authors": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "journal": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "year": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "doi": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "pmid": {
+            "present": 3,
+            "of": 4,
+            "pct": 75.0
+          },
+          "abstract": {
+            "present": 3,
+            "of": 4,
+            "pct": 75.0
+          },
+          "type": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "volume": {
+            "present": 3,
+            "of": 4,
+            "pct": 75.0
+          },
+          "pages": {
+            "present": 3,
+            "of": 4,
+            "pct": 75.0
+          },
+          "status": {
+            "present": 0,
+            "of": 4,
+            "pct": 0.0
+          }
+        }
+      },
+      "scopus": {
+        "profile": "scopus",
+        "records_retrieved": 4,
+        "clusters_contributed": 4,
+        "unique_clusters": [
+          "C007",
+          "C008"
+        ],
+        "unique_count": 2,
+        "field_coverage": {
+          "title": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "authors": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "journal": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "year": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "doi": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "pmid": {
+            "present": 1,
+            "of": 4,
+            "pct": 25.0
+          },
+          "abstract": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "type": {
+            "present": 4,
+            "of": 4,
+            "pct": 100.0
+          },
+          "volume": {
+            "present": 1,
+            "of": 4,
+            "pct": 25.0
+          },
+          "pages": {
+            "present": 1,
+            "of": 4,
+            "pct": 25.0
+          },
+          "status": {
+            "present": 1,
+            "of": 4,
+            "pct": 25.0
+          }
+        }
+      },
+      "europepmc": {
+        "profile": "europepmc",
+        "records_retrieved": 3,
+        "clusters_contributed": 3,
+        "unique_clusters": [
+          "C001",
+          "C003"
+        ],
+        "unique_count": 2,
+        "field_coverage": {
+          "title": {
+            "present": 3,
+            "of": 3,
+            "pct": 100.0
+          },
+          "authors": {
+            "present": 3,
+            "of": 3,
+            "pct": 100.0
+          },
+          "journal": {
+            "present": 3,
+            "of": 3,
+            "pct": 100.0
+          },
+          "year": {
+            "present": 3,
+            "of": 3,
+            "pct": 100.0
+          },
+          "doi": {
+            "present": 3,
+            "of": 3,
+            "pct": 100.0
+          },
+          "pmid": {
+            "present": 3,
+            "of": 3,
+            "pct": 100.0
+          },
+          "abstract": {
+            "present": 3,
+            "of": 3,
+            "pct": 100.0
+          },
+          "type": {
+            "present": 3,
+            "of": 3,
+            "pct": 100.0
+          },
+          "volume": {
+            "present": 1,
+            "of": 3,
+            "pct": 33.3
+          },
+          "pages": {
+            "present": 1,
+            "of": 3,
+            "pct": 33.3
+          },
+          "status": {
+            "present": 0,
+            "of": 3,
+            "pct": 0.0
+          }
+        }
+      }
+    },
+    "pairwise_overlap": {
+      "pubmed ∩ scopus": 2,
+      "europepmc ∩ pubmed": 1,
+      "europepmc ∩ scopus": 0
+    },
+    "saturation_in_supplied_order": [
+      {
+        "after_adding": "pubmed",
+        "new_clusters": 4,
+        "cumulative_clusters": 4
+      },
+      {
+        "after_adding": "scopus",
+        "new_clusters": 2,
+        "cumulative_clusters": 6
+      },
+      {
+        "after_adding": "europepmc",
+        "new_clusters": 2,
+        "cumulative_clusters": 8
+      }
+    ],
+    "saturation_note": "Cumulative counts depend on source order; a source added last looks weaker than it is. Judge unique contribution from unique_clusters, not from position.",
+    "fields_systematically_missing_below_50pct": {
+      "pmid": [
+        "scopus"
+      ],
+      "volume": [
+        "scopus",
+        "europepmc"
+      ],
+      "pages": [
+        "scopus",
+        "europepmc"
+      ]
+    }
+  }
+}

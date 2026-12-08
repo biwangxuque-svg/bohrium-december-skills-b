@@ -1,0 +1,78 @@
+{
+  "raw": {
+    "artifact": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/out_recovered/artifacts/raw.csv",
+    "step": "s1_load",
+    "input_versions": {},
+    "version": "4a041d2b43d93344",
+    "rows": 16
+  },
+  "clean": {
+    "artifact": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/out_recovered/artifacts/clean.csv",
+    "step": "s2_filter",
+    "input_versions": {
+      "raw": "4a041d2b43d93344"
+    },
+    "version": "3857679d45a699f5",
+    "rows": 14
+  },
+  "s3_describe": {
+    "artifact": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/out_recovered/artifacts/s3_describe.json",
+    "step": "s3_describe",
+    "input_versions": {
+      "clean": "3857679d45a699f5"
+    },
+    "summary": {
+      "dose": {
+        "n": 14,
+        "missing": 0,
+        "mean": 10.0,
+        "sd": 9.198662,
+        "min": 0.0,
+        "median": 5.0,
+        "max": 20.0,
+        "skewness": 0.1538
+      },
+      "response": {
+        "n": 14,
+        "missing": 0,
+        "mean": 26.342857,
+        "sd": 19.500324,
+        "min": 11.8,
+        "median": 18.9,
+        "max": 87.9,
+        "skewness": 2.3838
+      }
+    }
+  },
+  "by_group": {
+    "artifact": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/out_recovered/artifacts/by_group.csv",
+    "step": "s4_agg",
+    "input_versions": {
+      "clean": "3857679d45a699f5"
+    },
+    "version": "ac43e7ff2e3685aa",
+    "rows": 3
+  },
+  "s5_corr": {
+    "artifact": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/out_recovered/artifacts/s5_corr.json",
+    "step": "s5_corr",
+    "input_versions": {
+      "clean": "3857679d45a699f5"
+    },
+    "summary": {
+      "x": "dose",
+      "y": "response",
+      "n_pairs": 14,
+      "pearson_r": 0.678202,
+      "method": "Pearson product-moment on complete pairs"
+    }
+  },
+  "by_group.csv": {
+    "artifact": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/out_recovered/artifacts/by_group.csv",
+    "step": "s6_save",
+    "input_versions": {
+      "by_group": "ac43e7ff2e3685aa"
+    },
+    "version": "ac43e7ff2e3685aa"
+  }
+}

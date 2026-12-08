@@ -1,0 +1,21 @@
+sample_id,group,collected_on,glucose,unit_note
+S-001,Control,2026-12-01,5.2,mmol/L
+S-002,Treatment,2026/12/01,6.1 mmol/L,mmol/L
+S-003,Control,12/02/2026,94,mg/dL
+S-004,Treatment,2026年12月2日,5.8,mmol/L
+S-005,Contrlo,2026-12-03,5.0,mmol/L
+S-006,Treatment,2026-12-03,-999,mmol/L
+S-007,Control,2026-12-03,,mmol/L
+S-008,Treatment,2026-12-04,<0.1,mmol/L
+S-009,Control,2026-12-04,4.9,mmol/L
+S-010,Treatment,2026-12-05,6.3,mmol/L
+S-011,Control,2026-12-05,5.1,mmol/L
+S-012,Treatment,2026-12-06,5.9,mmol/L
+S-003,Control,12/02/2026,94,mg/dL
+s-013 ,Treatment,2026-12-06,6.0,mmol/L
+S-013,Treatment,2026-12-06,6.0,mmol/L
+S-014,Control,2026-12-07,48.7,mmol/L
+S-015,Treatment,2026-12-07,6.2,mmol/L
+S-016,Control,2026-12-08,5.3,mmol/L
+S-017,Unknown,2026-12-08,5.6,mmol/L
+S-018,Treatment,2026-12-09,1.05e1,mmol/L

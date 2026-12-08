@@ -1,0 +1,236 @@
+{
+  "mode": "dry_run_plan_only",
+  "note": "This script never moves or deletes files. Execute ops in order; roll back with each entry's inverse. Re-running on an already-organized library yields op=none for items already at target.",
+  "entries": [
+    {
+      "item_id": "i01",
+      "op": "move",
+      "from": "inbox/deep nets final.pdf",
+      "to": "01-Machine-Learning/Li-2023-Deep-Neural-Networks-for-Image-Classification.pdf",
+      "sha256_before": "aaa111",
+      "sha256_expected_after": "aaa111",
+      "reasons": [
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "01-Machine-Learning/Li-2023-Deep-Neural-Networks-for-Image-Classification.pdf",
+        "to": "inbox/deep nets final.pdf"
+      }
+    },
+    {
+      "item_id": "i02",
+      "op": "move",
+      "from": "inbox/2301.00001.pdf",
+      "to": "_archive/versions/C1/Li-2023-Deep-Neural-Networks-for-Image-Classification.pdf",
+      "sha256_before": "bbb222",
+      "sha256_expected_after": "bbb222",
+      "reasons": [
+        "dedup_archive:C1",
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "_archive/versions/C1/Li-2023-Deep-Neural-Networks-for-Image-Classification.pdf",
+        "to": "inbox/2301.00001.pdf"
+      }
+    },
+    {
+      "item_id": "i03",
+      "op": "move",
+      "from": "inbox/smith2022.pdf",
+      "to": "02-Clinical-Medicine/Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with.pdf",
+      "sha256_before": "ccc333",
+      "sha256_expected_after": "ccc333",
+      "reasons": [
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "02-Clinical-Medicine/Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with.pdf",
+        "to": "inbox/smith2022.pdf"
+      }
+    },
+    {
+      "item_id": "i04",
+      "op": "move",
+      "from": "downloads/smith2022 (1).pdf",
+      "to": "_archive/duplicates/C2/Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with.pdf",
+      "sha256_before": "ccc333",
+      "sha256_expected_after": "ccc333",
+      "reasons": [
+        "dedup_archive:C2",
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "_archive/duplicates/C2/Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with.pdf",
+        "to": "downloads/smith2022 (1).pdf"
+      }
+    },
+    {
+      "item_id": "i05",
+      "op": "move",
+      "from": "inbox/wang catalyst.pdf",
+      "to": "03-Materials-Chemistry/Wang-2024-Nanoparticle-Catalyst-Synthesis-for-Hydrogen-Production.pdf",
+      "sha256_before": "ddd444",
+      "sha256_expected_after": "ddd444",
+      "reasons": [
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "03-Materials-Chemistry/Wang-2024-Nanoparticle-Catalyst-Synthesis-for-Hydrogen-Production.pdf",
+        "to": "inbox/wang catalyst.pdf"
+      }
+    },
+    {
+      "item_id": "i06",
+      "op": "move",
+      "from": "inbox/wang catalyst SI.pdf",
+      "to": "03-Materials-Chemistry/Wang-2024-Nanoparticle-Catalyst-Synthesis-for-Hydrogen-Production-Supplementary-Information.pdf",
+      "sha256_before": "eee555",
+      "sha256_expected_after": "eee555",
+      "reasons": [
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "03-Materials-Chemistry/Wang-2024-Nanoparticle-Catalyst-Synthesis-for-Hydrogen-Production-Supplementary-Information.pdf",
+        "to": "inbox/wang catalyst SI.pdf"
+      }
+    },
+    {
+      "item_id": "i07",
+      "op": "move",
+      "from": "inbox/chen2024.pdf",
+      "to": "03-Materials-Chemistry/Chen-2024-Machine-Learning-Guided-Discovery-of-Catalyst-Materials-for.pdf",
+      "sha256_before": "fff666",
+      "sha256_expected_after": "fff666",
+      "reasons": [
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "03-Materials-Chemistry/Chen-2024-Machine-Learning-Guided-Discovery-of-Catalyst-Materials-for.pdf",
+        "to": "inbox/chen2024.pdf"
+      }
+    },
+    {
+      "item_id": "i08",
+      "op": "move",
+      "from": "inbox/econ paper.pdf",
+      "to": "_review/uncertain/Brown-2021-Monetary-Policy-and-Inflation-Dynamics-in-Open-Economies.pdf",
+      "sha256_before": "ggg777",
+      "sha256_expected_after": "ggg777",
+      "reasons": [
+        "review_queue",
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "_review/uncertain/Brown-2021-Monetary-Policy-and-Inflation-Dynamics-in-Open-Economies.pdf",
+        "to": "inbox/econ paper.pdf"
+      }
+    },
+    {
+      "item_id": "i09",
+      "op": "move",
+      "from": "inbox/complex systems.pdf",
+      "to": "_review/uncertain/Doe-2021-Advances-in-Complex-Systems.pdf",
+      "sha256_before": "hhh888",
+      "sha256_expected_after": "hhh888",
+      "reasons": [
+        "review_queue",
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "_review/uncertain/Doe-2021-Advances-in-Complex-Systems.pdf",
+        "to": "inbox/complex systems.pdf"
+      }
+    },
+    {
+      "item_id": "i10",
+      "op": "move",
+      "from": "scans/scan_0042.pdf",
+      "to": "_review/uncertain/unknown-author-unknown-year-scan_0042.pdf",
+      "sha256_before": "iii999",
+      "sha256_expected_after": "iii999",
+      "reasons": [
+        "review_queue",
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "_review/uncertain/unknown-author-unknown-year-scan_0042.pdf",
+        "to": "scans/scan_0042.pdf"
+      }
+    },
+    {
+      "item_id": "i11",
+      "op": "move",
+      "from": "inbox/湿地监测.pdf",
+      "to": "04-Ecology-Environment/刘洋-2023-湿地生态系统生物多样性监测.pdf",
+      "sha256_before": "jjj1010",
+      "sha256_expected_after": "jjj1010",
+      "reasons": [
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "04-Ecology-Environment/刘洋-2023-湿地生态系统生物多样性监测.pdf",
+        "to": "inbox/湿地监测.pdf"
+      }
+    },
+    {
+      "item_id": "i12",
+      "op": "move",
+      "from": "inbox/garcia2023.pdf",
+      "to": "03-Materials-Chemistry/Garcia-2023-Catalyst-Design-for-Wastewater-Treatment.pdf",
+      "sha256_before": "kkk1111",
+      "sha256_expected_after": "kkk1111",
+      "reasons": [
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "03-Materials-Chemistry/Garcia-2023-Catalyst-Design-for-Wastewater-Treatment.pdf",
+        "to": "inbox/garcia2023.pdf"
+      }
+    },
+    {
+      "item_id": "i13",
+      "op": "move",
+      "from": "inbox/accelerator.pdf",
+      "to": "_review/uncertain/Kim-2024-Neural-Network-Hardware-Accelerators.pdf",
+      "sha256_before": "lll1212",
+      "sha256_expected_after": "lll1212",
+      "reasons": [
+        "review_queue",
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "_review/uncertain/Kim-2024-Neural-Network-Hardware-Accelerators.pdf",
+        "to": "inbox/accelerator.pdf"
+      }
+    },
+    {
+      "item_id": "i14",
+      "op": "move",
+      "from": "inbox/smith followup.pdf",
+      "to": "02-Clinical-Medicine/Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with-2.pdf",
+      "sha256_before": "mmm1313",
+      "sha256_expected_after": "mmm1313",
+      "reasons": [
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "02-Clinical-Medicine/Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with-2.pdf",
+        "to": "inbox/smith followup.pdf"
+      }
+    }
+  ]
+}

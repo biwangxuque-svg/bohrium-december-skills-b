@@ -1,0 +1,15 @@
+slide,slide_id,assertion,anchor,kind,note
+1,S1,A ZnO–g-C3N4 heterojunction removes 87.3% of methylene blue in one hour,Table 2 (§3.2),table,headline result
+2,S2,Pure components plateau near 61.0% and 48.2% removal,Abstract,text,baseline values
+2,S2,Pure components plateau near 61.0% and 48.2% removal,§2.2,methods,conditions
+3,S3,ZC-3 reaches 87.3% removal with a rate constant of 0.0341 min-1,Table 2 (§3.2),table,performance table
+3,S3,ZC-3 reaches 87.3% removal with a rate constant of 0.0341 min-1,Fig. 2 (§3.1),figure,Tauc plot
+3,S3,ZC-3 reaches 87.3% removal with a rate constant of 0.0341 min-1,Fig. 2,figure,figure shown
+3,S3,ZC-3 reaches 87.3% removal with a rate constant of 0.0341 min-1,Table 2,table,table shown
+4,S4,"Superoxide, not hydroxyl, drives the degradation",§3.4,text,trapping results
+4,S4,"Superoxide, not hydroxyl, drives the degradation",§4,text,mechanism attribution
+4,S4,"Superoxide, not hydroxyl, drives the degradation",Fig. 5,figure,figure shown
+5,S5,"Low pH cuts removal to 61.0%, so operating pH matters",Fig. 4 (§3.2),figure,pH series
+5,S5,"Low pH cuts removal to 61.0%, so operating pH matters",Fig. 4,figure,figure shown
+6,S6,ZC-3 keeps 92.4% activity after five cycles; real wastewater is untested,Abstract,text,retention
+6,S6,ZC-3 keeps 92.4% activity after five cycles; real wastewater is untested,§4,text,stated limitations

@@ -1,0 +1,6 @@
+row_id,reason_code,rule_id,survivor_row_id,metric,group,value,unit,n
+6,dup_exact,dedupe:tier1,5,CRP,Treatment,12.3*,mg/L,121
+8,dup_near,dedupe:tier2,7,glucose,Control,5.217,mmol/L,118
+32,non_data_row,structure:non_data,,metric,group,value,unit,n
+33,non_data_row,structure:non_data,,注：*与对照组比较 P<0.05,,,,
+35,missing_key_field,metric:missing,,,Control,5.0,mmol/L,10

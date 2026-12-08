@@ -1,0 +1,1 @@
+{"formula_id": "edge-missing-unit", "tree": {"op": "eq", "args": [{"op": "sym", "name": "y"}, {"op": "mul", "args": [{"op": "sym", "name": "k"}, {"op": "sym", "name": "x"}]}]}, "units": {"y": "m", "x": "s"}, "test_points": [{"label": "k has no value either", "values": {"x": 2.0}, "claimed": 4.0}]}

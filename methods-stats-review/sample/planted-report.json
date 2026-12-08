@@ -1,0 +1,296 @@
+{
+  "case_label": "fictional-planted-errors-sample",
+  "alpha": 0.05,
+  "tolerance_rule": "value matches when recomputed rounds to reported at reported decimals",
+  "summary": {
+    "checks_run": 9,
+    "ok": 1,
+    "mismatch": 5,
+    "decision_error": 3,
+    "cannot_recompute": 0
+  },
+  "checks": [
+    {
+      "id": "E01",
+      "kind": "t_test",
+      "anchor": "Results para 2 / Table 2",
+      "recomputed": {
+        "t": 1.637359,
+        "df": 58,
+        "p": 0.10697,
+        "se": 0.671813
+      },
+      "comparisons": {
+        "t": {
+          "reported": "2.31",
+          "recomputed": 1.637359,
+          "tolerance": 0.005,
+          "verdict": "mismatch"
+        },
+        "df": {
+          "reported": 58,
+          "recomputed": 58,
+          "tolerance": 0.5,
+          "verdict": "ok"
+        },
+        "p": {
+          "reported": "0.024",
+          "recomputed": 0.10697,
+          "tolerance": 0.0005,
+          "verdict": "decision_error",
+          "decision": "decision_error"
+        }
+      },
+      "arithmetic": [
+        "pooled variance = ((30-1)*2.5^2 + (30-1)*2.7^2)/(30+30-2) = 6.7700",
+        "SE = sqrt(6.7700*(1/30+1/30)) = 0.6718; df = 30+30-2 = 58",
+        "t = (8.2 - 7.1)/0.6718 = 1.6374; two-sided p = 0.106970"
+      ],
+      "warnings": [],
+      "verdict": "decision_error"
+    },
+    {
+      "id": "E02",
+      "kind": "chi_square",
+      "anchor": "Table 3",
+      "recomputed": {
+        "chi2": 0.503145,
+        "df": 1,
+        "p": 0.478122,
+        "min_expected": 13.5
+      },
+      "comparisons": {
+        "chi2": {
+          "reported": "4.02",
+          "recomputed": 0.503145,
+          "tolerance": 0.005,
+          "verdict": "mismatch"
+        },
+        "df": {
+          "reported": 2,
+          "recomputed": 1,
+          "tolerance": 0.5,
+          "verdict": "mismatch"
+        },
+        "p": {
+          "reported": "0.045",
+          "recomputed": 0.478122,
+          "tolerance": 0.0005,
+          "verdict": "decision_error",
+          "decision": "decision_error"
+        }
+      },
+      "arithmetic": [
+        "chi2 = sum (O-E)^2/E over 2x2 table (N=80) = 0.5031; df = (2-1)*(2-1) = 1; p = 0.478122"
+      ],
+      "warnings": [],
+      "verdict": "decision_error"
+    },
+    {
+      "id": "E03",
+      "kind": "percentage",
+      "anchor": "Table 1, responders",
+      "recomputed": {
+        "pct": 28.75
+      },
+      "comparisons": {
+        "pct": {
+          "reported": "31.5",
+          "recomputed": 28.75,
+          "tolerance": 0.05,
+          "verdict": "mismatch"
+        }
+      },
+      "arithmetic": [
+        "pct = 100*23/80 = 28.7500%"
+      ],
+      "warnings": [],
+      "verdict": "mismatch"
+    },
+    {
+      "id": "E04",
+      "kind": "proportion_sum",
+      "anchor": "Table 1, severity grades",
+      "recomputed": {
+        "sum_counts": 45
+      },
+      "comparisons": {
+        "sum_counts": {
+          "reported": 40,
+          "recomputed": 45.0,
+          "tolerance": 0.5,
+          "verdict": "mismatch"
+        },
+        "part0_pct": {
+          "reported": "45.0",
+          "recomputed": 45.0,
+          "tolerance": 0.05,
+          "verdict": "ok"
+        },
+        "part1_pct": {
+          "reported": "55.0",
+          "recomputed": 55.0,
+          "tolerance": 0.05,
+          "verdict": "ok"
+        },
+        "part2_pct": {
+          "reported": "12.5",
+          "recomputed": 12.5,
+          "tolerance": 0.05,
+          "verdict": "ok"
+        }
+      },
+      "arithmetic": [
+        "sum of part counts = 45; reported total = 40",
+        "part[0] pct = 100*18/40 = 45.0000%",
+        "part[1] pct = 100*22/40 = 55.0000%",
+        "part[2] pct = 100*5/40 = 12.5000%"
+      ],
+      "warnings": [],
+      "verdict": "mismatch"
+    },
+    {
+      "id": "E05",
+      "kind": "anova_df",
+      "anchor": "Table 4",
+      "recomputed": {
+        "df_between": 2,
+        "df_within": 57
+      },
+      "comparisons": {
+        "df_between": {
+          "reported": 2,
+          "recomputed": 2,
+          "tolerance": 0.5,
+          "verdict": "ok"
+        },
+        "df_within": {
+          "reported": 59,
+          "recomputed": 57,
+          "tolerance": 0.5,
+          "verdict": "mismatch"
+        }
+      },
+      "arithmetic": [
+        "df_between = 3-1 = 2; df_within = 60-3 = 57"
+      ],
+      "warnings": [],
+      "verdict": "mismatch"
+    },
+    {
+      "id": "E06",
+      "kind": "p_ci_coherence",
+      "anchor": "Abstract",
+      "recomputed": {
+        "ci_excludes_null": true,
+        "p_significant": false
+      },
+      "comparisons": {
+        "coherence": {
+          "reported": "p=0.21, CI=[0.02, 0.48]",
+          "verdict": "mismatch"
+        }
+      },
+      "arithmetic": [
+        "CI [0.02, 0.48] excludes null 0.0; reported p 0.21 is not significant at alpha=0.05"
+      ],
+      "warnings": [
+        "p-value and CI tell different significance stories at the stated alpha (same test/level assumed; if CI and p come from different methods, the manuscript must say so)"
+      ],
+      "verdict": "mismatch"
+    },
+    {
+      "id": "E07",
+      "kind": "correlation",
+      "anchor": "Results para 4",
+      "recomputed": {
+        "t": 1.128019,
+        "df": 38,
+        "p": 0.266384
+      },
+      "comparisons": {
+        "p": {
+          "reported": "0.04",
+          "recomputed": 0.266384,
+          "tolerance": 0.005,
+          "verdict": "decision_error",
+          "decision": "decision_error"
+        }
+      },
+      "arithmetic": [
+        "t = 0.18*sqrt(40-2)/sqrt(1-0.18^2) = 1.1280; df = 38; p = 0.266384"
+      ],
+      "warnings": [],
+      "verdict": "decision_error"
+    },
+    {
+      "id": "E08",
+      "kind": "ci_from_se",
+      "anchor": "Table 5, adjusted effect",
+      "recomputed": {
+        "ci_low": 0.220018,
+        "ci_high": 2.179982
+      },
+      "comparisons": {
+        "ci_low": {
+          "reported": "0.45",
+          "recomputed": 0.220018,
+          "tolerance": 0.005,
+          "verdict": "mismatch"
+        },
+        "ci_high": {
+          "reported": "1.95",
+          "recomputed": 2.179982,
+          "tolerance": 0.005,
+          "verdict": "mismatch"
+        }
+      },
+      "arithmetic": [
+        "critical z at 95% = 1.9600",
+        "CI = 1.2 +/- 1.9600*0.5 = [0.2200, 2.1800]"
+      ],
+      "warnings": [],
+      "verdict": "mismatch"
+    },
+    {
+      "id": "E09",
+      "kind": "chi_square",
+      "anchor": "Table 6, rare adverse events",
+      "recomputed": {
+        "chi2": 3.267974,
+        "df": 1,
+        "p": 0.070645,
+        "min_expected": 0.75
+      },
+      "comparisons": {
+        "chi2": {
+          "reported": "3.27",
+          "recomputed": 3.267974,
+          "tolerance": 0.005,
+          "verdict": "ok"
+        },
+        "df": {
+          "reported": 1,
+          "recomputed": 1,
+          "tolerance": 0.5,
+          "verdict": "ok"
+        },
+        "p": {
+          "reported": "0.071",
+          "recomputed": 0.070645,
+          "tolerance": 0.0005,
+          "verdict": "ok",
+          "decision": "ok"
+        }
+      },
+      "arithmetic": [
+        "chi2 = sum (O-E)^2/E over 2x2 table (N=20) = 3.2680; df = (2-1)*(2-1) = 1; p = 0.070645"
+      ],
+      "warnings": [
+        "smallest expected count = 0.75 (< 5): chi-square approximation questionable; exact test (e.g. Fisher) expected — assumption finding, not a numeric mismatch"
+      ],
+      "verdict": "ok"
+    }
+  ],
+  "pass": false
+}

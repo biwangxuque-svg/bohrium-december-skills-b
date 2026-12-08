@@ -1,0 +1,38 @@
+[
+  {
+    "old_path": "下载/smith2024.pdf",
+    "new_path": "cat-diary/papers/reference/cat-diary_20260201_smith2024.pdf",
+    "action": "quarantine",
+    "reason": "exact duplicate of cat-diary/papers/active/cat-diary_20260201_smith2024.pdf (hash dddd4444dddd…)",
+    "hash": "dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444",
+    "size": 800000,
+    "project_source": "provided"
+  },
+  {
+    "old_path": "张伟/论文初稿.docx",
+    "new_path": "cat-diary/manuscripts/active/cat-diary_20260301_论文初稿_v01.docx",
+    "action": "quarantine",
+    "reason": "superseded in chain:论文初稿.docx by 备份/论文初稿_终稿.docx",
+    "hash": "aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111",
+    "size": 52000,
+    "project_source": "provided"
+  },
+  {
+    "old_path": "张伟/论文初稿_v2.docx",
+    "new_path": "cat-diary/manuscripts/active/cat-diary_20260305_论文初稿_v02.docx",
+    "action": "quarantine",
+    "reason": "superseded in chain:论文初稿.docx by 备份/论文初稿_终稿.docx",
+    "hash": "bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222",
+    "size": 54000,
+    "project_source": "provided"
+  },
+  {
+    "old_path": "李娜/smith2024 (1).pdf",
+    "new_path": "cat-diary/papers/reference/cat-diary_20260203_smith2024.pdf",
+    "action": "quarantine",
+    "reason": "exact duplicate of cat-diary/papers/active/cat-diary_20260201_smith2024.pdf (hash dddd4444dddd…)",
+    "hash": "dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444",
+    "size": 800000,
+    "project_source": "provided"
+  }
+]

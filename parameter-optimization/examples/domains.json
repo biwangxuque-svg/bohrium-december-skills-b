@@ -1,0 +1,56 @@
+{
+  "parameters": [
+    {
+      "name": "temperature_C",
+      "unit": "°C",
+      "min": 120,
+      "max": 220,
+      "step": 5
+    },
+    {
+      "name": "time_min",
+      "unit": "min",
+      "min": 10,
+      "max": 60,
+      "step": 5
+    },
+    {
+      "name": "catalyst_g_L",
+      "unit": "g/L",
+      "min": 0.5,
+      "max": 4.0,
+      "step": 0.25
+    }
+  ],
+  "response": {
+    "name": "yield_pct",
+    "unit": "%",
+    "direction": "maximize",
+    "method": "GC internal-standard, duplicate injections"
+  },
+  "constraints": [
+    {
+      "label": "thermal safety: T + 10*c <= 240",
+      "coeffs": {
+        "temperature_C": 1,
+        "catalyst_g_L": 10
+      },
+      "op": "<=",
+      "rhs": 240
+    }
+  ],
+  "cost_model": {
+    "currency": "CNY",
+    "fixed_per_run": 180,
+    "per_unit": {
+      "time_min": 2.5,
+      "catalyst_g_L": 40
+    }
+  },
+  "budget": 12000,
+  "stopping": {
+    "min_improvement": 1.0,
+    "window_runs": 5,
+    "max_loo_rmse": 3.0
+  }
+}

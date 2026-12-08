@@ -1,0 +1,114 @@
+[
+  {
+    "slide": 1,
+    "slide_id": "S1",
+    "assertion": "A ZnO–g-C3N4 heterojunction removes 87.3% of methylene blue in one hour",
+    "anchor": "Table 2 (§3.2)",
+    "kind": "table",
+    "note": "headline result"
+  },
+  {
+    "slide": 2,
+    "slide_id": "S2",
+    "assertion": "Pure components plateau near 61.0% and 48.2% removal",
+    "anchor": "Abstract",
+    "kind": "text",
+    "note": "baseline values"
+  },
+  {
+    "slide": 2,
+    "slide_id": "S2",
+    "assertion": "Pure components plateau near 61.0% and 48.2% removal",
+    "anchor": "§2.2",
+    "kind": "methods",
+    "note": "conditions"
+  },
+  {
+    "slide": 3,
+    "slide_id": "S3",
+    "assertion": "ZC-3 reaches 87.3% removal with a rate constant of 0.0341 min-1",
+    "anchor": "Table 2 (§3.2)",
+    "kind": "table",
+    "note": "performance table"
+  },
+  {
+    "slide": 3,
+    "slide_id": "S3",
+    "assertion": "ZC-3 reaches 87.3% removal with a rate constant of 0.0341 min-1",
+    "anchor": "Fig. 2 (§3.1)",
+    "kind": "figure",
+    "note": "Tauc plot"
+  },
+  {
+    "slide": 3,
+    "slide_id": "S3",
+    "assertion": "ZC-3 reaches 87.3% removal with a rate constant of 0.0341 min-1",
+    "anchor": "Fig. 2",
+    "kind": "figure",
+    "note": "figure shown"
+  },
+  {
+    "slide": 3,
+    "slide_id": "S3",
+    "assertion": "ZC-3 reaches 87.3% removal with a rate constant of 0.0341 min-1",
+    "anchor": "Table 2",
+    "kind": "table",
+    "note": "table shown"
+  },
+  {
+    "slide": 4,
+    "slide_id": "S4",
+    "assertion": "Superoxide, not hydroxyl, drives the degradation",
+    "anchor": "§3.4",
+    "kind": "text",
+    "note": "trapping results"
+  },
+  {
+    "slide": 4,
+    "slide_id": "S4",
+    "assertion": "Superoxide, not hydroxyl, drives the degradation",
+    "anchor": "§4",
+    "kind": "text",
+    "note": "mechanism attribution"
+  },
+  {
+    "slide": 4,
+    "slide_id": "S4",
+    "assertion": "Superoxide, not hydroxyl, drives the degradation",
+    "anchor": "Fig. 5",
+    "kind": "figure",
+    "note": "figure shown"
+  },
+  {
+    "slide": 5,
+    "slide_id": "S5",
+    "assertion": "Low pH cuts removal to 61.0%, so operating pH matters",
+    "anchor": "Fig. 4 (§3.2)",
+    "kind": "figure",
+    "note": "pH series"
+  },
+  {
+    "slide": 5,
+    "slide_id": "S5",
+    "assertion": "Low pH cuts removal to 61.0%, so operating pH matters",
+    "anchor": "Fig. 4",
+    "kind": "figure",
+    "note": "figure shown"
+  },
+  {
+    "slide": 6,
+    "slide_id": "S6",
+    "assertion": "ZC-3 keeps 92.4% activity after five cycles; real wastewater is untested",
+    "anchor": "Abstract",
+    "kind": "text",
+    "note": "retention"
+  },
+  {
+    "slide": 6,
+    "slide_id": "S6",
+    "assertion": "ZC-3 keeps 92.4% activity after five cycles; real wastewater is untested",
+    "anchor": "§4",
+    "kind": "text",
+    "note": "stated limitations"
+  }
+]

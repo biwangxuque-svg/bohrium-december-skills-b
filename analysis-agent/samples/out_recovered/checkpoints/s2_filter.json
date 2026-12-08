@@ -1,0 +1,30 @@
+{
+  "step_id": "s2_filter",
+  "op": "filter",
+  "status": "passed",
+  "input_versions": {
+    "raw": "4a041d2b43d93344"
+  },
+  "output_version": "3857679d45a699f5",
+  "checks": [
+    {
+      "type": "row_count_min",
+      "passed": true,
+      "observed": 14,
+      "expected": ">= 1"
+    },
+    {
+      "type": "no_missing",
+      "passed": true,
+      "observed": 0,
+      "expected": "0 missing in response"
+    }
+  ],
+  "meta": {
+    "rows_in": 16,
+    "rows_kept": 14,
+    "rows_dropped": 2,
+    "rule": "response not_missing None"
+  },
+  "duration_s": 0.0
+}

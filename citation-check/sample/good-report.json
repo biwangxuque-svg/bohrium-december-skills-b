@@ -1,0 +1,49 @@
+{
+  "entries_parsed": 3,
+  "markers_found": 8,
+  "marker_counts": {
+    "[1]": 3,
+    "[2]": 3,
+    "[3]": 2
+  },
+  "errors": [],
+  "warnings": [],
+  "number_inventory": [
+    {
+      "sentence": "Evening screen exposure is associated with later sleep onset in several cohorts [1,2], and experimental light exposure delays melatonin onset by about 30 min under controlled conditions [3].",
+      "markers": [
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "numbers": [
+        "30 min"
+      ]
+    },
+    {
+      "sentence": "## Results  In our sample, students reporting more than 2 h of evening screen time slept 42 min less on school nights (n = 412, p = 0.003) [2].",
+      "markers": [
+        "[2]"
+      ],
+      "numbers": [
+        "2 h",
+        "42 min",
+        "n = 412",
+        "p = 0.003"
+      ]
+    },
+    {
+      "sentence": "A meta-analysis reported a pooled correlation of r = 0.31 between screen time and poor sleep quality [1-3].",
+      "markers": [
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "numbers": [
+        "0.31"
+      ]
+    }
+  ],
+  "pass": true,
+  "manuscript": "sample/good-manuscript.md"
+}

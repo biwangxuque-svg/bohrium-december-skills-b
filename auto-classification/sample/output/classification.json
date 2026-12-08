@@ -1,0 +1,1812 @@
+{
+  "taxonomy_mode": "multi_label",
+  "items": [
+    {
+      "id": "i01",
+      "filename": "deep nets final.pdf",
+      "source_path": "inbox/deep nets final.pdf",
+      "source": "publisher download",
+      "sha256": "aaa111",
+      "classification": {
+        "status": "decided",
+        "primary_category": "machine-learning",
+        "labels": [
+          "machine-learning"
+        ],
+        "confidence": "high",
+        "uncertain_reasons": [],
+        "candidates": [
+          "machine-learning"
+        ],
+        "scores": [
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 22,
+            "evidence": {
+              "abstract": [
+                "machine learning",
+                "deep learning",
+                "neural network",
+                "transformer",
+                "image classification"
+              ],
+              "keywords": [
+                "deep learning",
+                "transformer"
+              ],
+              "title": [
+                "neural network",
+                "image classification"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "deep learning",
+          "source": "keywords",
+          "raw": "deep learning"
+        },
+        {
+          "tag": "transformer",
+          "source": "keywords",
+          "raw": "transformer"
+        },
+        {
+          "tag": "machine learning",
+          "source": "keywords",
+          "raw": "ML"
+        },
+        {
+          "tag": "neural network",
+          "source": "evidence:abstract",
+          "raw": "neural network"
+        },
+        {
+          "tag": "image classification",
+          "source": "evidence:abstract",
+          "raw": "image classification"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/ml.2023.001",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Li-2023-Deep-Neural-Networks-for-Image-Classification.pdf",
+      "naming_degraded": [],
+      "cluster_id": "C1",
+      "cluster_role": "canonical",
+      "consistency_adjustment": null,
+      "target_path": "01-Machine-Learning/Li-2023-Deep-Neural-Networks-for-Image-Classification.pdf"
+    },
+    {
+      "id": "i02",
+      "filename": "2301.00001.pdf",
+      "source_path": "inbox/2301.00001.pdf",
+      "source": "arXiv",
+      "sha256": "bbb222",
+      "classification": {
+        "status": "decided",
+        "primary_category": "machine-learning",
+        "labels": [
+          "machine-learning"
+        ],
+        "confidence": "high",
+        "uncertain_reasons": [],
+        "candidates": [
+          "machine-learning"
+        ],
+        "scores": [
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 20,
+            "evidence": {
+              "keywords": [
+                "deep learning",
+                "transformer"
+              ],
+              "abstract": [
+                "deep learning",
+                "neural network",
+                "transformer",
+                "image classification"
+              ],
+              "title": [
+                "neural network",
+                "image classification"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "deep learning",
+          "source": "keywords",
+          "raw": "deep learning"
+        },
+        {
+          "tag": "transformer",
+          "source": "keywords",
+          "raw": "transformer"
+        },
+        {
+          "tag": "neural network",
+          "source": "evidence:abstract",
+          "raw": "neural network"
+        },
+        {
+          "tag": "image classification",
+          "source": "evidence:abstract",
+          "raw": "image classification"
+        },
+        {
+          "tag": "preprint",
+          "source": "doc_type",
+          "raw": "preprint"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.48550/arxiv.2301.00001",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Li-2023-Deep-Neural-Networks-for-Image-Classification.pdf",
+      "naming_degraded": [],
+      "cluster_id": "C1",
+      "cluster_role": "preprint_version",
+      "consistency_adjustment": null,
+      "target_path": "_archive/versions/C1/Li-2023-Deep-Neural-Networks-for-Image-Classification.pdf"
+    },
+    {
+      "id": "i03",
+      "filename": "smith2022.pdf",
+      "source_path": "inbox/smith2022.pdf",
+      "source": "publisher download",
+      "sha256": "ccc333",
+      "classification": {
+        "status": "decided",
+        "primary_category": "clinical-medicine",
+        "labels": [
+          "clinical-medicine"
+        ],
+        "confidence": "high",
+        "uncertain_reasons": [],
+        "candidates": [
+          "clinical-medicine"
+        ],
+        "scores": [
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 28,
+            "evidence": {
+              "keywords": [
+                "clinical trial",
+                "patients",
+                "therapy"
+              ],
+              "abstract": [
+                "clinical trial",
+                "randomized",
+                "patients",
+                "therapy",
+                "cohort"
+              ],
+              "title": [
+                "randomized",
+                "patients",
+                "therapy"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "clinical trial",
+          "source": "keywords",
+          "raw": "clinical trial"
+        },
+        {
+          "tag": "patients",
+          "source": "keywords",
+          "raw": "patients"
+        },
+        {
+          "tag": "therapy",
+          "source": "keywords",
+          "raw": "therapy"
+        },
+        {
+          "tag": "randomized",
+          "source": "evidence:abstract",
+          "raw": "randomized"
+        },
+        {
+          "tag": "cohort",
+          "source": "evidence:abstract",
+          "raw": "cohort"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/clin.2022.014",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with.pdf",
+      "naming_degraded": [],
+      "cluster_id": "C2",
+      "cluster_role": "canonical",
+      "consistency_adjustment": null,
+      "target_path": "02-Clinical-Medicine/Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with.pdf"
+    },
+    {
+      "id": "i04",
+      "filename": "smith2022 (1).pdf",
+      "source_path": "downloads/smith2022 (1).pdf",
+      "source": "second download (alias copy)",
+      "sha256": "ccc333",
+      "classification": {
+        "status": "decided",
+        "primary_category": "clinical-medicine",
+        "labels": [
+          "clinical-medicine"
+        ],
+        "confidence": "high",
+        "uncertain_reasons": [],
+        "candidates": [
+          "clinical-medicine"
+        ],
+        "scores": [
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 28,
+            "evidence": {
+              "keywords": [
+                "clinical trial",
+                "patients",
+                "therapy"
+              ],
+              "abstract": [
+                "clinical trial",
+                "randomized",
+                "patients",
+                "therapy",
+                "cohort"
+              ],
+              "title": [
+                "randomized",
+                "patients",
+                "therapy"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "clinical trial",
+          "source": "keywords",
+          "raw": "clinical trial"
+        },
+        {
+          "tag": "patients",
+          "source": "keywords",
+          "raw": "patients"
+        },
+        {
+          "tag": "therapy",
+          "source": "keywords",
+          "raw": "therapy"
+        },
+        {
+          "tag": "randomized",
+          "source": "evidence:abstract",
+          "raw": "randomized"
+        },
+        {
+          "tag": "cohort",
+          "source": "evidence:abstract",
+          "raw": "cohort"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/clin.2022.014",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with.pdf",
+      "naming_degraded": [],
+      "cluster_id": "C2",
+      "cluster_role": "duplicate",
+      "consistency_adjustment": null,
+      "target_path": "_archive/duplicates/C2/Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with.pdf"
+    },
+    {
+      "id": "i05",
+      "filename": "wang catalyst.pdf",
+      "source_path": "inbox/wang catalyst.pdf",
+      "source": "publisher download",
+      "sha256": "ddd444",
+      "classification": {
+        "status": "decided",
+        "primary_category": "materials-chemistry",
+        "labels": [
+          "materials-chemistry"
+        ],
+        "confidence": "high",
+        "uncertain_reasons": [],
+        "candidates": [
+          "materials-chemistry"
+        ],
+        "scores": [
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 28,
+            "evidence": {
+              "title": [
+                "catalyst",
+                "synthesis",
+                "nanoparticle"
+              ],
+              "keywords": [
+                "catalyst",
+                "synthesis",
+                "nanoparticle"
+              ],
+              "abstract": [
+                "catalyst",
+                "synthesis",
+                "nanoparticle",
+                "spectroscopy"
+              ],
+              "filename": [
+                "catalyst"
+              ],
+              "venue": [
+                "materials"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "filename",
+              "keywords",
+              "title",
+              "venue"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "catalyst",
+          "source": "keywords",
+          "raw": "catalyst"
+        },
+        {
+          "tag": "synthesis",
+          "source": "keywords",
+          "raw": "synthesis"
+        },
+        {
+          "tag": "nanoparticle",
+          "source": "keywords",
+          "raw": "nanoparticle"
+        },
+        {
+          "tag": "spectroscopy",
+          "source": "evidence:abstract",
+          "raw": "spectroscopy"
+        },
+        {
+          "tag": "materials",
+          "source": "evidence:venue",
+          "raw": "materials"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/mat.2024.007",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Wang-2024-Nanoparticle-Catalyst-Synthesis-for-Hydrogen-Production.pdf",
+      "naming_degraded": [],
+      "cluster_id": "C3",
+      "cluster_role": "canonical",
+      "consistency_adjustment": null,
+      "target_path": "03-Materials-Chemistry/Wang-2024-Nanoparticle-Catalyst-Synthesis-for-Hydrogen-Production.pdf"
+    },
+    {
+      "id": "i06",
+      "filename": "wang catalyst SI.pdf",
+      "source_path": "inbox/wang catalyst SI.pdf",
+      "source": "publisher supplement",
+      "sha256": "eee555",
+      "classification": {
+        "status": "decided",
+        "primary_category": "materials-chemistry",
+        "labels": [
+          "materials-chemistry"
+        ],
+        "confidence": "high",
+        "uncertain_reasons": [],
+        "candidates": [
+          "materials-chemistry"
+        ],
+        "scores": [
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 25,
+            "evidence": {
+              "title": [
+                "catalyst",
+                "synthesis",
+                "nanoparticle"
+              ],
+              "keywords": [
+                "catalyst",
+                "synthesis"
+              ],
+              "abstract": [
+                "catalyst",
+                "synthesis",
+                "nanoparticle",
+                "spectroscopy"
+              ],
+              "filename": [
+                "catalyst"
+              ],
+              "venue": [
+                "materials"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "filename",
+              "keywords",
+              "title",
+              "venue"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "catalyst",
+          "source": "keywords",
+          "raw": "catalyst"
+        },
+        {
+          "tag": "synthesis",
+          "source": "keywords",
+          "raw": "synthesis"
+        },
+        {
+          "tag": "nanoparticle",
+          "source": "evidence:title",
+          "raw": "nanoparticle"
+        },
+        {
+          "tag": "spectroscopy",
+          "source": "evidence:abstract",
+          "raw": "spectroscopy"
+        },
+        {
+          "tag": "materials",
+          "source": "evidence:venue",
+          "raw": "materials"
+        },
+        {
+          "tag": "supplementary",
+          "source": "doc_type",
+          "raw": "supplementary"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/mat.2024.007",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Wang-2024-Nanoparticle-Catalyst-Synthesis-for-Hydrogen-Production-Supplementary-Information.pdf",
+      "naming_degraded": [],
+      "cluster_id": "C3",
+      "cluster_role": "supplement",
+      "consistency_adjustment": null,
+      "target_path": "03-Materials-Chemistry/Wang-2024-Nanoparticle-Catalyst-Synthesis-for-Hydrogen-Production-Supplementary-Information.pdf"
+    },
+    {
+      "id": "i07",
+      "filename": "chen2024.pdf",
+      "source_path": "inbox/chen2024.pdf",
+      "source": "publisher download",
+      "sha256": "fff666",
+      "classification": {
+        "status": "decided",
+        "primary_category": "materials-chemistry",
+        "labels": [
+          "materials-chemistry",
+          "clinical-medicine",
+          "machine-learning"
+        ],
+        "confidence": "high",
+        "uncertain_reasons": [],
+        "candidates": [
+          "materials-chemistry",
+          "clinical-medicine",
+          "machine-learning"
+        ],
+        "scores": [
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 13,
+            "evidence": {
+              "title": [
+                "catalyst",
+                "materials"
+              ],
+              "keywords": [
+                "catalyst"
+              ],
+              "abstract": [
+                "catalyst",
+                "materials"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 10,
+            "evidence": {
+              "abstract": [
+                "patients",
+                "therapy"
+              ],
+              "title": [
+                "therapy"
+              ],
+              "keywords": [
+                "therapy"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 8,
+            "evidence": {
+              "title": [
+                "machine learning"
+              ],
+              "keywords": [
+                "machine learning"
+              ],
+              "abstract": [
+                "machine learning"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "machine learning",
+          "source": "keywords",
+          "raw": "machine learning"
+        },
+        {
+          "tag": "catalyst",
+          "source": "keywords",
+          "raw": "catalyst"
+        },
+        {
+          "tag": "drug therapy",
+          "source": "keywords",
+          "raw": "drug therapy"
+        },
+        {
+          "tag": "materials",
+          "source": "evidence:title",
+          "raw": "materials"
+        },
+        {
+          "tag": "patients",
+          "source": "evidence:abstract",
+          "raw": "patients"
+        },
+        {
+          "tag": "therapy",
+          "source": "evidence:abstract",
+          "raw": "therapy"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/inter.2024.003",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Chen-2024-Machine-Learning-Guided-Discovery-of-Catalyst-Materials-for.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "03-Materials-Chemistry/Chen-2024-Machine-Learning-Guided-Discovery-of-Catalyst-Materials-for.pdf"
+    },
+    {
+      "id": "i08",
+      "filename": "econ paper.pdf",
+      "source_path": "inbox/econ paper.pdf",
+      "source": "colleague share",
+      "sha256": "ggg777",
+      "classification": {
+        "status": "uncertain",
+        "primary_category": null,
+        "labels": [],
+        "confidence": "low",
+        "uncertain_reasons": [
+          "no_category_evidence"
+        ],
+        "candidates": [],
+        "scores": [
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "monetary policy",
+          "source": "keywords",
+          "raw": "monetary policy"
+        },
+        {
+          "tag": "inflation",
+          "source": "keywords",
+          "raw": "inflation"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/econ.2021.002",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Brown-2021-Monetary-Policy-and-Inflation-Dynamics-in-Open-Economies.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "_review/uncertain/Brown-2021-Monetary-Policy-and-Inflation-Dynamics-in-Open-Economies.pdf"
+    },
+    {
+      "id": "i09",
+      "filename": "complex systems.pdf",
+      "source_path": "inbox/complex systems.pdf",
+      "source": "unknown",
+      "sha256": "hhh888",
+      "classification": {
+        "status": "uncertain",
+        "primary_category": null,
+        "labels": [],
+        "confidence": "low",
+        "uncertain_reasons": [
+          "no_category_evidence"
+        ],
+        "candidates": [],
+        "scores": [
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": false,
+          "doi": false
+        },
+        "missing": [
+          "venue",
+          "doi"
+        ],
+        "doi_normalized": null,
+        "doi_valid": null,
+        "text_available": true
+      },
+      "proposed_name": "Doe-2021-Advances-in-Complex-Systems.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "_review/uncertain/Doe-2021-Advances-in-Complex-Systems.pdf"
+    },
+    {
+      "id": "i10",
+      "filename": "scan_0042.pdf",
+      "source_path": "scans/scan_0042.pdf",
+      "source": "scanner",
+      "sha256": "iii999",
+      "classification": {
+        "status": "uncertain",
+        "primary_category": null,
+        "labels": [],
+        "confidence": "low",
+        "uncertain_reasons": [
+          "no_category_evidence"
+        ],
+        "candidates": [],
+        "scores": [
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": false,
+          "authors": false,
+          "year": false,
+          "venue": false,
+          "doi": false
+        },
+        "missing": [
+          "title",
+          "authors",
+          "year",
+          "venue",
+          "doi"
+        ],
+        "doi_normalized": null,
+        "doi_valid": null,
+        "text_available": false
+      },
+      "proposed_name": "unknown-author-unknown-year-scan_0042.pdf",
+      "naming_degraded": [
+        "first_author",
+        "year",
+        "title"
+      ],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "_review/uncertain/unknown-author-unknown-year-scan_0042.pdf"
+    },
+    {
+      "id": "i11",
+      "filename": "湿地监测.pdf",
+      "source_path": "inbox/湿地监测.pdf",
+      "source": "CNKI download",
+      "sha256": "jjj1010",
+      "classification": {
+        "status": "decided",
+        "primary_category": "ecology-environment",
+        "labels": [
+          "ecology-environment"
+        ],
+        "confidence": "high",
+        "uncertain_reasons": [],
+        "candidates": [
+          "ecology-environment"
+        ],
+        "scores": [
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 29,
+            "evidence": {
+              "keywords": [
+                "ecosystem",
+                "生物多样性",
+                "湿地"
+              ],
+              "abstract": [
+                "ecosystem",
+                "species",
+                "生态系统",
+                "生物多样性",
+                "湿地"
+              ],
+              "title": [
+                "生态系统",
+                "生物多样性",
+                "湿地"
+              ],
+              "filename": [
+                "湿地"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "filename",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "生物多样性",
+          "source": "keywords",
+          "raw": "生物多样性"
+        },
+        {
+          "tag": "湿地",
+          "source": "keywords",
+          "raw": "湿地"
+        },
+        {
+          "tag": "ecosystem",
+          "source": "keywords",
+          "raw": "ecosystem"
+        },
+        {
+          "tag": "species",
+          "source": "evidence:abstract",
+          "raw": "species"
+        },
+        {
+          "tag": "生态系统",
+          "source": "evidence:abstract",
+          "raw": "生态系统"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/eco.2023.009",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "刘洋-2023-湿地生态系统生物多样性监测.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "04-Ecology-Environment/刘洋-2023-湿地生态系统生物多样性监测.pdf"
+    },
+    {
+      "id": "i12",
+      "filename": "garcia2023.pdf",
+      "source_path": "inbox/garcia2023.pdf",
+      "source": "publisher download",
+      "sha256": "kkk1111",
+      "classification": {
+        "status": "decided",
+        "primary_category": "materials-chemistry",
+        "labels": [
+          "materials-chemistry",
+          "ecology-environment"
+        ],
+        "confidence": "high",
+        "uncertain_reasons": [],
+        "candidates": [
+          "materials-chemistry",
+          "ecology-environment"
+        ],
+        "scores": [
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 13,
+            "evidence": {
+              "title": [
+                "catalyst"
+              ],
+              "keywords": [
+                "catalyst"
+              ],
+              "abstract": [
+                "catalyst",
+                "synthesis",
+                "spectroscopy"
+              ],
+              "venue": [
+                "materials"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title",
+              "venue"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 8,
+            "evidence": {
+              "title": [
+                "wastewater"
+              ],
+              "keywords": [
+                "wastewater"
+              ],
+              "abstract": [
+                "wastewater"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "catalyst",
+          "source": "keywords",
+          "raw": "catalyst"
+        },
+        {
+          "tag": "wastewater",
+          "source": "keywords",
+          "raw": "wastewater"
+        },
+        {
+          "tag": "synthesis",
+          "source": "evidence:abstract",
+          "raw": "synthesis"
+        },
+        {
+          "tag": "spectroscopy",
+          "source": "evidence:abstract",
+          "raw": "spectroscopy"
+        },
+        {
+          "tag": "materials",
+          "source": "evidence:venue",
+          "raw": "materials"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/envmat.2023.011",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Garcia-2023-Catalyst-Design-for-Wastewater-Treatment.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "03-Materials-Chemistry/Garcia-2023-Catalyst-Design-for-Wastewater-Treatment.pdf"
+    },
+    {
+      "id": "i13",
+      "filename": "accelerator.pdf",
+      "source_path": "inbox/accelerator.pdf",
+      "source": "publisher download",
+      "sha256": "lll1212",
+      "classification": {
+        "status": "uncertain",
+        "primary_category": null,
+        "labels": [],
+        "confidence": "low",
+        "uncertain_reasons": [
+          "all_passing_categories_vetoed_by_exclusion"
+        ],
+        "candidates": [],
+        "scores": [
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 8,
+            "evidence": {
+              "title": [
+                "neural network"
+              ],
+              "keywords": [
+                "neural network"
+              ],
+              "abstract": [
+                "neural network"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": [
+              {
+                "term": "hardware accelerator",
+                "field": "title"
+              },
+              {
+                "term": "hardware accelerator",
+                "field": "keywords"
+              },
+              {
+                "term": "hardware accelerator",
+                "field": "abstract"
+              },
+              {
+                "term": "chip design",
+                "field": "abstract"
+              }
+            ]
+          },
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "neural network",
+          "source": "keywords",
+          "raw": "neural network"
+        },
+        {
+          "tag": "hardware accelerator",
+          "source": "keywords",
+          "raw": "hardware accelerator"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/chip.2024.001",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Kim-2024-Neural-Network-Hardware-Accelerators.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "_review/uncertain/Kim-2024-Neural-Network-Hardware-Accelerators.pdf"
+    },
+    {
+      "id": "i14",
+      "filename": "smith followup.pdf",
+      "source_path": "inbox/smith followup.pdf",
+      "source": "publisher download",
+      "sha256": "mmm1313",
+      "classification": {
+        "status": "decided",
+        "primary_category": "clinical-medicine",
+        "labels": [
+          "clinical-medicine"
+        ],
+        "confidence": "high",
+        "uncertain_reasons": [],
+        "candidates": [
+          "clinical-medicine"
+        ],
+        "scores": [
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 28,
+            "evidence": {
+              "keywords": [
+                "clinical trial",
+                "patients",
+                "therapy"
+              ],
+              "abstract": [
+                "clinical trial",
+                "randomized",
+                "patients",
+                "therapy",
+                "cohort"
+              ],
+              "title": [
+                "randomized",
+                "patients",
+                "therapy"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "clinical trial",
+          "source": "keywords",
+          "raw": "clinical trial"
+        },
+        {
+          "tag": "patients",
+          "source": "keywords",
+          "raw": "patients"
+        },
+        {
+          "tag": "therapy",
+          "source": "keywords",
+          "raw": "therapy"
+        },
+        {
+          "tag": "randomized",
+          "source": "evidence:abstract",
+          "raw": "randomized"
+        },
+        {
+          "tag": "cohort",
+          "source": "evidence:abstract",
+          "raw": "cohort"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/clin.2022.099",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "02-Clinical-Medicine/Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with-2.pdf",
+      "collision_suffix": 2
+    }
+  ],
+  "clusters": [
+    {
+      "cluster_id": "C1",
+      "type": "version_pair_preprint_published",
+      "link_kinds": [
+        "near_duplicate_title_author_year"
+      ],
+      "members": [
+        "i01",
+        "i02"
+      ],
+      "canonical": "i01",
+      "supplements": [],
+      "retention": "keep i01 in category folder; archive other non-supplement members under _archive/ (never delete); supplements stay filed as related material",
+      "canonical_primary": "machine-learning",
+      "needs_review": false
+    },
+    {
+      "cluster_id": "C2",
+      "type": "exact_duplicate",
+      "link_kinds": [
+        "exact_hash"
+      ],
+      "members": [
+        "i03",
+        "i04"
+      ],
+      "canonical": "i03",
+      "supplements": [],
+      "retention": "keep i03 in category folder; archive other non-supplement members under _archive/ (never delete); supplements stay filed as related material",
+      "canonical_primary": "clinical-medicine",
+      "needs_review": false
+    },
+    {
+      "cluster_id": "C3",
+      "type": "supplement_relation",
+      "link_kinds": [
+        "same_doi"
+      ],
+      "members": [
+        "i05",
+        "i06"
+      ],
+      "canonical": "i05",
+      "supplements": [
+        "i06"
+      ],
+      "retention": "keep i05 in category folder; archive other non-supplement members under _archive/ (never delete); supplements stay filed as related material",
+      "canonical_primary": "materials-chemistry",
+      "needs_review": false
+    }
+  ],
+  "collisions": [
+    {
+      "target_path": "02-Clinical-Medicine/Smith-2022-Randomized-Trial-of-Therapy-X-in-Patients-with.pdf",
+      "items": [
+        "i03",
+        "i14"
+      ]
+    }
+  ],
+  "summary": {
+    "input_items": 14,
+    "decided": 10,
+    "uncertain": 4,
+    "per_category_primary": {
+      "clinical-medicine": 3,
+      "ecology-environment": 1,
+      "machine-learning": 2,
+      "materials-chemistry": 4
+    },
+    "confidence_distribution": {
+      "high": 10
+    },
+    "metadata_missing_tally": {
+      "authors": 1,
+      "doi": 2,
+      "title": 1,
+      "venue": 2,
+      "year": 1
+    },
+    "clusters": 3,
+    "collisions": 1,
+    "distribution_sanity_notes": [],
+    "new_category_proposals": [],
+    "gold": {
+      "gold_items": 7,
+      "agree": 6,
+      "disagreements": [
+        {
+          "item_id": "i12",
+          "gold": "ecology-environment",
+          "predicted": "materials-chemistry",
+          "predicted_labels": [
+            "materials-chemistry",
+            "ecology-environment"
+          ],
+          "top_scores": [
+            {
+              "category_id": "materials-chemistry",
+              "score": 13
+            },
+            {
+              "category_id": "ecology-environment",
+              "score": 8
+            }
+          ],
+          "note": "rule evidence favored another category; check gold single-label vs multi-label and taxonomy term coverage"
+        }
+      ],
+      "undecided_among_gold": 0,
+      "accuracy_on_decided": 0.8571428571428571
+    },
+    "reconciliation": {
+      "input_equals_decided_plus_uncertain": true,
+      "manifest_covers_each_item_once": true,
+      "moves_preserve_content_hash": true
+    }
+  }
+}

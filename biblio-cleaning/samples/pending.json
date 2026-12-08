@@ -1,0 +1,30 @@
+[
+  {
+    "detail": "DOI '10.1016' fails syntax validation",
+    "record_id": "R06",
+    "source_location": "Table 1",
+    "source_paper": "Paper C",
+    "type": "invalid_doi"
+  },
+  {
+    "detail": "unit 'arb. units' has no conversion rule",
+    "record_id": "R09",
+    "source_location": "Table 4",
+    "source_paper": "Paper F",
+    "type": "unknown_unit"
+  },
+  {
+    "detail": "conflicts with R01 (92 % @ Table 2) vs (48 % @ Fig. 3)",
+    "record_id": "R04",
+    "source_location": "Fig. 3",
+    "source_paper": "Paper A",
+    "type": "value_conflict"
+  },
+  {
+    "detail": "title similarity 0.949 with R05 but different paper keys; adjudicate before merging",
+    "record_id": "R12",
+    "source_location": "Table 1",
+    "source_paper": "Paper B (re-extraction)",
+    "type": "fuzzy_bibliographic_pair"
+  }
+]

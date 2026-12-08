@@ -1,0 +1,59 @@
+{
+ "claims_checked": 5,
+ "results": [
+  {
+   "claim_id": "c1",
+   "verdict": "supported",
+   "term_overlap": 0.625,
+   "claim_numbers": [
+    "150"
+   ],
+   "problems": []
+  },
+  {
+   "claim_id": "c2",
+   "verdict": "supported",
+   "term_overlap": 1.0,
+   "claim_numbers": [
+    "148"
+   ],
+   "problems": []
+  },
+  {
+   "claim_id": "c3",
+   "verdict": "partially_supported",
+   "term_overlap": 0.286,
+   "claim_numbers": [
+    "0.01"
+   ],
+   "problems": [
+    "numbers not present in cited passages: ['0.01']",
+    "content-term overlap with cited passages is 0.29 (< 0.5); claim may not be supported"
+   ]
+  },
+  {
+   "claim_id": "c4",
+   "verdict": "partially_supported",
+   "term_overlap": 0.8,
+   "claim_numbers": [
+    "30"
+   ],
+   "problems": [
+    "numbers not present in cited passages: ['30']"
+   ]
+  },
+  {
+   "claim_id": "c5",
+   "verdict": "unsupported",
+   "term_overlap": 0.0,
+   "claim_numbers": [
+    "1200"
+   ],
+   "problems": [
+    "citation anchors do not resolve: ['budget_notes.txt#p999']",
+    "numbers not present in cited passages: ['1200']",
+    "content-term overlap with cited passages is 0.00 (< 0.5); claim may not be supported"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "old_path": "cat-diary/papers/active/cat-diary_20260201_smith2024.pdf",
+    "new_path": "cat-diary/papers/active/cat-diary_20260201_smith2024.pdf",
+    "action": "keep",
+    "reason": "already conforms",
+    "hash": "dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444",
+    "size": 800000,
+    "project_source": "provided"
+  },
+  {
+    "old_path": "下载/smith2024.pdf",
+    "new_path": "cat-diary/papers/reference/cat-diary_20260201_smith2024.pdf",
+    "action": "quarantine",
+    "reason": "exact duplicate of cat-diary/papers/active/cat-diary_20260201_smith2024.pdf (hash dddd4444dddd…)",
+    "hash": "dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444",
+    "size": 800000,
+    "project_source": "provided"
+  },
+  {
+    "old_path": "仪器导出/scan_001.tif",
+    "new_path": "cat-diary/images/active/cat-diary_20260403_scan-001.tif",
+    "action": "flag-review",
+    "reason": "taxonomy placement; no hash — judgments provisional",
+    "hash": null,
+    "size": 9000000,
+    "project_source": "provided"
+  },
+  {
+    "old_path": "备份/论文初稿_终稿.docx",
+    "new_path": "cat-diary/manuscripts/active/cat-diary_20260309_论文初稿_v03.docx",
+    "action": "move",
+    "reason": "taxonomy placement",
+    "hash": "cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333",
+    "size": 54500,
+    "project_source": "provided"
+  },
+  {
+    "old_path": "张伟/论文初稿.docx",
+    "new_path": "cat-diary/manuscripts/active/cat-diary_20260301_论文初稿_v01.docx",
+    "action": "quarantine",
+    "reason": "superseded in chain:论文初稿.docx by 备份/论文初稿_终稿.docx",
+    "hash": "aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111",
+    "size": 52000,
+    "project_source": "provided"
+  },
+  {
+    "old_path": "张伟/论文初稿_v2.docx",
+    "new_path": "cat-diary/manuscripts/active/cat-diary_20260305_论文初稿_v02.docx",
+    "action": "quarantine",
+    "reason": "superseded in chain:论文初稿.docx by 备份/论文初稿_终稿.docx",
+    "hash": "bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222",
+    "size": 54000,
+    "project_source": "provided"
+  },
+  {
+    "old_path": "数据/raw data #3.csv",
+    "new_path": "cat-diary/data/active/cat-diary_20260401_raw-data-3.csv",
+    "action": "move",
+    "reason": "taxonomy placement",
+    "hash": "eeee5555eeee5555eeee5555eeee5555eeee5555eeee5555eeee5555eeee5555",
+    "size": 12000,
+    "project_source": "provided"
+  },
+  {
+    "old_path": "数据/raw-data-3.csv",
+    "new_path": "cat-diary/data/active/cat-diary_20260402_raw-data-3.csv",
+    "action": "move",
+    "reason": "taxonomy placement",
+    "hash": "ffff6666ffff6666ffff6666ffff6666ffff6666ffff6666ffff6666ffff6666",
+    "size": 12000,
+    "project_source": "provided"
+  },
+  {
+    "old_path": "杂项/README.md",
+    "new_path": "unclassified/notes/active/unclassified_20260115_readme.md",
+    "action": "move",
+    "reason": "taxonomy placement",
+    "hash": "1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa",
+    "size": 800,
+    "project_source": "unknown"
+  },
+  {
+    "old_path": "杂项/readme.md",
+    "new_path": "unclassified/notes/active/unclassified_20260116_readme.md",
+    "action": "move",
+    "reason": "taxonomy placement",
+    "hash": "2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb",
+    "size": 900,
+    "project_source": "unknown"
+  },
+  {
+    "old_path": "李娜/smith2024 (1).pdf",
+    "new_path": "cat-diary/papers/reference/cat-diary_20260203_smith2024.pdf",
+    "action": "quarantine",
+    "reason": "exact duplicate of cat-diary/papers/active/cat-diary_20260201_smith2024.pdf (hash dddd4444dddd…)",
+    "hash": "dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444",
+    "size": 800000,
+    "project_source": "provided"
+  },
+  {
+    "old_path": "王强/raw_data_3.csv",
+    "new_path": "cat-diary/data/active/cat-diary_20260402_raw-data-3_3333cccc.csv",
+    "action": "move",
+    "reason": "taxonomy placement",
+    "hash": "3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc",
+    "size": 12500,
+    "project_source": "provided"
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "step_id": "s1_load",
+  "op": "load_csv",
+  "status": "passed",
+  "input_versions": {},
+  "output_version": "4a041d2b43d93344",
+  "checks": [
+    {
+      "type": "row_count_min",
+      "passed": true,
+      "observed": 16,
+      "expected": ">= 1"
+    },
+    {
+      "type": "columns_present",
+      "passed": true,
+      "observed": [
+        "sample_id",
+        "group",
+        "dose",
+        "response",
+        "batch"
+      ],
+      "expected": "contains ['sample_id', 'group', 'response']"
+    },
+    {
+      "type": "unique_key",
+      "passed": true,
+      "observed": {
+        "rows": 16,
+        "duplicates": 0
+      },
+      "expected": "sample_id unique"
+    }
+  ],
+  "meta": {
+    "source": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/lab_measurements.csv",
+    "rows_loaded": 16
+  },
+  "duration_s": 0.001
+}

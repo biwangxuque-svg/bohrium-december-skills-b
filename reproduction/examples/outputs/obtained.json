@@ -1,0 +1,93 @@
+{
+  "results": [
+    {
+      "id": "T1",
+      "variant": "ge_threshold",
+      "value": 0.85,
+      "run_ref": "reproduce_example.py",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+    },
+    {
+      "id": "T1",
+      "variant": "gt_threshold",
+      "value": 0.8333333333333334,
+      "run_ref": "reproduce_example.py",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+    },
+    {
+      "id": "T1",
+      "variant": "normalized_z0",
+      "value": 0.8333333333333334,
+      "run_ref": "reproduce_example.py",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+    },
+    {
+      "id": "T2",
+      "variant": "ge_threshold",
+      "value": 0.8333333333333334,
+      "run_ref": "reproduce_example.py",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+    },
+    {
+      "id": "T2",
+      "variant": "gt_threshold",
+      "value": 0.8,
+      "run_ref": "reproduce_example.py",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+    },
+    {
+      "id": "T2",
+      "variant": "normalized_z0",
+      "value": 0.8333333333333334,
+      "run_ref": "reproduce_example.py",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+    },
+    {
+      "id": "T3",
+      "variant": "ge_threshold",
+      "value": 0.8666666666666667,
+      "run_ref": "reproduce_example.py",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+    },
+    {
+      "id": "T3",
+      "variant": "gt_threshold",
+      "value": 0.8666666666666667,
+      "run_ref": "reproduce_example.py",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+    },
+    {
+      "id": "T3",
+      "variant": "normalized_z0",
+      "value": 0.8333333333333334,
+      "run_ref": "reproduce_example.py",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+    },
+    {
+      "id": "T4",
+      "variant": "rank_auc",
+      "value": 0.925,
+      "run_ref": "reproduce_example.py"
+    },
+    {
+      "id": "T4",
+      "variant": "independent_recompute_full_roc",
+      "value": 0.925,
+      "run_ref": "reproduce_example.py",
+      "params_ref": "discriminating check for implementation_difference"
+    },
+    {
+      "id": "T4",
+      "variant": "coarse_grid_auc",
+      "value": 0.9227777777777778,
+      "run_ref": "reproduce_example.py",
+      "params_ref": "discriminating check for metric variant"
+    },
+    {
+      "id": "T5",
+      "variant": "primary",
+      "value": 0.6527,
+      "run_ref": "reproduce_example.py"
+    }
+  ]
+}

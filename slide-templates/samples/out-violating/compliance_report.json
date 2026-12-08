@@ -1,0 +1,186 @@
+{
+  "template": "Institute Seminar Template 2026",
+  "deck": "Photocatalyst talk — unadapted (planted violations)",
+  "rules": [
+    {
+      "rule_id": "R-01",
+      "rule": "Slide size matches template",
+      "source": "template slide_size_in",
+      "check": "geometry compare",
+      "verdict": "fail",
+      "evidence": "template 13.333x7.5in vs deck 10.0x7.5in",
+      "action": "Resize deck to template geometry before mapping."
+    },
+    {
+      "rule_id": "R-02",
+      "rule": "Every slide uses a template layout; content sits in placeholders (free elements logged)",
+      "source": "template layouts inventory",
+      "check": "mapping validation",
+      "verdict": "fail",
+      "evidence": "s03: layout 'Old Template Layout' not in template inventory",
+      "action": "Re-map flagged slides onto template layouts."
+    },
+    {
+      "rule_id": "R-03",
+      "rule": "Text uses theme fonts (real inheritance)",
+      "source": "template theme.fonts",
+      "check": "font slot audit",
+      "verdict": "fail",
+      "evidence": "s01/title: font 'Comic Sans MS' not a theme font",
+      "action": "Replace direct font names with theme slots."
+    },
+    {
+      "rule_id": "R-04",
+      "rule": "Text/emphasis colors come from the theme palette",
+      "source": "template theme.colors",
+      "check": "color audit",
+      "verdict": "fail",
+      "evidence": "s01/title: color #FF0000 not in theme palette",
+      "action": "Map ad-hoc colors to theme palette entries."
+    },
+    {
+      "rule_id": "R-05",
+      "rule": "No text below the readable floor (14.0pt body)",
+      "source": "template type_scale_pt / readable floor",
+      "check": "type scale check",
+      "verdict": "fail",
+      "evidence": "s02/body: 10pt below floor 14.0pt",
+      "action": "Re-flow, split, or re-layout flagged slides; do not shrink."
+    },
+    {
+      "rule_id": "R-06",
+      "rule": "No placeholder overflow (estimated lines within capacity)",
+      "source": "layout placeholder capacities",
+      "check": "overflow estimate",
+      "verdict": "fail",
+      "evidence": "s02/body: needs ~16 lines, capacity 12",
+      "action": "Tighten, move detail to notes/appendix, split, or re-layout."
+    },
+    {
+      "rule_id": "R-07",
+      "rule": "Figures scaled proportionally (aspect deviation <= 1%)",
+      "source": "figure container rule",
+      "check": "aspect-ratio check",
+      "verdict": "fail",
+      "evidence": "s02/Fig. 1: aspect 1.5 -> 1.9 (26.7% deviation)",
+      "action": "Re-place figures with locked aspect ratio."
+    },
+    {
+      "rule_id": "R-08",
+      "rule": "Every figure/table has a caption",
+      "source": "template caption rule",
+      "check": "caption presence",
+      "verdict": "fail",
+      "evidence": "s02/Fig. 1: no caption",
+      "action": "Add captions in the template caption position."
+    },
+    {
+      "rule_id": "R-09",
+      "rule": "Required slides present (title, conclusions)",
+      "source": "template required_slides",
+      "check": "role inventory",
+      "verdict": "fail",
+      "evidence": "missing: conclusions",
+      "action": "Add the missing required slides."
+    },
+    {
+      "rule_id": "R-10",
+      "rule": "Footer/slide-number policy applied deck-wide",
+      "source": "template footer_policy",
+      "check": "per-slide footer audit",
+      "verdict": "fail",
+      "evidence": "missing numbers on: s02, s03",
+      "action": "Enable master footer/numbers on flagged slides."
+    },
+    {
+      "rule_id": "R-11",
+      "rule": "Figure/table numbering consistent (references resolve, numbered items referenced)",
+      "source": "evidence map / caption numbering",
+      "check": "reference resolution",
+      "verdict": "fail",
+      "evidence": "unresolved refs: none; unreferenced items: ['Fig. 1']",
+      "action": "Renumber consistently and fix in-text references."
+    },
+    {
+      "rule_id": "R-12",
+      "rule": "Body text contrast >= 4.5:1",
+      "source": "theme colors",
+      "check": "contrast computation",
+      "verdict": "pass",
+      "evidence": "text on background = 17.40:1",
+      "action": ""
+    },
+    {
+      "rule_id": "R-13",
+      "rule": "Slide count within task limit (10)",
+      "source": "task constraints",
+      "check": "count check",
+      "verdict": "pass",
+      "evidence": "3 slides",
+      "action": ""
+    }
+  ],
+  "mapping": [
+    {
+      "slide": "s01",
+      "role": "title",
+      "layout": "Title Slide",
+      "layout_known": true
+    },
+    {
+      "slide": "s02",
+      "role": "content",
+      "layout": "Title and Content",
+      "layout_known": true
+    },
+    {
+      "slide": "s03",
+      "role": "content",
+      "layout": "Old Template Layout",
+      "layout_known": false
+    }
+  ],
+  "slide_flags": [
+    {
+      "slide": "s01",
+      "kind": "non_theme_font",
+      "detail": "title: 'Comic Sans MS'"
+    },
+    {
+      "slide": "s01",
+      "kind": "non_theme_color",
+      "detail": "title: #FF0000"
+    },
+    {
+      "slide": "s02",
+      "kind": "shrink_to_fit",
+      "detail": "body at 10pt (floor 14.0pt)"
+    },
+    {
+      "slide": "s02",
+      "kind": "overflow_risk",
+      "detail": "body: ~16 lines > capacity 12"
+    },
+    {
+      "slide": "s02",
+      "kind": "figure_distortion",
+      "detail": "Fig. 1: aspect deviation 26.7%"
+    },
+    {
+      "slide": "s02",
+      "kind": "missing_caption",
+      "detail": "Fig. 1 has no caption"
+    },
+    {
+      "slide": "s03",
+      "kind": "unknown_layout",
+      "detail": "layout 'Old Template Layout' not in template"
+    }
+  ],
+  "summary": {
+    "pass": 2,
+    "fail": 11,
+    "unverified": 0,
+    "slide_flags": 7
+  }
+}

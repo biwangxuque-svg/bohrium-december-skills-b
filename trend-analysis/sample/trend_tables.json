@@ -1,0 +1,1182 @@
+{
+  "concentration": [
+    {
+      "assignments": 453,
+      "field": "venue",
+      "hhi": 0.1267,
+      "n_categories": 8,
+      "top": [
+        {
+          "count": 69,
+          "name": "NeurIPS",
+          "share": 0.1523
+        },
+        {
+          "count": 64,
+          "name": "JMLR",
+          "share": 0.1413
+        },
+        {
+          "count": 59,
+          "name": "Expert Syst. Appl.",
+          "share": 0.1302
+        },
+        {
+          "count": 56,
+          "name": "AAAI",
+          "share": 0.1236
+        },
+        {
+          "count": 53,
+          "name": "ICML",
+          "share": 0.117
+        }
+      ]
+    },
+    {
+      "assignments": 1115,
+      "field": "authors",
+      "hhi": 0.0259,
+      "n_categories": 40,
+      "top": [
+        {
+          "count": 51,
+          "name": "Author16",
+          "share": 0.0457
+        },
+        {
+          "count": 37,
+          "name": "Author04",
+          "share": 0.0332
+        },
+        {
+          "count": 35,
+          "name": "Author10",
+          "share": 0.0314
+        },
+        {
+          "count": 34,
+          "name": "Author40",
+          "share": 0.0305
+        },
+        {
+          "count": 33,
+          "name": "Author03",
+          "share": 0.0296
+        }
+      ]
+    }
+  ],
+  "config_used": {
+    "aliases": {
+      "automl": [
+        "neural architecture search"
+      ]
+    },
+    "current_year": 2025,
+    "min_recent_support": 3,
+    "min_term_support": 5,
+    "recent_years": 3
+  },
+  "corpus": {
+    "alias_merges": [
+      {
+        "from": "neural architecture search",
+        "record": "P285",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P300",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P299",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P302",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P283",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P293",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P304",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P298",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P284",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P286",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P292",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P296",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P288",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P289",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P303",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P301",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P287",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P294",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P295",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P297",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P290",
+        "to": "automl"
+      },
+      {
+        "from": "neural architecture search",
+        "record": "P291",
+        "to": "automl"
+      }
+    ],
+    "problems": [],
+    "records_rejected": 0,
+    "records_used": 453,
+    "span": [
+      2016,
+      2025
+    ]
+  },
+  "gap_candidates": {
+    "abandoned_topics": [
+      {
+        "kind": "abandoned_topic_candidate",
+        "last_year": 2019,
+        "term": "case-based reasoning",
+        "total": 16
+      }
+    ],
+    "note": "Candidates only — verify with documented exclusion search before claiming a research gap.",
+    "unexplored_intersections": [
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "graph neural networks",
+          "quantum machine learning"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "federated learning",
+          "quantum machine learning"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "privacy",
+          "quantum machine learning"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "automl",
+          "quantum machine learning"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "optimization",
+          "quantum machine learning"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "deep learning",
+          "quantum machine learning"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "case-based reasoning",
+          "quantum machine learning"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "expert systems",
+          "quantum machine learning"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "federated learning",
+          "graph neural networks"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "graph neural networks",
+          "privacy"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "automl",
+          "graph neural networks"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "case-based reasoning",
+          "graph neural networks"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "expert systems",
+          "graph neural networks"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "automl",
+          "federated learning"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "deep learning",
+          "federated learning"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "case-based reasoning",
+          "federated learning"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "expert systems",
+          "federated learning"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "robustness",
+          "theory"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "benchmark",
+          "theory"
+        ]
+      },
+      {
+        "cooccurrences": 0,
+        "kind": "unexplored_intersection_candidate",
+        "pair": [
+          "survey",
+          "theory"
+        ]
+      }
+    ]
+  },
+  "representatives": {
+    "declining": {
+      "pool_size": 258,
+      "representatives": [
+        {
+          "citations": 1121,
+          "id": "P347",
+          "rationale": "highest citation velocity in stage",
+          "stage_terms_covered": [
+            "deep learning"
+          ],
+          "title": "Synthetic study 347 on deep learning",
+          "velocity": 112.1,
+          "year": 2016
+        },
+        {
+          "citations": 515,
+          "id": "P334",
+          "rationale": "broadest coverage of stage terms",
+          "stage_terms_covered": [
+            "case-based reasoning",
+            "optimization"
+          ],
+          "title": "Synthetic study 334 on case-based reasoning",
+          "velocity": 57.222,
+          "year": 2017
+        },
+        {
+          "citations": 291,
+          "id": "P003",
+          "rationale": "earliest work in stage (originator candidate)",
+          "stage_terms_covered": [
+            "deep learning"
+          ],
+          "title": "Synthetic study 3 on graph neural networks",
+          "velocity": 29.1,
+          "year": 2016
+        },
+        {
+          "citations": 2,
+          "id": "P112",
+          "rationale": "most recent work in stage (current frontier marker)",
+          "stage_terms_covered": [
+            "deep learning"
+          ],
+          "title": "Synthetic study 112 on graph neural networks",
+          "velocity": 2.0,
+          "year": 2025
+        }
+      ],
+      "terms": [
+        "case-based reasoning",
+        "deep learning",
+        "expert systems",
+        "optimization",
+        "survey"
+      ]
+    },
+    "emerging": {
+      "pool_size": 32,
+      "representatives": [
+        {
+          "citations": 199,
+          "id": "P126",
+          "rationale": "highest citation velocity in stage",
+          "stage_terms_covered": [
+            "quantum machine learning"
+          ],
+          "title": "Synthetic study 126 on quantum machine learning",
+          "velocity": 66.333,
+          "year": 2023
+        },
+        {
+          "citations": 127,
+          "id": "P121",
+          "rationale": "earliest work in stage (originator candidate)",
+          "stage_terms_covered": [
+            "quantum machine learning"
+          ],
+          "title": "Synthetic study 121 on quantum machine learning",
+          "velocity": 15.875,
+          "year": 2018
+        },
+        {
+          "citations": 3,
+          "id": "P148",
+          "rationale": "most recent work in stage (current frontier marker)",
+          "stage_terms_covered": [
+            "quantum machine learning"
+          ],
+          "title": "Synthetic study 148 on quantum machine learning",
+          "velocity": 3.0,
+          "year": 2025
+        }
+      ],
+      "terms": [
+        "quantum machine learning"
+      ]
+    },
+    "growing": {
+      "pool_size": 212,
+      "representatives": [
+        {
+          "citations": 872,
+          "id": "P009",
+          "rationale": "highest citation velocity in stage",
+          "stage_terms_covered": [
+            "graph neural networks"
+          ],
+          "title": "Synthetic study 9 on graph neural networks",
+          "velocity": 96.889,
+          "year": 2017
+        },
+        {
+          "citations": 77,
+          "id": "P250",
+          "rationale": "broadest coverage of stage terms",
+          "stage_terms_covered": [
+            "federated learning",
+            "privacy",
+            "theory"
+          ],
+          "title": "Synthetic study 250 on federated learning",
+          "velocity": 19.25,
+          "year": 2022
+        },
+        {
+          "citations": 407,
+          "id": "P001",
+          "rationale": "earliest work in stage (originator candidate)",
+          "stage_terms_covered": [
+            "graph neural networks",
+            "theory"
+          ],
+          "title": "Synthetic study 1 on graph neural networks",
+          "velocity": 40.7,
+          "year": 2016
+        },
+        {
+          "citations": 1,
+          "id": "P106",
+          "rationale": "most recent work in stage (current frontier marker)",
+          "stage_terms_covered": [
+            "graph neural networks"
+          ],
+          "title": "Synthetic study 106 on graph neural networks",
+          "velocity": 1.0,
+          "year": 2025
+        }
+      ],
+      "terms": [
+        "federated learning",
+        "graph neural networks",
+        "privacy",
+        "theory"
+      ]
+    },
+    "mature/stable": {
+      "pool_size": 105,
+      "representatives": [
+        {
+          "citations": 889,
+          "id": "P356",
+          "rationale": "highest citation velocity in stage",
+          "stage_terms_covered": [
+            "robustness"
+          ],
+          "title": "Synthetic study 356 on deep learning",
+          "velocity": 98.778,
+          "year": 2017
+        },
+        {
+          "citations": 422,
+          "id": "P287",
+          "rationale": "broadest coverage of stage terms",
+          "stage_terms_covered": [
+            "automl",
+            "robustness"
+          ],
+          "title": "Synthetic study 287 on neural architecture search",
+          "velocity": 52.75,
+          "year": 2018
+        },
+        {
+          "citations": 606,
+          "id": "P155",
+          "rationale": "earliest work in stage (originator candidate)",
+          "stage_terms_covered": [
+            "robustness"
+          ],
+          "title": "Synthetic study 155 on expert systems",
+          "velocity": 60.6,
+          "year": 2016
+        },
+        {
+          "citations": 1,
+          "id": "P106",
+          "rationale": "most recent work in stage (current frontier marker)",
+          "stage_terms_covered": [
+            "robustness"
+          ],
+          "title": "Synthetic study 106 on graph neural networks",
+          "velocity": 1.0,
+          "year": 2025
+        }
+      ],
+      "terms": [
+        "automl",
+        "benchmark",
+        "robustness"
+      ]
+    }
+  },
+  "terms": [
+    {
+      "baseline_count": 5,
+      "baseline_rate": 0.0177,
+      "burst": 0.1412,
+      "by_year": {
+        "2016": 0,
+        "2017": 0,
+        "2018": 1,
+        "2019": 0,
+        "2020": 1,
+        "2021": 1,
+        "2022": 2,
+        "2023": 6,
+        "2024": 9,
+        "2025": 12
+      },
+      "first_year": 2018,
+      "last_year": 2025,
+      "rate_ratio": 8.989,
+      "recent_count": 27,
+      "recent_rate": 0.1588,
+      "stage": "emerging",
+      "term": "quantum machine learning",
+      "total": 32
+    },
+    {
+      "baseline_count": 69,
+      "baseline_rate": 0.2438,
+      "burst": 0.0562,
+      "by_year": {
+        "2016": 4,
+        "2017": 6,
+        "2018": 8,
+        "2019": 10,
+        "2020": 12,
+        "2021": 14,
+        "2022": 15,
+        "2023": 16,
+        "2024": 17,
+        "2025": 18
+      },
+      "first_year": 2016,
+      "last_year": 2025,
+      "rate_ratio": 1.23,
+      "recent_count": 51,
+      "recent_rate": 0.3,
+      "stage": "growing",
+      "term": "graph neural networks",
+      "total": 120
+    },
+    {
+      "baseline_count": 39,
+      "baseline_rate": 0.1378,
+      "burst": 0.0504,
+      "by_year": {
+        "2016": 0,
+        "2017": 1,
+        "2018": 3,
+        "2019": 6,
+        "2020": 9,
+        "2021": 10,
+        "2022": 10,
+        "2023": 11,
+        "2024": 10,
+        "2025": 11
+      },
+      "first_year": 2017,
+      "last_year": 2025,
+      "rate_ratio": 1.366,
+      "recent_count": 32,
+      "recent_rate": 0.1882,
+      "stage": "growing",
+      "term": "federated learning",
+      "total": 71
+    },
+    {
+      "baseline_count": 18,
+      "baseline_rate": 0.0636,
+      "burst": 0.0423,
+      "by_year": {
+        "2016": 2,
+        "2017": 0,
+        "2018": 2,
+        "2019": 2,
+        "2020": 5,
+        "2021": 2,
+        "2022": 5,
+        "2023": 6,
+        "2024": 4,
+        "2025": 8
+      },
+      "first_year": 2016,
+      "last_year": 2025,
+      "rate_ratio": 1.665,
+      "recent_count": 18,
+      "recent_rate": 0.1059,
+      "stage": "growing",
+      "term": "theory",
+      "total": 36
+    },
+    {
+      "baseline_count": 8,
+      "baseline_rate": 0.0283,
+      "burst": 0.0247,
+      "by_year": {
+        "2016": 0,
+        "2017": 0,
+        "2018": 1,
+        "2019": 1,
+        "2020": 1,
+        "2021": 1,
+        "2022": 4,
+        "2023": 1,
+        "2024": 6,
+        "2025": 2
+      },
+      "first_year": 2018,
+      "last_year": 2025,
+      "rate_ratio": 1.873,
+      "recent_count": 9,
+      "recent_rate": 0.0529,
+      "stage": "growing",
+      "term": "privacy",
+      "total": 17
+    },
+    {
+      "baseline_count": 23,
+      "baseline_rate": 0.0813,
+      "burst": 0.007,
+      "by_year": {
+        "2016": 5,
+        "2017": 1,
+        "2018": 2,
+        "2019": 0,
+        "2020": 4,
+        "2021": 7,
+        "2022": 4,
+        "2023": 6,
+        "2024": 2,
+        "2025": 7
+      },
+      "first_year": 2016,
+      "last_year": 2025,
+      "rate_ratio": 1.086,
+      "recent_count": 15,
+      "recent_rate": 0.0882,
+      "stage": "mature/stable",
+      "term": "robustness",
+      "total": 38
+    },
+    {
+      "baseline_count": 27,
+      "baseline_rate": 0.0954,
+      "burst": 0.0046,
+      "by_year": {
+        "2016": 0,
+        "2017": 3,
+        "2018": 5,
+        "2019": 6,
+        "2020": 5,
+        "2021": 4,
+        "2022": 4,
+        "2023": 5,
+        "2024": 6,
+        "2025": 6
+      },
+      "first_year": 2017,
+      "last_year": 2025,
+      "rate_ratio": 1.048,
+      "recent_count": 17,
+      "recent_rate": 0.1,
+      "stage": "mature/stable",
+      "term": "automl",
+      "total": 44
+    },
+    {
+      "baseline_count": 17,
+      "baseline_rate": 0.0601,
+      "burst": -0.0071,
+      "by_year": {
+        "2016": 2,
+        "2017": 3,
+        "2018": 0,
+        "2019": 3,
+        "2020": 2,
+        "2021": 5,
+        "2022": 2,
+        "2023": 4,
+        "2024": 5,
+        "2025": 0
+      },
+      "first_year": 2016,
+      "last_year": 2024,
+      "rate_ratio": 0.881,
+      "recent_count": 9,
+      "recent_rate": 0.0529,
+      "stage": "mature/stable",
+      "term": "benchmark",
+      "total": 26
+    },
+    {
+      "baseline_count": 23,
+      "baseline_rate": 0.0813,
+      "burst": -0.0224,
+      "by_year": {
+        "2016": 5,
+        "2017": 1,
+        "2018": 0,
+        "2019": 4,
+        "2020": 5,
+        "2021": 3,
+        "2022": 5,
+        "2023": 3,
+        "2024": 2,
+        "2025": 5
+      },
+      "first_year": 2016,
+      "last_year": 2025,
+      "rate_ratio": 0.724,
+      "recent_count": 10,
+      "recent_rate": 0.0588,
+      "stage": "declining",
+      "term": "survey",
+      "total": 33
+    },
+    {
+      "baseline_count": 20,
+      "baseline_rate": 0.0707,
+      "burst": -0.0413,
+      "by_year": {
+        "2016": 2,
+        "2017": 1,
+        "2018": 2,
+        "2019": 2,
+        "2020": 5,
+        "2021": 5,
+        "2022": 3,
+        "2023": 1,
+        "2024": 3,
+        "2025": 1
+      },
+      "first_year": 2016,
+      "last_year": 2025,
+      "rate_ratio": 0.416,
+      "recent_count": 5,
+      "recent_rate": 0.0294,
+      "stage": "declining",
+      "term": "optimization",
+      "total": 25
+    },
+    {
+      "baseline_count": 99,
+      "baseline_rate": 0.3498,
+      "burst": -0.0439,
+      "by_year": {
+        "2016": 9,
+        "2017": 12,
+        "2018": 13,
+        "2019": 17,
+        "2020": 15,
+        "2021": 17,
+        "2022": 16,
+        "2023": 15,
+        "2024": 19,
+        "2025": 18
+      },
+      "first_year": 2016,
+      "last_year": 2025,
+      "rate_ratio": 0.874,
+      "recent_count": 52,
+      "recent_rate": 0.3059,
+      "stage": "declining",
+      "term": "deep learning",
+      "total": 151
+    },
+    {
+      "baseline_count": 16,
+      "baseline_rate": 0.0565,
+      "burst": -0.0565,
+      "by_year": {
+        "2016": 5,
+        "2017": 4,
+        "2018": 4,
+        "2019": 3,
+        "2020": 0,
+        "2021": 0,
+        "2022": 0,
+        "2023": 0,
+        "2024": 0,
+        "2025": 0
+      },
+      "first_year": 2016,
+      "last_year": 2019,
+      "rate_ratio": 0.0,
+      "recent_count": 0,
+      "recent_rate": 0.0,
+      "stage": "declining",
+      "term": "case-based reasoning",
+      "total": 16
+    },
+    {
+      "baseline_count": 54,
+      "baseline_rate": 0.1908,
+      "burst": -0.1614,
+      "by_year": {
+        "2016": 12,
+        "2017": 11,
+        "2018": 10,
+        "2019": 8,
+        "2020": 6,
+        "2021": 4,
+        "2022": 3,
+        "2023": 2,
+        "2024": 2,
+        "2025": 1
+      },
+      "first_year": 2016,
+      "last_year": 2025,
+      "rate_ratio": 0.154,
+      "recent_count": 5,
+      "recent_rate": 0.0294,
+      "stage": "declining",
+      "term": "expert systems",
+      "total": 59
+    }
+  ],
+  "velocity_leaders": [
+    {
+      "age_years": 10,
+      "citations": 1121,
+      "id": "P347",
+      "terms": [
+        "deep learning"
+      ],
+      "title": "Synthetic study 347 on deep learning",
+      "velocity": 112.1,
+      "year": 2016
+    },
+    {
+      "age_years": 9,
+      "citations": 934,
+      "id": "P170",
+      "terms": [
+        "expert systems"
+      ],
+      "title": "Synthetic study 170 on expert systems",
+      "velocity": 103.778,
+      "year": 2017
+    },
+    {
+      "age_years": 9,
+      "citations": 889,
+      "id": "P356",
+      "terms": [
+        "deep learning",
+        "robustness"
+      ],
+      "title": "Synthetic study 356 on deep learning",
+      "velocity": 98.778,
+      "year": 2017
+    },
+    {
+      "age_years": 9,
+      "citations": 872,
+      "id": "P009",
+      "terms": [
+        "graph neural networks"
+      ],
+      "title": "Synthetic study 9 on graph neural networks",
+      "velocity": 96.889,
+      "year": 2017
+    },
+    {
+      "age_years": 7,
+      "citations": 676,
+      "id": "P342",
+      "terms": [
+        "case-based reasoning"
+      ],
+      "title": "Synthetic study 342 on case-based reasoning",
+      "velocity": 96.571,
+      "year": 2019
+    },
+    {
+      "age_years": 8,
+      "citations": 764,
+      "id": "P290",
+      "terms": [
+        "automl"
+      ],
+      "title": "Synthetic study 290 on neural architecture search",
+      "velocity": 95.5,
+      "year": 2018
+    },
+    {
+      "age_years": 10,
+      "citations": 952,
+      "id": "P344",
+      "terms": [
+        "deep learning"
+      ],
+      "title": "Synthetic study 344 on deep learning",
+      "velocity": 95.2,
+      "year": 2016
+    },
+    {
+      "age_years": 10,
+      "citations": 947,
+      "id": "P329",
+      "terms": [
+        "case-based reasoning",
+        "theory"
+      ],
+      "title": "Synthetic study 329 on case-based reasoning",
+      "velocity": 94.7,
+      "year": 2016
+    },
+    {
+      "age_years": 4,
+      "citations": 372,
+      "id": "P308",
+      "terms": [
+        "automl"
+      ],
+      "title": "Synthetic study 308 on automl",
+      "velocity": 93.0,
+      "year": 2022
+    },
+    {
+      "age_years": 4,
+      "citations": 365,
+      "id": "P061",
+      "terms": [
+        "graph neural networks"
+      ],
+      "title": "Synthetic study 61 on graph neural networks",
+      "velocity": 91.25,
+      "year": 2022
+    },
+    {
+      "age_years": 9,
+      "citations": 797,
+      "id": "P357",
+      "terms": [
+        "deep learning",
+        "benchmark"
+      ],
+      "title": "Synthetic study 357 on deep learning",
+      "velocity": 88.556,
+      "year": 2017
+    },
+    {
+      "age_years": 6,
+      "citations": 525,
+      "id": "P229",
+      "terms": [
+        "federated learning"
+      ],
+      "title": "Synthetic study 229 on federated learning",
+      "velocity": 87.5,
+      "year": 2020
+    },
+    {
+      "age_years": 8,
+      "citations": 688,
+      "id": "P176",
+      "terms": [
+        "expert systems"
+      ],
+      "title": "Synthetic study 176 on expert systems",
+      "velocity": 86.0,
+      "year": 2018
+    },
+    {
+      "age_years": 5,
+      "citations": 429,
+      "id": "P050",
+      "terms": [
+        "graph neural networks",
+        "theory"
+      ],
+      "title": "Synthetic study 50 on graph neural networks",
+      "velocity": 85.8,
+      "year": 2021
+    },
+    {
+      "age_years": 6,
+      "citations": 510,
+      "id": "P381",
+      "terms": [
+        "deep learning",
+        "theory"
+      ],
+      "title": "Synthetic study 381 on deep learning",
+      "velocity": 85.0,
+      "year": 2020
+    }
+  ],
+  "windows": {
+    "baseline_window": [
+      2016,
+      2022
+    ],
+    "baseline_years": 7,
+    "recent_window": [
+      2023,
+      2025
+    ],
+    "recent_years": 3,
+    "records_baseline": 283,
+    "records_recent": 170
+  },
+  "yearly": [
+    {
+      "count": 29,
+      "ma3": 31.5,
+      "share": 0.064,
+      "year": 2016,
+      "yoy": null
+    },
+    {
+      "count": 34,
+      "ma3": 34.67,
+      "share": 0.0751,
+      "year": 2017,
+      "yoy": 0.1724
+    },
+    {
+      "count": 41,
+      "ma3": 39.67,
+      "share": 0.0905,
+      "year": 2018,
+      "yoy": 0.2059
+    },
+    {
+      "count": 44,
+      "ma3": 43.0,
+      "share": 0.0971,
+      "year": 2019,
+      "yoy": 0.0732
+    },
+    {
+      "count": 44,
+      "ma3": 44.33,
+      "share": 0.0971,
+      "year": 2020,
+      "yoy": 0.0
+    },
+    {
+      "count": 45,
+      "ma3": 45.0,
+      "share": 0.0993,
+      "year": 2021,
+      "yoy": 0.0227
+    },
+    {
+      "count": 46,
+      "ma3": 47.67,
+      "share": 0.1015,
+      "year": 2022,
+      "yoy": 0.0222
+    },
+    {
+      "count": 52,
+      "ma3": 51.67,
+      "share": 0.1148,
+      "year": 2023,
+      "yoy": 0.1304
+    },
+    {
+      "count": 57,
+      "ma3": 56.67,
+      "share": 0.1258,
+      "year": 2024,
+      "yoy": 0.0962
+    },
+    {
+      "count": 61,
+      "ma3": 59.0,
+      "share": 0.1347,
+      "year": 2025,
+      "yoy": 0.0702
+    }
+  ],
+  "yearly_summary": {
+    "cagr": 0.0861,
+    "candidate_inflections": [],
+    "span": [
+      2016,
+      2025
+    ],
+    "total_records": 453
+  }
+}

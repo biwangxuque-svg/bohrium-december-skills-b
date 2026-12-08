@@ -1,0 +1,148 @@
+{
+  "flow_checks": [
+    {
+      "check": "screened = identified - duplicates_removed",
+      "expected": 12,
+      "actual": 12,
+      "ok": true,
+      "delta": 0
+    },
+    {
+      "check": "sought_full_text = screened - excluded_title_abstract",
+      "expected": 8,
+      "actual": 8,
+      "ok": true,
+      "delta": 0
+    },
+    {
+      "check": "assessed_full_text = sought_full_text - not_retrieved",
+      "expected": 7,
+      "actual": 7,
+      "ok": true,
+      "delta": 0
+    },
+    {
+      "check": "included = assessed_full_text - excluded_full_text",
+      "expected": 5,
+      "actual": 5,
+      "ok": true,
+      "delta": 0
+    }
+  ],
+  "exclusion_reasons": {
+    "no_primary_outcome": 1,
+    "wrong_population": 1
+  },
+  "rob_matrix": {
+    "randomization": {
+      "low": 3,
+      "some_concerns": 1,
+      "high": 1
+    },
+    "deviations": {
+      "low": 3,
+      "some_concerns": 2,
+      "high": 0
+    },
+    "missing_data": {
+      "low": 2,
+      "some_concerns": 2,
+      "high": 1
+    },
+    "measurement": {
+      "low": 5,
+      "some_concerns": 0,
+      "high": 0
+    },
+    "selective_reporting": {
+      "low": 3,
+      "some_concerns": 2,
+      "high": 0
+    }
+  },
+  "rob_overall_counts": {
+    "low": 1,
+    "some_concerns": 2,
+    "high": 2
+  },
+  "rob_per_study": [
+    {
+      "study_id": "S1",
+      "overall_derived": "some_concerns",
+      "overall_stated": "some_concerns"
+    },
+    {
+      "study_id": "S2",
+      "overall_derived": "high",
+      "overall_stated": "high"
+    },
+    {
+      "study_id": "S3",
+      "overall_derived": "low",
+      "overall_stated": "low"
+    },
+    {
+      "study_id": "S4",
+      "overall_derived": "high",
+      "overall_stated": "high"
+    },
+    {
+      "study_id": "S5",
+      "overall_derived": "some_concerns",
+      "overall_stated": "some_concerns"
+    }
+  ],
+  "synthesis_readiness": {
+    "length_of_stay": {
+      "n_studies": 2,
+      "designs": [
+        "RCT",
+        "cohort"
+      ],
+      "effect_measures": [
+        "MD_days"
+      ],
+      "studies_with_effect": 2,
+      "studies_with_ci": 2,
+      "high_rob_studies": [
+        "S4"
+      ],
+      "flags": [
+        "mixed_designs",
+        "high_risk_of_bias_present"
+      ],
+      "verdict": "narrative_only",
+      "reasons": [
+        "designs differ: ['RCT', 'cohort']",
+        "high overall RoB: ['S4'] — sensitivity analysis excluding them is required if pooling"
+      ],
+      "vote_counting": "prohibited — significance vote-counts must not be reported as synthesis"
+    },
+    "mortality": {
+      "n_studies": 3,
+      "designs": [
+        "RCT"
+      ],
+      "effect_measures": [
+        "RR"
+      ],
+      "studies_with_effect": 3,
+      "studies_with_ci": 3,
+      "high_rob_studies": [
+        "S2"
+      ],
+      "flags": [
+        "high_risk_of_bias_present"
+      ],
+      "verdict": "poolable_candidate",
+      "reasons": [
+        "high overall RoB: ['S2'] — sensitivity analysis excluding them is required if pooling",
+        "comparable design/measure with >=2 CIs; pooling still requires heterogeneity assessment (tau^2/I^2, prediction interval) before any pooled number is reported"
+      ],
+      "vote_counting": "prohibited — significance vote-counts must not be reported as synthesis"
+    }
+  },
+  "errors": [],
+  "warnings": [],
+  "verdict": "PASS"
+}

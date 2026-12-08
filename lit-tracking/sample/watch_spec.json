@@ -1,0 +1,15 @@
+{
+  "tracking_question": "New methods and evaluations for retrieval-augmented generation in biomedical question answering",
+  "window_start": "2026-12-01",
+  "window_end": "2026-12-08",
+  "timezone_offset_hours": 8,
+  "sources": ["crossref", "europepmc"],
+  "sources_succeeded": ["crossref", "europepmc"],
+  "dedup": {"title_jaccard_min": 0.9},
+  "alert_rules": {"alert_high": "immediate", "version_update": "digest", "include_low_in_digest": false},
+  "facets": [
+    {"name": "method", "required": true, "terms": ["retrieval-augmented", "retrieval augmented", "rag", "dense retrieval"]},
+    {"name": "domain", "required": true, "terms": ["biomedical", "clinical", "medical", "healthcare"]},
+    {"name": "evaluation", "required": false, "terms": ["benchmark", "accuracy", "evaluation", "dataset"]}
+  ]
+}

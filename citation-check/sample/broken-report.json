@@ -1,0 +1,53 @@
+{
+  "entries_parsed": 3,
+  "markers_found": 4,
+  "marker_counts": {
+    "(Chen, 2021)": 2,
+    "(Lee, 2019)": 1,
+    "(Garcia, 2018)": 1
+  },
+  "errors": [
+    {
+      "type": "year_mismatch",
+      "marker": "(Lee, 2019)",
+      "detail": "surname matches bibliography entry Lee 2021 but the year differs"
+    },
+    {
+      "type": "dangling_marker",
+      "marker": "(Garcia, 2018)",
+      "detail": "in-text author-year marker has no bibliography entry"
+    }
+  ],
+  "warnings": [
+    {
+      "type": "uncited_entry",
+      "key": "patel 2022",
+      "detail": "bibliography entry is never cited in the text"
+    }
+  ],
+  "number_inventory": [
+    {
+      "sentence": "Evening screen exposure delays melatonin onset by about 30 min (Lee, 2019), and one large survey found that 68% of students use phones in bed (Garcia, 2018).",
+      "markers": [
+        "(Lee, 2019)",
+        "(Garcia, 2018)"
+      ],
+      "numbers": [
+        "30 min",
+        "68%"
+      ]
+    },
+    {
+      "sentence": "## Results  Students with more than 2 h of evening screen time slept 42 min less on school nights (Chen, 2021).",
+      "markers": [
+        "(Chen, 2021)"
+      ],
+      "numbers": [
+        "2 h",
+        "42 min"
+      ]
+    }
+  ],
+  "pass": false,
+  "manuscript": "sample/broken-manuscript.md"
+}

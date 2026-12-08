@@ -1,0 +1,648 @@
+{
+  "taxonomy_mode": "multi_label",
+  "items": [
+    {
+      "id": "e1",
+      "filename": "nn transformer.pdf",
+      "source_path": "inbox/nn transformer.pdf",
+      "source": "unknown",
+      "sha256": "e111",
+      "classification": {
+        "status": "uncertain",
+        "primary_category": null,
+        "labels": [],
+        "confidence": "low",
+        "uncertain_reasons": [
+          "title_only_evidence",
+          "low_confidence_title_only"
+        ],
+        "candidates": [
+          "machine-learning"
+        ],
+        "scores": [
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 7,
+            "evidence": {
+              "title": [
+                "neural network",
+                "transformer"
+              ],
+              "filename": [
+                "transformer"
+              ]
+            },
+            "evidence_fields": [
+              "filename",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": false,
+          "doi": false
+        },
+        "missing": [
+          "venue",
+          "doi"
+        ],
+        "doi_normalized": null,
+        "doi_valid": null,
+        "text_available": true
+      },
+      "proposed_name": "Park-2020-Neural-Network-Transformer-Models.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "_review/uncertain/Park-2020-Neural-Network-Transformer-Models.pdf"
+    },
+    {
+      "id": "e2",
+      "filename": "catalyst note.pdf",
+      "source_path": "inbox/catalyst note.pdf",
+      "source": "unknown",
+      "sha256": "e222",
+      "classification": {
+        "status": "uncertain",
+        "primary_category": null,
+        "labels": [],
+        "confidence": "low",
+        "uncertain_reasons": [
+          "title_only_evidence",
+          "low_confidence_title_only"
+        ],
+        "candidates": [
+          "materials-chemistry"
+        ],
+        "scores": [
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 4,
+            "evidence": {
+              "title": [
+                "catalyst"
+              ],
+              "filename": [
+                "catalyst"
+              ]
+            },
+            "evidence_fields": [
+              "filename",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": false,
+          "doi": false
+        },
+        "missing": [
+          "venue",
+          "doi"
+        ],
+        "doi_normalized": null,
+        "doi_valid": null,
+        "text_available": true
+      },
+      "proposed_name": "Park-2019-Notes-on-a-Catalyst.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "_review/uncertain/Park-2019-Notes-on-a-Catalyst.pdf"
+    },
+    {
+      "id": "e3",
+      "filename": "econ2.pdf",
+      "source_path": "inbox/econ2.pdf",
+      "source": "colleague share",
+      "sha256": "e333",
+      "classification": {
+        "status": "uncertain",
+        "primary_category": null,
+        "labels": [],
+        "confidence": "low",
+        "uncertain_reasons": [
+          "no_category_evidence"
+        ],
+        "candidates": [],
+        "scores": [
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "inflation",
+          "source": "keywords",
+          "raw": "inflation"
+        },
+        {
+          "tag": "monetary policy",
+          "source": "keywords",
+          "raw": "monetary policy"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/econ.2020.005",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Brown-2020-Inflation-Expectations-under-Monetary-Policy.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "_review/uncertain/Brown-2020-Inflation-Expectations-under-Monetary-Policy.pdf"
+    },
+    {
+      "id": "e4",
+      "filename": "econ3.pdf",
+      "source_path": "inbox/econ3.pdf",
+      "source": "colleague share",
+      "sha256": "e444",
+      "classification": {
+        "status": "uncertain",
+        "primary_category": null,
+        "labels": [],
+        "confidence": "low",
+        "uncertain_reasons": [
+          "no_category_evidence"
+        ],
+        "candidates": [],
+        "scores": [
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "inflation",
+          "source": "keywords",
+          "raw": "inflation"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/econ.2019.008",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Brown-2019-Monetary-Policy-Transmission-and-Inflation.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "_review/uncertain/Brown-2019-Monetary-Policy-Transmission-and-Inflation.pdf"
+    },
+    {
+      "id": "e5",
+      "filename": "bad doi.pdf",
+      "source_path": "inbox/bad doi.pdf",
+      "source": "publisher download",
+      "sha256": "e555",
+      "classification": {
+        "status": "decided",
+        "primary_category": "machine-learning",
+        "labels": [
+          "machine-learning"
+        ],
+        "confidence": "high",
+        "uncertain_reasons": [],
+        "candidates": [
+          "machine-learning"
+        ],
+        "scores": [
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 15,
+            "evidence": {
+              "title": [
+                "deep learning",
+                "image classification"
+              ],
+              "keywords": [
+                "deep learning"
+              ],
+              "abstract": [
+                "deep learning",
+                "neural network",
+                "image classification"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "deep learning",
+          "source": "keywords",
+          "raw": "deep learning"
+        },
+        {
+          "tag": "image classification",
+          "source": "evidence:title",
+          "raw": "image classification"
+        },
+        {
+          "tag": "neural network",
+          "source": "evidence:abstract",
+          "raw": "neural network"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.123/bad-doi",
+        "doi_valid": false,
+        "text_available": true
+      },
+      "proposed_name": "Li-2024-Deep-Learning-for-Image-Classification.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "01-Machine-Learning/Li-2024-Deep-Learning-for-Image-Classification.pdf"
+    },
+    {
+      "id": "e6",
+      "filename": "tie.pdf",
+      "source_path": "inbox/tie.pdf",
+      "source": "publisher download",
+      "sha256": "e666",
+      "classification": {
+        "status": "decided",
+        "primary_category": "clinical-medicine",
+        "labels": [
+          "clinical-medicine",
+          "materials-chemistry"
+        ],
+        "confidence": "medium",
+        "uncertain_reasons": [],
+        "candidates": [
+          "clinical-medicine",
+          "materials-chemistry"
+        ],
+        "scores": [
+          {
+            "category_id": "clinical-medicine",
+            "path": "02-Clinical-Medicine",
+            "score": 8,
+            "evidence": {
+              "title": [
+                "therapy"
+              ],
+              "keywords": [
+                "therapy"
+              ],
+              "abstract": [
+                "therapy"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "materials-chemistry",
+            "path": "03-Materials-Chemistry",
+            "score": 8,
+            "evidence": {
+              "title": [
+                "catalyst"
+              ],
+              "keywords": [
+                "catalyst"
+              ],
+              "abstract": [
+                "catalyst"
+              ]
+            },
+            "evidence_fields": [
+              "abstract",
+              "keywords",
+              "title"
+            ],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "ecology-environment",
+            "path": "04-Ecology-Environment",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          },
+          {
+            "category_id": "machine-learning",
+            "path": "01-Machine-Learning",
+            "score": 0,
+            "evidence": {},
+            "evidence_fields": [],
+            "vetoed_by": []
+          }
+        ]
+      },
+      "tags": [
+        {
+          "tag": "catalyst",
+          "source": "keywords",
+          "raw": "catalyst"
+        },
+        {
+          "tag": "therapy",
+          "source": "keywords",
+          "raw": "therapy"
+        },
+        {
+          "tag": "journal article",
+          "source": "doc_type",
+          "raw": "journal-article"
+        }
+      ],
+      "tags_truncated": false,
+      "metadata": {
+        "present": {
+          "title": true,
+          "authors": true,
+          "year": true,
+          "venue": true,
+          "doi": true
+        },
+        "missing": [],
+        "doi_normalized": "10.1000/tie.2024.001",
+        "doi_valid": true,
+        "text_available": true
+      },
+      "proposed_name": "Chen-2024-Catalyst-Therapy-Combinations.pdf",
+      "naming_degraded": [],
+      "cluster_id": null,
+      "cluster_role": null,
+      "consistency_adjustment": null,
+      "target_path": "02-Clinical-Medicine/Chen-2024-Catalyst-Therapy-Combinations.pdf"
+    }
+  ],
+  "clusters": [],
+  "collisions": [],
+  "summary": {
+    "input_items": 6,
+    "decided": 2,
+    "uncertain": 4,
+    "per_category_primary": {
+      "clinical-medicine": 1,
+      "machine-learning": 1
+    },
+    "confidence_distribution": {
+      "high": 1,
+      "medium": 1
+    },
+    "metadata_missing_tally": {
+      "doi": 2,
+      "venue": 2
+    },
+    "clusters": 0,
+    "collisions": 0,
+    "distribution_sanity_notes": [
+      "category materials-chemistry received 0 items (taxonomy may be over-broad or batch narrow)",
+      "category ecology-environment received 0 items (taxonomy may be over-broad or batch narrow)"
+    ],
+    "new_category_proposals": [
+      {
+        "candidate_terms": [
+          "inflation"
+        ],
+        "item_ids": [
+          "e3",
+          "e4"
+        ],
+        "note": "recurring term among unclassified items; consider a new category (taxonomy change needs human approval)"
+      },
+      {
+        "candidate_terms": [
+          "monetary"
+        ],
+        "item_ids": [
+          "e3",
+          "e4"
+        ],
+        "note": "recurring term among unclassified items; consider a new category (taxonomy change needs human approval)"
+      },
+      {
+        "candidate_terms": [
+          "policy"
+        ],
+        "item_ids": [
+          "e3",
+          "e4"
+        ],
+        "note": "recurring term among unclassified items; consider a new category (taxonomy change needs human approval)"
+      }
+    ],
+    "gold": null,
+    "reconciliation": {
+      "input_equals_decided_plus_uncertain": true,
+      "manifest_covers_each_item_once": true,
+      "moves_preserve_content_hash": true
+    }
+  }
+}

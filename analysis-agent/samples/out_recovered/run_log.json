@@ -1,0 +1,167 @@
+{
+  "plan_id": "lab-dose-response-RECOVERED",
+  "case_id": "sample-lab-case",
+  "started_at": "2026-12-08T12:40:36+0000",
+  "steps": [
+    {
+      "id": "s1_load",
+      "op": "load_csv",
+      "status": "passed",
+      "checks": [
+        {
+          "type": "row_count_min",
+          "passed": true,
+          "observed": 16,
+          "expected": ">= 1"
+        },
+        {
+          "type": "columns_present",
+          "passed": true,
+          "observed": [
+            "sample_id",
+            "group",
+            "dose",
+            "response",
+            "batch"
+          ],
+          "expected": "contains ['sample_id', 'group', 'response']"
+        },
+        {
+          "type": "unique_key",
+          "passed": true,
+          "observed": {
+            "rows": 16,
+            "duplicates": 0
+          },
+          "expected": "sample_id unique"
+        }
+      ],
+      "started_at": "2026-12-08T12:40:36+0000",
+      "meta": {
+        "source": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/lab_measurements.csv",
+        "rows_loaded": 16
+      },
+      "duration_s": 0.001
+    },
+    {
+      "id": "s2_filter",
+      "op": "filter",
+      "status": "passed",
+      "checks": [
+        {
+          "type": "row_count_min",
+          "passed": true,
+          "observed": 14,
+          "expected": ">= 1"
+        },
+        {
+          "type": "no_missing",
+          "passed": true,
+          "observed": 0,
+          "expected": "0 missing in response"
+        }
+      ],
+      "started_at": "2026-12-08T12:40:36+0000",
+      "meta": {
+        "rows_in": 16,
+        "rows_kept": 14,
+        "rows_dropped": 2,
+        "rule": "response not_missing None"
+      },
+      "duration_s": 0.0
+    },
+    {
+      "id": "s3_describe",
+      "op": "describe",
+      "status": "passed",
+      "checks": [
+        {
+          "type": "columns_present",
+          "passed": true,
+          "observed": [
+            "sample_id",
+            "group",
+            "dose",
+            "response",
+            "batch"
+          ],
+          "expected": "contains ['dose', 'response']"
+        },
+        {
+          "type": "summary_produced",
+          "passed": true,
+          "observed": "summary object",
+          "expected": "non-empty"
+        }
+      ],
+      "started_at": "2026-12-08T12:40:36+0000",
+      "meta": {
+        "columns_described": [
+          "dose",
+          "response"
+        ]
+      },
+      "duration_s": 0.001
+    },
+    {
+      "id": "s4_agg",
+      "op": "group_agg",
+      "status": "passed",
+      "checks": [
+        {
+          "type": "row_count_min",
+          "passed": true,
+          "observed": 3,
+          "expected": ">= 2"
+        }
+      ],
+      "started_at": "2026-12-08T12:40:36+0000",
+      "meta": {
+        "groups": 3,
+        "group_by": "group"
+      },
+      "duration_s": 0.0
+    },
+    {
+      "id": "s5_corr",
+      "op": "correlate",
+      "status": "passed",
+      "checks": [
+        {
+          "type": "summary_produced",
+          "passed": true,
+          "observed": "summary object",
+          "expected": "non-empty"
+        }
+      ],
+      "started_at": "2026-12-08T12:40:36+0000",
+      "meta": {},
+      "duration_s": 0.001
+    },
+    {
+      "id": "s6_save",
+      "op": "save",
+      "status": "passed",
+      "checks": [],
+      "started_at": "2026-12-08T12:40:36+0000",
+      "meta": {
+        "saved_to": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/out_recovered/artifacts/by_group.csv",
+        "format": "csv",
+        "rows": 3
+      },
+      "duration_s": 0.001
+    }
+  ],
+  "decisions": [
+    {
+      "step": "s3_describe",
+      "column": "response",
+      "observation": "skewness 2.384 (|skew| > 1)",
+      "decision": "report median/IQR alongside mean; consider log transform before parametric tests",
+      "applied": false,
+      "reason": "distribution check at describe step; transform choice needs task-level confirmation"
+    }
+  ],
+  "status": "complete",
+  "finished_at": "2026-12-08T12:40:36+0000"
+}

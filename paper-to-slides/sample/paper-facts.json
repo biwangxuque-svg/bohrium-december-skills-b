@@ -1,0 +1,145 @@
+{
+ "claims": [
+  {
+   "anchor": "§4",
+   "id": "c_heterojunction",
+   "text": "Enhancement attributed to heterojunction-assisted charge separation"
+  },
+  {
+   "anchor": "§3.4",
+   "id": "c_superoxide",
+   "text": "Superoxide is the dominant reactive species; hydroxyl contribution minor"
+  },
+  {
+   "anchor": "§4",
+   "id": "c_limits",
+   "text": "Single pollutant, laboratory water, five cycles only; real wastewater not tested"
+  }
+ ],
+ "contribution": "A ZnO–g-C3N4 heterojunction composite (ZC-3) removes 87.3% of methylene blue in 60 min under visible light, 2.3x the rate of pure g-C3N4, via superoxide-dominated charge separation.",
+ "figures": [
+  {
+   "anchor": "§3.1",
+   "caption": "Tauc plot; ZC-3 band gap 3.18 eV",
+   "id": "Fig. 2"
+  },
+  {
+   "anchor": "§3.2",
+   "caption": "pH dependence of MB removal",
+   "id": "Fig. 4"
+  },
+  {
+   "anchor": "§3.4",
+   "caption": "Radical trapping results",
+   "id": "Fig. 5"
+  }
+ ],
+ "paper_title": "Visible-light photocatalytic degradation of methylene blue by ZnO–g-C3N4 composites (synthetic sample)",
+ "quantities": [
+  {
+   "anchor": "Table 2 (§3.2)",
+   "id": "removal_zc3",
+   "label": "MB removal by ZC-3 at 60 min, pH 7.0",
+   "unit": "%",
+   "value": 87.3
+  },
+  {
+   "anchor": "Abstract; Table 2",
+   "id": "removal_gcn",
+   "label": "MB removal by pure g-C3N4 at 60 min",
+   "unit": "%",
+   "value": 61.0
+  },
+  {
+   "anchor": "Abstract",
+   "id": "removal_zno",
+   "label": "MB removal by pure ZnO at 60 min",
+   "unit": "%",
+   "value": 48.2
+  },
+  {
+   "anchor": "§3.2",
+   "id": "k_zc3",
+   "label": "Apparent rate constant ZC-3",
+   "unit": "min-1",
+   "value": 0.0341
+  },
+  {
+   "anchor": "§3.2",
+   "id": "k_gcn",
+   "label": "Apparent rate constant pure g-C3N4",
+   "unit": "min-1",
+   "value": 0.0148
+  },
+  {
+   "anchor": "§3.2",
+   "id": "rate_ratio",
+   "label": "Rate enhancement vs pure g-C3N4",
+   "unit": "",
+   "value": 2.3
+  },
+  {
+   "anchor": "Fig. 4 (§3.2)",
+   "id": "removal_ph3",
+   "label": "MB removal by ZC-3 at pH 3.0",
+   "unit": "%",
+   "value": 61.0
+  },
+  {
+   "anchor": "Fig. 2 (§3.1)",
+   "id": "band_gap",
+   "label": "Band gap ZC-3",
+   "unit": "eV",
+   "value": 3.18
+  },
+  {
+   "anchor": "Abstract; §3.5",
+   "id": "retention_5cycles",
+   "label": "Activity retained after five cycles",
+   "unit": "%",
+   "value": 92.4
+  },
+  {
+   "anchor": "§2.2",
+   "id": "mb_conc",
+   "label": "Initial MB concentration",
+   "unit": "mg/L",
+   "value": 10
+  },
+  {
+   "anchor": "§2.2",
+   "id": "ph",
+   "label": "Test pH",
+   "unit": "pH",
+   "value": 7.0
+  },
+  {
+   "anchor": "§3.2",
+   "id": "time_60",
+   "label": "Irradiation time for headline removal",
+   "unit": "min",
+   "value": 60
+  },
+  {
+   "anchor": "§2.2",
+   "id": "wavelength",
+   "label": "MB measurement wavelength",
+   "unit": "nm",
+   "value": 664
+  },
+  {
+   "anchor": "Fig. 4 (§3.2)",
+   "id": "ph_low",
+   "label": "Low-pH test condition",
+   "unit": "pH",
+   "value": 3.0
+  }
+ ],
+ "tables": [
+  {
+   "anchor": "§3.2",
+   "caption": "Photocatalytic performance comparison",
+   "id": "Table 2"
+  }
+ ]
+}

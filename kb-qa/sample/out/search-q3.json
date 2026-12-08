@@ -1,0 +1,57 @@
+{
+ "query": "What was the p-value for the site comparison?",
+ "query_terms": [
+  "comparison",
+  "p-value",
+  "site"
+ ],
+ "verdict": "weak_evidence",
+ "reason": "best passage scores below the evidence threshold or covers too few query terms; treat as insufficient evidence",
+ "hits": [
+  {
+   "chunk_id": "results_memo.md#p003",
+   "doc_id": "results_memo.md",
+   "path": "results_memo.md",
+   "version": null,
+   "is_latest_version": null,
+   "paragraph": 3,
+   "heading": "Results Memo — Enzyme Activity Study",
+   "score": 0.8114,
+   "matched_terms": [
+    "site"
+   ],
+   "query_term_coverage": 0.333,
+   "text": "Preliminary analysis shows site C activity roughly 1.8 times site A. Final statistical testing is pending the completed dataset, so no p-values are available yet."
+  },
+  {
+   "chunk_id": "protocol_v2.md#p003",
+   "doc_id": "protocol_v2.md",
+   "path": "protocol_v2.md",
+   "version": "2",
+   "is_latest_version": true,
+   "paragraph": 3,
+   "heading": "Analysis",
+   "score": 0.6114,
+   "matched_terms": [
+    "site"
+   ],
+   "query_term_coverage": 0.333,
+   "text": "Enzyme activity will be compared across sites using one-way ANOVA at a significance level of 0.05. Site is treated as a fixed effect."
+  },
+  {
+   "chunk_id": "results_memo.md#p001",
+   "doc_id": "results_memo.md",
+   "path": "results_memo.md",
+   "version": null,
+   "is_latest_version": null,
+   "paragraph": 1,
+   "heading": "Results Memo — Enzyme Activity Study",
+   "score": 0.6114,
+   "matched_terms": [
+    "site"
+   ],
+   "query_term_coverage": 0.333,
+   "text": "Field work is complete. Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced."
+  }
+ ]
+}

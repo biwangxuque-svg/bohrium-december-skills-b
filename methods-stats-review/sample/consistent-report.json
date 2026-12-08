@@ -1,0 +1,341 @@
+{
+  "case_label": "fictional-consistent-sample",
+  "alpha": 0.05,
+  "tolerance_rule": "value matches when recomputed rounds to reported at reported decimals",
+  "summary": {
+    "checks_run": 10,
+    "ok": 10,
+    "mismatch": 0,
+    "decision_error": 0,
+    "cannot_recompute": 0
+  },
+  "checks": [
+    {
+      "id": "C01",
+      "kind": "t_test",
+      "anchor": "Table 2, row 'primary outcome'",
+      "recomputed": {
+        "t": 3.421044,
+        "df": 78,
+        "p": 0.000996,
+        "se": 0.672309
+      },
+      "comparisons": {
+        "t": {
+          "reported": "3.42",
+          "recomputed": 3.421044,
+          "tolerance": 0.005,
+          "verdict": "ok"
+        },
+        "df": {
+          "reported": 78,
+          "recomputed": 78,
+          "tolerance": 0.5,
+          "verdict": "ok"
+        },
+        "p": {
+          "reported": "0.001",
+          "recomputed": 0.000996,
+          "tolerance": 0.0005,
+          "verdict": "ok",
+          "decision": "ok"
+        }
+      },
+      "arithmetic": [
+        "pooled variance = ((40-1)*3.2^2 + (40-1)*2.8^2)/(40+40-2) = 9.0400",
+        "SE = sqrt(9.0400*(1/40+1/40)) = 0.6723; df = 40+40-2 = 78",
+        "t = (12.4 - 10.1)/0.6723 = 3.4210; two-sided p = 0.000996"
+      ],
+      "warnings": [],
+      "verdict": "ok"
+    },
+    {
+      "id": "C02",
+      "kind": "mean_diff",
+      "anchor": "Results para 2",
+      "recomputed": {
+        "diff": 2.3,
+        "ci_low": 0.961163,
+        "ci_high": 3.638837,
+        "df": 76.6494
+      },
+      "comparisons": {
+        "diff": {
+          "reported": "2.3",
+          "recomputed": 2.3,
+          "tolerance": 0.05,
+          "verdict": "ok"
+        },
+        "ci_low": {
+          "reported": "0.96",
+          "recomputed": 0.961163,
+          "tolerance": 0.005,
+          "verdict": "ok"
+        },
+        "ci_high": {
+          "reported": "3.64",
+          "recomputed": 3.638837,
+          "tolerance": 0.005,
+          "verdict": "ok"
+        }
+      },
+      "arithmetic": [
+        "diff = 12.4-10.1 = 2.3000; Welch SE = 0.6723, df = 76.65; 95% CI = 2.3000 +/- 1.9914*0.6723 = [0.9612, 3.6388]"
+      ],
+      "warnings": [],
+      "verdict": "ok"
+    },
+    {
+      "id": "C03",
+      "kind": "chi_square",
+      "anchor": "Table 3",
+      "recomputed": {
+        "chi2": 4.528302,
+        "df": 1,
+        "p": 0.033339,
+        "min_expected": 13.5
+      },
+      "comparisons": {
+        "chi2": {
+          "reported": "4.53",
+          "recomputed": 4.528302,
+          "tolerance": 0.005,
+          "verdict": "ok"
+        },
+        "df": {
+          "reported": 1,
+          "recomputed": 1,
+          "tolerance": 0.5,
+          "verdict": "ok"
+        },
+        "p": {
+          "reported": "0.033",
+          "recomputed": 0.033339,
+          "tolerance": 0.0005,
+          "verdict": "ok",
+          "decision": "ok"
+        }
+      },
+      "arithmetic": [
+        "chi2 = sum (O-E)^2/E over 2x2 table (N=80) = 4.5283; df = (2-1)*(2-1) = 1; p = 0.033339"
+      ],
+      "warnings": [],
+      "verdict": "ok"
+    },
+    {
+      "id": "C04",
+      "kind": "paired_t",
+      "anchor": "Results para 3",
+      "recomputed": {
+        "t": 3.0,
+        "df": 35,
+        "p": 0.004949
+      },
+      "comparisons": {
+        "t": {
+          "reported": "3.00",
+          "recomputed": 3.0,
+          "tolerance": 0.005,
+          "verdict": "ok"
+        },
+        "df": {
+          "reported": 35,
+          "recomputed": 35,
+          "tolerance": 0.5,
+          "verdict": "ok"
+        },
+        "p": {
+          "reported": "0.005",
+          "recomputed": 0.004949,
+          "tolerance": 0.0005,
+          "verdict": "ok",
+          "decision": "ok"
+        }
+      },
+      "arithmetic": [
+        "t = 1.8/(3.6/sqrt(36)) = 1.8/0.6000 = 3.0000; df = 36-1 = 35; p = 0.004949"
+      ],
+      "warnings": [],
+      "verdict": "ok"
+    },
+    {
+      "id": "C05",
+      "kind": "correlation",
+      "anchor": "Results para 4",
+      "recomputed": {
+        "t": 3.837613,
+        "df": 58,
+        "p": 0.000309
+      },
+      "comparisons": {
+        "t": {
+          "reported": "3.84",
+          "recomputed": 3.837613,
+          "tolerance": 0.005,
+          "verdict": "ok"
+        },
+        "df": {
+          "reported": 58,
+          "recomputed": 58,
+          "tolerance": 0.5,
+          "verdict": "ok"
+        },
+        "p": {
+          "reported": "<0.001",
+          "recomputed": 0.000309,
+          "tolerance": 0.0005,
+          "verdict": "ok",
+          "decision": "ok"
+        }
+      },
+      "arithmetic": [
+        "t = 0.45*sqrt(60-2)/sqrt(1-0.45^2) = 3.8376; df = 58; p = 0.000309"
+      ],
+      "warnings": [],
+      "verdict": "ok"
+    },
+    {
+      "id": "C06",
+      "kind": "percentage",
+      "anchor": "Table 1, responders",
+      "recomputed": {
+        "pct": 28.75
+      },
+      "comparisons": {
+        "pct": {
+          "reported": "28.8",
+          "recomputed": 28.75,
+          "tolerance": 0.05,
+          "verdict": "ok"
+        }
+      },
+      "arithmetic": [
+        "pct = 100*23/80 = 28.7500%"
+      ],
+      "warnings": [],
+      "verdict": "ok"
+    },
+    {
+      "id": "C07",
+      "kind": "proportion_sum",
+      "anchor": "Table 1, severity grades",
+      "recomputed": {
+        "sum_counts": 40
+      },
+      "comparisons": {
+        "sum_counts": {
+          "reported": 40,
+          "recomputed": 40.0,
+          "tolerance": 0.5,
+          "verdict": "ok"
+        },
+        "part0_pct": {
+          "reported": "45.0",
+          "recomputed": 45.0,
+          "tolerance": 0.05,
+          "verdict": "ok"
+        },
+        "part1_pct": {
+          "reported": "55.0",
+          "recomputed": 55.0,
+          "tolerance": 0.05,
+          "verdict": "ok"
+        }
+      },
+      "arithmetic": [
+        "sum of part counts = 40; reported total = 40",
+        "part[0] pct = 100*18/40 = 45.0000%",
+        "part[1] pct = 100*22/40 = 55.0000%"
+      ],
+      "warnings": [],
+      "verdict": "ok"
+    },
+    {
+      "id": "C08",
+      "kind": "anova_df",
+      "anchor": "Table 4",
+      "recomputed": {
+        "df_between": 2,
+        "df_within": 57,
+        "p_from_f": 0.02132
+      },
+      "comparisons": {
+        "df_between": {
+          "reported": 2,
+          "recomputed": 2,
+          "tolerance": 0.5,
+          "verdict": "ok"
+        },
+        "df_within": {
+          "reported": 57,
+          "recomputed": 57,
+          "tolerance": 0.5,
+          "verdict": "ok"
+        },
+        "p": {
+          "reported": "0.021",
+          "recomputed": 0.02132,
+          "tolerance": 0.0005,
+          "verdict": "ok",
+          "decision": "ok"
+        }
+      },
+      "arithmetic": [
+        "df_between = 3-1 = 2; df_within = 60-3 = 57",
+        "p from reported F=4.12 on (2,57) df = 0.021320"
+      ],
+      "warnings": [],
+      "verdict": "ok"
+    },
+    {
+      "id": "C09",
+      "kind": "ci_from_se",
+      "anchor": "Table 5, adjusted effect",
+      "recomputed": {
+        "ci_low": 0.208408,
+        "ci_high": 1.031592
+      },
+      "comparisons": {
+        "ci_low": {
+          "reported": "0.21",
+          "recomputed": 0.208408,
+          "tolerance": 0.005,
+          "verdict": "ok"
+        },
+        "ci_high": {
+          "reported": "1.03",
+          "recomputed": 1.031592,
+          "tolerance": 0.005,
+          "verdict": "ok"
+        }
+      },
+      "arithmetic": [
+        "critical z at 95% = 1.9600",
+        "CI = 0.62 +/- 1.9600*0.21 = [0.2084, 1.0316]"
+      ],
+      "warnings": [],
+      "verdict": "ok"
+    },
+    {
+      "id": "C10",
+      "kind": "p_ci_coherence",
+      "anchor": "Abstract",
+      "recomputed": {
+        "ci_excludes_null": true,
+        "p_significant": true
+      },
+      "comparisons": {
+        "coherence": {
+          "reported": "p=0.021, CI=[0.12, 0.98]",
+          "verdict": "ok"
+        }
+      },
+      "arithmetic": [
+        "CI [0.12, 0.98] excludes null 0.0; reported p 0.021 is significant at alpha=0.05"
+      ],
+      "warnings": [],
+      "verdict": "ok"
+    }
+  ],
+  "pass": true
+}

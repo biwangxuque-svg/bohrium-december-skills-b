@@ -1,0 +1,147 @@
+{
+ "deck_id": "sample-clean",
+ "figures_inventory": [
+  {
+   "data_available": true,
+   "id": "fig1",
+   "source": "paper Fig. 1"
+  },
+  {
+   "data_available": false,
+   "id": "fig2",
+   "source": "paper Fig. 2"
+  }
+ ],
+ "slides": [
+  {
+   "id": "s01",
+   "layout": "Title Slide",
+   "minutes": 0.5,
+   "role": "title",
+   "speaker_notes": "Introduce the question: can the catalyst keep working outside neutral water?",
+   "title": "pH-Robust Photocatalysis for Wastewater Treatment"
+  },
+  {
+   "bullets": [
+    {
+     "text": "Dye removal falls from 92% at pH 7.0 to 61% at pH 3.0"
+    },
+    {
+     "text": "Acidic conditions protonate surface sites and block adsorption"
+    },
+    {
+     "text": "A thin silica shell restores removal to 88% at pH 3.0"
+    }
+   ],
+   "color_pairs": [
+    {
+     "bg": "#FFFFFF",
+     "fg": "#1A1A1A",
+     "font_pt": 20
+    }
+   ],
+   "evidence": [
+    {
+     "location": "Results §3.2, Table 2",
+     "quote": "removal reached 92% at pH 7.0 and 61% at pH 3.0",
+     "source": "paper",
+     "values": [
+      "92",
+      "7.0",
+      "61",
+      "3.0",
+      "88"
+     ]
+    }
+   ],
+   "fonts": {
+    "body_pt": 20,
+    "caption_pt": 12,
+    "title_pt": 28
+   },
+   "id": "s02",
+   "layout": "Title and Content",
+   "minutes": 1.5,
+   "role": "content",
+   "speaker_notes": "Walk through the pH effect first, then the mechanism, then the fix. All values from Table 2.",
+   "text_box": {
+    "height_pt": 380,
+    "width_pt": 820
+   },
+   "title": "Results"
+  },
+  {
+   "evidence": [
+    {
+     "location": "materials/table2.csv rows 1-6",
+     "source": "data",
+     "values": [
+      "92",
+      "61",
+      "88"
+     ]
+    }
+   ],
+   "figure": {
+    "baseline": 0,
+    "caption": "Dye removal (%) by condition; bars are means of 3 replicates, error bars SD.",
+    "data_source": "materials/table2.csv",
+    "kind": "bar",
+    "redrawn": true,
+    "source_id": "fig1"
+   },
+   "id": "s03",
+   "layout": "Title and Content",
+   "minutes": 2.0,
+   "role": "figure",
+   "speaker_notes": "Point at the middle bar: that is the failure the shell fixes.",
+   "title": "The shell recovers most of the lost removal"
+  },
+  {
+   "id": "s05",
+   "role": "content",
+   "title": "Extra detail",
+   "bullets": [
+    {
+     "text": "Synthesis uses a sol-gel route at 80 °C"
+    }
+   ],
+   "evidence": [
+    {
+     "source": "paper",
+     "location": "Methods §2.1",
+     "values": [
+      "80"
+     ]
+    }
+   ],
+   "minutes": 1.0,
+   "speaker_notes": "Detail slide later moved to backup."
+  }
+ ],
+ "task": {
+  "audience": "peers",
+  "language": "en",
+  "max_slides": 10,
+  "time_budget_minutes": 8
+ },
+ "template": {
+  "colors": {
+   "accent": "#00539B",
+   "background": "#FFFFFF",
+   "text": "#1A1A1A"
+  },
+  "font_floors": {
+   "body": 18,
+   "caption": 10,
+   "title": 24
+  },
+  "layouts": [
+   "Title Slide",
+   "Title and Content"
+  ],
+  "source_file": "template.pptx (as provided)"
+ },
+ "title": "pH-Robust Photocatalysis for Wastewater Treatment",
+ "version": 1
+}

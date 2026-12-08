@@ -1,0 +1,21 @@
+{
+  "slides": 3,
+  "estimated_minutes": 9.5,
+  "errors": [
+    "s02: missing assertion title (role=content)",
+    "s02 bullet 1: 212 chars exceeds ceiling 90 (move prose to speaker notes)",
+    "s02: title font 20pt below floor 24pt",
+    "s02: body font 14pt below floor 18pt",
+    "s02: caption font 9pt below floor 10pt",
+    "s02: contrast #B8C4CE on #FFFFFF = 1.78:1 below 4.5:1 for 14pt text",
+    "s02: estimated text height 140pt exceeds box 120pt — overflow risk (8 lines at 14pt)",
+    "s02: number '95' in slide text has no matching evidence-anchor value (untraced number)",
+    "s03: figure without caption",
+    "s03: bar chart baseline is 20, must be 0",
+    "s03: redrawn figure without data_source — charts must be rebuilt from data, not traced",
+    "deck: 3 slides exceeds task limit 2",
+    "deck: estimated talk time 9.5 min exceeds budget 5 min"
+  ],
+  "warnings": [],
+  "verdict": "fail"
+}

@@ -1,0 +1,106 @@
+{
+  "mode": "dry_run_plan_only",
+  "note": "This script never moves or deletes files. Execute ops in order; roll back with each entry's inverse. Re-running on an already-organized library yields op=none for items already at target.",
+  "entries": [
+    {
+      "item_id": "e1",
+      "op": "move",
+      "from": "inbox/nn transformer.pdf",
+      "to": "_review/uncertain/Park-2020-Neural-Network-Transformer-Models.pdf",
+      "sha256_before": "e111",
+      "sha256_expected_after": "e111",
+      "reasons": [
+        "review_queue",
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "_review/uncertain/Park-2020-Neural-Network-Transformer-Models.pdf",
+        "to": "inbox/nn transformer.pdf"
+      }
+    },
+    {
+      "item_id": "e2",
+      "op": "move",
+      "from": "inbox/catalyst note.pdf",
+      "to": "_review/uncertain/Park-2019-Notes-on-a-Catalyst.pdf",
+      "sha256_before": "e222",
+      "sha256_expected_after": "e222",
+      "reasons": [
+        "review_queue",
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "_review/uncertain/Park-2019-Notes-on-a-Catalyst.pdf",
+        "to": "inbox/catalyst note.pdf"
+      }
+    },
+    {
+      "item_id": "e3",
+      "op": "move",
+      "from": "inbox/econ2.pdf",
+      "to": "_review/uncertain/Brown-2020-Inflation-Expectations-under-Monetary-Policy.pdf",
+      "sha256_before": "e333",
+      "sha256_expected_after": "e333",
+      "reasons": [
+        "review_queue",
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "_review/uncertain/Brown-2020-Inflation-Expectations-under-Monetary-Policy.pdf",
+        "to": "inbox/econ2.pdf"
+      }
+    },
+    {
+      "item_id": "e4",
+      "op": "move",
+      "from": "inbox/econ3.pdf",
+      "to": "_review/uncertain/Brown-2019-Monetary-Policy-Transmission-and-Inflation.pdf",
+      "sha256_before": "e444",
+      "sha256_expected_after": "e444",
+      "reasons": [
+        "review_queue",
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "_review/uncertain/Brown-2019-Monetary-Policy-Transmission-and-Inflation.pdf",
+        "to": "inbox/econ3.pdf"
+      }
+    },
+    {
+      "item_id": "e5",
+      "op": "move",
+      "from": "inbox/bad doi.pdf",
+      "to": "01-Machine-Learning/Li-2024-Deep-Learning-for-Image-Classification.pdf",
+      "sha256_before": "e555",
+      "sha256_expected_after": "e555",
+      "reasons": [
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "01-Machine-Learning/Li-2024-Deep-Learning-for-Image-Classification.pdf",
+        "to": "inbox/bad doi.pdf"
+      }
+    },
+    {
+      "item_id": "e6",
+      "op": "move",
+      "from": "inbox/tie.pdf",
+      "to": "02-Clinical-Medicine/Chen-2024-Catalyst-Therapy-Combinations.pdf",
+      "sha256_before": "e666",
+      "sha256_expected_after": "e666",
+      "reasons": [
+        "classification_and_naming"
+      ],
+      "inverse": {
+        "op": "move",
+        "from": "02-Clinical-Medicine/Chen-2024-Catalyst-Therapy-Combinations.pdf",
+        "to": "inbox/tie.pdf"
+      }
+    }
+  ]
+}

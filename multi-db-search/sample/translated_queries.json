@@ -1,0 +1,49 @@
+{
+  "question": "In adults with type 2 diabetes, does continuous glucose monitoring improve glycemic control (HbA1c) compared with self-monitoring of blood glucose?",
+  "translations": {
+    "pubmed": {
+      "database_family": "PubMed / MEDLINE (NCBI)",
+      "query": "(\"type 2 diabetes\"[tiab] OR \"type 2 diabetes mellitus\"[tiab] OR T2DM[tiab] OR diabet*[tiab] OR \"Diabetes Mellitus, Type 2\"[Mesh]) AND (\"continuous glucose monitoring\"[tiab] OR CGM[tiab] OR \"flash glucose monitoring\"[tiab] OR \"glucose sensor\"[tiab] OR \"Blood Glucose Self-Monitoring\"[Mesh]) AND (HbA1c[tiab] OR \"glycated hemoglobin\"[tiab] OR \"glycaemic control\"[tiab] OR \"glycemic control\"[tiab] OR \"Glycated Hemoglobin A\"[Mesh]) AND (\"glucose monitoring\"[tiab:~3]) AND NOT (mice[tiab] OR murine[tiab]) AND (2015[dp] : 2026[dp]) AND english[la] AND \"journal article\"[pt] AND \"review\"[pt]",
+      "losses": [],
+      "notes": [
+        "Exclusion block 'animal_only' applied with NOT; NOT can remove relevant records that merely mention the excluded concept — prefer post-hoc screening when in doubt.",
+        "PubMed proximity [tiab:~N] only applies to two-word phrases; longer phrases must be split.",
+        "PubMed: truncation on 'diabet' disables automatic term mapping for that term and requires >=4 stem characters."
+      ]
+    },
+    "scopus": {
+      "database_family": "Scopus (Elsevier)",
+      "query": "TITLE-ABS-KEY(\"type 2 diabetes\" OR \"type 2 diabetes mellitus\" OR T2DM OR diabet* OR INDEXTERMS(\"non insulin dependent diabetes mellitus\")) AND TITLE-ABS-KEY(\"continuous glucose monitoring\" OR CGM OR \"flash glucose monitoring\" OR \"glucose sensor\" OR INDEXTERMS(\"continuous glucose monitoring\")) AND TITLE-ABS-KEY(HbA1c OR \"glycated hemoglobin\" OR \"glycaemic control\" OR \"glycemic control\" OR INDEXTERMS(\"hemoglobin A1c\")) AND TITLE-ABS-KEY(glucose W/3 monitoring) AND NOT TITLE-ABS-KEY(mice OR murine) AND PUBYEAR > 2014 AND PUBYEAR < 2027 AND LANGUAGE(\"english\") AND DOCTYPE(journal article) AND DOCTYPE(review)",
+      "losses": [],
+      "notes": [
+        "Exclusion block 'animal_only' applied with NOT; NOT can remove relevant records that merely mention the excluded concept — prefer post-hoc screening when in doubt.",
+        "Scopus DOCTYPE codes (ar, re, cp, ...) differ from PubMed publication types; verify the mapping before running."
+      ]
+    },
+    "wos": {
+      "database_family": "Web of Science (Clarivate)",
+      "query": "TS=(\"type 2 diabetes\" OR \"type 2 diabetes mellitus\" OR T2DM OR diabet*) AND TS=(\"continuous glucose monitoring\" OR CGM OR \"flash glucose monitoring\" OR \"glucose sensor\") AND TS=(HbA1c OR \"glycated hemoglobin\" OR \"glycaemic control\" OR \"glycemic control\") AND TS=(glucose NEAR/3 monitoring) AND NOT TS=(mice OR murine) AND PY=(2015-2026) AND LA=(english) AND DT=(journal article) AND DT=(review)",
+      "losses": [
+        "Web of Science (Clarivate): controlled vocabulary for block 'intervention' (emtree, mesh) has no equivalent field here; free-text synonyms only — expect recall change vs. the vocabulary-backed databases.",
+        "Web of Science (Clarivate): controlled vocabulary for block 'outcome' (emtree, mesh) has no equivalent field here; free-text synonyms only — expect recall change vs. the vocabulary-backed databases.",
+        "Web of Science (Clarivate): controlled vocabulary for block 'population' (emtree, mesh) has no equivalent field here; free-text synonyms only — expect recall change vs. the vocabulary-backed databases."
+      ],
+      "notes": [
+        "Exclusion block 'animal_only' applied with NOT; NOT can remove relevant records that merely mention the excluded concept — prefer post-hoc screening when in doubt."
+      ]
+    },
+    "europepmc": {
+      "database_family": "Europe PMC / generic fielded Boolean",
+      "query": "(TITLE_ABS:\"type 2 diabetes\" OR TITLE_ABS:\"type 2 diabetes mellitus\" OR TITLE_ABS:\"T2DM\" OR TITLE_ABS:\"diabet*\") AND (TITLE_ABS:\"continuous glucose monitoring\" OR TITLE_ABS:\"CGM\" OR TITLE_ABS:\"flash glucose monitoring\" OR TITLE_ABS:\"glucose sensor\") AND (TITLE_ABS:\"HbA1c\" OR TITLE_ABS:\"glycated hemoglobin\" OR TITLE_ABS:\"glycaemic control\" OR TITLE_ABS:\"glycemic control\") AND (TITLE_ABS:\"glucose\" AND TITLE_ABS:\"monitoring\") AND NOT (TITLE_ABS:\"mice\" OR TITLE_ABS:\"murine\") AND (FIRST_PDATE:[2015-01-01 TO 2026-12-31]) AND LANG:\"english\" AND PUB_TYPE:\"journal article\" AND PUB_TYPE:\"review\"",
+      "losses": [
+        "Europe PMC / generic fielded Boolean: controlled vocabulary for block 'intervention' (emtree, mesh) has no equivalent field here; free-text synonyms only — expect recall change vs. the vocabulary-backed databases.",
+        "Europe PMC / generic fielded Boolean: controlled vocabulary for block 'outcome' (emtree, mesh) has no equivalent field here; free-text synonyms only — expect recall change vs. the vocabulary-backed databases.",
+        "Europe PMC / generic fielded Boolean: controlled vocabulary for block 'population' (emtree, mesh) has no equivalent field here; free-text synonyms only — expect recall change vs. the vocabulary-backed databases.",
+        "Europe PMC / generic fielded Boolean: proximity (glucose NEAR/3 monitoring) unsupported; degraded to AND — precision will drop, screen manually."
+      ],
+      "notes": [
+        "Exclusion block 'animal_only' applied with NOT; NOT can remove relevant records that merely mention the excluded concept — prefer post-hoc screening when in doubt."
+      ]
+    }
+  }
+}

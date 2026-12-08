@@ -1,0 +1,115 @@
+{
+  "plan_id": "lab-dose-response-FAULTY",
+  "case_id": "sample-lab-case",
+  "started_at": "2026-12-08T12:40:36+0000",
+  "steps": [
+    {
+      "id": "s1_load",
+      "op": "load_csv",
+      "status": "passed",
+      "checks": [
+        {
+          "type": "row_count_min",
+          "passed": true,
+          "observed": 16,
+          "expected": ">= 1"
+        },
+        {
+          "type": "columns_present",
+          "passed": true,
+          "observed": [
+            "sample_id",
+            "group",
+            "dose",
+            "response",
+            "batch"
+          ],
+          "expected": "contains ['sample_id', 'group', 'response']"
+        },
+        {
+          "type": "unique_key",
+          "passed": true,
+          "observed": {
+            "rows": 16,
+            "duplicates": 0
+          },
+          "expected": "sample_id unique"
+        }
+      ],
+      "started_at": "2026-12-08T12:40:36+0000",
+      "meta": {
+        "source": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/lab_measurements.csv",
+        "rows_loaded": 16
+      },
+      "duration_s": 0.002
+    },
+    {
+      "id": "s2_filter",
+      "op": "filter",
+      "status": "passed",
+      "checks": [
+        {
+          "type": "row_count_min",
+          "passed": true,
+          "observed": 14,
+          "expected": ">= 1"
+        },
+        {
+          "type": "no_missing",
+          "passed": true,
+          "observed": 0,
+          "expected": "0 missing in response"
+        }
+      ],
+      "started_at": "2026-12-08T12:40:36+0000",
+      "meta": {
+        "rows_in": 16,
+        "rows_kept": 14,
+        "rows_dropped": 2,
+        "rule": "response not_missing None"
+      },
+      "duration_s": 0.001
+    },
+    {
+      "id": "s3_describe",
+      "op": "describe",
+      "status": "checkpoint_failed",
+      "checks": [
+        {
+          "type": "columns_present",
+          "passed": false,
+          "observed": [
+            "sample_id",
+            "group",
+            "dose",
+            "response",
+            "batch"
+          ],
+          "expected": "contains ['dose_mg', 'response']",
+          "diagnosis": "column(s) ['dose_mg'] not in table; actual columns: ['sample_id', 'group', 'dose', 'response', 'batch']. Likely a field-name mismatch with the data dictionary — fix the plan/dictionary mapping, do not guess a substitute."
+        }
+      ],
+      "started_at": "2026-12-08T12:40:36+0000",
+      "meta": {
+        "columns_described": [
+          "dose_mg",
+          "response"
+        ]
+      },
+      "diagnosis": "column(s) ['dose_mg'] not in table; actual columns: ['sample_id', 'group', 'dose', 'response', 'batch']. Likely a field-name mismatch with the data dictionary — fix the plan/dictionary mapping, do not guess a substitute.",
+      "duration_s": 0.001
+    }
+  ],
+  "decisions": [
+    {
+      "step": "s3_describe",
+      "column": "response",
+      "observation": "skewness 2.384 (|skew| > 1)",
+      "decision": "report median/IQR alongside mean; consider log transform before parametric tests",
+      "applied": false,
+      "reason": "distribution check at describe step; transform choice needs task-level confirmation"
+    }
+  ],
+  "status": "partial",
+  "finished_at": "2026-12-08T12:40:36+0000"
+}

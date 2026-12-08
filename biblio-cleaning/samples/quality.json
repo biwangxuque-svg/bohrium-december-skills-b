@@ -1,0 +1,226 @@
+{
+  "changes_total": 48,
+  "completeness_after": {
+    "authors": {
+      "filled": 13,
+      "rate": 1.0,
+      "total": 13
+    },
+    "condition": {
+      "filled": 13,
+      "rate": 1.0,
+      "total": 13
+    },
+    "doi": {
+      "filled": 12,
+      "rate": 0.9231,
+      "total": 13
+    },
+    "extraction_tool": {
+      "filled": 13,
+      "rate": 1.0,
+      "total": 13
+    },
+    "indicator": {
+      "filled": 13,
+      "rate": 1.0,
+      "total": 13
+    },
+    "journal": {
+      "filled": 13,
+      "rate": 1.0,
+      "total": 13
+    },
+    "record_id": {
+      "filled": 13,
+      "rate": 1.0,
+      "total": 13
+    },
+    "source_location": {
+      "filled": 13,
+      "rate": 1.0,
+      "total": 13
+    },
+    "source_paper": {
+      "filled": 13,
+      "rate": 1.0,
+      "total": 13
+    },
+    "substance": {
+      "filled": 13,
+      "rate": 1.0,
+      "total": 13
+    },
+    "title": {
+      "filled": 13,
+      "rate": 1.0,
+      "total": 13
+    },
+    "unit": {
+      "filled": 13,
+      "rate": 1.0,
+      "total": 13
+    },
+    "value": {
+      "filled": 11,
+      "rate": 0.8462,
+      "total": 13
+    },
+    "year": {
+      "filled": 12,
+      "rate": 0.9231,
+      "total": 13
+    }
+  },
+  "completeness_before": {
+    "authors": {
+      "filled": 14,
+      "rate": 1.0,
+      "total": 14
+    },
+    "condition": {
+      "filled": 14,
+      "rate": 1.0,
+      "total": 14
+    },
+    "doi": {
+      "filled": 13,
+      "rate": 0.9286,
+      "total": 14
+    },
+    "extraction_tool": {
+      "filled": 14,
+      "rate": 1.0,
+      "total": 14
+    },
+    "indicator": {
+      "filled": 14,
+      "rate": 1.0,
+      "total": 14
+    },
+    "journal": {
+      "filled": 14,
+      "rate": 1.0,
+      "total": 14
+    },
+    "record_id": {
+      "filled": 14,
+      "rate": 1.0,
+      "total": 14
+    },
+    "source_location": {
+      "filled": 14,
+      "rate": 1.0,
+      "total": 14
+    },
+    "source_paper": {
+      "filled": 14,
+      "rate": 1.0,
+      "total": 14
+    },
+    "substance": {
+      "filled": 14,
+      "rate": 1.0,
+      "total": 14
+    },
+    "title": {
+      "filled": 14,
+      "rate": 1.0,
+      "total": 14
+    },
+    "unit": {
+      "filled": 14,
+      "rate": 1.0,
+      "total": 14
+    },
+    "value": {
+      "filled": 13,
+      "rate": 0.9286,
+      "total": 14
+    },
+    "year": {
+      "filled": 13,
+      "rate": 0.9286,
+      "total": 14
+    }
+  },
+  "defects_after": {
+    "censored_values": 1,
+    "invalid_doi": 1,
+    "missing_cells": 4,
+    "mojibake_suspect": 0,
+    "unknown_unit": 1,
+    "unparsed_value": 0
+  },
+  "defects_before": {
+    "censored_values": 1,
+    "invalid_doi": 1,
+    "missing_cells": 3,
+    "mojibake_suspect": 1,
+    "unknown_unit": 1,
+    "unparsed_value": 1
+  },
+  "duplicates_merged": [
+    {
+      "dropped": "R02",
+      "key": [
+        "doi:10.1016/j.jhazmat.2023.131234",
+        "degradation efficiency",
+        "tio2",
+        "ph 7.0, 25 °c"
+      ],
+      "survivor": "R01"
+    }
+  ],
+  "input_sha256": "aeaf042dd1f4b83dbe4ae5656ce3e2da4c78efe979251e0103153cb3112a0d3a",
+  "kept_separate_condition_groups": 1,
+  "pending_by_type": {
+    "fuzzy_bibliographic_pair": 1,
+    "invalid_doi": 1,
+    "unknown_unit": 1,
+    "value_conflict": 1
+  },
+  "pending_total": 4,
+  "rows_in": 14,
+  "rows_out": 13,
+  "rules_version": "biblio-1.0",
+  "unmapped": {
+    "fields": [],
+    "indicators": [
+      "catalyst dosage",
+      "initial concentration",
+      "residual concentration"
+    ],
+    "journals": [
+      "ACS Applied Materials & Interfaces",
+      "Catalysts",
+      "Environmental Science and Pollution Research",
+      "RSC Advances"
+    ],
+    "substances": [
+      "Pb(II)",
+      "phenol"
+    ],
+    "units": [
+      "arb. units"
+    ]
+  },
+  "value_conflicts": [
+    {
+      "key": [
+        "doi:10.1016/j.jhazmat.2023.131234",
+        "degradation efficiency",
+        "tio2",
+        "ph 7.0, 25 °c"
+      ],
+      "records": [
+        "R01",
+        "R04"
+      ],
+      "values": [
+        "92",
+        "48"
+      ]
+    }
+  ]
+}

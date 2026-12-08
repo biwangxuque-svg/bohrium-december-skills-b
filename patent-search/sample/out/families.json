@@ -1,0 +1,354 @@
+{
+  "families": [
+    {
+      "all_bases": [
+        "priority",
+        "title_inventor"
+      ],
+      "assignees": [
+        "Example Energy Co., Ltd."
+      ],
+      "earliest_priority_year": 2020,
+      "family_index": 1,
+      "grouping_basis": "priority",
+      "jurisdictions": [
+        "CN",
+        "EP",
+        "US",
+        "WO"
+      ],
+      "members": [
+        "P01",
+        "P03",
+        "P04",
+        "P05"
+      ],
+      "provisional": false,
+      "representative_title": "Silicon-carbon composite anode material for lithium-ion batteries",
+      "scope_note": "observed linkage within the provided record set; not a certified complete family"
+    },
+    {
+      "all_bases": [
+        "priority",
+        "title_inventor"
+      ],
+      "assignees": [
+        "Example Equipment Co., Ltd."
+      ],
+      "earliest_priority_year": 2021,
+      "family_index": 2,
+      "grouping_basis": "priority",
+      "jurisdictions": [
+        "CN",
+        "JP"
+      ],
+      "members": [
+        "P06",
+        "P07"
+      ],
+      "provisional": false,
+      "representative_title": "Battery cell fixture for formation testing",
+      "scope_note": "observed linkage within the provided record set; not a certified complete family"
+    },
+    {
+      "all_bases": [
+        "title_inventor"
+      ],
+      "assignees": [
+        "Example Materials Co., Ltd."
+      ],
+      "earliest_priority_year": 2022,
+      "family_index": 3,
+      "grouping_basis": "title_inventor",
+      "jurisdictions": [
+        "CN",
+        "US"
+      ],
+      "members": [
+        "P08",
+        "P09"
+      ],
+      "provisional": true,
+      "representative_title": "Porous silicon particles with carbon coating",
+      "scope_note": "observed linkage within the provided record set; not a certified complete family"
+    },
+    {
+      "all_bases": [],
+      "assignees": [
+        "Other Example Co., Ltd."
+      ],
+      "earliest_priority_year": 2022,
+      "family_index": 4,
+      "grouping_basis": "singleton",
+      "jurisdictions": [
+        "CN"
+      ],
+      "members": [
+        "P10"
+      ],
+      "provisional": false,
+      "representative_title": "Porous silicon particles with carbon coating",
+      "scope_note": "observed linkage within the provided record set; not a certified complete family"
+    }
+  ],
+  "records": [
+    {
+      "application_number": "CN202010123456.7",
+      "assignee": "Example Energy Co., Ltd.",
+      "cpc": [
+        "H01M 4/366"
+      ],
+      "filing_date": "2020-03-02",
+      "inventors": [
+        "Zhang Wei",
+        "Li Na"
+      ],
+      "ipc": [
+        "H01M 4/62",
+        "H01M 4/36"
+      ],
+      "jurisdiction": "CN",
+      "keywords": [
+        "silicon-carbon anode",
+        "lithium-ion battery",
+        "composite material"
+      ],
+      "legal_status": "pending",
+      "legal_status_date": "2024-01-15",
+      "priority_dates": [
+        "2020-03-02"
+      ],
+      "priority_numbers": [
+        "CN202010123456"
+      ],
+      "publication_date": "2021-09-03",
+      "publication_number": "CN113100001A",
+      "record_id": "P01",
+      "source_db": "sample-register-extract",
+      "source_type": "patent",
+      "title": "Silicon-carbon composite anode material for lithium-ion batteries"
+    },
+    {
+      "application_number": "US17/123456",
+      "assignee": "Example Energy Co., Ltd.",
+      "cpc": [
+        "H01M 4/366",
+        "H01M 10/0525"
+      ],
+      "filing_date": "2021-02-25",
+      "inventors": [
+        "Zhang Wei",
+        "Li Na"
+      ],
+      "ipc": [
+        "H01M 4/62"
+      ],
+      "jurisdiction": "US",
+      "keywords": [
+        "silicon-carbon anode",
+        "lithium-ion battery"
+      ],
+      "legal_status": "pending",
+      "legal_status_date": "2024-02-01",
+      "priority_dates": [
+        "2020-03-02"
+      ],
+      "priority_numbers": [
+        "CN202010123456"
+      ],
+      "publication_date": "2021-09-23",
+      "publication_number": "US20210290001A1",
+      "record_id": "P03",
+      "source_db": "sample-register-extract",
+      "source_type": "patent",
+      "title": "Silicon-carbon composite anode material for lithium-ion batteries"
+    },
+    {
+      "application_number": "PCT/CN2021/078001",
+      "assignee": "Example Energy Co., Ltd.",
+      "filing_date": "2021-02-25",
+      "inventors": [
+        "Zhang Wei",
+        "Li Na"
+      ],
+      "ipc": [
+        "H01M 4/62",
+        "H01M 4/36"
+      ],
+      "jurisdiction": "WO",
+      "keywords": [
+        "silicon-carbon anode",
+        "composite material"
+      ],
+      "priority_dates": [
+        "2020-03-02"
+      ],
+      "priority_numbers": [
+        "CN202010123456"
+      ],
+      "publication_date": "2021-09-10",
+      "publication_number": "WO2021175001A1",
+      "record_id": "P04",
+      "source_db": "sample-register-extract",
+      "source_type": "patent",
+      "title": "Silicon-carbon composite anode material for lithium-ion batteries"
+    },
+    {
+      "application_number": "EP21700001.1",
+      "assignee": "Example Energy Co., Ltd.",
+      "filing_date": "2021-02-25",
+      "inventors": [
+        "Zhang Wei",
+        "Li Na"
+      ],
+      "ipc": [
+        "H01M 4/62"
+      ],
+      "jurisdiction": "EP",
+      "keywords": [
+        "silicon-carbon anode"
+      ],
+      "legal_status": "withdrawn",
+      "legal_status_date": "2023-11-30",
+      "priority_dates": [
+        "2020-03-02"
+      ],
+      "priority_numbers": [
+        "CN202010123456"
+      ],
+      "publication_date": "2021-10-27",
+      "publication_number": "EP3900001A1",
+      "record_id": "P05",
+      "source_db": "sample-register-extract",
+      "source_type": "patent",
+      "title": "Silicon-carbon composite anode material for lithium-ion batteries"
+    },
+    {
+      "application_number": "CN202120654321.0",
+      "assignee": "Example Equipment Co., Ltd.",
+      "filing_date": "2021-04-08",
+      "inventors": [
+        "Wang Qiang"
+      ],
+      "ipc": [
+        "H01M 10/42"
+      ],
+      "jurisdiction": "CN",
+      "keywords": [
+        "formation testing",
+        "cell fixture"
+      ],
+      "legal_status": "granted",
+      "legal_status_date": "2021-11-30",
+      "priority_dates": [
+        "2021-04-08"
+      ],
+      "priority_numbers": [
+        "CN202120654321"
+      ],
+      "publication_date": "2021-11-30",
+      "publication_number": "CN215100001U",
+      "record_id": "P06",
+      "source_db": "sample-register-extract",
+      "source_type": "patent",
+      "title": "Battery cell fixture for formation testing"
+    },
+    {
+      "application_number": "JP2021-005432",
+      "assignee": "Example Equipment Co., Ltd.",
+      "filing_date": "2022-03-15",
+      "inventors": [
+        "Wang Qiang"
+      ],
+      "ipc": [
+        "H01M 10/42"
+      ],
+      "jurisdiction": "JP",
+      "keywords": [
+        "formation testing"
+      ],
+      "priority_dates": [
+        "2021-04-08"
+      ],
+      "priority_numbers": [
+        "CN202120654321"
+      ],
+      "publication_date": "2022-06-01",
+      "publication_number": "JP202200001U",
+      "record_id": "P07",
+      "source_db": "sample-register-extract",
+      "source_type": "patent",
+      "title": "Battery cell fixture for formation testing"
+    },
+    {
+      "assignee": "Example Materials Co., Ltd.",
+      "filing_date": "2022-01-20",
+      "inventors": [
+        "Chen Min",
+        "Liu Fang"
+      ],
+      "ipc": [
+        "H01M 4/36"
+      ],
+      "jurisdiction": "CN",
+      "keywords": [
+        "porous silicon",
+        "carbon coating"
+      ],
+      "legal_status": "pending",
+      "legal_status_date": "2024-03-01",
+      "publication_date": "2022-06-24",
+      "publication_number": "CN114200001A",
+      "record_id": "P08",
+      "source_db": "sample-aggregator",
+      "source_type": "patent",
+      "title": "Porous silicon particles with carbon coating"
+    },
+    {
+      "assignee": "Example Materials Co., Ltd.",
+      "cpc": [
+        "H01M 4/366"
+      ],
+      "filing_date": "2022-01-28",
+      "inventors": [
+        "Chen Min"
+      ],
+      "ipc": [
+        "H01M 4/36"
+      ],
+      "jurisdiction": "US",
+      "keywords": [
+        "porous silicon"
+      ],
+      "publication_date": "2022-06-16",
+      "publication_number": "US20220180001A1",
+      "record_id": "P09",
+      "source_db": "sample-aggregator",
+      "source_type": "patent",
+      "title": "Porous silicon particles with carbon coating"
+    },
+    {
+      "assignee": "Other Example Co., Ltd.",
+      "filing_date": "2022-05-10",
+      "inventors": [
+        "Zhao Lei"
+      ],
+      "ipc": [
+        "H01M 4/36"
+      ],
+      "jurisdiction": "CN",
+      "keywords": [
+        "porous silicon",
+        "carbon coating"
+      ],
+      "legal_status": "rejected",
+      "legal_status_date": "2024-05-09",
+      "publication_date": "2022-11-11",
+      "publication_number": "CN115300001A",
+      "record_id": "P10",
+      "source_db": "sample-register-extract",
+      "source_type": "patent",
+      "title": "Porous silicon particles with carbon coating"
+    }
+  ]
+}

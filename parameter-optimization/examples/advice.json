@@ -1,0 +1,271 @@
+{
+  "response": {
+    "name": "yield_pct",
+    "unit": "%",
+    "direction": "maximize",
+    "method": "GC internal-standard, duplicate injections"
+  },
+  "n_runs_total": 19,
+  "n_runs_usable": 19,
+  "n_runs_feasible": 18,
+  "infeasible_runs": [
+    {
+      "index": 18,
+      "point": {
+        "temperature_C": 230.0,
+        "time_min": 30.0,
+        "catalyst_g_L": 1.5
+      },
+      "violations": [
+        "temperature_C=230.0 outside [120, 220] °C",
+        "constraint 'thermal safety: T + 10*c <= 240' violated: 245 > 240.0"
+      ]
+    }
+  ],
+  "parameter_summaries": [
+    {
+      "parameter": "temperature_C",
+      "unit": "°C",
+      "domain": [
+        120,
+        220
+      ],
+      "observed_range": [
+        130.0,
+        190.0
+      ],
+      "domain_coverage": 0.6,
+      "pearson_r_with_response": 0.17,
+      "value_at_best_run": 150.0
+    },
+    {
+      "parameter": "time_min",
+      "unit": "min",
+      "domain": [
+        10,
+        60
+      ],
+      "observed_range": [
+        20.0,
+        50.0
+      ],
+      "domain_coverage": 0.6,
+      "pearson_r_with_response": 0.697,
+      "value_at_best_run": 40.0
+    },
+    {
+      "parameter": "catalyst_g_L",
+      "unit": "g/L",
+      "domain": [
+        0.5,
+        4.0
+      ],
+      "observed_range": [
+        1.0,
+        3.0
+      ],
+      "domain_coverage": 0.571,
+      "pearson_r_with_response": -0.165,
+      "value_at_best_run": 1.5
+    }
+  ],
+  "best_observed": {
+    "run_index": 6,
+    "settings": {
+      "temperature_C": 150.0,
+      "time_min": 40.0,
+      "catalyst_g_L": 1.5
+    },
+    "response": 73.72,
+    "cost": 340.0
+  },
+  "surrogate": {
+    "model": "quadratic (ridge 1e-6) on normalized parameters",
+    "n_points": 18,
+    "loo_rmse": 1.8885,
+    "predicted_optimum": {
+      "temperature_C": 175.0,
+      "time_min": 40.0,
+      "catalyst_g_L": 2.5
+    },
+    "predicted_optimum_response": 96.9345,
+    "optimum_on_boundary": [],
+    "optimum_extrapolation": "within observed region"
+  },
+  "candidate_evaluation": [
+    {
+      "name": "plan_A_conservative",
+      "settings": {
+        "temperature_C": 160,
+        "time_min": 35,
+        "catalyst_g_L": 2.0
+      },
+      "feasible": true,
+      "violations": [],
+      "cost": 347.5,
+      "extrapolation": "within observed region",
+      "predicted_response": 77.9118,
+      "prediction_band": [
+        76.0233,
+        79.8003
+      ]
+    },
+    {
+      "name": "plan_B_aggressive",
+      "settings": {
+        "temperature_C": 210,
+        "time_min": 50,
+        "catalyst_g_L": 3.5
+      },
+      "feasible": false,
+      "violations": [
+        "constraint 'thermal safety: T + 10*c <= 240' violated: 245 > 240.0"
+      ],
+      "cost": 445.0,
+      "extrapolation": "infeasible",
+      "predicted_response": null,
+      "prediction_band": null
+    },
+    {
+      "name": "plan_C_unsafe",
+      "settings": {
+        "temperature_C": 220,
+        "time_min": 40,
+        "catalyst_g_L": 3.0
+      },
+      "feasible": false,
+      "violations": [
+        "constraint 'thermal safety: T + 10*c <= 240' violated: 250 > 240.0"
+      ],
+      "cost": 400.0,
+      "extrapolation": "infeasible",
+      "predicted_response": null,
+      "prediction_band": null
+    }
+  ],
+  "next_batch": [
+    {
+      "settings": {
+        "temperature_C": 175.0,
+        "time_min": 40.0,
+        "catalyst_g_L": 2.5
+      },
+      "kind": "exploit",
+      "cost": 380.0,
+      "extrapolation": "within observed region",
+      "expected_information_gain": "Surrogate optimum: directly tests the predicted best settings; if the measured response falls outside the prediction band, the surrogate is wrong here and the search re-centers on observed data.",
+      "predicted_response": 96.9345,
+      "prediction_band": [
+        95.046,
+        98.823
+      ],
+      "predicted_gain_vs_best_observed": 23.2145
+    },
+    {
+      "settings": {
+        "temperature_C": 170.0,
+        "time_min": 40.0,
+        "catalyst_g_L": 2.5
+      },
+      "kind": "exploit",
+      "cost": 380.0,
+      "extrapolation": "within observed region",
+      "expected_information_gain": "Near-optimum probe: brackets the predicted optimum so the next fit can tell a peak from a slope; a better response here shifts the recommendation toward this side.",
+      "predicted_response": 95.903,
+      "prediction_band": [
+        94.0145,
+        97.7915
+      ],
+      "predicted_gain_vs_best_observed": 22.183
+    },
+    {
+      "settings": {
+        "temperature_C": 180.0,
+        "time_min": 40.0,
+        "catalyst_g_L": 2.25
+      },
+      "kind": "exploit",
+      "cost": 370.0,
+      "extrapolation": "within observed region",
+      "expected_information_gain": "Near-optimum probe: brackets the predicted optimum so the next fit can tell a peak from a slope; a better response here shifts the recommendation toward this side.",
+      "predicted_response": 96.7845,
+      "prediction_band": [
+        94.896,
+        98.673
+      ],
+      "predicted_gain_vs_best_observed": 23.0645
+    },
+    {
+      "settings": {
+        "temperature_C": 215.0,
+        "time_min": 60.0,
+        "catalyst_g_L": 0.75
+      },
+      "kind": "explore",
+      "cost": 360.0,
+      "extrapolation": "temperature_C outside observed range; time_min outside observed range; catalyst_g_L outside observed range; nearest prior run distance 0.66 (normalized) — sparse region",
+      "expected_information_gain": "Maximin space-filling point (min normalized distance 0.66 to existing/selected runs): covers an untested region so interactions and missed peaks cannot hide there; a strong response here would overturn the current recommendation.",
+      "predicted_response": null,
+      "prediction_band": null,
+      "prediction_note": "surrogate prediction withheld: point lies outside the observed parameter range"
+    },
+    {
+      "settings": {
+        "temperature_C": 135.0,
+        "time_min": 60.0,
+        "catalyst_g_L": 4.0
+      },
+      "kind": "explore",
+      "cost": 490.0,
+      "extrapolation": "time_min outside observed range; catalyst_g_L outside observed range; nearest prior run distance 0.65 (normalized) — sparse region",
+      "expected_information_gain": "Maximin space-filling point (min normalized distance 0.65 to existing/selected runs): covers an untested region so interactions and missed peaks cannot hide there; a strong response here would overturn the current recommendation.",
+      "predicted_response": null,
+      "prediction_band": null,
+      "prediction_note": "surrogate prediction withheld: point lies outside the observed parameter range"
+    },
+    {
+      "settings": {
+        "temperature_C": 200.0,
+        "time_min": 60.0,
+        "catalyst_g_L": 4.0
+      },
+      "kind": "explore",
+      "cost": 490.0,
+      "extrapolation": "temperature_C outside observed range; time_min outside observed range; catalyst_g_L outside observed range; nearest prior run distance 0.86 (normalized) — sparse region",
+      "expected_information_gain": "Maximin space-filling point (min normalized distance 0.64 to existing/selected runs): covers an untested region so interactions and missed peaks cannot hide there; a strong response here would overturn the current recommendation.",
+      "predicted_response": null,
+      "prediction_band": null,
+      "prediction_note": "surrogate prediction withheld: point lies outside the observed parameter range"
+    }
+  ],
+  "cost_arithmetic": {
+    "currency": "CNY",
+    "cost_model": {
+      "currency": "CNY",
+      "fixed_per_run": 180,
+      "per_unit": {
+        "time_min": 2.5,
+        "catalyst_g_L": 40
+      }
+    },
+    "spent_on_feasible_runs": 5925.0,
+    "next_batch_cost": 2470.0,
+    "budget": 12000,
+    "remaining_after_batch": 3605.0
+  },
+  "stopping_checks": [
+    {
+      "check": "improvement over last 5 runs",
+      "gain": -2.59,
+      "threshold": 1.0,
+      "met": true
+    },
+    {
+      "check": "surrogate LOO RMSE",
+      "value": 1.8885,
+      "threshold": 3.0,
+      "met": true
+    }
+  ],
+  "notes": []
+}

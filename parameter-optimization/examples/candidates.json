@@ -1,0 +1,26 @@
+[
+  {
+    "name": "plan_A_conservative",
+    "settings": {
+      "temperature_C": 160,
+      "time_min": 35,
+      "catalyst_g_L": 2.0
+    }
+  },
+  {
+    "name": "plan_B_aggressive",
+    "settings": {
+      "temperature_C": 210,
+      "time_min": 50,
+      "catalyst_g_L": 3.5
+    }
+  },
+  {
+    "name": "plan_C_unsafe",
+    "settings": {
+      "temperature_C": 220,
+      "time_min": 40,
+      "catalyst_g_L": 3.0
+    }
+  }
+]

@@ -1,0 +1,93 @@
+{
+  "counts": {
+    "documents": 2,
+    "notes": 3,
+    "by_type": {
+      "claim": 2,
+      "critique": 1
+    },
+    "by_origin": {
+      "paraphrase": 3
+    },
+    "questions_open": 1,
+    "questions_total": 1,
+    "links": 2,
+    "contradiction_candidates": 1,
+    "errors": 0,
+    "warnings": 0,
+    "quote_checks": "performed"
+  },
+  "errors": [],
+  "warnings": [],
+  "contradiction_candidates": [
+    {
+      "pair": [
+        "n001",
+        "n002"
+      ],
+      "shared": [
+        "catalysis",
+        "catalyst X",
+        "yield"
+      ],
+      "polarity": {
+        "n001": {
+          "pos": [
+            "increases",
+            "raises"
+          ],
+          "neg": []
+        },
+        "n002": {
+          "pos": [],
+          "neg": [
+            "decreases",
+            "lowers"
+          ]
+        }
+      },
+      "already_linked_contradicts": true
+    }
+  ],
+  "index": {
+    "by_topic": {
+      "catalysis": [
+        "n001",
+        "n002",
+        "n003"
+      ],
+      "stability": [
+        "n003"
+      ],
+      "yield": [
+        "n001",
+        "n002"
+      ]
+    },
+    "by_entity": {
+      "catalyst X": [
+        "n001",
+        "n002",
+        "n003"
+      ]
+    },
+    "by_document": {
+      "paper-a": [
+        "n001",
+        "n003"
+      ],
+      "paper-b": [
+        "n002"
+      ]
+    },
+    "by_type": {
+      "claim": [
+        "n001",
+        "n002"
+      ],
+      "critique": [
+        "n003"
+      ]
+    }
+  }
+}

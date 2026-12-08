@@ -1,0 +1,15 @@
+记录ID,来源文献,文献位置,DOI,题名,作者,年份,期刊,物质,指标,数值,单位,实验条件,抽取工具
+R01,Paper A,Table 2,10.1016/j.jhazmat.2023.131234,Photocatalytic degradation of methylene blue by TiO2,"Zhang, Wei; Li, Na",2023,J. Hazard. Mater.,TiO2,degradation efficiency,92,%,"pH 7.0, 25 °C",ToolA
+R02,Paper A,Table 2,https://doi.org/10.1016/J.JHAZMAT.2023.131234,Photocatalytic degradation of methylene blue by TiO2,Wei Zhang; Na Li,2023,Journal of Hazardous Materials,titanium dioxide,降解率,92,%,"pH 7.0, 25 °C",ToolB
+R03,Paper A,Table 2,10.1016/j.jhazmat.2023.131234,Photocatalytic degradation of methylene blue by TiO2,"Zhang, Wei; Li, Na",2023,J. Hazard. Mater.,TiO2,degradation efficiency,61,%,"pH 3.0, 25 °C",ToolA
+R04,Paper A,Fig. 3,10.1016/j.jhazmat.2023.131234,Photocatalytic degradation of methylene blue by TiO2,"Zhang, Wei; Li, Na",2023,J. Hazard. Mater.,TiO2,degradation efficiency,48,%,"pH 7.0, 25 °C",ToolA
+R05,Paper B,Table 1,10.1021/acs.est.2c04567,Degradation of Î²-naphthol &amp; phenol by ZnO,"Smith, John; Doe, Jane",2022,Environ. Sci. Technol.,氧化锌,去除率,88.5,%,pH 6.5,ToolA
+R06,Paper C,Table 1,10.1016,Band gap engineering of TiO2,Wang Fang,2024,Appl. Catal. B,二氧化钛,带隙,3.2,eV,anatase,ToolB
+R07,Paper D,Table 3,10.1016/j.watres.2021.117890,Adsorption isotherms of rhodamine B on activated carbon,"Chen, Lei",2021,Water Res.,RhB,catalyst dosage,0.5–1.0,g/L,25 °C,ToolA
+R08,Paper E,Table 2,10.1039/D2RA01234A,Kinetics of phenol oxidation,"Garcia, Maria",2022,RSC Advances,phenol,initial concentration,12.3 ± 0.4,mmol/L,pH 5.0,ToolB
+R09,Paper F,Table 4,10.1007/s11356-023-26001-2,Trace metal removal by biochar,"Kim, Soo",2023,Environmental Science and Pollution Research,Pb(II),removal efficiency,76,arb. units,pH 6.0,ToolA
+R10,Paper G,Table 1,10.1016/j.apcatb.2020.119123,Surface area effects in ZnO photocatalysts,"Tanaka, Yuki",2020,Applied Catalysis B: Environmental,zinc oxide,比表面积,45.6,m2/g,"BET, N2 77K",ToolB
+R11,Paper H,Table 2,10.3390/catal13010001,Unreported kinetics study,"Novak, Petr",未报告,Catalysts,TiO2,degradation efficiency,未报告,%,pH 7.0,ToolA
+R12,Paper B (re-extraction),Table 1,,Degradation of β-naphthol and phenol by ZnO,Smith J.; Doe J.,2022,Environmental Science & Technology,ZnO,degradation efficiency,88.5,%,pH 6.5,ToolB
+R13,Paper I,Table 5,10.1016/j.jhazmat.2022.129876,Detection limits for trace dyes,"Ahmed, Sara",2022,J Hazard Mater,methylene blue,residual concentration,<0.1,μg/L,LOD check,ToolA
+R14,Paper J,Table 2,10.1021/acsami.3c01234,High-loading adsorption of methylene blue,"Liu, Yang; Park, Ji-Woo",2023,ACS Applied Materials & Interfaces,亚甲基蓝,initial concentration,"1,250",μg/mL,pH 7.0,ToolB

@@ -1,0 +1,7 @@
+{
+  "x": "dose",
+  "y": "response",
+  "n_pairs": 14,
+  "pearson_r": 0.678202,
+  "method": "Pearson product-moment on complete pairs"
+}

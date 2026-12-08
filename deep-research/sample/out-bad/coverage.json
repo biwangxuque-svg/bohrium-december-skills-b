@@ -1,0 +1,80 @@
+{
+  "research_question": "validation probe",
+  "scope": {},
+  "sub_question_order": [
+    "SQ1"
+  ],
+  "sub_questions": {
+    "SQ1": {
+      "question": "probe question",
+      "depends_on": [],
+      "state": "conflicting",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "evidence_count": 2,
+      "quality_counts": {
+        "high": 2,
+        "moderate": 0,
+        "low": 0,
+        "unrated": 0
+      },
+      "direction_counts": {
+        "contradicts": 1,
+        "descriptive": 0,
+        "mixed": 0,
+        "supports": 1
+      },
+      "search": {
+        "executed": true,
+        "sources": [
+          "corpus"
+        ],
+        "queries": [
+          "q"
+        ],
+        "stopping": "done",
+        "hits": null,
+        "screened": null
+      }
+    }
+  },
+  "claims": {
+    "C1": {
+      "text": "Bad claim citing missing evidence.",
+      "sub_question": "SQ1",
+      "status": "established",
+      "evidence_ids": [
+        "E9"
+      ],
+      "sub_question_state": "conflicting"
+    },
+    "C2": {
+      "text": "Bad claim upgraded to established over conflicting evidence.",
+      "sub_question": "SQ1",
+      "status": "established",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "sub_question_state": "conflicting"
+    }
+  },
+  "gaps": [],
+  "problems": [
+    "claim C1 cites unknown evidence ['E9']",
+    "claim C1 is 'established' with no evidence",
+    "claim C2 is 'established' but its evidence conflicts -- downgrade to 'contested' or adjudicate"
+  ],
+  "warnings": [],
+  "summary": {
+    "sub_questions": 1,
+    "sources": 1,
+    "evidence": 2,
+    "claims": 2,
+    "states": {
+      "conflicting": 1
+    }
+  }
+}

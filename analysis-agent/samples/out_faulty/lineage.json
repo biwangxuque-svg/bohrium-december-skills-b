@@ -1,0 +1,18 @@
+{
+  "raw": {
+    "artifact": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/out_faulty/artifacts/raw.csv",
+    "step": "s1_load",
+    "input_versions": {},
+    "version": "4a041d2b43d93344",
+    "rows": 16
+  },
+  "clean": {
+    "artifact": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/out_faulty/artifacts/clean.csv",
+    "step": "s2_filter",
+    "input_versions": {
+      "raw": "4a041d2b43d93344"
+    },
+    "version": "3857679d45a699f5",
+    "rows": 14
+  }
+}

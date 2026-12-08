@@ -1,0 +1,316 @@
+{
+ "anomaly_handling": [
+  "Outliers: pre-registered rule — a replicate >3 SD from its group median is flagged, repeated once; both values reported, primary analysis uses the repeat only if the first run shows a documented handling error.",
+  "Missing data: group with <2 valid replicates after repeat is reported as insufficient, not imputed.",
+  "Failed positive control (activity below the provided reference band) invalidates the whole run; rerun after reagent check."
+ ],
+ "budget": {
+  "cap": 600.0,
+  "currency": "CNY",
+  "lines": [
+   {
+    "item": "Enzyme X aliquots",
+    "line_total": 240.0,
+    "price_source": "case price list, row 3",
+    "quantity": 48,
+    "unit_price": 5.0
+   },
+   {
+    "item": "Substrate S kits",
+    "line_total": 180.0,
+    "price_source": "case price list, row 5",
+    "quantity": 6,
+    "unit_price": 30.0
+   },
+   {
+    "item": "96-well plates",
+    "line_total": 60.0,
+    "price_source": "case price list, row 7",
+    "quantity": 4,
+    "unit_price": 15.0
+   }
+  ],
+  "status": "priced",
+  "total": 480.0
+ },
+ "case_id": "self-test-mini",
+ "comparisons": [
+  {
+   "controls": [
+    {
+     "excludes": "background absorbance from substrate and buffer without enzyme",
+     "type": "blank"
+    },
+    {
+     "excludes": "dead-enzyme or inactive-reagent false negatives; confirms the assay can produce signal",
+     "type": "positive"
+    }
+   ],
+   "name": "Activity at 37C vs 25C and 45C",
+   "randomization_blocking_blinding": "Well positions randomized per plate by seeded layout; reader output is instrument-generated (no manual scoring), blinding not applicable to readout."
+  }
+ ],
+ "confirmations": {
+  "equipment_availability": "Incubator booking for the 2 h window to be confirmed against the case booking contract before scheduling.",
+  "ethics": "not-applicable: in-vitro enzyme assay, no human/animal subjects or personal data.",
+  "expert": "Researcher to confirm substrate concentration choice (standard-practice assumption) before ordering.",
+  "safety": "Standard lab PPE and waste disposal per local SOP; no hazardous reagents beyond the provided list — to be confirmed by lab safety officer."
+ },
+ "decision_points": [
+  {
+   "options": "Pilot at 3 concentrations (0.5/1/2 mM) measuring initial rate; pick the lowest concentration on the linear plateau",
+   "parameter": "substrate_concentration",
+   "topic": "substrate concentration"
+  }
+ ],
+ "hypothesis": "Enzyme X initial-rate activity is highest at 37C and lower at both 25C and 45C under the provided assay conditions.",
+ "parameters": [
+  {
+   "basis": "provided",
+   "basis_detail": "Case material: incubator domain 20-50C, test levels 25/37/45C",
+   "domain": [
+    20,
+    50
+   ],
+   "name": "incubation_temperature",
+   "out_of_range_handling": "Run aborted if chamber deviates >1C from setpoint for >2 min; repeat the plate.",
+   "unit": "degC",
+   "value": 37
+  },
+  {
+   "basis": "to-be-determined",
+   "basis_detail": "No concentration given in material; standard-practice placeholder pending pilot",
+   "domain": [
+    0.1,
+    5.0
+   ],
+   "name": "substrate_concentration",
+   "out_of_range_handling": "Pilot must confirm linear-range concentration before the main run.",
+   "unit": "mM",
+   "value": 1.0
+  },
+  {
+   "basis": "derived",
+   "basis_detail": "48 wells total / 16 wells per plate batch = 3 batches x 40 min = 120 min incubation+read",
+   "domain": [
+    30,
+    240
+   ],
+   "name": "total_incubation_minutes",
+   "out_of_range_handling": "If a batch exceeds 240 min, split across two days with day as a blocking factor.",
+   "unit": "min",
+   "value": 120
+  }
+ ],
+ "plan_version": "v1",
+ "question": "How does incubation temperature (25/37/45 degC) affect the initial-rate activity of enzyme X in the provided assay?",
+ "readout_criteria": {
+  "analysis_method": "One-way ANOVA on initial rates across the three temperature groups with Tukey post-hoc; residual normality checked, Kruskal-Wallis fallback pre-registered.",
+  "decision_on_outcome": "If 37C exceeds both others by >=20%: proceed to pH optimization at 37C. If no group differs by >=20%: revise assay sensitivity before further optimization. If 45C is highest: extend domain upward in a follow-up design.",
+  "primary_endpoint": "Initial-rate activity (absorbance change per minute, linear phase) per temperature group.",
+  "success_threshold": "37C mean initial rate >=20% above both 25C and 45C means, with positive control inside its reference band."
+ },
+ "recommendation": {
+  "change_record": [
+   "Chosen variant A unchanged; variant B rejected for exceeding the incubator booking window."
+  ],
+  "chosen": "A-three-temperature",
+  "sensitivity": "If the substrate pilot shows saturation below 1 mM, all groups compress toward the ceiling and the temperature ranking may invert; pilot result is therefore the first decision point."
+ },
+ "resources": {
+  "equipment": [
+   {
+    "id": "EQ1",
+    "name": "Incubator, 20-50C range (case equipment list)",
+    "substitutable": true,
+    "substitute_must_preserve": "setpoint accuracy +-0.5C over 20-50C"
+   },
+   {
+    "id": "EQ2",
+    "name": "Plate reader, absorbance 405 nm (case equipment list)",
+    "substitutable": false,
+    "substitute_must_preserve": "405 nm channel and kinetic read mode"
+   }
+  ],
+  "materials": [
+   {
+    "id": "M1",
+    "name": "Enzyme X aliquots, provided lot",
+    "substitutable": false,
+    "substitute_must_preserve": "same lot; lot change requires re-running the positive control band"
+   },
+   {
+    "id": "M2",
+    "name": "Substrate S kit",
+    "substitutable": true,
+    "substitute_must_preserve": "same substrate chemistry and 405 nm product"
+   }
+  ]
+ },
+ "risks": [
+  {
+   "alternative_path": "Re-run with fresh aliquots and a new plate; if contamination recurs, switch to single-use aliquot workflow.",
+   "failure_mode": "Contamination of wells (microbial or carry-over)",
+   "impact": "Spurious activity in blanks invalidates group comparisons",
+   "indicator": "Blank wells show rising absorbance",
+   "mitigation": "Sealed plates, single-use tips, blank wells on every plate",
+   "stop_point": "Any plate whose blank mean exceeds 10% of the positive-control mean is discarded and repeated"
+  },
+  {
+   "alternative_path": "Check reagent lot against positive control; if lot is dead, reorder before rerunning.",
+   "failure_mode": "No signal (inactive enzyme or substrate)",
+   "impact": "All groups read zero; hypothesis untestable",
+   "indicator": "Positive control below its reference band",
+   "mitigation": "Positive control on every plate; aliquots kept on ice until use",
+   "stop_point": "Positive control failure stops the run; no group data from that run is analyzed"
+  },
+  {
+   "alternative_path": "Add a second day as a blocking factor and report day-adjusted rates.",
+   "failure_mode": "Poor repeatability across batches",
+   "impact": "Batch noise may swamp the 20% threshold",
+   "indicator": "Within-group CV >15% in the first batch",
+   "mitigation": "Same operator, same lot, randomized well layout per plate",
+   "stop_point": "CV >25% after one repeat triggers assay revision instead of more replicates"
+  }
+ ],
+ "samples": {
+  "groups": 3,
+  "repeats": 1,
+  "replicates_per_group": 16,
+  "replication_basis": "16 independent wells per temperature (technical replicates from one enzyme preparation); material provides no variance estimate, so n follows the case's stated plate layout and the pilot batch will estimate CV for a possible n revision — no power number is claimed.",
+  "total": 48
+ },
+ "schedule": {
+  "critical_path_hours": 4.5,
+  "total_hours": 4.5
+ },
+ "sources": [
+  "self-test fixture (illustrative values, not a formal case)"
+ ],
+ "steps": [
+  {
+   "action": "Thaw enzyme aliquots on ice; prepare substrate working solution at pilot-confirmed concentration",
+   "depends_on": [],
+   "duration_hours": 0.5,
+   "equipment": [],
+   "id": "S1",
+   "materials": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "action": "Dispense randomized plate layout: 3 temperatures x 16 wells + blanks + positive controls",
+   "depends_on": [
+    "S1"
+   ],
+   "duration_hours": 0.5,
+   "equipment": [],
+   "id": "S2",
+   "materials": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "action": "Incubate plates at 25/37/45C setpoints",
+   "depends_on": [
+    "S2"
+   ],
+   "duration_hours": 2.0,
+   "equipment": [
+    "EQ1"
+   ],
+   "id": "S3",
+   "materials": []
+  },
+  {
+   "action": "Kinetic absorbance read at 405 nm; extract initial rates",
+   "depends_on": [
+    "S3"
+   ],
+   "duration_hours": 1.0,
+   "equipment": [
+    "EQ2"
+   ],
+   "id": "S4",
+   "materials": []
+  },
+  {
+   "action": "Analyze per pre-registered criteria; apply anomaly rules",
+   "depends_on": [
+    "S4"
+   ],
+   "duration_hours": 0.5,
+   "equipment": [],
+   "id": "S5",
+   "materials": []
+  }
+ ],
+ "uncertainties": [
+  "Substrate concentration not yet pilot-confirmed (decision point).",
+  "No variance estimate in material; n is layout-driven, not power-derived."
+ ],
+ "variables": [
+  {
+   "allowed_range": "25/37/45 within incubator domain 20-50",
+   "measurement_method": "Incubator setpoint verified by chamber probe log",
+   "name": "incubation_temperature",
+   "operational_definition": "Chamber setpoint held for the full incubation; actual chamber temperature logged each minute",
+   "role": "independent",
+   "unit": "degC"
+  },
+  {
+   "allowed_range": "non-negative; linear phase only",
+   "measurement_method": "Plate reader kinetic absorbance at 405 nm, slope of linear phase",
+   "name": "initial_rate_activity",
+   "operational_definition": "Slope of absorbance vs time over the first linear segment, per well",
+   "role": "dependent",
+   "unit": "AU/min"
+  },
+  {
+   "allowed_range": "fixed per run",
+   "measurement_method": "Pipetted volumes recorded per plate map",
+   "name": "enzyme_amount_per_well",
+   "operational_definition": "Same aliquot volume and lot in every well",
+   "role": "controlled",
+   "unit": "uL"
+  },
+  {
+   "allowed_range": "monitored via blanks",
+   "measurement_method": "Blank wells on every plate",
+   "name": "background_absorbance",
+   "operational_definition": "Absorbance drift in enzyme-free wells, subtracted before rate extraction",
+   "role": "confounder",
+   "unit": "AU"
+  }
+ ],
+ "variants": [
+  {
+   "constraint_violations": [],
+   "criteria": {
+    "cost": "480 CNY computed",
+    "feasibility": "within 600 CNY cap and 2 h incubator window",
+    "information_gain": "three levels distinguish peak-at-37 from monotone trends",
+    "risk": "standard register; pilot gates the main run",
+    "time": "critical path 4.5 h"
+   },
+   "feasible": true,
+   "name": "A-three-temperature"
+  },
+  {
+   "constraint_violations": [
+    "critical path 6.5 h exceeds the 2 h incubator booking window in the case contract"
+   ],
+   "criteria": {
+    "cost": "720 CNY computed (over cap)",
+    "feasibility": "infeasible as scheduled",
+    "information_gain": "finer curve, marginal gain over A for the stated hypothesis",
+    "risk": "more batches raise contamination exposure",
+    "time": "critical path 6.5 h"
+   },
+   "feasible": false,
+   "name": "B-five-temperature"
+  }
+ ]
+}

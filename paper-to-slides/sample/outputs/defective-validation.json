@@ -1,0 +1,34 @@
+{
+  "errors": [
+    {
+      "code": "number_not_in_paper",
+      "slide": "S1",
+      "message": "number '83.7%' on slide does not match any paper quantity"
+    },
+    {
+      "code": "generic_title",
+      "slide": "S2",
+      "message": "title 'Results' is a section label, not an assertion"
+    },
+    {
+      "code": "missing_evidence",
+      "slide": "S2",
+      "message": "content slide has no evidence anchor"
+    },
+    {
+      "code": "unresolved_ref",
+      "slide": "S3",
+      "message": "figure_ref 'Fig. 9' not in paper facts"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "notes_repeat_slide",
+      "slide": "S2",
+      "message": "speaker notes mostly repeat slide bullets"
+    }
+  ],
+  "slides": 3,
+  "allocated_minutes": 5,
+  "ok": false
+}

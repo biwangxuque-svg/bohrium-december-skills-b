@@ -1,0 +1,756 @@
+{
+  "tool": {
+    "name": "coverage_analysis.py",
+    "version": "1.0.0"
+  },
+  "case_id": "sample-coverage-001",
+  "reference_set": {
+    "version": "sample-v1-frozen",
+    "source": "Constructed seed set: 18 raw items with planted hits, misses of each cause class, one retracted item and one DOI duplicate.",
+    "items_raw": 18,
+    "duplicates_removed": [
+      {
+        "id": "S16",
+        "duplicate_of": "S01",
+        "key": "10.1000/sim.001"
+      }
+    ],
+    "items_deduped": 17,
+    "eligible_denominator": 16,
+    "excluded_from_denominator": [
+      {
+        "id": "S15",
+        "status": "retracted",
+        "reason": "retracted/withdrawn items are reported but excluded from the eligible denominator"
+      }
+    ],
+    "denominator_note": "Coverage is computed against this frozen reference set only. It is NOT coverage of all relevant literature; the reference set's own completeness is a separate, stated limitation."
+  },
+  "coverage": {
+    "combined_seed_hits": 7,
+    "combined_seed_recall": 0.4375,
+    "omission_rate_vs_reference": 0.5625,
+    "recall_if_all_adjudication_candidates_confirmed": 0.5,
+    "per_source": {
+      "PubMed": {
+        "records_returned": 9,
+        "unique_records_after_cross_source_dedup": 9,
+        "seed_hits": 4,
+        "seed_recall": 0.25,
+        "unique_seed_contributions": [
+          "S03"
+        ],
+        "unique_record_contributions": 3,
+        "leave_one_out_seed_recall": 0.375,
+        "leave_one_out_loss": 0.0625
+      },
+      "Embase": {
+        "records_returned": 8,
+        "unique_records_after_cross_source_dedup": 8,
+        "seed_hits": 4,
+        "seed_recall": 0.25,
+        "unique_seed_contributions": [
+          "S04",
+          "S06"
+        ],
+        "unique_record_contributions": 3,
+        "leave_one_out_seed_recall": 0.3125,
+        "leave_one_out_loss": 0.125
+      },
+      "Scholar": {
+        "records_returned": 8,
+        "unique_records_after_cross_source_dedup": 8,
+        "seed_hits": 3,
+        "seed_recall": 0.1875,
+        "unique_seed_contributions": [
+          "S05"
+        ],
+        "unique_record_contributions": 3,
+        "leave_one_out_seed_recall": 0.375,
+        "leave_one_out_loss": 0.0625
+      }
+    },
+    "total_unique_records": 16
+  },
+  "seed_status": [
+    {
+      "seed_id": "S01",
+      "doi": "10.1000/sim.001",
+      "title": "Simulation-based training improves surgical skills",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": true,
+      "matched_in": {
+        "PubMed": {
+          "tier": "exact_doi",
+          "record_id": "A-001",
+          "score": 1.0
+        },
+        "Embase": {
+          "tier": "exact_doi",
+          "record_id": "B-001",
+          "score": 1.0
+        },
+        "Scholar": {
+          "tier": "exact_doi",
+          "record_id": "C-001",
+          "score": 1.0
+        }
+      }
+    },
+    {
+      "seed_id": "S02",
+      "doi": "10.1000/sim.002",
+      "title": "Virtual reality simulation for nurse education",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": true,
+      "matched_in": {
+        "PubMed": {
+          "tier": "exact_doi",
+          "record_id": "A-002",
+          "score": 1.0
+        },
+        "Embase": {
+          "tier": "exact_doi",
+          "record_id": "B-002",
+          "score": 1.0
+        }
+      }
+    },
+    {
+      "seed_id": "S03",
+      "doi": "10.1000/sim.003",
+      "title": "High-fidelity simulation in anesthesia training",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": true,
+      "matched_in": {
+        "PubMed": {
+          "tier": "exact_doi",
+          "record_id": "A-003",
+          "score": 1.0
+        }
+      }
+    },
+    {
+      "seed_id": "S04",
+      "doi": "10.1000/sim.004",
+      "title": "Simulation training for emergency medicine residents",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": true,
+      "matched_in": {
+        "Embase": {
+          "tier": "exact_doi",
+          "record_id": "B-004",
+          "score": 1.0
+        }
+      }
+    },
+    {
+      "seed_id": "S05",
+      "doi": "10.1000/sim.005",
+      "title": "Open-source simulation platform for medical training",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": true,
+      "matched_in": {
+        "Scholar": {
+          "tier": "exact_doi",
+          "record_id": "C-005",
+          "score": 1.0
+        }
+      }
+    },
+    {
+      "seed_id": "S06",
+      "doi": "10.1000/sim.006",
+      "title": "Team simulation training reduces medical errors: a cohort study",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": true,
+      "matched_in": {
+        "Embase": {
+          "tier": "approx_title_author_year",
+          "record_id": "B-006",
+          "score": 1.0
+        }
+      }
+    },
+    {
+      "seed_id": "S07",
+      "doi": "10.1000/sim.007",
+      "title": "Early simulation training in medical schools",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": false,
+      "matched_in": {},
+      "miss_diagnosis": {
+        "primary_cause": "M4_date_window",
+        "causes": [
+          "M4_date_window"
+        ],
+        "evidence": [
+          "seed year 2012 outside date_range of all sources [('PubMed', [2015, 2026]), ('Embase', [2015, 2026]), ('Scholar', [2015, 2026])]"
+        ],
+        "evidence_still_needed": [],
+        "near_candidates": []
+      }
+    },
+    {
+      "seed_id": "S08",
+      "doi": "10.1000/sim.008",
+      "title": "Simulation training for rural clinicians in China",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": false,
+      "matched_in": {},
+      "miss_diagnosis": {
+        "primary_cause": "M5_language_limit",
+        "causes": [
+          "M5_language_limit"
+        ],
+        "evidence": [
+          "seed language 'zh' excluded by all source language limits [('PubMed', ['en']), ('Embase', ['en']), ('Scholar', ['en'])]"
+        ],
+        "evidence_still_needed": [],
+        "near_candidates": []
+      }
+    },
+    {
+      "seed_id": "S09",
+      "doi": "10.1000/sim.009",
+      "title": "Simulation-based training in county hospitals",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": false,
+      "matched_in": {},
+      "miss_diagnosis": {
+        "primary_cause": "M6_source_not_indexed",
+        "causes": [
+          "M6_source_not_indexed"
+        ],
+        "evidence": [
+          "seed indexed_in=['CNKI'], none of searched sources ['PubMed', 'Embase', 'Scholar']"
+        ],
+        "evidence_still_needed": [],
+        "near_candidates": []
+      }
+    },
+    {
+      "seed_id": "S10",
+      "doi": "10.1000/sim.010",
+      "title": "Digital twin virtual patients for clinical training",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": false,
+      "matched_in": {},
+      "miss_diagnosis": {
+        "primary_cause": "M1_terminology_gap",
+        "causes": [
+          "M1_terminology_gap"
+        ],
+        "evidence": [
+          "none of seed keywords ['digital twin', 'virtual patient'] appear in any query concept block"
+        ],
+        "evidence_still_needed": [],
+        "near_candidates": []
+      }
+    },
+    {
+      "seed_id": "S11",
+      "doi": "10.1000/sim.011",
+      "title": "Curriculum reform in graduate medical education",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": false,
+      "matched_in": {},
+      "miss_diagnosis": {
+        "primary_cause": "M3_field_restriction",
+        "causes": [
+          "M3_field_restriction"
+        ],
+        "evidence": [
+          "seed matching terms located only in ['fulltext']; sources searched fields ['abstract', 'emtree', 'mesh', 'title']"
+        ],
+        "evidence_still_needed": [],
+        "near_candidates": []
+      }
+    },
+    {
+      "seed_id": "S12",
+      "doi": "10.1000/sim.012",
+      "title": "Computer simulation for clinical skills assessment",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": false,
+      "matched_in": {},
+      "miss_diagnosis": {
+        "primary_cause": "M2_controlled_vocabulary_gap",
+        "causes": [
+          "M2_controlled_vocabulary_gap"
+        ],
+        "evidence": [
+          "seed controlled terms ['Digital Twins'] absent from query controlled terms"
+        ],
+        "evidence_still_needed": [],
+        "near_candidates": []
+      }
+    },
+    {
+      "seed_id": "S13",
+      "doi": "10.1000/sim.013",
+      "title": "Simulation training outcomes in pharmacy education",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": false,
+      "matched_in": {},
+      "miss_diagnosis": {
+        "primary_cause": "M7_identifier_anomaly",
+        "causes": [
+          "M7_identifier_anomaly"
+        ],
+        "evidence": [
+          "near-match candidate C-013x in Scholar (title Jaccard 1.000, tier candidate_title_only) failed hit rules — check DOI/title/author/year variants"
+        ],
+        "evidence_still_needed": [],
+        "near_candidates": [
+          {
+            "seed_id": "S13",
+            "source": "Scholar",
+            "record_id": "C-013x",
+            "tier": "candidate_title_only",
+            "title_jaccard": 1.0,
+            "reason": "title near-identical but author/year rule failed; manual adjudication required"
+          }
+        ]
+      }
+    },
+    {
+      "seed_id": "S14",
+      "doi": "",
+      "title": "Simulation training in midwifery programs",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": false,
+      "matched_in": {},
+      "miss_diagnosis": {
+        "primary_cause": "M10_unclassified_needs_evidence",
+        "causes": [
+          "M10_unclassified_needs_evidence"
+        ],
+        "evidence": [],
+        "evidence_still_needed": [
+          "seed publication year (to test date-window cause)",
+          "seed language (to test language-limit cause)",
+          "seed indexed_in / journal coverage (to test source-gap cause)",
+          "seed title/abstract keywords (to test terminology cause)",
+          "where seed's matching terms occur (title/abstract/keywords/fulltext)"
+        ],
+        "near_candidates": []
+      }
+    },
+    {
+      "seed_id": "S15",
+      "doi": "10.1000/sim.015",
+      "title": "Simulation training doubles retention (retracted)",
+      "status_in_reference_set": "retracted",
+      "in_eligible_denominator": false,
+      "hit": true,
+      "matched_in": {
+        "PubMed": {
+          "tier": "exact_doi",
+          "record_id": "A-015",
+          "score": 1.0
+        }
+      }
+    },
+    {
+      "seed_id": "S17",
+      "doi": "10.1000/sim.017",
+      "title": "Simulation debriefing methods compared",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": true,
+      "matched_in": {
+        "PubMed": {
+          "tier": "exact_doi",
+          "record_id": "A-017",
+          "score": 1.0
+        },
+        "Scholar": {
+          "tier": "exact_doi",
+          "record_id": "C-017",
+          "score": 1.0
+        }
+      }
+    },
+    {
+      "seed_id": "S18",
+      "doi": "10.1000/sim.018",
+      "title": "Simulation case report: training in a rare procedure",
+      "status_in_reference_set": "eligible",
+      "in_eligible_denominator": true,
+      "hit": false,
+      "matched_in": {},
+      "miss_diagnosis": {
+        "primary_cause": "M8_query_logic",
+        "causes": [
+          "M1_terminology_gap",
+          "M8_query_logic"
+        ],
+        "evidence": [
+          "seed keywords absent from query blocks: ['case report'] (partial)",
+          "seed keywords match query exclusion terms: ['case report']"
+        ],
+        "evidence_still_needed": [],
+        "near_candidates": []
+      }
+    }
+  ],
+  "missed_seeds": [
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12",
+    "S13",
+    "S14",
+    "S18"
+  ],
+  "adjudication_queue": [
+    {
+      "seed_id": "S13",
+      "source": "Scholar",
+      "record_id": "C-013x",
+      "tier": "candidate_title_only",
+      "title_jaccard": 1.0,
+      "reason": "title near-identical but author/year rule failed; manual adjudication required"
+    }
+  ],
+  "overlap_matrix": {
+    "PubMed x Embase": {
+      "record_intersection": 4,
+      "record_union": 13,
+      "record_jaccard": 0.3077,
+      "seed_intersection": 2
+    },
+    "PubMed x Scholar": {
+      "record_intersection": 4,
+      "record_union": 13,
+      "record_jaccard": 0.3077,
+      "seed_intersection": 2
+    },
+    "Embase x Scholar": {
+      "record_intersection": 3,
+      "record_union": 13,
+      "record_jaccard": 0.2308,
+      "seed_intersection": 1
+    }
+  },
+  "saturation_by_source_order": [
+    {
+      "source_added": "PubMed",
+      "new_seed_hits": 4,
+      "new_seed_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S17"
+      ],
+      "new_records": 9,
+      "cumulative_seed_recall": 0.25,
+      "cumulative_records": 9
+    },
+    {
+      "source_added": "Embase",
+      "new_seed_hits": 2,
+      "new_seed_ids": [
+        "S04",
+        "S06"
+      ],
+      "new_records": 4,
+      "cumulative_seed_recall": 0.375,
+      "cumulative_records": 13
+    },
+    {
+      "source_added": "Scholar",
+      "new_seed_hits": 1,
+      "new_seed_ids": [
+        "S05"
+      ],
+      "new_records": 3,
+      "cumulative_seed_recall": 0.4375,
+      "cumulative_records": 16
+    }
+  ],
+  "capture_recapture": {
+    "pairs": {
+      "PubMed x Embase": {
+        "all_records": {
+          "estimable": true,
+          "n1": 9,
+          "n2": 8,
+          "overlap_m": 4,
+          "observed_union": 13,
+          "estimated_total_chapman": 17.0,
+          "estimated_unseen": 4.0,
+          "se": 3.5,
+          "ci95_approx": [
+            13,
+            23.8
+          ]
+        },
+        "seed_hits_only_diagnostic": {
+          "estimable": true,
+          "n1": 4,
+          "n2": 4,
+          "overlap_m": 2,
+          "observed_union": 6,
+          "estimated_total_chapman": 7.3,
+          "estimated_unseen": 1.3,
+          "se": 1.7,
+          "ci95_approx": [
+            6,
+            10.6
+          ]
+        }
+      },
+      "PubMed x Scholar": {
+        "all_records": {
+          "estimable": true,
+          "n1": 9,
+          "n2": 8,
+          "overlap_m": 4,
+          "observed_union": 13,
+          "estimated_total_chapman": 17.0,
+          "estimated_unseen": 4.0,
+          "se": 3.5,
+          "ci95_approx": [
+            13,
+            23.8
+          ]
+        },
+        "seed_hits_only_diagnostic": {
+          "estimable": true,
+          "n1": 4,
+          "n2": 3,
+          "overlap_m": 2,
+          "observed_union": 5,
+          "estimated_total_chapman": 5.7,
+          "estimated_unseen": 0.7,
+          "se": 1.1,
+          "ci95_approx": [
+            5,
+            7.7
+          ]
+        }
+      },
+      "Embase x Scholar": {
+        "all_records": {
+          "estimable": true,
+          "n1": 8,
+          "n2": 8,
+          "overlap_m": 3,
+          "observed_union": 13,
+          "estimated_total_chapman": 19.2,
+          "estimated_unseen": 6.2,
+          "se": 5.0,
+          "ci95_approx": [
+            13,
+            29.1
+          ]
+        },
+        "seed_hits_only_diagnostic": {
+          "estimable": true,
+          "n1": 4,
+          "n2": 3,
+          "overlap_m": 1,
+          "observed_union": 6,
+          "estimated_total_chapman": 9.0,
+          "estimated_unseen": 3.0,
+          "se": 3.2,
+          "ci95_approx": [
+            6,
+            15.2
+          ]
+        }
+      }
+    },
+    "assumptions": [
+      "Closed population: the universe of retrievable records does not change between the two captures.",
+      "Independence: being captured by source A does not change the probability of capture by source B. Bibliographic databases usually violate this (shared journal coverage and indexing create positive dependence), which biases the estimate DOWNWARD (total underestimated).",
+      "Equal catchability: every record has the same capture probability within a source. Records differ (language, journal prestige, indexing lag), so treat the estimate as a rough bound, not a count.",
+      "Perfect matching: overlaps are identified without error; identifier variants that fail matching inflate the estimate.",
+      "The estimate concerns records retrievable by this kind of search, not 'all relevant papers in the world'. For the relevant-population version, both lists must first be relevance-filtered by the same criteria."
+    ],
+    "interpretation": "Estimates are rough bounds under violated assumptions (positive dependence between databases biases totals downward). Report the range across pairs, never a single precise total. 'seed_hits_only_diagnostic' checks the independence assumption against the known reference population; it does not estimate unknown relevant papers."
+  },
+  "query_diagnostics": [
+    {
+      "query_id": "Q1",
+      "source": "PubMed",
+      "records_returned": 9,
+      "seed_hits": 4,
+      "seed_recall": 0.25,
+      "concept_blocks": {
+        "intervention": [
+          "simulation",
+          "virtual replica"
+        ],
+        "outcome": [
+          "training",
+          "skills"
+        ],
+        "population": [
+          "clinicians",
+          "students"
+        ]
+      },
+      "note": "Per-block ablation requires re-running the query with one block removed/relaxed; record each ablation's seed recall before blaming a block."
+    },
+    {
+      "query_id": "Q2",
+      "source": "Embase",
+      "records_returned": 8,
+      "seed_hits": 4,
+      "seed_recall": 0.25,
+      "concept_blocks": {
+        "intervention": [
+          "simulation"
+        ],
+        "outcome": [
+          "training"
+        ],
+        "population": [
+          "clinicians"
+        ]
+      },
+      "note": "Per-block ablation requires re-running the query with one block removed/relaxed; record each ablation's seed recall before blaming a block."
+    }
+  ],
+  "citation_chasing": {
+    "backward": {
+      "candidates_examined": 2,
+      "missed_seeds_recovered": [
+        "S10"
+      ],
+      "note": "Recovered seeds prove the database search missed retrievable items; they reduce residual omission only after being added to the candidate set with provenance 'citation chasing'."
+    },
+    "forward": {
+      "candidates_examined": 2,
+      "missed_seeds_recovered": [],
+      "note": "Recovered seeds prove the database search missed retrievable items; they reduce residual omission only after being added to the candidate set with provenance 'citation chasing'."
+    }
+  },
+  "remediation_plan_ranked": [
+    {
+      "cause": "M4_date_window",
+      "missed_seeds_attributed": 1,
+      "seed_ids": [
+        "S07"
+      ],
+      "expected_known_seed_yield": 1,
+      "action": "Widen or remove the date limit; if the window is a protocol constraint, report the excluded seeds as out-of-scope by design, not as search failures.",
+      "yield_note": "Yield counts known reference items only. Gain on unknown items is an extrapolation and must be reported as such after re-running."
+    },
+    {
+      "cause": "M5_language_limit",
+      "missed_seeds_attributed": 1,
+      "seed_ids": [
+        "S08"
+      ],
+      "expected_known_seed_yield": 1,
+      "action": "Drop the language limit or add a language-specific supplementary search; report language-excluded seeds separately.",
+      "yield_note": "Yield counts known reference items only. Gain on unknown items is an extrapolation and must be reported as such after re-running."
+    },
+    {
+      "cause": "M6_source_not_indexed",
+      "missed_seeds_attributed": 1,
+      "seed_ids": [
+        "S09"
+      ],
+      "expected_known_seed_yield": 1,
+      "action": "Add a source that indexes these items (check journal coverage lists), or retrieve via citation chasing / publisher site and log it as supplementary retrieval.",
+      "yield_note": "Yield counts known reference items only. Gain on unknown items is an extrapolation and must be reported as such after re-running."
+    },
+    {
+      "cause": "M1_terminology_gap",
+      "missed_seeds_attributed": 1,
+      "seed_ids": [
+        "S10"
+      ],
+      "expected_known_seed_yield": 1,
+      "action": "Add the missed seeds' own synonyms/abbreviations to the concept block that lost them; re-run and count NEW seed hits only.",
+      "yield_note": "Yield counts known reference items only. Gain on unknown items is an extrapolation and must be reported as such after re-running."
+    },
+    {
+      "cause": "M3_field_restriction",
+      "missed_seeds_attributed": 1,
+      "seed_ids": [
+        "S11"
+      ],
+      "expected_known_seed_yield": 1,
+      "action": "Broaden searched fields (add keywords/full text where the database allows) or add a field-specific supplementary query.",
+      "yield_note": "Yield counts known reference items only. Gain on unknown items is an extrapolation and must be reported as such after re-running."
+    },
+    {
+      "cause": "M2_controlled_vocabulary_gap",
+      "missed_seeds_attributed": 1,
+      "seed_ids": [
+        "S12"
+      ],
+      "expected_known_seed_yield": 1,
+      "action": "Add the controlled-vocabulary terms (MeSH/Emtree etc.) carried by missed seeds; check explosion/narrower terms.",
+      "yield_note": "Yield counts known reference items only. Gain on unknown items is an extrapolation and must be reported as such after re-running."
+    },
+    {
+      "cause": "M7_identifier_anomaly",
+      "missed_seeds_attributed": 1,
+      "seed_ids": [
+        "S13"
+      ],
+      "expected_known_seed_yield": 1,
+      "action": "Adjudicate near-match candidates manually; fix identifier variants (DOI typos, title changes, preprint/published pairs) in the reference set and re-match.",
+      "yield_note": "Yield counts known reference items only. Gain on unknown items is an extrapolation and must be reported as such after re-running."
+    },
+    {
+      "cause": "M10_unclassified_needs_evidence",
+      "missed_seeds_attributed": 1,
+      "seed_ids": [
+        "S14"
+      ],
+      "expected_known_seed_yield": 1,
+      "action": "Collect the listed missing evidence first (year, language, indexing, term locations); do not guess a cause.",
+      "yield_note": "Yield counts known reference items only. Gain on unknown items is an extrapolation and must be reported as such after re-running."
+    },
+    {
+      "cause": "M8_query_logic",
+      "missed_seeds_attributed": 1,
+      "seed_ids": [
+        "S18"
+      ],
+      "expected_known_seed_yield": 1,
+      "action": "Review NOT/AND logic: the exclusion or an over-narrow AND block is removing relevant items; test the block by ablation.",
+      "yield_note": "Yield counts known reference items only. Gain on unknown items is an extrapolation and must be reported as such after re-running."
+    }
+  ],
+  "stopping_guidance": "Stop supplementary searching when a full round (new source + revised query + one citation-chasing round) adds zero new reference items AND the residual misses all carry an explained cause (out-of-scope by protocol, not indexed anywhere searched, or identifier-unresolvable). Zero new hits from re-running the same query with cosmetic synonym swaps is NOT evidence that omission fell.",
+  "limitations": [
+    "Recall is relative to the frozen reference set; items relevant to the question but absent from the reference set are invisible to this measurement.",
+    "Approximate matches (title+author+year) can false-positive on distinct papers with similar titles; adjudication queue items are excluded from recall until confirmed.",
+    "Cause classification is evidence-gated: M10 means the input lacked the metadata to diagnose, not that no cause exists.",
+    "Capture-recapture totals assume independence and equal catchability, both typically violated by bibliographic databases; use as bounds only."
+  ],
+  "reproducibility": {
+    "input_sha256": "a76f66f4a8c3d45ca392c37821ad7878bed7628bead117f2dd7ea37bbac33715",
+    "script_version": "1.0.0",
+    "match_thresholds": {
+      "title_jaccard_hit": 0.9,
+      "title_jaccard_candidate": 0.97
+    },
+    "note": "Re-running this script on the same input reproduces this result exactly."
+  }
+}

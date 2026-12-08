@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sample in the publisher-XML shape: MathML nodes with source ids,
+     fractions and sub/superscripts preserved. -->
+<formulas>
+  <math id="eq-reynolds" xmlns="http://www.w3.org/1998/Math/MathML">
+    <mrow>
+      <mi>Re</mi><mo>=</mo>
+      <mfrac>
+        <mrow><mi>ρ</mi><mi>v</mi><mi>L</mi></mrow>
+        <mi>μ</mi>
+      </mfrac>
+    </mrow>
+  </math>
+  <math id="eq-mean" xmlns="http://www.w3.org/1998/Math/MathML">
+    <mrow>
+      <msub><mi>x</mi><mi>avg</mi></msub><mo>=</mo>
+      <mfrac>
+        <mrow>
+          <munderover><mo>∑</mo>
+            <mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow>
+            <mi>n</mi>
+          </munderover>
+          <msub><mi>x</mi><mi>i</mi></msub>
+        </mrow>
+        <mi>n</mi>
+      </mfrac>
+    </mrow>
+  </math>
+</formulas>

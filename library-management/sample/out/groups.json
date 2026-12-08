@@ -1,0 +1,31 @@
+{
+  "exact_duplicate_groups": {
+    "dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444": [
+      "下载/smith2024.pdf",
+      "李娜/smith2024 (1).pdf",
+      "cat-diary/papers/active/cat-diary_20260201_smith2024.pdf"
+    ]
+  },
+  "version_chains": [
+    {
+      "chain_id": "chain:论文初稿.docx",
+      "members": [
+        "张伟/论文初稿.docx",
+        "张伟/论文初稿_v2.docx",
+        "备份/论文初稿_终稿.docx"
+      ],
+      "current": "备份/论文初稿_终稿.docx",
+      "basis": "version markers + mtime (hashes differ)"
+    }
+  ],
+  "near_duplicates": [
+    {
+      "size": 12000,
+      "paths": [
+        "数据/raw data #3.csv",
+        "数据/raw-data-3.csv"
+      ],
+      "note": "same size, different hash — review, do not auto-merge"
+    }
+  ]
+}

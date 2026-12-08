@@ -1,0 +1,39 @@
+{
+  "case_id": "sample-lab-case",
+  "plan_id": "lab-dose-response-RECOVERED",
+  "status": "complete",
+  "steps_completed": [
+    "s1_load",
+    "s2_filter",
+    "s3_describe",
+    "s4_agg",
+    "s5_corr",
+    "s6_save"
+  ],
+  "steps_total": 6,
+  "artifacts": [
+    "by_group",
+    "by_group.csv",
+    "clean",
+    "raw",
+    "s3_describe",
+    "s5_corr"
+  ],
+  "input_files": [
+    {
+      "path": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/lab_measurements.csv",
+      "sha256": "cb2d4f36b7694e0808d66d29cc9f2e2e1f08087b5e4f360b7aa2d937bff9860d",
+      "rows": 16
+    }
+  ],
+  "decisions": [
+    {
+      "step": "s3_describe",
+      "column": "response",
+      "observation": "skewness 2.384 (|skew| > 1)",
+      "decision": "report median/IQR alongside mean; consider log transform before parametric tests",
+      "applied": false,
+      "reason": "distribution check at describe step; transform choice needs task-level confirmation"
+    }
+  ]
+}

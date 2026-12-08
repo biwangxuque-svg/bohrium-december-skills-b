@@ -1,0 +1,182 @@
+{
+  "input_sha256": "b4fb65389170e389ff0fa226469e29ea51427f5724134aca8ca5e25d6c28fd8c",
+  "rules_version": "glucose-demo-2.0",
+  "changes": [
+    {
+      "row_id": 3,
+      "column": "collected_on",
+      "before": "2026/12/01",
+      "after": "2026-12-01",
+      "rule_id": "collected_on:date",
+      "reason": "converted to ISO YYYY-MM-DD"
+    },
+    {
+      "row_id": 3,
+      "column": "glucose",
+      "before": "6.1 mmol/L",
+      "after": "6.1",
+      "rule_id": "glucose:unit",
+      "reason": "converted mmol/L -> mmol/L (factor 1.0)"
+    },
+    {
+      "row_id": 4,
+      "column": "collected_on",
+      "before": "12/02/2026",
+      "after": "2026-12-02",
+      "rule_id": "collected_on:date",
+      "reason": "converted to ISO YYYY-MM-DD"
+    },
+    {
+      "row_id": 4,
+      "column": "glucose",
+      "before": "94",
+      "after": "5.217",
+      "rule_id": "glucose:unit",
+      "reason": "converted mg/dL -> mmol/L (factor 0.0555)"
+    },
+    {
+      "row_id": 4,
+      "column": "unit_note",
+      "before": "mg/dL",
+      "after": "mmol/L",
+      "rule_id": "glucose:unit",
+      "reason": "unit column updated to match converted value; original unit preserved here"
+    },
+    {
+      "row_id": 5,
+      "column": "collected_on",
+      "before": "2026年12月2日",
+      "after": "2026-12-02",
+      "rule_id": "collected_on:date",
+      "reason": "converted to ISO YYYY-MM-DD"
+    },
+    {
+      "row_id": 6,
+      "column": "group",
+      "before": "Contrlo",
+      "after": "Control",
+      "rule_id": "group:category",
+      "reason": "mapped via declared category_map"
+    },
+    {
+      "row_id": 6,
+      "column": "glucose",
+      "before": "5.0",
+      "after": "5",
+      "rule_id": "glucose:format",
+      "reason": "numeric format normalised (value unchanged)"
+    },
+    {
+      "row_id": 7,
+      "column": "glucose",
+      "before": "-999",
+      "after": "",
+      "rule_id": "glucose:missing",
+      "reason": "mechanism=sentinel; normalised to missing marker, value not imputed"
+    },
+    {
+      "row_id": 9,
+      "column": "glucose",
+      "before": "<0.1",
+      "after": "",
+      "rule_id": "glucose:below_limit",
+      "reason": "below detection limit; recorded as censored, not as 0 and not imputed"
+    },
+    {
+      "row_id": 14,
+      "column": "collected_on",
+      "before": "12/02/2026",
+      "after": "2026-12-02",
+      "rule_id": "collected_on:date",
+      "reason": "converted to ISO YYYY-MM-DD"
+    },
+    {
+      "row_id": 14,
+      "column": "glucose",
+      "before": "94",
+      "after": "5.217",
+      "rule_id": "glucose:unit",
+      "reason": "converted mg/dL -> mmol/L (factor 0.0555)"
+    },
+    {
+      "row_id": 14,
+      "column": "unit_note",
+      "before": "mg/dL",
+      "after": "mmol/L",
+      "rule_id": "glucose:unit",
+      "reason": "unit column updated to match converted value; original unit preserved here"
+    },
+    {
+      "row_id": 15,
+      "column": "sample_id",
+      "before": "s-013 ",
+      "after": "s-013",
+      "rule_id": "sample_id:trim",
+      "reason": "leading/trailing whitespace removed"
+    },
+    {
+      "row_id": 15,
+      "column": "glucose",
+      "before": "6.0",
+      "after": "6",
+      "rule_id": "glucose:format",
+      "reason": "numeric format normalised (value unchanged)"
+    },
+    {
+      "row_id": 16,
+      "column": "glucose",
+      "before": "6.0",
+      "after": "6",
+      "rule_id": "glucose:format",
+      "reason": "numeric format normalised (value unchanged)"
+    },
+    {
+      "row_id": 20,
+      "column": "group",
+      "before": "Unknown",
+      "after": "Unknown",
+      "rule_id": "group:category",
+      "reason": "value not in declared allowed set and not in category_map; retained verbatim, flagged"
+    },
+    {
+      "row_id": 21,
+      "column": "glucose",
+      "before": "1.05e1",
+      "after": "10.5",
+      "rule_id": "glucose:format",
+      "reason": "numeric format normalised (value unchanged)"
+    },
+    {
+      "row_id": 14,
+      "column": "*",
+      "before": "<row>",
+      "after": "<quarantined>",
+      "rule_id": "dedupe:tier1",
+      "reason": "dup_exact: exact duplicate of row 4 on key ['sample_id', 'collected_on']"
+    },
+    {
+      "row_id": 16,
+      "column": "*",
+      "before": "<row>",
+      "after": "<quarantined>",
+      "rule_id": "dedupe:tier2",
+      "reason": "dup_near: near duplicate of row 15: key equal after normalisation and all measured fields equal after cleaning (incl. unit conversion); survivor chosen by keep=most_complete"
+    },
+    {
+      "row_id": 17,
+      "column": "glucose",
+      "before": "48.7",
+      "after": "48.7",
+      "rule_id": "glucose:outlier",
+      "reason": "adjudication=invalid_out_of_range; verdicts={'range': 'fail', 'iqr': 'flag', 'z': 'flag', 'mad': 'flag'}; iqr_fences=[3.79625,7.56225] z=3.588279435 mad_z=57.8721; valid_range=[1.0, 30.0]; value retained and flagged (quarantine requires a workorder-declared rule)"
+    },
+    {
+      "row_id": 21,
+      "column": "glucose",
+      "before": "10.5",
+      "after": "10.5",
+      "rule_id": "glucose:outlier",
+      "reason": "adjudication=outlier_consensus; verdicts={'range': 'pass', 'iqr': 'flag', 'z': 'pass', 'mad': 'flag'}; iqr_fences=[3.79625,7.56225] z=0.1539341867 mad_z=6.3403; valid_range=[1.0, 30.0]; value retained and flagged (quarantine requires a workorder-declared rule)"
+    }
+  ]
+}

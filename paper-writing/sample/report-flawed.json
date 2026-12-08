@@ -1,0 +1,110 @@
+{
+  "draft": "sample/draft-flawed.md",
+  "manifest": "sample/manifest.json",
+  "summary": {
+    "errors": 6,
+    "warnings": 7,
+    "placeholders": 1,
+    "word_count_excl_references": 311
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "type": "numeric_mismatch",
+      "message": "Quantity 'degradation_efficiency' reported as 83.7 but manifest value is 87.3 (matched: 'degradation efficiency of 83.7')",
+      "section": "Abstract",
+      "line": 5
+    },
+    {
+      "severity": "error",
+      "type": "numeric_mismatch",
+      "message": "Quantity 'n_runs' reported as 102.0 but manifest value is 120 (matched: '102 independent runs')",
+      "section": "Methods",
+      "line": 13
+    },
+    {
+      "severity": "warning",
+      "type": "untraceable_number",
+      "message": "Number 83.7 matches no manifest quantity; verify it comes from the materials or add it to the manifest with its source",
+      "section": "Abstract",
+      "line": 5
+    },
+    {
+      "severity": "warning",
+      "type": "untraceable_number",
+      "message": "Number 102 matches no manifest quantity; verify it comes from the materials or add it to the manifest with its source",
+      "section": "Methods",
+      "line": 13
+    },
+    {
+      "severity": "warning",
+      "type": "untraceable_number",
+      "message": "Number 37 matches no manifest quantity; verify it comes from the materials or add it to the manifest with its source",
+      "section": "Discussion",
+      "line": 21
+    },
+    {
+      "severity": "error",
+      "type": "unresolved_citation",
+      "message": "Citation [wang2022] is not in the manifest reference list (phantom or reconstructed reference)",
+      "section": "Introduction",
+      "line": 9
+    },
+    {
+      "severity": "error",
+      "type": "phantom_reference_entry",
+      "message": "Reference list entry [wang2022] is not in the manifest reference list",
+      "section": "References",
+      "line": 35
+    },
+    {
+      "severity": "warning",
+      "type": "uncited_reference",
+      "message": "Reference [park2021] is in the manifest but never cited in the draft",
+      "section": null,
+      "line": null
+    },
+    {
+      "severity": "warning",
+      "type": "reference_field_missing",
+      "message": "Reference [chen2021] lacks field(s) venue in the provided materials; flag for the author, do not reconstruct",
+      "section": null,
+      "line": null
+    },
+    {
+      "severity": "warning",
+      "type": "term_variant",
+      "message": "Non-canonical term 'photo-catalyst' used; canonical form is 'photocatalyst'",
+      "section": "Methods",
+      "line": 13
+    },
+    {
+      "severity": "info",
+      "type": "placeholder",
+      "message": "Placeholder '[AUTHOR: confirm funding grant number]' awaits author input",
+      "section": "Funding",
+      "line": 29
+    },
+    {
+      "severity": "error",
+      "type": "missing_section",
+      "message": "Required section 'Data availability' is absent from the draft",
+      "section": null,
+      "line": null
+    },
+    {
+      "severity": "error",
+      "type": "undeclared_figure_table",
+      "message": "Text mentions Table 3, which is not in the manifest",
+      "section": "Results",
+      "line": 17
+    },
+    {
+      "severity": "warning",
+      "type": "unmentioned_figure_table",
+      "message": "Figure 2 is declared in the manifest but never mentioned in the draft text",
+      "section": null,
+      "line": null
+    }
+  ]
+}

@@ -1,0 +1,6770 @@
+{
+ "records": [
+  {
+   "id": "P260",
+   "year": 2023,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 18,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author10",
+    "Author02"
+   ],
+   "title": "Synthetic study 260 on federated learning"
+  },
+  {
+   "id": "P160",
+   "year": 2016,
+   "terms": [
+    "expert systems",
+    "benchmark"
+   ],
+   "citations": 48,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author26",
+    "Author23",
+    "Author25"
+   ],
+   "title": "Synthetic study 160 on expert systems"
+  },
+  {
+   "id": "P227",
+   "year": 2020,
+   "terms": [
+    "federated learning",
+    "optimization"
+   ],
+   "citations": 123,
+   "venue": "AAAI",
+   "authors": [
+    "Author17",
+    "Author36",
+    "Author13"
+   ],
+   "title": "Synthetic study 227 on federated learning"
+  },
+  {
+   "id": "P080",
+   "year": 2023,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 33,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author39"
+   ],
+   "title": "Synthetic study 80 on graph neural networks"
+  },
+  {
+   "id": "P043",
+   "year": 2021,
+   "terms": [
+    "graph neural networks",
+    "benchmark"
+   ],
+   "citations": 64,
+   "venue": "arXiv",
+   "authors": [
+    "Author28"
+   ],
+   "title": "Synthetic study 43 on graph neural networks"
+  },
+  {
+   "id": "P422",
+   "year": 2023,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 118,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author32",
+    "Author35",
+    "Author36",
+    "Author03"
+   ],
+   "title": "Synthetic study 422 on deep learning"
+  },
+  {
+   "id": "P022",
+   "year": 2019,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 133,
+   "venue": "ICML",
+   "authors": [
+    "Author34",
+    "Author12",
+    "Author18"
+   ],
+   "title": "Synthetic study 22 on graph neural networks"
+  },
+  {
+   "id": "P189",
+   "year": 2019,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 312,
+   "venue": "AAAI",
+   "authors": [
+    "Author21"
+   ],
+   "title": "Synthetic study 189 on expert systems"
+  },
+  {
+   "id": "P378",
+   "year": 2019,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 340,
+   "venue": "AAAI",
+   "authors": [
+    "Author34"
+   ],
+   "title": "Synthetic study 378 on deep learning"
+  },
+  {
+   "id": "P306",
+   "year": 2022,
+   "terms": [
+    "automl",
+    "survey"
+   ],
+   "citations": 155,
+   "venue": "KBS",
+   "authors": [
+    "Author08",
+    "Author34"
+   ],
+   "title": "Synthetic study 306 on automl"
+  },
+  {
+   "id": "P275",
+   "year": 2025,
+   "terms": [
+    "federated learning",
+    "survey"
+   ],
+   "citations": 47,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author31"
+   ],
+   "title": "Synthetic study 275 on federated learning"
+  },
+  {
+   "id": "P047",
+   "year": 2021,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 249,
+   "venue": "JMLR",
+   "authors": [
+    "Author36"
+   ],
+   "title": "Synthetic study 47 on graph neural networks"
+  },
+  {
+   "id": "P032",
+   "year": 2020,
+   "terms": [
+    "graph neural networks",
+    "theory"
+   ],
+   "citations": 62,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author23",
+    "Author34"
+   ],
+   "title": "Synthetic study 32 on graph neural networks"
+  },
+  {
+   "id": "P210",
+   "year": 2024,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 31,
+   "venue": "AAAI",
+   "authors": [
+    "Author08",
+    "Author14",
+    "Author23",
+    "Author10"
+   ],
+   "title": "Synthetic study 210 on expert systems"
+  },
+  {
+   "id": "P131",
+   "year": 2023,
+   "terms": [
+    "quantum machine learning",
+    "survey"
+   ],
+   "citations": 124,
+   "venue": "JMLR",
+   "authors": [
+    "Author19",
+    "Author38",
+    "Author18"
+   ],
+   "title": "Synthetic study 131 on quantum machine learning"
+  },
+  {
+   "id": "P029",
+   "year": 2020,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 209,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author27"
+   ],
+   "title": "Synthetic study 29 on graph neural networks"
+  },
+  {
+   "id": "P428",
+   "year": 2024,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 52,
+   "venue": "arXiv",
+   "authors": [
+    "Author31",
+    "Author37",
+    "Author35",
+    "Author20"
+   ],
+   "title": "Synthetic study 428 on deep learning"
+  },
+  {
+   "id": "P070",
+   "year": 2023,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 76,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author24",
+    "Author04",
+    "Author37"
+   ],
+   "title": "Synthetic study 70 on graph neural networks"
+  },
+  {
+   "id": "P345",
+   "year": 2016,
+   "terms": [
+    "deep learning",
+    "survey"
+   ],
+   "citations": 177,
+   "venue": "KBS",
+   "authors": [
+    "Author26",
+    "Author12",
+    "Author11"
+   ],
+   "title": "Synthetic study 345 on deep learning"
+  },
+  {
+   "id": "P446",
+   "year": 2025,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 4,
+   "venue": "ICML",
+   "authors": [
+    "Author08"
+   ],
+   "title": "Synthetic study 446 on deep learning"
+  },
+  {
+   "id": "P077",
+   "year": 2023,
+   "terms": [
+    "graph neural networks",
+    "robustness"
+   ],
+   "citations": 222,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author31",
+    "Author13",
+    "Author03"
+   ],
+   "title": "Synthetic study 77 on graph neural networks"
+  },
+  {
+   "id": "P222",
+   "year": 2020,
+   "terms": [
+    "federated learning",
+    "optimization"
+   ],
+   "citations": 179,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author10",
+    "Author18",
+    "Author30"
+   ],
+   "title": "Synthetic study 222 on federated learning"
+  },
+  {
+   "id": "P110",
+   "year": 2025,
+   "terms": [
+    "graph neural networks",
+    "theory"
+   ],
+   "citations": 43,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author28",
+    "Author02",
+    "Author04",
+    "Author09"
+   ],
+   "title": "Synthetic study 110 on graph neural networks"
+  },
+  {
+   "id": "P445",
+   "year": 2025,
+   "terms": [
+    "deep learning",
+    "theory"
+   ],
+   "citations": 15,
+   "venue": "AAAI",
+   "authors": [
+    "Author37",
+    "Author09"
+   ],
+   "title": "Synthetic study 445 on deep learning"
+  },
+  {
+   "id": "P365",
+   "year": 2018,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 162,
+   "venue": "ICML",
+   "authors": [
+    "Author33",
+    "Author15",
+    "Author26",
+    "Author28"
+   ],
+   "title": "Synthetic study 365 on deep learning"
+  },
+  {
+   "id": "P263",
+   "year": 2024,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 34,
+   "venue": "JMLR",
+   "authors": [
+    "Author07",
+    "Author03",
+    "Author13",
+    "Author26"
+   ],
+   "title": "Synthetic study 263 on federated learning"
+  },
+  {
+   "id": "P148",
+   "year": 2025,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 3,
+   "venue": "arXiv",
+   "authors": [
+    "Author34",
+    "Author25",
+    "Author32",
+    "Author30"
+   ],
+   "title": "Synthetic study 148 on quantum machine learning"
+  },
+  {
+   "id": "P021",
+   "year": 2019,
+   "terms": [
+    "graph neural networks",
+    "survey"
+   ],
+   "citations": 161,
+   "venue": "ICML",
+   "authors": [
+    "Author23",
+    "Author28"
+   ],
+   "title": "Synthetic study 21 on graph neural networks"
+  },
+  {
+   "id": "P235",
+   "year": 2021,
+   "terms": [
+    "federated learning",
+    "optimization"
+   ],
+   "citations": 279,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author16"
+   ],
+   "title": "Synthetic study 235 on federated learning"
+  },
+  {
+   "id": "P042",
+   "year": 2021,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 232,
+   "venue": "KBS",
+   "authors": [
+    "Author02"
+   ],
+   "title": "Synthetic study 42 on graph neural networks"
+  },
+  {
+   "id": "P248",
+   "year": 2022,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 57,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author32",
+    "Author16"
+   ],
+   "title": "Synthetic study 248 on federated learning"
+  },
+  {
+   "id": "P426",
+   "year": 2023,
+   "terms": [
+    "deep learning",
+    "theory"
+   ],
+   "citations": 13,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author40",
+    "Author29",
+    "Author19",
+    "Author17"
+   ],
+   "title": "Synthetic study 426 on deep learning"
+  },
+  {
+   "id": "P182",
+   "year": 2018,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 293,
+   "venue": "ICML",
+   "authors": [
+    "Author08",
+    "Author32"
+   ],
+   "title": "Synthetic study 182 on expert systems"
+  },
+  {
+   "id": "P174",
+   "year": 2017,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 67,
+   "venue": "ICML",
+   "authors": [
+    "Author18"
+   ],
+   "title": "Synthetic study 174 on expert systems"
+  },
+  {
+   "id": "P206",
+   "year": 2022,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 13,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author21",
+    "Author15",
+    "Author36",
+    "Author09"
+   ],
+   "title": "Synthetic study 206 on expert systems"
+  },
+  {
+   "id": "P186",
+   "year": 2019,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 67,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author16",
+    "Author22",
+    "Author17"
+   ],
+   "title": "Synthetic study 186 on expert systems"
+  },
+  {
+   "id": "P323",
+   "year": 2025,
+   "terms": [
+    "automl"
+   ],
+   "citations": 11,
+   "venue": "arXiv",
+   "authors": [
+    "Author40",
+    "Author09"
+   ],
+   "title": "Synthetic study 323 on automl"
+  },
+  {
+   "id": "P437",
+   "year": 2024,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 6,
+   "venue": "ICML",
+   "authors": [
+    "Author01",
+    "Author27",
+    "Author17"
+   ],
+   "title": "Synthetic study 437 on deep learning"
+  },
+  {
+   "id": "P200",
+   "year": 2021,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 413,
+   "venue": "JMLR",
+   "authors": [
+    "Author11",
+    "Author09",
+    "Author17",
+    "Author02"
+   ],
+   "title": "Synthetic study 200 on expert systems"
+  },
+  {
+   "id": "P442",
+   "year": 2025,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 30,
+   "venue": "KBS",
+   "authors": [
+    "Author14"
+   ],
+   "title": "Synthetic study 442 on deep learning"
+  },
+  {
+   "id": "P068",
+   "year": 2022,
+   "terms": [
+    "graph neural networks",
+    "benchmark"
+   ],
+   "citations": 104,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author06"
+   ],
+   "title": "Synthetic study 68 on graph neural networks"
+  },
+  {
+   "id": "P162",
+   "year": 2016,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 834,
+   "venue": "JMLR",
+   "authors": [
+    "Author16",
+    "Author02",
+    "Author35"
+   ],
+   "title": "Synthetic study 162 on expert systems"
+  },
+  {
+   "id": "P242",
+   "year": 2022,
+   "terms": [
+    "federated learning",
+    "robustness"
+   ],
+   "citations": 10,
+   "venue": "arXiv",
+   "authors": [
+    "Author13",
+    "Author03",
+    "Author33",
+    "Author19"
+   ],
+   "title": "Synthetic study 242 on federated learning"
+  },
+  {
+   "id": "P075",
+   "year": 2023,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 140,
+   "venue": "AAAI",
+   "authors": [
+    "Author36"
+   ],
+   "title": "Synthetic study 75 on graph neural networks"
+  },
+  {
+   "id": "P388",
+   "year": 2020,
+   "terms": [
+    "deep learning",
+    "theory"
+   ],
+   "citations": 325,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author11",
+    "Author13",
+    "Author04",
+    "Author37"
+   ],
+   "title": "Synthetic study 388 on deep learning"
+  },
+  {
+   "id": "P057",
+   "year": 2022,
+   "terms": [
+    "graph neural networks",
+    "survey"
+   ],
+   "citations": 35,
+   "venue": "JMLR",
+   "authors": [
+    "Author20"
+   ],
+   "title": "Synthetic study 57 on graph neural networks"
+  },
+  {
+   "id": "P271",
+   "year": 2024,
+   "terms": [
+    "federated learning",
+    "benchmark"
+   ],
+   "citations": 126,
+   "venue": "JMLR",
+   "authors": [
+    "Author30",
+    "Author12",
+    "Author16"
+   ],
+   "title": "Synthetic study 271 on federated learning"
+  },
+  {
+   "id": "P147",
+   "year": 2025,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 13,
+   "venue": "arXiv",
+   "authors": [
+    "Author05",
+    "Author10"
+   ],
+   "title": "Synthetic study 147 on quantum machine learning"
+  },
+  {
+   "id": "P380",
+   "year": 2019,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 358,
+   "venue": "arXiv",
+   "authors": [
+    "Author21",
+    "Author40",
+    "Author37"
+   ],
+   "title": "Synthetic study 380 on deep learning"
+  },
+  {
+   "id": "P121",
+   "year": 2018,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 127,
+   "venue": "AAAI",
+   "authors": [
+    "Author35"
+   ],
+   "title": "Synthetic study 121 on quantum machine learning"
+  },
+  {
+   "id": "P310",
+   "year": 2023,
+   "terms": [
+    "automl"
+   ],
+   "citations": 27,
+   "venue": "ICML",
+   "authors": [
+    "Author36",
+    "Author19"
+   ],
+   "title": "Synthetic study 310 on automl"
+  },
+  {
+   "id": "P138",
+   "year": 2024,
+   "terms": [
+    "quantum machine learning",
+    "theory"
+   ],
+   "citations": 102,
+   "venue": "KBS",
+   "authors": [
+    "Author19"
+   ],
+   "title": "Synthetic study 138 on quantum machine learning"
+  },
+  {
+   "id": "P367",
+   "year": 2018,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 169,
+   "venue": "JMLR",
+   "authors": [
+    "Author06",
+    "Author37",
+    "Author38"
+   ],
+   "title": "Synthetic study 367 on deep learning"
+  },
+  {
+   "id": "P230",
+   "year": 2020,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 350,
+   "venue": "ICML",
+   "authors": [
+    "Author40",
+    "Author33",
+    "Author30"
+   ],
+   "title": "Synthetic study 230 on federated learning"
+  },
+  {
+   "id": "P329",
+   "year": 2016,
+   "terms": [
+    "case-based reasoning",
+    "theory"
+   ],
+   "citations": 947,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author10",
+    "Author04",
+    "Author18"
+   ],
+   "title": "Synthetic study 329 on case-based reasoning"
+  },
+  {
+   "id": "P353",
+   "year": 2017,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 374,
+   "venue": "JMLR",
+   "authors": [
+    "Author09",
+    "Author14",
+    "Author35",
+    "Author26"
+   ],
+   "title": "Synthetic study 353 on deep learning"
+  },
+  {
+   "id": "P179",
+   "year": 2018,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 37,
+   "venue": "KBS",
+   "authors": [
+    "Author16",
+    "Author04",
+    "Author28"
+   ],
+   "title": "Synthetic study 179 on expert systems"
+  },
+  {
+   "id": "P124",
+   "year": 2022,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 46,
+   "venue": "JMLR",
+   "authors": [
+    "Author33",
+    "Author29",
+    "Author03",
+    "Author32"
+   ],
+   "title": "Synthetic study 124 on quantum machine learning"
+  },
+  {
+   "id": "P285",
+   "year": 2017,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 124,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author25",
+    "Author35",
+    "Author34",
+    "Author17"
+   ],
+   "title": "Synthetic study 285 on neural architecture search"
+  },
+  {
+   "id": "P450",
+   "year": 2025,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 4,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author24"
+   ],
+   "title": "Synthetic study 450 on deep learning"
+  },
+  {
+   "id": "P300",
+   "year": 2020,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 131,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author40",
+    "Author04",
+    "Author22",
+    "Author20"
+   ],
+   "title": "Synthetic study 300 on neural architecture search"
+  },
+  {
+   "id": "P069",
+   "year": 2022,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 159,
+   "venue": "ICML",
+   "authors": [
+    "Author35",
+    "Author34",
+    "Author21"
+   ],
+   "title": "Synthetic study 69 on graph neural networks"
+  },
+  {
+   "id": "P134",
+   "year": 2024,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 113,
+   "venue": "AAAI",
+   "authors": [
+    "Author16",
+    "Author24",
+    "Author06"
+   ],
+   "title": "Synthetic study 134 on quantum machine learning"
+  },
+  {
+   "id": "P157",
+   "year": 2016,
+   "terms": [
+    "expert systems",
+    "robustness"
+   ],
+   "citations": 63,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author38",
+    "Author21"
+   ],
+   "title": "Synthetic study 157 on expert systems"
+  },
+  {
+   "id": "P348",
+   "year": 2016,
+   "terms": [
+    "deep learning",
+    "robustness"
+   ],
+   "citations": 733,
+   "venue": "AAAI",
+   "authors": [
+    "Author14",
+    "Author36",
+    "Author01"
+   ],
+   "title": "Synthetic study 348 on deep learning"
+  },
+  {
+   "id": "P256",
+   "year": 2023,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 171,
+   "venue": "KBS",
+   "authors": [
+    "Author37"
+   ],
+   "title": "Synthetic study 256 on federated learning"
+  },
+  {
+   "id": "P152",
+   "year": 2025,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 13,
+   "venue": "KBS",
+   "authors": [
+    "Author33",
+    "Author32"
+   ],
+   "title": "Synthetic study 152 on quantum machine learning"
+  },
+  {
+   "id": "P175",
+   "year": 2017,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 273,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author23",
+    "Author15",
+    "Author07",
+    "Author31"
+   ],
+   "title": "Synthetic study 175 on expert systems"
+  },
+  {
+   "id": "P111",
+   "year": 2025,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 8,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author17"
+   ],
+   "title": "Synthetic study 111 on graph neural networks"
+  },
+  {
+   "id": "P354",
+   "year": 2017,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 170,
+   "venue": "JMLR",
+   "authors": [
+    "Author09"
+   ],
+   "title": "Synthetic study 354 on deep learning"
+  },
+  {
+   "id": "P238",
+   "year": 2021,
+   "terms": [
+    "federated learning",
+    "benchmark"
+   ],
+   "citations": 90,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author21",
+    "Author23",
+    "Author35"
+   ],
+   "title": "Synthetic study 238 on federated learning"
+  },
+  {
+   "id": "P146",
+   "year": 2025,
+   "terms": [
+    "quantum machine learning",
+    "survey"
+   ],
+   "citations": 22,
+   "venue": "ICML",
+   "authors": [
+    "Author10",
+    "Author33",
+    "Author19"
+   ],
+   "title": "Synthetic study 146 on quantum machine learning"
+  },
+  {
+   "id": "P409",
+   "year": 2022,
+   "terms": [
+    "deep learning",
+    "theory"
+   ],
+   "citations": 297,
+   "venue": "JMLR",
+   "authors": [
+    "Author25",
+    "Author26"
+   ],
+   "title": "Synthetic study 409 on deep learning"
+  },
+  {
+   "id": "P384",
+   "year": 2020,
+   "terms": [
+    "deep learning",
+    "theory"
+   ],
+   "citations": 33,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author13",
+    "Author04",
+    "Author14",
+    "Author03"
+   ],
+   "title": "Synthetic study 384 on deep learning"
+  },
+  {
+   "id": "P198",
+   "year": 2020,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 224,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author01",
+    "Author07"
+   ],
+   "title": "Synthetic study 198 on expert systems"
+  },
+  {
+   "id": "P018",
+   "year": 2018,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 223,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author18",
+    "Author36"
+   ],
+   "title": "Synthetic study 18 on graph neural networks"
+  },
+  {
+   "id": "P063",
+   "year": 2022,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 261,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author06",
+    "Author29"
+   ],
+   "title": "Synthetic study 63 on graph neural networks"
+  },
+  {
+   "id": "P389",
+   "year": 2020,
+   "terms": [
+    "deep learning",
+    "robustness"
+   ],
+   "citations": 329,
+   "venue": "KBS",
+   "authors": [
+    "Author12"
+   ],
+   "title": "Synthetic study 389 on deep learning"
+  },
+  {
+   "id": "P299",
+   "year": 2020,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 175,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author33",
+    "Author16",
+    "Author40"
+   ],
+   "title": "Synthetic study 299 on neural architecture search"
+  },
+  {
+   "id": "P108",
+   "year": 2025,
+   "terms": [
+    "graph neural networks",
+    "survey"
+   ],
+   "citations": 32,
+   "venue": "JMLR",
+   "authors": [
+    "Author18"
+   ],
+   "title": "Synthetic study 108 on graph neural networks"
+  },
+  {
+   "id": "P302",
+   "year": 2021,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 337,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author16",
+    "Author33",
+    "Author12",
+    "Author37"
+   ],
+   "title": "Synthetic study 302 on neural architecture search"
+  },
+  {
+   "id": "P012",
+   "year": 2018,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 135,
+   "venue": "AAAI",
+   "authors": [
+    "Author39",
+    "Author05",
+    "Author34"
+   ],
+   "title": "Synthetic study 12 on graph neural networks"
+  },
+  {
+   "id": "P269",
+   "year": 2024,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 45,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author17",
+    "Author32",
+    "Author02",
+    "Author36"
+   ],
+   "title": "Synthetic study 269 on federated learning"
+  },
+  {
+   "id": "P273",
+   "year": 2025,
+   "terms": [
+    "federated learning",
+    "robustness",
+    "privacy"
+   ],
+   "citations": 44,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author05"
+   ],
+   "title": "Synthetic study 273 on federated learning"
+  },
+  {
+   "id": "P420",
+   "year": 2023,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 125,
+   "venue": "KBS",
+   "authors": [
+    "Author04",
+    "Author16"
+   ],
+   "title": "Synthetic study 420 on deep learning"
+  },
+  {
+   "id": "P234",
+   "year": 2021,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 78,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author27"
+   ],
+   "title": "Synthetic study 234 on federated learning"
+  },
+  {
+   "id": "P436",
+   "year": 2024,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 2,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author33",
+    "Author40",
+    "Author25",
+    "Author10"
+   ],
+   "title": "Synthetic study 436 on deep learning"
+  },
+  {
+   "id": "P187",
+   "year": 2019,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 541,
+   "venue": "AAAI",
+   "authors": [
+    "Author26",
+    "Author10",
+    "Author07",
+    "Author32"
+   ],
+   "title": "Synthetic study 187 on expert systems"
+  },
+  {
+   "id": "P362",
+   "year": 2018,
+   "terms": [
+    "deep learning",
+    "optimization"
+   ],
+   "citations": 293,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author21"
+   ],
+   "title": "Synthetic study 362 on deep learning"
+  },
+  {
+   "id": "P283",
+   "year": 2017,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 163,
+   "venue": "JMLR",
+   "authors": [
+    "Author20",
+    "Author24"
+   ],
+   "title": "Synthetic study 283 on neural architecture search"
+  },
+  {
+   "id": "P330",
+   "year": 2016,
+   "terms": [
+    "case-based reasoning",
+    "robustness"
+   ],
+   "citations": 83,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author03"
+   ],
+   "title": "Synthetic study 330 on case-based reasoning"
+  },
+  {
+   "id": "P115",
+   "year": 2025,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 24,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author36"
+   ],
+   "title": "Synthetic study 115 on graph neural networks"
+  },
+  {
+   "id": "P181",
+   "year": 2018,
+   "terms": [
+    "expert systems",
+    "theory"
+   ],
+   "citations": 68,
+   "venue": "ICML",
+   "authors": [
+    "Author27",
+    "Author14",
+    "Author26"
+   ],
+   "title": "Synthetic study 181 on expert systems"
+  },
+  {
+   "id": "P358",
+   "year": 2017,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 467,
+   "venue": "KBS",
+   "authors": [
+    "Author39",
+    "Author02",
+    "Author03"
+   ],
+   "title": "Synthetic study 358 on deep learning"
+  },
+  {
+   "id": "P130",
+   "year": 2023,
+   "terms": [
+    "quantum machine learning",
+    "benchmark"
+   ],
+   "citations": 124,
+   "venue": "ICML",
+   "authors": [
+    "Author16",
+    "Author23",
+    "Author11",
+    "Author02"
+   ],
+   "title": "Synthetic study 130 on quantum machine learning"
+  },
+  {
+   "id": "P087",
+   "year": 2024,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 46,
+   "venue": "ICML",
+   "authors": [
+    "Author09",
+    "Author34",
+    "Author15"
+   ],
+   "title": "Synthetic study 87 on graph neural networks"
+  },
+  {
+   "id": "P311",
+   "year": 2023,
+   "terms": [
+    "automl",
+    "theory"
+   ],
+   "citations": 117,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author31",
+    "Author02"
+   ],
+   "title": "Synthetic study 311 on automl"
+  },
+  {
+   "id": "P128",
+   "year": 2023,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 31,
+   "venue": "ICML",
+   "authors": [
+    "Author25"
+   ],
+   "title": "Synthetic study 128 on quantum machine learning"
+  },
+  {
+   "id": "P293",
+   "year": 2019,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 240,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author39"
+   ],
+   "title": "Synthetic study 293 on neural architecture search"
+  },
+  {
+   "id": "P412",
+   "year": 2022,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 290,
+   "venue": "ICML",
+   "authors": [
+    "Author10"
+   ],
+   "title": "Synthetic study 412 on deep learning"
+  },
+  {
+   "id": "P304",
+   "year": 2021,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 53,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author37",
+    "Author15",
+    "Author25",
+    "Author30"
+   ],
+   "title": "Synthetic study 304 on neural architecture search"
+  },
+  {
+   "id": "P387",
+   "year": 2020,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 57,
+   "venue": "arXiv",
+   "authors": [
+    "Author17"
+   ],
+   "title": "Synthetic study 387 on deep learning"
+  },
+  {
+   "id": "P098",
+   "year": 2024,
+   "terms": [
+    "graph neural networks",
+    "theory"
+   ],
+   "citations": 34,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author34",
+    "Author40"
+   ],
+   "title": "Synthetic study 98 on graph neural networks"
+  },
+  {
+   "id": "P439",
+   "year": 2024,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 25,
+   "venue": "JMLR",
+   "authors": [
+    "Author39"
+   ],
+   "title": "Synthetic study 439 on deep learning"
+  },
+  {
+   "id": "P072",
+   "year": 2023,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 51,
+   "venue": "KBS",
+   "authors": [
+    "Author39",
+    "Author06",
+    "Author29"
+   ],
+   "title": "Synthetic study 72 on graph neural networks"
+  },
+  {
+   "id": "P082",
+   "year": 2023,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 169,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author27",
+    "Author24",
+    "Author37",
+    "Author34"
+   ],
+   "title": "Synthetic study 82 on graph neural networks"
+  },
+  {
+   "id": "P298",
+   "year": 2020,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 95,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author25",
+    "Author04",
+    "Author40",
+    "Author21"
+   ],
+   "title": "Synthetic study 298 on neural architecture search"
+  },
+  {
+   "id": "P011",
+   "year": 2018,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 94,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author08",
+    "Author12"
+   ],
+   "title": "Synthetic study 11 on graph neural networks"
+  },
+  {
+   "id": "P257",
+   "year": 2023,
+   "terms": [
+    "federated learning",
+    "robustness"
+   ],
+   "citations": 167,
+   "venue": "ICML",
+   "authors": [
+    "Author09",
+    "Author40"
+   ],
+   "title": "Synthetic study 257 on federated learning"
+  },
+  {
+   "id": "P377",
+   "year": 2019,
+   "terms": [
+    "deep learning",
+    "survey"
+   ],
+   "citations": 69,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author04"
+   ],
+   "title": "Synthetic study 377 on deep learning"
+  },
+  {
+   "id": "P333",
+   "year": 2017,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 541,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author34",
+    "Author20",
+    "Author16",
+    "Author07"
+   ],
+   "title": "Synthetic study 333 on case-based reasoning"
+  },
+  {
+   "id": "P276",
+   "year": 2025,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 15,
+   "venue": "KBS",
+   "authors": [
+    "Author13",
+    "Author07",
+    "Author09",
+    "Author38"
+   ],
+   "title": "Synthetic study 276 on federated learning"
+  },
+  {
+   "id": "P129",
+   "year": 2023,
+   "terms": [
+    "quantum machine learning",
+    "benchmark"
+   ],
+   "citations": 50,
+   "venue": "KBS",
+   "authors": [
+    "Author35",
+    "Author11",
+    "Author38",
+    "Author10"
+   ],
+   "title": "Synthetic study 129 on quantum machine learning"
+  },
+  {
+   "id": "P417",
+   "year": 2023,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 63,
+   "venue": "ICML",
+   "authors": [
+    "Author10"
+   ],
+   "title": "Synthetic study 417 on deep learning"
+  },
+  {
+   "id": "P086",
+   "year": 2024,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 17,
+   "venue": "JMLR",
+   "authors": [
+    "Author17",
+    "Author11"
+   ],
+   "title": "Synthetic study 86 on graph neural networks"
+  },
+  {
+   "id": "P208",
+   "year": 2023,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 63,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author05",
+    "Author39",
+    "Author15"
+   ],
+   "title": "Synthetic study 208 on expert systems"
+  },
+  {
+   "id": "P432",
+   "year": 2024,
+   "terms": [
+    "deep learning",
+    "robustness"
+   ],
+   "citations": 1,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author38",
+    "Author06"
+   ],
+   "title": "Synthetic study 432 on deep learning"
+  },
+  {
+   "id": "P027",
+   "year": 2019,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 290,
+   "venue": "AAAI",
+   "authors": [
+    "Author39",
+    "Author08"
+   ],
+   "title": "Synthetic study 27 on graph neural networks"
+  },
+  {
+   "id": "P136",
+   "year": 2024,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 75,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author18",
+    "Author09",
+    "Author26"
+   ],
+   "title": "Synthetic study 136 on quantum machine learning"
+  },
+  {
+   "id": "P264",
+   "year": 2024,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 22,
+   "venue": "arXiv",
+   "authors": [
+    "Author22"
+   ],
+   "title": "Synthetic study 264 on federated learning"
+  },
+  {
+   "id": "P026",
+   "year": 2019,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 177,
+   "venue": "JMLR",
+   "authors": [
+    "Author03",
+    "Author27"
+   ],
+   "title": "Synthetic study 26 on graph neural networks"
+  },
+  {
+   "id": "P250",
+   "year": 2022,
+   "terms": [
+    "federated learning",
+    "theory",
+    "privacy"
+   ],
+   "citations": 77,
+   "venue": "KBS",
+   "authors": [
+    "Author33",
+    "Author04",
+    "Author11",
+    "Author19"
+   ],
+   "title": "Synthetic study 250 on federated learning"
+  },
+  {
+   "id": "P191",
+   "year": 2019,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 406,
+   "venue": "ICML",
+   "authors": [
+    "Author01",
+    "Author07"
+   ],
+   "title": "Synthetic study 191 on expert systems"
+  },
+  {
+   "id": "P044",
+   "year": 2021,
+   "terms": [
+    "graph neural networks",
+    "optimization",
+    "deep learning"
+   ],
+   "citations": 47,
+   "venue": "KBS",
+   "authors": [
+    "Author29",
+    "Author01",
+    "Author34",
+    "Author38"
+   ],
+   "title": "Synthetic study 44 on graph neural networks"
+  },
+  {
+   "id": "P245",
+   "year": 2022,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 54,
+   "venue": "JMLR",
+   "authors": [
+    "Author15"
+   ],
+   "title": "Synthetic study 245 on federated learning"
+  },
+  {
+   "id": "P116",
+   "year": 2025,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 23,
+   "venue": "ICML",
+   "authors": [
+    "Author40",
+    "Author33"
+   ],
+   "title": "Synthetic study 116 on graph neural networks"
+  },
+  {
+   "id": "P145",
+   "year": 2025,
+   "terms": [
+    "quantum machine learning",
+    "theory"
+   ],
+   "citations": 5,
+   "venue": "AAAI",
+   "authors": [
+    "Author08",
+    "Author31",
+    "Author15",
+    "Author29"
+   ],
+   "title": "Synthetic study 145 on quantum machine learning"
+  },
+  {
+   "id": "P078",
+   "year": 2023,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 156,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author08",
+    "Author18"
+   ],
+   "title": "Synthetic study 78 on graph neural networks"
+  },
+  {
+   "id": "P312",
+   "year": 2023,
+   "terms": [
+    "automl",
+    "robustness"
+   ],
+   "citations": 130,
+   "venue": "JMLR",
+   "authors": [
+    "Author10",
+    "Author02",
+    "Author16"
+   ],
+   "title": "Synthetic study 312 on automl"
+  },
+  {
+   "id": "P315",
+   "year": 2024,
+   "terms": [
+    "automl"
+   ],
+   "citations": 73,
+   "venue": "KBS",
+   "authors": [
+    "Author14",
+    "Author26"
+   ],
+   "title": "Synthetic study 315 on automl"
+  },
+  {
+   "id": "P335",
+   "year": 2017,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 719,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author07",
+    "Author04",
+    "Author03"
+   ],
+   "title": "Synthetic study 335 on case-based reasoning"
+  },
+  {
+   "id": "P142",
+   "year": 2025,
+   "terms": [
+    "quantum machine learning",
+    "theory"
+   ],
+   "citations": 36,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author03",
+    "Author38",
+    "Author19",
+    "Author11"
+   ],
+   "title": "Synthetic study 142 on quantum machine learning"
+  },
+  {
+   "id": "P127",
+   "year": 2023,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 62,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author10"
+   ],
+   "title": "Synthetic study 127 on quantum machine learning"
+  },
+  {
+   "id": "P277",
+   "year": 2025,
+   "terms": [
+    "federated learning",
+    "robustness"
+   ],
+   "citations": 15,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author01",
+    "Author19",
+    "Author24",
+    "Author15"
+   ],
+   "title": "Synthetic study 277 on federated learning"
+  },
+  {
+   "id": "P135",
+   "year": 2024,
+   "terms": [
+    "quantum machine learning",
+    "benchmark"
+   ],
+   "citations": 32,
+   "venue": "AAAI",
+   "authors": [
+    "Author24",
+    "Author20",
+    "Author35",
+    "Author31"
+   ],
+   "title": "Synthetic study 135 on quantum machine learning"
+  },
+  {
+   "id": "P061",
+   "year": 2022,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 365,
+   "venue": "arXiv",
+   "authors": [
+    "Author12",
+    "Author16"
+   ],
+   "title": "Synthetic study 61 on graph neural networks"
+  },
+  {
+   "id": "P188",
+   "year": 2019,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 163,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author27",
+    "Author35",
+    "Author05"
+   ],
+   "title": "Synthetic study 188 on expert systems"
+  },
+  {
+   "id": "P398",
+   "year": 2021,
+   "terms": [
+    "deep learning",
+    "robustness"
+   ],
+   "citations": 372,
+   "venue": "KBS",
+   "authors": [
+    "Author16",
+    "Author06",
+    "Author04"
+   ],
+   "title": "Synthetic study 398 on deep learning"
+  },
+  {
+   "id": "P324",
+   "year": 2025,
+   "terms": [
+    "automl",
+    "theory"
+   ],
+   "citations": 16,
+   "venue": "AAAI",
+   "authors": [
+    "Author05",
+    "Author12"
+   ],
+   "title": "Synthetic study 324 on automl"
+  },
+  {
+   "id": "P284",
+   "year": 2017,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 559,
+   "venue": "KBS",
+   "authors": [
+    "Author33"
+   ],
+   "title": "Synthetic study 284 on neural architecture search"
+  },
+  {
+   "id": "P008",
+   "year": 2017,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 348,
+   "venue": "arXiv",
+   "authors": [
+    "Author38",
+    "Author37",
+    "Author19",
+    "Author01"
+   ],
+   "title": "Synthetic study 8 on graph neural networks"
+  },
+  {
+   "id": "P173",
+   "year": 2017,
+   "terms": [
+    "expert systems",
+    "benchmark"
+   ],
+   "citations": 56,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author11"
+   ],
+   "title": "Synthetic study 173 on expert systems"
+  },
+  {
+   "id": "P274",
+   "year": 2025,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 4,
+   "venue": "KBS",
+   "authors": [
+    "Author40",
+    "Author39"
+   ],
+   "title": "Synthetic study 274 on federated learning"
+  },
+  {
+   "id": "P199",
+   "year": 2020,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 68,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author17",
+    "Author13"
+   ],
+   "title": "Synthetic study 199 on expert systems"
+  },
+  {
+   "id": "P429",
+   "year": 2024,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 58,
+   "venue": "AAAI",
+   "authors": [
+    "Author40",
+    "Author27",
+    "Author07"
+   ],
+   "title": "Synthetic study 429 on deep learning"
+  },
+  {
+   "id": "P319",
+   "year": 2024,
+   "terms": [
+    "automl"
+   ],
+   "citations": 14,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author12",
+    "Author36"
+   ],
+   "title": "Synthetic study 319 on automl"
+  },
+  {
+   "id": "P092",
+   "year": 2024,
+   "terms": [
+    "graph neural networks",
+    "survey"
+   ],
+   "citations": 43,
+   "venue": "ICML",
+   "authors": [
+    "Author01"
+   ],
+   "title": "Synthetic study 92 on graph neural networks"
+  },
+  {
+   "id": "P372",
+   "year": 2019,
+   "terms": [
+    "deep learning",
+    "theory"
+   ],
+   "citations": 323,
+   "venue": "JMLR",
+   "authors": [
+    "Author16",
+    "Author38",
+    "Author12"
+   ],
+   "title": "Synthetic study 372 on deep learning"
+  },
+  {
+   "id": "P035",
+   "year": 2020,
+   "terms": [
+    "graph neural networks",
+    "theory"
+   ],
+   "citations": 395,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author31",
+    "Author35",
+    "Author07",
+    "Author36"
+   ],
+   "title": "Synthetic study 35 on graph neural networks"
+  },
+  {
+   "id": "P262",
+   "year": 2024,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 9,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author35",
+    "Author08",
+    "Author09"
+   ],
+   "title": "Synthetic study 262 on federated learning"
+  },
+  {
+   "id": "P246",
+   "year": 2022,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 221,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author11",
+    "Author15",
+    "Author28",
+    "Author31"
+   ],
+   "title": "Synthetic study 246 on federated learning"
+  },
+  {
+   "id": "P159",
+   "year": 2016,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 262,
+   "venue": "KBS",
+   "authors": [
+    "Author30"
+   ],
+   "title": "Synthetic study 159 on expert systems"
+  },
+  {
+   "id": "P140",
+   "year": 2024,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 28,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author31",
+    "Author09"
+   ],
+   "title": "Synthetic study 140 on quantum machine learning"
+  },
+  {
+   "id": "P039",
+   "year": 2020,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 18,
+   "venue": "AAAI",
+   "authors": [
+    "Author04",
+    "Author40",
+    "Author03"
+   ],
+   "title": "Synthetic study 39 on graph neural networks"
+  },
+  {
+   "id": "P309",
+   "year": 2022,
+   "terms": [
+    "automl"
+   ],
+   "citations": 69,
+   "venue": "ICML",
+   "authors": [
+    "Author39",
+    "Author27",
+    "Author15",
+    "Author07"
+   ],
+   "title": "Synthetic study 309 on automl"
+  },
+  {
+   "id": "P074",
+   "year": 2023,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 211,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author16",
+    "Author32",
+    "Author18"
+   ],
+   "title": "Synthetic study 74 on graph neural networks"
+  },
+  {
+   "id": "P219",
+   "year": 2019,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 57,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author15",
+    "Author04",
+    "Author07",
+    "Author14"
+   ],
+   "title": "Synthetic study 219 on federated learning"
+  },
+  {
+   "id": "P308",
+   "year": 2022,
+   "terms": [
+    "automl"
+   ],
+   "citations": 372,
+   "venue": "AAAI",
+   "authors": [
+    "Author20",
+    "Author28"
+   ],
+   "title": "Synthetic study 308 on automl"
+  },
+  {
+   "id": "P321",
+   "year": 2025,
+   "terms": [
+    "automl"
+   ],
+   "citations": 5,
+   "venue": "AAAI",
+   "authors": [
+    "Author33"
+   ],
+   "title": "Synthetic study 321 on automl"
+  },
+  {
+   "id": "P394",
+   "year": 2021,
+   "terms": [
+    "deep learning",
+    "benchmark"
+   ],
+   "citations": 180,
+   "venue": "JMLR",
+   "authors": [
+    "Author16"
+   ],
+   "title": "Synthetic study 394 on deep learning"
+  },
+  {
+   "id": "P103",
+   "year": 2025,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 39,
+   "venue": "arXiv",
+   "authors": [
+    "Author01",
+    "Author26"
+   ],
+   "title": "Synthetic study 103 on graph neural networks"
+  },
+  {
+   "id": "P340",
+   "year": 2019,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 20,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author30",
+    "Author37",
+    "Author09"
+   ],
+   "title": "Synthetic study 340 on case-based reasoning"
+  },
+  {
+   "id": "P166",
+   "year": 2017,
+   "terms": [
+    "expert systems",
+    "benchmark"
+   ],
+   "citations": 109,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author28",
+    "Author15",
+    "Author39",
+    "Author26"
+   ],
+   "title": "Synthetic study 166 on expert systems"
+  },
+  {
+   "id": "P270",
+   "year": 2024,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 62,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author35",
+    "Author12",
+    "Author03"
+   ],
+   "title": "Synthetic study 270 on federated learning"
+  },
+  {
+   "id": "P221",
+   "year": 2019,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 184,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author09",
+    "Author04"
+   ],
+   "title": "Synthetic study 221 on federated learning"
+  },
+  {
+   "id": "P247",
+   "year": 2022,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 201,
+   "venue": "JMLR",
+   "authors": [
+    "Author20",
+    "Author37",
+    "Author03"
+   ],
+   "title": "Synthetic study 247 on federated learning"
+  },
+  {
+   "id": "P164",
+   "year": 2016,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 567,
+   "venue": "AAAI",
+   "authors": [
+    "Author40",
+    "Author01"
+   ],
+   "title": "Synthetic study 164 on expert systems"
+  },
+  {
+   "id": "P344",
+   "year": 2016,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 952,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author04"
+   ],
+   "title": "Synthetic study 344 on deep learning"
+  },
+  {
+   "id": "P406",
+   "year": 2022,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 229,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author31",
+    "Author10"
+   ],
+   "title": "Synthetic study 406 on deep learning"
+  },
+  {
+   "id": "P153",
+   "year": 2016,
+   "terms": [
+    "expert systems",
+    "optimization"
+   ],
+   "citations": 547,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author38",
+    "Author39",
+    "Author30"
+   ],
+   "title": "Synthetic study 153 on expert systems"
+  },
+  {
+   "id": "P088",
+   "year": 2024,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 65,
+   "venue": "KBS",
+   "authors": [
+    "Author17",
+    "Author31",
+    "Author06",
+    "Author03"
+   ],
+   "title": "Synthetic study 88 on graph neural networks"
+  },
+  {
+   "id": "P161",
+   "year": 2016,
+   "terms": [
+    "expert systems",
+    "survey"
+   ],
+   "citations": 231,
+   "venue": "JMLR",
+   "authors": [
+    "Author20"
+   ],
+   "title": "Synthetic study 161 on expert systems"
+  },
+  {
+   "id": "P225",
+   "year": 2020,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 271,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author24"
+   ],
+   "title": "Synthetic study 225 on federated learning"
+  },
+  {
+   "id": "P314",
+   "year": 2023,
+   "terms": [
+    "automl",
+    "survey"
+   ],
+   "citations": 157,
+   "venue": "AAAI",
+   "authors": [
+    "Author40",
+    "Author38",
+    "Author05",
+    "Author21"
+   ],
+   "title": "Synthetic study 314 on automl"
+  },
+  {
+   "id": "P286",
+   "year": 2018,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 298,
+   "venue": "AAAI",
+   "authors": [
+    "Author14",
+    "Author22",
+    "Author02"
+   ],
+   "title": "Synthetic study 286 on neural architecture search"
+  },
+  {
+   "id": "P254",
+   "year": 2023,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 62,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author16"
+   ],
+   "title": "Synthetic study 254 on federated learning"
+  },
+  {
+   "id": "P425",
+   "year": 2023,
+   "terms": [
+    "deep learning",
+    "theory"
+   ],
+   "citations": 39,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author19",
+    "Author21"
+   ],
+   "title": "Synthetic study 425 on deep learning"
+  },
+  {
+   "id": "P346",
+   "year": 2016,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 36,
+   "venue": "arXiv",
+   "authors": [
+    "Author27"
+   ],
+   "title": "Synthetic study 346 on deep learning"
+  },
+  {
+   "id": "P249",
+   "year": 2022,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 134,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author16",
+    "Author11"
+   ],
+   "title": "Synthetic study 249 on federated learning"
+  },
+  {
+   "id": "P217",
+   "year": 2019,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 413,
+   "venue": "JMLR",
+   "authors": [
+    "Author39"
+   ],
+   "title": "Synthetic study 217 on federated learning"
+  },
+  {
+   "id": "P381",
+   "year": 2020,
+   "terms": [
+    "deep learning",
+    "theory"
+   ],
+   "citations": 510,
+   "venue": "JMLR",
+   "authors": [
+    "Author07"
+   ],
+   "title": "Synthetic study 381 on deep learning"
+  },
+  {
+   "id": "P172",
+   "year": 2017,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 344,
+   "venue": "AAAI",
+   "authors": [
+    "Author40",
+    "Author29",
+    "Author11"
+   ],
+   "title": "Synthetic study 172 on expert systems"
+  },
+  {
+   "id": "P073",
+   "year": 2023,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 184,
+   "venue": "arXiv",
+   "authors": [
+    "Author27",
+    "Author12",
+    "Author18",
+    "Author10"
+   ],
+   "title": "Synthetic study 73 on graph neural networks"
+  },
+  {
+   "id": "P427",
+   "year": 2023,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 175,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author20",
+    "Author09",
+    "Author23"
+   ],
+   "title": "Synthetic study 427 on deep learning"
+  },
+  {
+   "id": "P060",
+   "year": 2022,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 53,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author13"
+   ],
+   "title": "Synthetic study 60 on graph neural networks"
+  },
+  {
+   "id": "P292",
+   "year": 2019,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 305,
+   "venue": "AAAI",
+   "authors": [
+    "Author11"
+   ],
+   "title": "Synthetic study 292 on neural architecture search"
+  },
+  {
+   "id": "P399",
+   "year": 2021,
+   "terms": [
+    "deep learning",
+    "optimization"
+   ],
+   "citations": 107,
+   "venue": "AAAI",
+   "authors": [
+    "Author19",
+    "Author26",
+    "Author09"
+   ],
+   "title": "Synthetic study 399 on deep learning"
+  },
+  {
+   "id": "P296",
+   "year": 2019,
+   "terms": [
+    "neural architecture search",
+    "theory"
+   ],
+   "citations": 376,
+   "venue": "JMLR",
+   "authors": [
+    "Author32"
+   ],
+   "title": "Synthetic study 296 on neural architecture search"
+  },
+  {
+   "id": "P034",
+   "year": 2020,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 56,
+   "venue": "arXiv",
+   "authors": [
+    "Author01",
+    "Author33",
+    "Author30"
+   ],
+   "title": "Synthetic study 34 on graph neural networks"
+  },
+  {
+   "id": "P020",
+   "year": 2019,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 284,
+   "venue": "ICML",
+   "authors": [
+    "Author37"
+   ],
+   "title": "Synthetic study 20 on graph neural networks"
+  },
+  {
+   "id": "P033",
+   "year": 2020,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 74,
+   "venue": "ICML",
+   "authors": [
+    "Author05"
+   ],
+   "title": "Synthetic study 33 on graph neural networks"
+  },
+  {
+   "id": "P434",
+   "year": 2024,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 47,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author06"
+   ],
+   "title": "Synthetic study 434 on deep learning"
+  },
+  {
+   "id": "P137",
+   "year": 2024,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 34,
+   "venue": "AAAI",
+   "authors": [
+    "Author26",
+    "Author32",
+    "Author15",
+    "Author08"
+   ],
+   "title": "Synthetic study 137 on quantum machine learning"
+  },
+  {
+   "id": "P431",
+   "year": 2024,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 55,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author37",
+    "Author38",
+    "Author30"
+   ],
+   "title": "Synthetic study 431 on deep learning"
+  },
+  {
+   "id": "P176",
+   "year": 2018,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 688,
+   "venue": "arXiv",
+   "authors": [
+    "Author01",
+    "Author34",
+    "Author38",
+    "Author18"
+   ],
+   "title": "Synthetic study 176 on expert systems"
+  },
+  {
+   "id": "P237",
+   "year": 2021,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 99,
+   "venue": "ICML",
+   "authors": [
+    "Author33"
+   ],
+   "title": "Synthetic study 237 on federated learning"
+  },
+  {
+   "id": "P253",
+   "year": 2023,
+   "terms": [
+    "federated learning",
+    "survey"
+   ],
+   "citations": 192,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author28",
+    "Author02"
+   ],
+   "title": "Synthetic study 253 on federated learning"
+  },
+  {
+   "id": "P255",
+   "year": 2023,
+   "terms": [
+    "federated learning",
+    "robustness"
+   ],
+   "citations": 45,
+   "venue": "JMLR",
+   "authors": [
+    "Author19",
+    "Author21",
+    "Author09",
+    "Author05"
+   ],
+   "title": "Synthetic study 255 on federated learning"
+  },
+  {
+   "id": "P396",
+   "year": 2021,
+   "terms": [
+    "deep learning",
+    "robustness"
+   ],
+   "citations": 221,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author15",
+    "Author08",
+    "Author04"
+   ],
+   "title": "Synthetic study 396 on deep learning"
+  },
+  {
+   "id": "P342",
+   "year": 2019,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 676,
+   "venue": "AAAI",
+   "authors": [
+    "Author22"
+   ],
+   "title": "Synthetic study 342 on case-based reasoning"
+  },
+  {
+   "id": "P184",
+   "year": 2018,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 244,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author18",
+    "Author02"
+   ],
+   "title": "Synthetic study 184 on expert systems"
+  },
+  {
+   "id": "P322",
+   "year": 2025,
+   "terms": [
+    "automl"
+   ],
+   "citations": 22,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author14"
+   ],
+   "title": "Synthetic study 322 on automl"
+  },
+  {
+   "id": "P369",
+   "year": 2018,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 178,
+   "venue": "ICML",
+   "authors": [
+    "Author30"
+   ],
+   "title": "Synthetic study 369 on deep learning"
+  },
+  {
+   "id": "P158",
+   "year": 2016,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 234,
+   "venue": "AAAI",
+   "authors": [
+    "Author23",
+    "Author32"
+   ],
+   "title": "Synthetic study 158 on expert systems"
+  },
+  {
+   "id": "P363",
+   "year": 2018,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 87,
+   "venue": "arXiv",
+   "authors": [
+    "Author39",
+    "Author23"
+   ],
+   "title": "Synthetic study 363 on deep learning"
+  },
+  {
+   "id": "P282",
+   "year": 2025,
+   "terms": [
+    "federated learning",
+    "theory"
+   ],
+   "citations": 27,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author34"
+   ],
+   "title": "Synthetic study 282 on federated learning"
+  },
+  {
+   "id": "P030",
+   "year": 2020,
+   "terms": [
+    "graph neural networks",
+    "survey",
+    "deep learning"
+   ],
+   "citations": 226,
+   "venue": "AAAI",
+   "authors": [
+    "Author40",
+    "Author11",
+    "Author07",
+    "Author01"
+   ],
+   "title": "Synthetic study 30 on graph neural networks"
+  },
+  {
+   "id": "P408",
+   "year": 2022,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 153,
+   "venue": "arXiv",
+   "authors": [
+    "Author05"
+   ],
+   "title": "Synthetic study 408 on deep learning"
+  },
+  {
+   "id": "P272",
+   "year": 2025,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 19,
+   "venue": "AAAI",
+   "authors": [
+    "Author29",
+    "Author26",
+    "Author24"
+   ],
+   "title": "Synthetic study 272 on federated learning"
+  },
+  {
+   "id": "P040",
+   "year": 2020,
+   "terms": [
+    "graph neural networks",
+    "optimization"
+   ],
+   "citations": 255,
+   "venue": "ICML",
+   "authors": [
+    "Author30"
+   ],
+   "title": "Synthetic study 40 on graph neural networks"
+  },
+  {
+   "id": "P207",
+   "year": 2023,
+   "terms": [
+    "expert systems",
+    "benchmark"
+   ],
+   "citations": 56,
+   "venue": "AAAI",
+   "authors": [
+    "Author25",
+    "Author14",
+    "Author37",
+    "Author23"
+   ],
+   "title": "Synthetic study 207 on expert systems"
+  },
+  {
+   "id": "P393",
+   "year": 2021,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 310,
+   "venue": "JMLR",
+   "authors": [
+    "Author40"
+   ],
+   "title": "Synthetic study 393 on deep learning"
+  },
+  {
+   "id": "P318",
+   "year": 2024,
+   "terms": [
+    "automl"
+   ],
+   "citations": 20,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author28"
+   ],
+   "title": "Synthetic study 318 on automl"
+  },
+  {
+   "id": "P016",
+   "year": 2018,
+   "terms": [
+    "graph neural networks",
+    "theory"
+   ],
+   "citations": 501,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author35",
+    "Author28",
+    "Author13"
+   ],
+   "title": "Synthetic study 16 on graph neural networks"
+  },
+  {
+   "id": "P316",
+   "year": 2024,
+   "terms": [
+    "automl"
+   ],
+   "citations": 104,
+   "venue": "ICML",
+   "authors": [
+    "Author09",
+    "Author05",
+    "Author04"
+   ],
+   "title": "Synthetic study 316 on automl"
+  },
+  {
+   "id": "P288",
+   "year": 2018,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 505,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author23"
+   ],
+   "title": "Synthetic study 288 on neural architecture search"
+  },
+  {
+   "id": "P326",
+   "year": 2025,
+   "terms": [
+    "automl"
+   ],
+   "citations": 44,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author31",
+    "Author13"
+   ],
+   "title": "Synthetic study 326 on automl"
+  },
+  {
+   "id": "P361",
+   "year": 2018,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 105,
+   "venue": "KBS",
+   "authors": [
+    "Author35",
+    "Author07",
+    "Author01",
+    "Author10"
+   ],
+   "title": "Synthetic study 361 on deep learning"
+  },
+  {
+   "id": "P279",
+   "year": 2025,
+   "terms": [
+    "federated learning",
+    "robustness"
+   ],
+   "citations": 36,
+   "venue": "KBS",
+   "authors": [
+    "Author32",
+    "Author21",
+    "Author05",
+    "Author04"
+   ],
+   "title": "Synthetic study 279 on federated learning"
+  },
+  {
+   "id": "P126",
+   "year": 2023,
+   "terms": [
+    "quantum machine learning",
+    "theory"
+   ],
+   "citations": 199,
+   "venue": "AAAI",
+   "authors": [
+    "Author30"
+   ],
+   "title": "Synthetic study 126 on quantum machine learning"
+  },
+  {
+   "id": "P100",
+   "year": 2024,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 34,
+   "venue": "JMLR",
+   "authors": [
+    "Author38",
+    "Author17",
+    "Author28",
+    "Author09"
+   ],
+   "title": "Synthetic study 100 on graph neural networks"
+  },
+  {
+   "id": "P223",
+   "year": 2020,
+   "terms": [
+    "federated learning",
+    "benchmark"
+   ],
+   "citations": 53,
+   "venue": "ICML",
+   "authors": [
+    "Author10"
+   ],
+   "title": "Synthetic study 223 on federated learning"
+  },
+  {
+   "id": "P167",
+   "year": 2017,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 749,
+   "venue": "JMLR",
+   "authors": [
+    "Author38"
+   ],
+   "title": "Synthetic study 167 on expert systems"
+  },
+  {
+   "id": "P201",
+   "year": 2021,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 387,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author19"
+   ],
+   "title": "Synthetic study 201 on expert systems"
+  },
+  {
+   "id": "P280",
+   "year": 2025,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 9,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author19"
+   ],
+   "title": "Synthetic study 280 on federated learning"
+  },
+  {
+   "id": "P053",
+   "year": 2021,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 11,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author38",
+    "Author01",
+    "Author13",
+    "Author19"
+   ],
+   "title": "Synthetic study 53 on graph neural networks"
+  },
+  {
+   "id": "P109",
+   "year": 2025,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 20,
+   "venue": "JMLR",
+   "authors": [
+    "Author10",
+    "Author27",
+    "Author14",
+    "Author23"
+   ],
+   "title": "Synthetic study 109 on graph neural networks"
+  },
+  {
+   "id": "P004",
+   "year": 2016,
+   "terms": [
+    "graph neural networks",
+    "survey"
+   ],
+   "citations": 112,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author02",
+    "Author27"
+   ],
+   "title": "Synthetic study 4 on graph neural networks"
+  },
+  {
+   "id": "P094",
+   "year": 2024,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 35,
+   "venue": "JMLR",
+   "authors": [
+    "Author24",
+    "Author04",
+    "Author02",
+    "Author38"
+   ],
+   "title": "Synthetic study 94 on graph neural networks"
+  },
+  {
+   "id": "P395",
+   "year": 2021,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 107,
+   "venue": "AAAI",
+   "authors": [
+    "Author21",
+    "Author12",
+    "Author25",
+    "Author01"
+   ],
+   "title": "Synthetic study 395 on deep learning"
+  },
+  {
+   "id": "P203",
+   "year": 2021,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 139,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author25",
+    "Author08"
+   ],
+   "title": "Synthetic study 203 on expert systems"
+  },
+  {
+   "id": "P059",
+   "year": 2022,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 111,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author09",
+    "Author02"
+   ],
+   "title": "Synthetic study 59 on graph neural networks"
+  },
+  {
+   "id": "P332",
+   "year": 2017,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 122,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author06",
+    "Author31"
+   ],
+   "title": "Synthetic study 332 on case-based reasoning"
+  },
+  {
+   "id": "P195",
+   "year": 2020,
+   "terms": [
+    "expert systems",
+    "survey"
+   ],
+   "citations": 336,
+   "venue": "AAAI",
+   "authors": [
+    "Author12",
+    "Author02",
+    "Author03"
+   ],
+   "title": "Synthetic study 195 on expert systems"
+  },
+  {
+   "id": "P143",
+   "year": 2025,
+   "terms": [
+    "quantum machine learning",
+    "survey"
+   ],
+   "citations": 14,
+   "venue": "ICML",
+   "authors": [
+    "Author16",
+    "Author33"
+   ],
+   "title": "Synthetic study 143 on quantum machine learning"
+  },
+  {
+   "id": "P120",
+   "year": 2025,
+   "terms": [
+    "graph neural networks",
+    "optimization"
+   ],
+   "citations": 52,
+   "venue": "JMLR",
+   "authors": [
+    "Author17",
+    "Author20"
+   ],
+   "title": "Synthetic study 120 on graph neural networks"
+  },
+  {
+   "id": "P252",
+   "year": 2023,
+   "terms": [
+    "federated learning",
+    "theory"
+   ],
+   "citations": 70,
+   "venue": "arXiv",
+   "authors": [
+    "Author40",
+    "Author35"
+   ],
+   "title": "Synthetic study 252 on federated learning"
+  },
+  {
+   "id": "P350",
+   "year": 2016,
+   "terms": [
+    "deep learning",
+    "survey"
+   ],
+   "citations": 418,
+   "venue": "ICML",
+   "authors": [
+    "Author18",
+    "Author28"
+   ],
+   "title": "Synthetic study 350 on deep learning"
+  },
+  {
+   "id": "P404",
+   "year": 2022,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 319,
+   "venue": "JMLR",
+   "authors": [
+    "Author01",
+    "Author25",
+    "Author33",
+    "Author02"
+   ],
+   "title": "Synthetic study 404 on deep learning"
+  },
+  {
+   "id": "P289",
+   "year": 2018,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 69,
+   "venue": "AAAI",
+   "authors": [
+    "Author22"
+   ],
+   "title": "Synthetic study 289 on neural architecture search"
+  },
+  {
+   "id": "P014",
+   "year": 2018,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 256,
+   "venue": "KBS",
+   "authors": [
+    "Author03"
+   ],
+   "title": "Synthetic study 14 on graph neural networks"
+  },
+  {
+   "id": "P196",
+   "year": 2020,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 478,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author05"
+   ],
+   "title": "Synthetic study 196 on expert systems"
+  },
+  {
+   "id": "P444",
+   "year": 2025,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 18,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author28",
+    "Author26"
+   ],
+   "title": "Synthetic study 444 on deep learning"
+  },
+  {
+   "id": "P359",
+   "year": 2017,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 90,
+   "venue": "AAAI",
+   "authors": [
+    "Author03",
+    "Author19",
+    "Author35",
+    "Author31"
+   ],
+   "title": "Synthetic study 359 on deep learning"
+  },
+  {
+   "id": "P005",
+   "year": 2017,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 217,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author20",
+    "Author32",
+    "Author10"
+   ],
+   "title": "Synthetic study 5 on graph neural networks"
+  },
+  {
+   "id": "P192",
+   "year": 2019,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 23,
+   "venue": "KBS",
+   "authors": [
+    "Author37",
+    "Author23"
+   ],
+   "title": "Synthetic study 192 on expert systems"
+  },
+  {
+   "id": "P117",
+   "year": 2025,
+   "terms": [
+    "graph neural networks",
+    "robustness",
+    "deep learning"
+   ],
+   "citations": 19,
+   "venue": "arXiv",
+   "authors": [
+    "Author11",
+    "Author40"
+   ],
+   "title": "Synthetic study 117 on graph neural networks"
+  },
+  {
+   "id": "P232",
+   "year": 2021,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 324,
+   "venue": "KBS",
+   "authors": [
+    "Author36",
+    "Author28",
+    "Author30"
+   ],
+   "title": "Synthetic study 232 on federated learning"
+  },
+  {
+   "id": "P133",
+   "year": 2024,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 5,
+   "venue": "KBS",
+   "authors": [
+    "Author24",
+    "Author40",
+    "Author28"
+   ],
+   "title": "Synthetic study 133 on quantum machine learning"
+  },
+  {
+   "id": "P268",
+   "year": 2024,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 75,
+   "venue": "arXiv",
+   "authors": [
+    "Author36"
+   ],
+   "title": "Synthetic study 268 on federated learning"
+  },
+  {
+   "id": "P397",
+   "year": 2021,
+   "terms": [
+    "deep learning",
+    "robustness"
+   ],
+   "citations": 32,
+   "venue": "arXiv",
+   "authors": [
+    "Author22",
+    "Author14",
+    "Author16",
+    "Author27"
+   ],
+   "title": "Synthetic study 397 on deep learning"
+  },
+  {
+   "id": "P163",
+   "year": 2016,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 760,
+   "venue": "JMLR",
+   "authors": [
+    "Author31"
+   ],
+   "title": "Synthetic study 163 on expert systems"
+  },
+  {
+   "id": "P071",
+   "year": 2023,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 142,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author16"
+   ],
+   "title": "Synthetic study 71 on graph neural networks"
+  },
+  {
+   "id": "P113",
+   "year": 2025,
+   "terms": [
+    "graph neural networks",
+    "robustness"
+   ],
+   "citations": 2,
+   "venue": "arXiv",
+   "authors": [
+    "Author17",
+    "Author07",
+    "Author26",
+    "Author03"
+   ],
+   "title": "Synthetic study 113 on graph neural networks"
+  },
+  {
+   "id": "P360",
+   "year": 2018,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 418,
+   "venue": "ICML",
+   "authors": [
+    "Author02",
+    "Author10"
+   ],
+   "title": "Synthetic study 360 on deep learning"
+  },
+  {
+   "id": "P214",
+   "year": 2018,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 256,
+   "venue": "JMLR",
+   "authors": [
+    "Author17"
+   ],
+   "title": "Synthetic study 214 on federated learning"
+  },
+  {
+   "id": "P083",
+   "year": 2023,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 138,
+   "venue": "arXiv",
+   "authors": [
+    "Author17",
+    "Author21"
+   ],
+   "title": "Synthetic study 83 on graph neural networks"
+  },
+  {
+   "id": "P125",
+   "year": 2022,
+   "terms": [
+    "quantum machine learning",
+    "survey"
+   ],
+   "citations": 37,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author38"
+   ],
+   "title": "Synthetic study 125 on quantum machine learning"
+  },
+  {
+   "id": "P351",
+   "year": 2017,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 150,
+   "venue": "arXiv",
+   "authors": [
+    "Author34",
+    "Author39",
+    "Author32"
+   ],
+   "title": "Synthetic study 351 on deep learning"
+  },
+  {
+   "id": "P224",
+   "year": 2020,
+   "terms": [
+    "federated learning",
+    "survey"
+   ],
+   "citations": 143,
+   "venue": "arXiv",
+   "authors": [
+    "Author25",
+    "Author32"
+   ],
+   "title": "Synthetic study 224 on federated learning"
+  },
+  {
+   "id": "P180",
+   "year": 2018,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 359,
+   "venue": "JMLR",
+   "authors": [
+    "Author33",
+    "Author38",
+    "Author05",
+    "Author20"
+   ],
+   "title": "Synthetic study 180 on expert systems"
+  },
+  {
+   "id": "P423",
+   "year": 2023,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 38,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author06",
+    "Author26",
+    "Author30"
+   ],
+   "title": "Synthetic study 423 on deep learning"
+  },
+  {
+   "id": "P383",
+   "year": 2020,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 136,
+   "venue": "AAAI",
+   "authors": [
+    "Author10"
+   ],
+   "title": "Synthetic study 383 on deep learning"
+  },
+  {
+   "id": "P010",
+   "year": 2017,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 48,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author15"
+   ],
+   "title": "Synthetic study 10 on graph neural networks"
+  },
+  {
+   "id": "P328",
+   "year": 2016,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 702,
+   "venue": "JMLR",
+   "authors": [
+    "Author33",
+    "Author12",
+    "Author01"
+   ],
+   "title": "Synthetic study 328 on case-based reasoning"
+  },
+  {
+   "id": "P202",
+   "year": 2021,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 95,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author15",
+    "Author22",
+    "Author14"
+   ],
+   "title": "Synthetic study 202 on expert systems"
+  },
+  {
+   "id": "P374",
+   "year": 2019,
+   "terms": [
+    "deep learning",
+    "benchmark"
+   ],
+   "citations": 130,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author19",
+    "Author34",
+    "Author15",
+    "Author25"
+   ],
+   "title": "Synthetic study 374 on deep learning"
+  },
+  {
+   "id": "P085",
+   "year": 2023,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 32,
+   "venue": "ICML",
+   "authors": [
+    "Author33",
+    "Author36",
+    "Author37",
+    "Author30"
+   ],
+   "title": "Synthetic study 85 on graph neural networks"
+  },
+  {
+   "id": "P441",
+   "year": 2025,
+   "terms": [
+    "deep learning",
+    "survey"
+   ],
+   "citations": 7,
+   "venue": "JMLR",
+   "authors": [
+    "Author40"
+   ],
+   "title": "Synthetic study 441 on deep learning"
+  },
+  {
+   "id": "P343",
+   "year": 2016,
+   "terms": [
+    "deep learning",
+    "survey"
+   ],
+   "citations": 548,
+   "venue": "ICML",
+   "authors": [
+    "Author01",
+    "Author24",
+    "Author08",
+    "Author28"
+   ],
+   "title": "Synthetic study 343 on deep learning"
+  },
+  {
+   "id": "P376",
+   "year": 2019,
+   "terms": [
+    "deep learning",
+    "optimization"
+   ],
+   "citations": 35,
+   "venue": "KBS",
+   "authors": [
+    "Author39",
+    "Author16"
+   ],
+   "title": "Synthetic study 376 on deep learning"
+  },
+  {
+   "id": "P303",
+   "year": 2021,
+   "terms": [
+    "neural architecture search",
+    "survey"
+   ],
+   "citations": 98,
+   "venue": "ICML",
+   "authors": [
+    "Author19",
+    "Author40"
+   ],
+   "title": "Synthetic study 303 on neural architecture search"
+  },
+  {
+   "id": "P337",
+   "year": 2018,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 452,
+   "venue": "KBS",
+   "authors": [
+    "Author33",
+    "Author35",
+    "Author37",
+    "Author20"
+   ],
+   "title": "Synthetic study 337 on case-based reasoning"
+  },
+  {
+   "id": "P334",
+   "year": 2017,
+   "terms": [
+    "case-based reasoning",
+    "optimization"
+   ],
+   "citations": 515,
+   "venue": "AAAI",
+   "authors": [
+    "Author25"
+   ],
+   "title": "Synthetic study 334 on case-based reasoning"
+  },
+  {
+   "id": "P336",
+   "year": 2018,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 439,
+   "venue": "JMLR",
+   "authors": [
+    "Author02"
+   ],
+   "title": "Synthetic study 336 on case-based reasoning"
+  },
+  {
+   "id": "P028",
+   "year": 2019,
+   "terms": [
+    "graph neural networks",
+    "benchmark",
+    "deep learning"
+   ],
+   "citations": 22,
+   "venue": "AAAI",
+   "authors": [
+    "Author13",
+    "Author32"
+   ],
+   "title": "Synthetic study 28 on graph neural networks"
+  },
+  {
+   "id": "P231",
+   "year": 2021,
+   "terms": [
+    "federated learning",
+    "optimization",
+    "privacy"
+   ],
+   "citations": 128,
+   "venue": "KBS",
+   "authors": [
+    "Author10",
+    "Author16",
+    "Author05"
+   ],
+   "title": "Synthetic study 231 on federated learning"
+  },
+  {
+   "id": "P093",
+   "year": 2024,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 41,
+   "venue": "KBS",
+   "authors": [
+    "Author40",
+    "Author22",
+    "Author19"
+   ],
+   "title": "Synthetic study 93 on graph neural networks"
+  },
+  {
+   "id": "P197",
+   "year": 2020,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 225,
+   "venue": "KBS",
+   "authors": [
+    "Author18",
+    "Author16"
+   ],
+   "title": "Synthetic study 197 on expert systems"
+  },
+  {
+   "id": "P349",
+   "year": 2016,
+   "terms": [
+    "deep learning",
+    "benchmark"
+   ],
+   "citations": 147,
+   "venue": "arXiv",
+   "authors": [
+    "Author37"
+   ],
+   "title": "Synthetic study 349 on deep learning"
+  },
+  {
+   "id": "P013",
+   "year": 2018,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 137,
+   "venue": "arXiv",
+   "authors": [
+    "Author16",
+    "Author33",
+    "Author11"
+   ],
+   "title": "Synthetic study 13 on graph neural networks"
+  },
+  {
+   "id": "P154",
+   "year": 2016,
+   "terms": [
+    "expert systems",
+    "optimization"
+   ],
+   "citations": 102,
+   "venue": "JMLR",
+   "authors": [
+    "Author31",
+    "Author32",
+    "Author20"
+   ],
+   "title": "Synthetic study 154 on expert systems"
+  },
+  {
+   "id": "P065",
+   "year": 2022,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 98,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author13",
+    "Author27",
+    "Author19",
+    "Author01"
+   ],
+   "title": "Synthetic study 65 on graph neural networks"
+  },
+  {
+   "id": "P149",
+   "year": 2025,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 20,
+   "venue": "ICML",
+   "authors": [
+    "Author12",
+    "Author32"
+   ],
+   "title": "Synthetic study 149 on quantum machine learning"
+  },
+  {
+   "id": "P401",
+   "year": 2021,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 133,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author18"
+   ],
+   "title": "Synthetic study 401 on deep learning"
+  },
+  {
+   "id": "P220",
+   "year": 2019,
+   "terms": [
+    "federated learning",
+    "benchmark"
+   ],
+   "citations": 342,
+   "venue": "arXiv",
+   "authors": [
+    "Author21",
+    "Author22",
+    "Author29",
+    "Author27"
+   ],
+   "title": "Synthetic study 220 on federated learning"
+  },
+  {
+   "id": "P239",
+   "year": 2021,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 357,
+   "venue": "KBS",
+   "authors": [
+    "Author34",
+    "Author13",
+    "Author22",
+    "Author28"
+   ],
+   "title": "Synthetic study 239 on federated learning"
+  },
+  {
+   "id": "P301",
+   "year": 2020,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 209,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author26",
+    "Author39",
+    "Author30",
+    "Author03"
+   ],
+   "title": "Synthetic study 301 on neural architecture search"
+  },
+  {
+   "id": "P251",
+   "year": 2023,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 76,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author37"
+   ],
+   "title": "Synthetic study 251 on federated learning"
+  },
+  {
+   "id": "P390",
+   "year": 2020,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 280,
+   "venue": "arXiv",
+   "authors": [
+    "Author16",
+    "Author08",
+    "Author15",
+    "Author20"
+   ],
+   "title": "Synthetic study 390 on deep learning"
+  },
+  {
+   "id": "P448",
+   "year": 2025,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 8,
+   "venue": "KBS",
+   "authors": [
+    "Author22"
+   ],
+   "title": "Synthetic study 448 on deep learning"
+  },
+  {
+   "id": "P104",
+   "year": 2025,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 51,
+   "venue": "KBS",
+   "authors": [
+    "Author13",
+    "Author30",
+    "Author25",
+    "Author38"
+   ],
+   "title": "Synthetic study 104 on graph neural networks"
+  },
+  {
+   "id": "P327",
+   "year": 2016,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 96,
+   "venue": "ICML",
+   "authors": [
+    "Author18",
+    "Author23",
+    "Author29"
+   ],
+   "title": "Synthetic study 327 on case-based reasoning"
+  },
+  {
+   "id": "P107",
+   "year": 2025,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 48,
+   "venue": "AAAI",
+   "authors": [
+    "Author27",
+    "Author01",
+    "Author28",
+    "Author21"
+   ],
+   "title": "Synthetic study 107 on graph neural networks"
+  },
+  {
+   "id": "P096",
+   "year": 2024,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 49,
+   "venue": "arXiv",
+   "authors": [
+    "Author30"
+   ],
+   "title": "Synthetic study 96 on graph neural networks"
+  },
+  {
+   "id": "P373",
+   "year": 2019,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 34,
+   "venue": "ICML",
+   "authors": [
+    "Author03",
+    "Author31"
+   ],
+   "title": "Synthetic study 373 on deep learning"
+  },
+  {
+   "id": "P281",
+   "year": 2025,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 21,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author27",
+    "Author33",
+    "Author36"
+   ],
+   "title": "Synthetic study 281 on federated learning"
+  },
+  {
+   "id": "P385",
+   "year": 2020,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 165,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author29",
+    "Author09",
+    "Author07",
+    "Author32"
+   ],
+   "title": "Synthetic study 385 on deep learning"
+  },
+  {
+   "id": "P421",
+   "year": 2023,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 45,
+   "venue": "KBS",
+   "authors": [
+    "Author25",
+    "Author04",
+    "Author10"
+   ],
+   "title": "Synthetic study 421 on deep learning"
+  },
+  {
+   "id": "P229",
+   "year": 2020,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 525,
+   "venue": "arXiv",
+   "authors": [
+    "Author03",
+    "Author16"
+   ],
+   "title": "Synthetic study 229 on federated learning"
+  },
+  {
+   "id": "P375",
+   "year": 2019,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 113,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author37",
+    "Author24",
+    "Author18",
+    "Author11"
+   ],
+   "title": "Synthetic study 375 on deep learning"
+  },
+  {
+   "id": "P165",
+   "year": 2017,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 200,
+   "venue": "ICML",
+   "authors": [
+    "Author12",
+    "Author06",
+    "Author03"
+   ],
+   "title": "Synthetic study 165 on expert systems"
+  },
+  {
+   "id": "P228",
+   "year": 2020,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 195,
+   "venue": "KBS",
+   "authors": [
+    "Author25"
+   ],
+   "title": "Synthetic study 228 on federated learning"
+  },
+  {
+   "id": "P414",
+   "year": 2022,
+   "terms": [
+    "deep learning",
+    "optimization"
+   ],
+   "citations": 77,
+   "venue": "KBS",
+   "authors": [
+    "Author13",
+    "Author08",
+    "Author40"
+   ],
+   "title": "Synthetic study 414 on deep learning"
+  },
+  {
+   "id": "P402",
+   "year": 2021,
+   "terms": [
+    "deep learning",
+    "survey"
+   ],
+   "citations": 105,
+   "venue": "ICML",
+   "authors": [
+    "Author15",
+    "Author19",
+    "Author25",
+    "Author35"
+   ],
+   "title": "Synthetic study 402 on deep learning"
+  },
+  {
+   "id": "P144",
+   "year": 2025,
+   "terms": [
+    "quantum machine learning",
+    "theory"
+   ],
+   "citations": 28,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author16",
+    "Author17",
+    "Author04"
+   ],
+   "title": "Synthetic study 144 on quantum machine learning"
+  },
+  {
+   "id": "P122",
+   "year": 2020,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 339,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author36",
+    "Author32"
+   ],
+   "title": "Synthetic study 122 on quantum machine learning"
+  },
+  {
+   "id": "P266",
+   "year": 2024,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 79,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author07",
+    "Author13",
+    "Author29",
+    "Author38"
+   ],
+   "title": "Synthetic study 266 on federated learning"
+  },
+  {
+   "id": "P105",
+   "year": 2025,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 38,
+   "venue": "AAAI",
+   "authors": [
+    "Author16",
+    "Author06"
+   ],
+   "title": "Synthetic study 105 on graph neural networks"
+  },
+  {
+   "id": "P278",
+   "year": 2025,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 30,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author10",
+    "Author29",
+    "Author16",
+    "Author32"
+   ],
+   "title": "Synthetic study 278 on federated learning"
+  },
+  {
+   "id": "P364",
+   "year": 2018,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 188,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author29",
+    "Author09"
+   ],
+   "title": "Synthetic study 364 on deep learning"
+  },
+  {
+   "id": "P433",
+   "year": 2024,
+   "terms": [
+    "deep learning",
+    "optimization"
+   ],
+   "citations": 16,
+   "venue": "KBS",
+   "authors": [
+    "Author01",
+    "Author35"
+   ],
+   "title": "Synthetic study 433 on deep learning"
+  },
+  {
+   "id": "P451",
+   "year": 2025,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 31,
+   "venue": "KBS",
+   "authors": [
+    "Author23",
+    "Author02",
+    "Author08"
+   ],
+   "title": "Synthetic study 451 on deep learning"
+  },
+  {
+   "id": "P366",
+   "year": 2018,
+   "terms": [
+    "deep learning",
+    "robustness"
+   ],
+   "citations": 669,
+   "venue": "AAAI",
+   "authors": [
+    "Author01",
+    "Author08",
+    "Author03"
+   ],
+   "title": "Synthetic study 366 on deep learning"
+  },
+  {
+   "id": "P392",
+   "year": 2021,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 211,
+   "venue": "ICML",
+   "authors": [
+    "Author15",
+    "Author22"
+   ],
+   "title": "Synthetic study 392 on deep learning"
+  },
+  {
+   "id": "P209",
+   "year": 2024,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 33,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author30",
+    "Author29",
+    "Author18",
+    "Author06"
+   ],
+   "title": "Synthetic study 209 on expert systems"
+  },
+  {
+   "id": "P054",
+   "year": 2021,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 117,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author20"
+   ],
+   "title": "Synthetic study 54 on graph neural networks"
+  },
+  {
+   "id": "P419",
+   "year": 2023,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 115,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author35",
+    "Author22",
+    "Author21"
+   ],
+   "title": "Synthetic study 419 on deep learning"
+  },
+  {
+   "id": "P119",
+   "year": 2025,
+   "terms": [
+    "graph neural networks",
+    "theory",
+    "deep learning"
+   ],
+   "citations": 31,
+   "venue": "arXiv",
+   "authors": [
+    "Author35"
+   ],
+   "title": "Synthetic study 119 on graph neural networks"
+  },
+  {
+   "id": "P097",
+   "year": 2024,
+   "terms": [
+    "graph neural networks",
+    "benchmark"
+   ],
+   "citations": 84,
+   "venue": "JMLR",
+   "authors": [
+    "Author16",
+    "Author26"
+   ],
+   "title": "Synthetic study 97 on graph neural networks"
+  },
+  {
+   "id": "P024",
+   "year": 2019,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 41,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author37"
+   ],
+   "title": "Synthetic study 24 on graph neural networks"
+  },
+  {
+   "id": "P099",
+   "year": 2024,
+   "terms": [
+    "graph neural networks",
+    "theory",
+    "deep learning"
+   ],
+   "citations": 20,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author32"
+   ],
+   "title": "Synthetic study 99 on graph neural networks"
+  },
+  {
+   "id": "P185",
+   "year": 2018,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 632,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author25",
+    "Author04",
+    "Author26"
+   ],
+   "title": "Synthetic study 185 on expert systems"
+  },
+  {
+   "id": "P084",
+   "year": 2023,
+   "terms": [
+    "graph neural networks",
+    "robustness"
+   ],
+   "citations": 59,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author24",
+    "Author10"
+   ],
+   "title": "Synthetic study 84 on graph neural networks"
+  },
+  {
+   "id": "P215",
+   "year": 2018,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 117,
+   "venue": "arXiv",
+   "authors": [
+    "Author28",
+    "Author02",
+    "Author26",
+    "Author36"
+   ],
+   "title": "Synthetic study 215 on federated learning"
+  },
+  {
+   "id": "P025",
+   "year": 2019,
+   "terms": [
+    "graph neural networks",
+    "optimization",
+    "deep learning"
+   ],
+   "citations": 162,
+   "venue": "KBS",
+   "authors": [
+    "Author25",
+    "Author39",
+    "Author16",
+    "Author07"
+   ],
+   "title": "Synthetic study 25 on graph neural networks"
+  },
+  {
+   "id": "P424",
+   "year": 2023,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 117,
+   "venue": "JMLR",
+   "authors": [
+    "Author25",
+    "Author35",
+    "Author15",
+    "Author16"
+   ],
+   "title": "Synthetic study 424 on deep learning"
+  },
+  {
+   "id": "P341",
+   "year": 2019,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 144,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author30",
+    "Author28"
+   ],
+   "title": "Synthetic study 341 on case-based reasoning"
+  },
+  {
+   "id": "P435",
+   "year": 2024,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 70,
+   "venue": "arXiv",
+   "authors": [
+    "Author40",
+    "Author14"
+   ],
+   "title": "Synthetic study 435 on deep learning"
+  },
+  {
+   "id": "P058",
+   "year": 2022,
+   "terms": [
+    "graph neural networks",
+    "optimization"
+   ],
+   "citations": 28,
+   "venue": "ICML",
+   "authors": [
+    "Author18",
+    "Author04",
+    "Author32"
+   ],
+   "title": "Synthetic study 58 on graph neural networks"
+  },
+  {
+   "id": "P052",
+   "year": 2021,
+   "terms": [
+    "graph neural networks",
+    "benchmark"
+   ],
+   "citations": 156,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author11",
+    "Author09",
+    "Author06",
+    "Author03"
+   ],
+   "title": "Synthetic study 52 on graph neural networks"
+  },
+  {
+   "id": "P287",
+   "year": 2018,
+   "terms": [
+    "neural architecture search",
+    "robustness"
+   ],
+   "citations": 422,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author33",
+    "Author15"
+   ],
+   "title": "Synthetic study 287 on neural architecture search"
+  },
+  {
+   "id": "P407",
+   "year": 2022,
+   "terms": [
+    "deep learning",
+    "theory"
+   ],
+   "citations": 275,
+   "venue": "arXiv",
+   "authors": [
+    "Author05",
+    "Author17",
+    "Author04"
+   ],
+   "title": "Synthetic study 407 on deep learning"
+  },
+  {
+   "id": "P307",
+   "year": 2022,
+   "terms": [
+    "automl",
+    "survey"
+   ],
+   "citations": 268,
+   "venue": "AAAI",
+   "authors": [
+    "Author17",
+    "Author20",
+    "Author33",
+    "Author08"
+   ],
+   "title": "Synthetic study 307 on automl"
+  },
+  {
+   "id": "P294",
+   "year": 2019,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 446,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author14",
+    "Author01",
+    "Author22",
+    "Author20"
+   ],
+   "title": "Synthetic study 294 on neural architecture search"
+  },
+  {
+   "id": "P379",
+   "year": 2019,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 116,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author22",
+    "Author18",
+    "Author30",
+    "Author03"
+   ],
+   "title": "Synthetic study 379 on deep learning"
+  },
+  {
+   "id": "P244",
+   "year": 2022,
+   "terms": [
+    "federated learning",
+    "theory"
+   ],
+   "citations": 102,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author11",
+    "Author04"
+   ],
+   "title": "Synthetic study 244 on federated learning"
+  },
+  {
+   "id": "P430",
+   "year": 2024,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 30,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author28"
+   ],
+   "title": "Synthetic study 430 on deep learning"
+  },
+  {
+   "id": "P141",
+   "year": 2025,
+   "terms": [
+    "quantum machine learning",
+    "robustness"
+   ],
+   "citations": 13,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author25",
+    "Author18",
+    "Author36",
+    "Author04"
+   ],
+   "title": "Synthetic study 141 on quantum machine learning"
+  },
+  {
+   "id": "P331",
+   "year": 2016,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 208,
+   "venue": "JMLR",
+   "authors": [
+    "Author09"
+   ],
+   "title": "Synthetic study 331 on case-based reasoning"
+  },
+  {
+   "id": "P320",
+   "year": 2024,
+   "terms": [
+    "automl",
+    "survey"
+   ],
+   "citations": 66,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author16"
+   ],
+   "title": "Synthetic study 320 on automl"
+  },
+  {
+   "id": "P190",
+   "year": 2019,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 222,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author11",
+    "Author34",
+    "Author13"
+   ],
+   "title": "Synthetic study 190 on expert systems"
+  },
+  {
+   "id": "P305",
+   "year": 2021,
+   "terms": [
+    "automl",
+    "robustness"
+   ],
+   "citations": 193,
+   "venue": "KBS",
+   "authors": [
+    "Author22",
+    "Author04"
+   ],
+   "title": "Synthetic study 305 on automl"
+  },
+  {
+   "id": "P368",
+   "year": 2018,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 470,
+   "venue": "ICML",
+   "authors": [
+    "Author09",
+    "Author32",
+    "Author16"
+   ],
+   "title": "Synthetic study 368 on deep learning"
+  },
+  {
+   "id": "P114",
+   "year": 2025,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 23,
+   "venue": "AAAI",
+   "authors": [
+    "Author03",
+    "Author23"
+   ],
+   "title": "Synthetic study 114 on graph neural networks"
+  },
+  {
+   "id": "P031",
+   "year": 2020,
+   "terms": [
+    "graph neural networks",
+    "robustness"
+   ],
+   "citations": 426,
+   "venue": "arXiv",
+   "authors": [
+    "Author40"
+   ],
+   "title": "Synthetic study 31 on graph neural networks"
+  },
+  {
+   "id": "P007",
+   "year": 2017,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 273,
+   "venue": "AAAI",
+   "authors": [
+    "Author38",
+    "Author31"
+   ],
+   "title": "Synthetic study 7 on graph neural networks"
+  },
+  {
+   "id": "P382",
+   "year": 2020,
+   "terms": [
+    "deep learning",
+    "optimization"
+   ],
+   "citations": 229,
+   "venue": "AAAI",
+   "authors": [
+    "Author33",
+    "Author01",
+    "Author35",
+    "Author18"
+   ],
+   "title": "Synthetic study 382 on deep learning"
+  },
+  {
+   "id": "P418",
+   "year": 2023,
+   "terms": [
+    "deep learning",
+    "benchmark"
+   ],
+   "citations": 84,
+   "venue": "arXiv",
+   "authors": [
+    "Author22"
+   ],
+   "title": "Synthetic study 418 on deep learning"
+  },
+  {
+   "id": "P339",
+   "year": 2018,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 206,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author20",
+    "Author39"
+   ],
+   "title": "Synthetic study 339 on case-based reasoning"
+  },
+  {
+   "id": "P091",
+   "year": 2024,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 21,
+   "venue": "ICML",
+   "authors": [
+    "Author34",
+    "Author17",
+    "Author26"
+   ],
+   "title": "Synthetic study 91 on graph neural networks"
+  },
+  {
+   "id": "P003",
+   "year": 2016,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 291,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author21",
+    "Author38",
+    "Author10",
+    "Author04"
+   ],
+   "title": "Synthetic study 3 on graph neural networks"
+  },
+  {
+   "id": "P041",
+   "year": 2021,
+   "terms": [
+    "graph neural networks",
+    "robustness"
+   ],
+   "citations": 215,
+   "venue": "JMLR",
+   "authors": [
+    "Author22",
+    "Author28",
+    "Author20"
+   ],
+   "title": "Synthetic study 41 on graph neural networks"
+  },
+  {
+   "id": "P265",
+   "year": 2024,
+   "terms": [
+    "federated learning",
+    "benchmark",
+    "privacy"
+   ],
+   "citations": 31,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author07",
+    "Author23"
+   ],
+   "title": "Synthetic study 265 on federated learning"
+  },
+  {
+   "id": "P170",
+   "year": 2017,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 934,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author05"
+   ],
+   "title": "Synthetic study 170 on expert systems"
+  },
+  {
+   "id": "P241",
+   "year": 2022,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 35,
+   "venue": "arXiv",
+   "authors": [
+    "Author02",
+    "Author23"
+   ],
+   "title": "Synthetic study 241 on federated learning"
+  },
+  {
+   "id": "P081",
+   "year": 2023,
+   "terms": [
+    "graph neural networks",
+    "optimization"
+   ],
+   "citations": 33,
+   "venue": "AAAI",
+   "authors": [
+    "Author16",
+    "Author20"
+   ],
+   "title": "Synthetic study 81 on graph neural networks"
+  },
+  {
+   "id": "P036",
+   "year": 2020,
+   "terms": [
+    "graph neural networks",
+    "robustness"
+   ],
+   "citations": 205,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author28",
+    "Author06",
+    "Author29"
+   ],
+   "title": "Synthetic study 36 on graph neural networks"
+  },
+  {
+   "id": "P240",
+   "year": 2021,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 117,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author19",
+    "Author37",
+    "Author33",
+    "Author09"
+   ],
+   "title": "Synthetic study 240 on federated learning"
+  },
+  {
+   "id": "P023",
+   "year": 2019,
+   "terms": [
+    "graph neural networks",
+    "survey",
+    "deep learning"
+   ],
+   "citations": 383,
+   "venue": "JMLR",
+   "authors": [
+    "Author30",
+    "Author03",
+    "Author38",
+    "Author35"
+   ],
+   "title": "Synthetic study 23 on graph neural networks"
+  },
+  {
+   "id": "P123",
+   "year": 2021,
+   "terms": [
+    "quantum machine learning",
+    "benchmark"
+   ],
+   "citations": 120,
+   "venue": "ICML",
+   "authors": [
+    "Author23",
+    "Author02",
+    "Author22"
+   ],
+   "title": "Synthetic study 123 on quantum machine learning"
+  },
+  {
+   "id": "P216",
+   "year": 2019,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 78,
+   "venue": "JMLR",
+   "authors": [
+    "Author32",
+    "Author16",
+    "Author25"
+   ],
+   "title": "Synthetic study 216 on federated learning"
+  },
+  {
+   "id": "P015",
+   "year": 2018,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 88,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author10",
+    "Author24"
+   ],
+   "title": "Synthetic study 15 on graph neural networks"
+  },
+  {
+   "id": "P177",
+   "year": 2018,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 521,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author25"
+   ],
+   "title": "Synthetic study 177 on expert systems"
+  },
+  {
+   "id": "P233",
+   "year": 2021,
+   "terms": [
+    "federated learning",
+    "robustness"
+   ],
+   "citations": 177,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author27",
+    "Author36",
+    "Author06",
+    "Author16"
+   ],
+   "title": "Synthetic study 233 on federated learning"
+  },
+  {
+   "id": "P405",
+   "year": 2022,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 106,
+   "venue": "AAAI",
+   "authors": [
+    "Author34"
+   ],
+   "title": "Synthetic study 405 on deep learning"
+  },
+  {
+   "id": "P415",
+   "year": 2022,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 99,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author08",
+    "Author36",
+    "Author23"
+   ],
+   "title": "Synthetic study 415 on deep learning"
+  },
+  {
+   "id": "P150",
+   "year": 2025,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 17,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author21",
+    "Author03",
+    "Author33"
+   ],
+   "title": "Synthetic study 150 on quantum machine learning"
+  },
+  {
+   "id": "P050",
+   "year": 2021,
+   "terms": [
+    "graph neural networks",
+    "theory"
+   ],
+   "citations": 429,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author03",
+    "Author20"
+   ],
+   "title": "Synthetic study 50 on graph neural networks"
+  },
+  {
+   "id": "P295",
+   "year": 2019,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 287,
+   "venue": "AAAI",
+   "authors": [
+    "Author10"
+   ],
+   "title": "Synthetic study 295 on neural architecture search"
+  },
+  {
+   "id": "P357",
+   "year": 2017,
+   "terms": [
+    "deep learning",
+    "benchmark"
+   ],
+   "citations": 797,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author18",
+    "Author06"
+   ],
+   "title": "Synthetic study 357 on deep learning"
+  },
+  {
+   "id": "P297",
+   "year": 2020,
+   "terms": [
+    "neural architecture search",
+    "survey"
+   ],
+   "citations": 398,
+   "venue": "KBS",
+   "authors": [
+    "Author21"
+   ],
+   "title": "Synthetic study 297 on neural architecture search"
+  },
+  {
+   "id": "P017",
+   "year": 2018,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 150,
+   "venue": "JMLR",
+   "authors": [
+    "Author13"
+   ],
+   "title": "Synthetic study 17 on graph neural networks"
+  },
+  {
+   "id": "P212",
+   "year": 2017,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 182,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author09",
+    "Author27",
+    "Author18"
+   ],
+   "title": "Synthetic study 212 on federated learning"
+  },
+  {
+   "id": "P411",
+   "year": 2022,
+   "terms": [
+    "deep learning",
+    "optimization"
+   ],
+   "citations": 173,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author07",
+    "Author11",
+    "Author04"
+   ],
+   "title": "Synthetic study 411 on deep learning"
+  },
+  {
+   "id": "P356",
+   "year": 2017,
+   "terms": [
+    "deep learning",
+    "robustness"
+   ],
+   "citations": 889,
+   "venue": "ICML",
+   "authors": [
+    "Author10"
+   ],
+   "title": "Synthetic study 356 on deep learning"
+  },
+  {
+   "id": "P106",
+   "year": 2025,
+   "terms": [
+    "graph neural networks",
+    "robustness"
+   ],
+   "citations": 1,
+   "venue": "AAAI",
+   "authors": [
+    "Author05",
+    "Author07"
+   ],
+   "title": "Synthetic study 106 on graph neural networks"
+  },
+  {
+   "id": "P066",
+   "year": 2022,
+   "terms": [
+    "graph neural networks",
+    "robustness"
+   ],
+   "citations": 84,
+   "venue": "ICML",
+   "authors": [
+    "Author03"
+   ],
+   "title": "Synthetic study 66 on graph neural networks"
+  },
+  {
+   "id": "P259",
+   "year": 2023,
+   "terms": [
+    "federated learning",
+    "theory"
+   ],
+   "citations": 38,
+   "venue": "KBS",
+   "authors": [
+    "Author05",
+    "Author40",
+    "Author24"
+   ],
+   "title": "Synthetic study 259 on federated learning"
+  },
+  {
+   "id": "P009",
+   "year": 2017,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 872,
+   "venue": "ICML",
+   "authors": [
+    "Author15",
+    "Author06"
+   ],
+   "title": "Synthetic study 9 on graph neural networks"
+  },
+  {
+   "id": "P371",
+   "year": 2019,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 253,
+   "venue": "JMLR",
+   "authors": [
+    "Author18",
+    "Author12",
+    "Author30"
+   ],
+   "title": "Synthetic study 371 on deep learning"
+  },
+  {
+   "id": "P002",
+   "year": 2016,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 781,
+   "venue": "arXiv",
+   "authors": [
+    "Author24",
+    "Author05",
+    "Author04",
+    "Author34"
+   ],
+   "title": "Synthetic study 2 on graph neural networks"
+  },
+  {
+   "id": "P290",
+   "year": 2018,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 764,
+   "venue": "KBS",
+   "authors": [
+    "Author09",
+    "Author27",
+    "Author25"
+   ],
+   "title": "Synthetic study 290 on neural architecture search"
+  },
+  {
+   "id": "P338",
+   "year": 2018,
+   "terms": [
+    "case-based reasoning"
+   ],
+   "citations": 334,
+   "venue": "arXiv",
+   "authors": [
+    "Author26",
+    "Author34"
+   ],
+   "title": "Synthetic study 338 on case-based reasoning"
+  },
+  {
+   "id": "P443",
+   "year": 2025,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 18,
+   "venue": "JMLR",
+   "authors": [
+    "Author11",
+    "Author02"
+   ],
+   "title": "Synthetic study 443 on deep learning"
+  },
+  {
+   "id": "P218",
+   "year": 2019,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 432,
+   "venue": "ICML",
+   "authors": [
+    "Author22",
+    "Author10",
+    "Author29"
+   ],
+   "title": "Synthetic study 218 on federated learning"
+  },
+  {
+   "id": "P049",
+   "year": 2021,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 72,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author23"
+   ],
+   "title": "Synthetic study 49 on graph neural networks"
+  },
+  {
+   "id": "P048",
+   "year": 2021,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 185,
+   "venue": "KBS",
+   "authors": [
+    "Author16"
+   ],
+   "title": "Synthetic study 48 on graph neural networks"
+  },
+  {
+   "id": "P101",
+   "year": 2024,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 100,
+   "venue": "JMLR",
+   "authors": [
+    "Author33",
+    "Author16"
+   ],
+   "title": "Synthetic study 101 on graph neural networks"
+  },
+  {
+   "id": "P194",
+   "year": 2020,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 42,
+   "venue": "JMLR",
+   "authors": [
+    "Author16"
+   ],
+   "title": "Synthetic study 194 on expert systems"
+  },
+  {
+   "id": "P449",
+   "year": 2025,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 46,
+   "venue": "JMLR",
+   "authors": [
+    "Author15",
+    "Author10",
+    "Author16",
+    "Author37"
+   ],
+   "title": "Synthetic study 449 on deep learning"
+  },
+  {
+   "id": "P453",
+   "year": 2025,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 10,
+   "venue": "AAAI",
+   "authors": [
+    "Author14"
+   ],
+   "title": "Synthetic study 453 on deep learning"
+  },
+  {
+   "id": "P370",
+   "year": 2019,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 561,
+   "venue": "arXiv",
+   "authors": [
+    "Author17",
+    "Author05",
+    "Author08",
+    "Author33"
+   ],
+   "title": "Synthetic study 370 on deep learning"
+  },
+  {
+   "id": "P325",
+   "year": 2025,
+   "terms": [
+    "automl"
+   ],
+   "citations": 25,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author02"
+   ],
+   "title": "Synthetic study 325 on automl"
+  },
+  {
+   "id": "P139",
+   "year": 2024,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 54,
+   "venue": "KBS",
+   "authors": [
+    "Author08",
+    "Author09",
+    "Author20",
+    "Author11"
+   ],
+   "title": "Synthetic study 139 on quantum machine learning"
+  },
+  {
+   "id": "P352",
+   "year": 2017,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 507,
+   "venue": "AAAI",
+   "authors": [
+    "Author30"
+   ],
+   "title": "Synthetic study 352 on deep learning"
+  },
+  {
+   "id": "P391",
+   "year": 2020,
+   "terms": [
+    "deep learning",
+    "optimization"
+   ],
+   "citations": 183,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author16"
+   ],
+   "title": "Synthetic study 391 on deep learning"
+  },
+  {
+   "id": "P440",
+   "year": 2024,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 15,
+   "venue": "JMLR",
+   "authors": [
+    "Author18",
+    "Author14",
+    "Author26"
+   ],
+   "title": "Synthetic study 440 on deep learning"
+  },
+  {
+   "id": "P056",
+   "year": 2022,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 242,
+   "venue": "JMLR",
+   "authors": [
+    "Author40",
+    "Author27"
+   ],
+   "title": "Synthetic study 56 on graph neural networks"
+  },
+  {
+   "id": "P062",
+   "year": 2022,
+   "terms": [
+    "graph neural networks",
+    "survey"
+   ],
+   "citations": 42,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author06",
+    "Author16"
+   ],
+   "title": "Synthetic study 62 on graph neural networks"
+  },
+  {
+   "id": "P413",
+   "year": 2022,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 21,
+   "venue": "JMLR",
+   "authors": [
+    "Author12",
+    "Author07",
+    "Author17"
+   ],
+   "title": "Synthetic study 413 on deep learning"
+  },
+  {
+   "id": "P001",
+   "year": 2016,
+   "terms": [
+    "graph neural networks",
+    "theory"
+   ],
+   "citations": 407,
+   "venue": "arXiv",
+   "authors": [
+    "Author39",
+    "Author34"
+   ],
+   "title": "Synthetic study 1 on graph neural networks"
+  },
+  {
+   "id": "P261",
+   "year": 2023,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 107,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author40",
+    "Author07",
+    "Author08",
+    "Author29"
+   ],
+   "title": "Synthetic study 261 on federated learning"
+  },
+  {
+   "id": "P089",
+   "year": 2024,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 60,
+   "venue": "arXiv",
+   "authors": [
+    "Author27",
+    "Author07",
+    "Author19",
+    "Author25"
+   ],
+   "title": "Synthetic study 89 on graph neural networks"
+  },
+  {
+   "id": "P267",
+   "year": 2024,
+   "terms": [
+    "federated learning"
+   ],
+   "citations": 77,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author39",
+    "Author14",
+    "Author22",
+    "Author18"
+   ],
+   "title": "Synthetic study 267 on federated learning"
+  },
+  {
+   "id": "P400",
+   "year": 2021,
+   "terms": [
+    "deep learning",
+    "robustness"
+   ],
+   "citations": 155,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author39",
+    "Author24",
+    "Author03"
+   ],
+   "title": "Synthetic study 400 on deep learning"
+  },
+  {
+   "id": "P236",
+   "year": 2021,
+   "terms": [
+    "federated learning",
+    "theory"
+   ],
+   "citations": 173,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author19"
+   ],
+   "title": "Synthetic study 236 on federated learning"
+  },
+  {
+   "id": "P416",
+   "year": 2023,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 120,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author35",
+    "Author12",
+    "Author04",
+    "Author39"
+   ],
+   "title": "Synthetic study 416 on deep learning"
+  },
+  {
+   "id": "P118",
+   "year": 2025,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 17,
+   "venue": "KBS",
+   "authors": [
+    "Author37",
+    "Author40",
+    "Author27"
+   ],
+   "title": "Synthetic study 118 on graph neural networks"
+  },
+  {
+   "id": "P067",
+   "year": 2022,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 47,
+   "venue": "arXiv",
+   "authors": [
+    "Author35",
+    "Author19",
+    "Author09",
+    "Author25"
+   ],
+   "title": "Synthetic study 67 on graph neural networks"
+  },
+  {
+   "id": "P317",
+   "year": 2024,
+   "terms": [
+    "automl",
+    "optimization"
+   ],
+   "citations": 41,
+   "venue": "KBS",
+   "authors": [
+    "Author21",
+    "Author04",
+    "Author14",
+    "Author29"
+   ],
+   "title": "Synthetic study 317 on automl"
+  },
+  {
+   "id": "P038",
+   "year": 2020,
+   "terms": [
+    "graph neural networks",
+    "benchmark",
+    "deep learning"
+   ],
+   "citations": 234,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author07",
+    "Author29",
+    "Author08",
+    "Author06"
+   ],
+   "title": "Synthetic study 38 on graph neural networks"
+  },
+  {
+   "id": "P403",
+   "year": 2021,
+   "terms": [
+    "deep learning",
+    "optimization"
+   ],
+   "citations": 256,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author10"
+   ],
+   "title": "Synthetic study 403 on deep learning"
+  },
+  {
+   "id": "P438",
+   "year": 2024,
+   "terms": [
+    "deep learning",
+    "theory"
+   ],
+   "citations": 5,
+   "venue": "arXiv",
+   "authors": [
+    "Author28"
+   ],
+   "title": "Synthetic study 438 on deep learning"
+  },
+  {
+   "id": "P006",
+   "year": 2017,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 332,
+   "venue": "JMLR",
+   "authors": [
+    "Author17",
+    "Author14",
+    "Author05"
+   ],
+   "title": "Synthetic study 6 on graph neural networks"
+  },
+  {
+   "id": "P112",
+   "year": 2025,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 2,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author17",
+    "Author10",
+    "Author27"
+   ],
+   "title": "Synthetic study 112 on graph neural networks"
+  },
+  {
+   "id": "P447",
+   "year": 2025,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 14,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author32",
+    "Author36",
+    "Author30"
+   ],
+   "title": "Synthetic study 447 on deep learning"
+  },
+  {
+   "id": "P051",
+   "year": 2021,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 132,
+   "venue": "JMLR",
+   "authors": [
+    "Author16",
+    "Author32",
+    "Author07",
+    "Author29"
+   ],
+   "title": "Synthetic study 51 on graph neural networks"
+  },
+  {
+   "id": "P064",
+   "year": 2022,
+   "terms": [
+    "graph neural networks",
+    "benchmark",
+    "deep learning"
+   ],
+   "citations": 119,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author20",
+    "Author19",
+    "Author35",
+    "Author30"
+   ],
+   "title": "Synthetic study 64 on graph neural networks"
+  },
+  {
+   "id": "P204",
+   "year": 2022,
+   "terms": [
+    "expert systems",
+    "robustness"
+   ],
+   "citations": 206,
+   "venue": "arXiv",
+   "authors": [
+    "Author11",
+    "Author23",
+    "Author10",
+    "Author37"
+   ],
+   "title": "Synthetic study 204 on expert systems"
+  },
+  {
+   "id": "P045",
+   "year": 2021,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 291,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author20",
+    "Author26"
+   ],
+   "title": "Synthetic study 45 on graph neural networks"
+  },
+  {
+   "id": "P226",
+   "year": 2020,
+   "terms": [
+    "federated learning",
+    "survey"
+   ],
+   "citations": 245,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author40",
+    "Author14",
+    "Author03"
+   ],
+   "title": "Synthetic study 226 on federated learning"
+  },
+  {
+   "id": "P213",
+   "year": 2018,
+   "terms": [
+    "federated learning",
+    "optimization"
+   ],
+   "citations": 637,
+   "venue": "ICML",
+   "authors": [
+    "Author36",
+    "Author11"
+   ],
+   "title": "Synthetic study 213 on federated learning"
+  },
+  {
+   "id": "P183",
+   "year": 2018,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 159,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author05",
+    "Author19",
+    "Author24",
+    "Author06"
+   ],
+   "title": "Synthetic study 183 on expert systems"
+  },
+  {
+   "id": "P046",
+   "year": 2021,
+   "terms": [
+    "graph neural networks",
+    "survey"
+   ],
+   "citations": 108,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author19",
+    "Author24",
+    "Author29"
+   ],
+   "title": "Synthetic study 46 on graph neural networks"
+  },
+  {
+   "id": "P156",
+   "year": 2016,
+   "terms": [
+    "expert systems",
+    "robustness"
+   ],
+   "citations": 74,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author31",
+    "Author16",
+    "Author11",
+    "Author37"
+   ],
+   "title": "Synthetic study 156 on expert systems"
+  },
+  {
+   "id": "P211",
+   "year": 2025,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 34,
+   "venue": "KBS",
+   "authors": [
+    "Author25",
+    "Author20"
+   ],
+   "title": "Synthetic study 211 on expert systems"
+  },
+  {
+   "id": "P205",
+   "year": 2022,
+   "terms": [
+    "expert systems",
+    "robustness"
+   ],
+   "citations": 103,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author26",
+    "Author38"
+   ],
+   "title": "Synthetic study 205 on expert systems"
+  },
+  {
+   "id": "P102",
+   "year": 2024,
+   "terms": [
+    "graph neural networks",
+    "optimization"
+   ],
+   "citations": 85,
+   "venue": "JMLR",
+   "authors": [
+    "Author22"
+   ],
+   "title": "Synthetic study 102 on graph neural networks"
+  },
+  {
+   "id": "P258",
+   "year": 2023,
+   "terms": [
+    "federated learning",
+    "robustness"
+   ],
+   "citations": 23,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author23",
+    "Author12"
+   ],
+   "title": "Synthetic study 258 on federated learning"
+  },
+  {
+   "id": "P169",
+   "year": 2017,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 742,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author06",
+    "Author08",
+    "Author04"
+   ],
+   "title": "Synthetic study 169 on expert systems"
+  },
+  {
+   "id": "P095",
+   "year": 2024,
+   "terms": [
+    "graph neural networks",
+    "robustness"
+   ],
+   "citations": 121,
+   "venue": "AAAI",
+   "authors": [
+    "Author26",
+    "Author12",
+    "Author30"
+   ],
+   "title": "Synthetic study 95 on graph neural networks"
+  },
+  {
+   "id": "P019",
+   "year": 2019,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 37,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author16",
+    "Author28",
+    "Author25",
+    "Author31"
+   ],
+   "title": "Synthetic study 19 on graph neural networks"
+  },
+  {
+   "id": "P079",
+   "year": 2023,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 152,
+   "venue": "JMLR",
+   "authors": [
+    "Author08",
+    "Author30",
+    "Author16",
+    "Author31"
+   ],
+   "title": "Synthetic study 79 on graph neural networks"
+  },
+  {
+   "id": "P243",
+   "year": 2022,
+   "terms": [
+    "federated learning",
+    "privacy"
+   ],
+   "citations": 74,
+   "venue": "KBS",
+   "authors": [
+    "Author14",
+    "Author21",
+    "Author39"
+   ],
+   "title": "Synthetic study 243 on federated learning"
+  },
+  {
+   "id": "P171",
+   "year": 2017,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 95,
+   "venue": "AAAI",
+   "authors": [
+    "Author26",
+    "Author12",
+    "Author37"
+   ],
+   "title": "Synthetic study 171 on expert systems"
+  },
+  {
+   "id": "P076",
+   "year": 2023,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 5,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author13"
+   ],
+   "title": "Synthetic study 76 on graph neural networks"
+  },
+  {
+   "id": "P132",
+   "year": 2024,
+   "terms": [
+    "quantum machine learning",
+    "benchmark"
+   ],
+   "citations": 90,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author32",
+    "Author01"
+   ],
+   "title": "Synthetic study 132 on quantum machine learning"
+  },
+  {
+   "id": "P055",
+   "year": 2022,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 108,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author21",
+    "Author31",
+    "Author24",
+    "Author04"
+   ],
+   "title": "Synthetic study 55 on graph neural networks"
+  },
+  {
+   "id": "P386",
+   "year": 2020,
+   "terms": [
+    "deep learning",
+    "robustness"
+   ],
+   "citations": 34,
+   "venue": "KBS",
+   "authors": [
+    "Author04",
+    "Author37",
+    "Author34"
+   ],
+   "title": "Synthetic study 386 on deep learning"
+  },
+  {
+   "id": "P193",
+   "year": 2019,
+   "terms": [
+    "expert systems",
+    "survey"
+   ],
+   "citations": 112,
+   "venue": "JMLR",
+   "authors": [
+    "Author19"
+   ],
+   "title": "Synthetic study 193 on expert systems"
+  },
+  {
+   "id": "P410",
+   "year": 2022,
+   "terms": [
+    "deep learning",
+    "theory"
+   ],
+   "citations": 138,
+   "venue": "ICML",
+   "authors": [
+    "Author35"
+   ],
+   "title": "Synthetic study 410 on deep learning"
+  },
+  {
+   "id": "P168",
+   "year": 2017,
+   "terms": [
+    "expert systems",
+    "survey"
+   ],
+   "citations": 136,
+   "venue": "AAAI",
+   "authors": [
+    "Author36",
+    "Author14",
+    "Author22"
+   ],
+   "title": "Synthetic study 168 on expert systems"
+  },
+  {
+   "id": "P178",
+   "year": 2018,
+   "terms": [
+    "expert systems"
+   ],
+   "citations": 592,
+   "venue": "JMLR",
+   "authors": [
+    "Author20",
+    "Author08",
+    "Author21",
+    "Author17"
+   ],
+   "title": "Synthetic study 178 on expert systems"
+  },
+  {
+   "id": "P090",
+   "year": 2024,
+   "terms": [
+    "graph neural networks",
+    "deep learning"
+   ],
+   "citations": 51,
+   "venue": "ICML",
+   "authors": [
+    "Author20",
+    "Author18",
+    "Author38",
+    "Author16"
+   ],
+   "title": "Synthetic study 90 on graph neural networks"
+  },
+  {
+   "id": "P313",
+   "year": 2023,
+   "terms": [
+    "automl"
+   ],
+   "citations": 44,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author05",
+    "Author01",
+    "Author32",
+    "Author40"
+   ],
+   "title": "Synthetic study 313 on automl"
+  },
+  {
+   "id": "P355",
+   "year": 2017,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 339,
+   "venue": "ICML",
+   "authors": [
+    "Author06"
+   ],
+   "title": "Synthetic study 355 on deep learning"
+  },
+  {
+   "id": "P155",
+   "year": 2016,
+   "terms": [
+    "expert systems",
+    "robustness"
+   ],
+   "citations": 606,
+   "venue": "Expert Syst. Appl.",
+   "authors": [
+    "Author39"
+   ],
+   "title": "Synthetic study 155 on expert systems"
+  },
+  {
+   "id": "P037",
+   "year": 2020,
+   "terms": [
+    "graph neural networks"
+   ],
+   "citations": 165,
+   "venue": "AAAI",
+   "authors": [
+    "Author11"
+   ],
+   "title": "Synthetic study 37 on graph neural networks"
+  },
+  {
+   "id": "P347",
+   "year": 2016,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 1121,
+   "venue": "Nature Mach. Intell.",
+   "authors": [
+    "Author09",
+    "Author02",
+    "Author24"
+   ],
+   "title": "Synthetic study 347 on deep learning"
+  },
+  {
+   "id": "P291",
+   "year": 2019,
+   "terms": [
+    "neural architecture search"
+   ],
+   "citations": 179,
+   "venue": "JMLR",
+   "authors": [
+    "Author15",
+    "Author14",
+    "Author10"
+   ],
+   "title": "Synthetic study 291 on neural architecture search"
+  },
+  {
+   "id": "P452",
+   "year": 2025,
+   "terms": [
+    "deep learning"
+   ],
+   "citations": 18,
+   "venue": "NeurIPS",
+   "authors": [
+    "Author08",
+    "Author07"
+   ],
+   "title": "Synthetic study 452 on deep learning"
+  },
+  {
+   "id": "P151",
+   "year": 2025,
+   "terms": [
+    "quantum machine learning"
+   ],
+   "citations": 9,
+   "venue": "JMLR",
+   "authors": [
+    "Author36"
+   ],
+   "title": "Synthetic study 151 on quantum machine learning"
+  }
+ ]
+}

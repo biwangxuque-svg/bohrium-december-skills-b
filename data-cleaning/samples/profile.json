@@ -1,0 +1,161 @@
+{
+  "file": "samples/dirty_glucose.csv",
+  "sha256": "b4fb65389170e389ff0fa226469e29ea51427f5724134aca8ca5e25d6c28fd8c",
+  "encoding": "utf-8-sig",
+  "n_rows": 20,
+  "n_columns": 5,
+  "columns": {
+    "sample_id": {
+      "type_guess": "text",
+      "kind_counts": {
+        "text": 20
+      },
+      "missing_count": 0,
+      "missing_by_mechanism": {},
+      "missing_pct": 0.0,
+      "missing_tokens_seen": {},
+      "distinct_count": 19,
+      "storage_fault_suspect_cells": 0,
+      "value_counts_top20": {
+        "S-003": 2,
+        "S-001": 1,
+        "S-002": 1,
+        "S-004": 1,
+        "S-005": 1,
+        "S-006": 1,
+        "S-007": 1,
+        "S-008": 1,
+        "S-009": 1,
+        "S-010": 1,
+        "S-011": 1,
+        "S-012": 1,
+        "s-013": 1,
+        "S-013": 1,
+        "S-014": 1,
+        "S-015": 1,
+        "S-016": 1,
+        "S-017": 1,
+        "S-018": 1
+      }
+    },
+    "group": {
+      "type_guess": "text",
+      "kind_counts": {
+        "text": 20
+      },
+      "missing_count": 0,
+      "missing_by_mechanism": {},
+      "missing_pct": 0.0,
+      "missing_tokens_seen": {},
+      "distinct_count": 4,
+      "storage_fault_suspect_cells": 0,
+      "value_counts_top20": {
+        "Treatment": 10,
+        "Control": 8,
+        "Contrlo": 1,
+        "Unknown": 1
+      }
+    },
+    "collected_on": {
+      "type_guess": "date",
+      "kind_counts": {
+        "date": 20
+      },
+      "missing_count": 0,
+      "missing_by_mechanism": {},
+      "missing_pct": 0.0,
+      "missing_tokens_seen": {},
+      "distinct_count": 11,
+      "storage_fault_suspect_cells": 0
+    },
+    "glucose": {
+      "type_guess": "mixed:below_limit+number+number+unit",
+      "kind_counts": {
+        "number": 16,
+        "number+unit": 1,
+        "missing": 2,
+        "below_limit": 1
+      },
+      "missing_count": 2,
+      "missing_by_mechanism": {
+        "blank": 1,
+        "sentinel": 1
+      },
+      "missing_pct": 10.0,
+      "missing_tokens_seen": {
+        "-999": 1,
+        "": 1
+      },
+      "distinct_count": 18,
+      "storage_fault_suspect_cells": 0,
+      "numeric": {
+        "count": 17,
+        "min": 4.9,
+        "max": 94.0,
+        "median": 6.0,
+        "q1": 5.3,
+        "q3": 6.3,
+        "iqr_fences": [
+          3.8,
+          7.8
+        ],
+        "iqr_outlier_rows_1based": [
+          4,
+          7,
+          14,
+          17,
+          21
+        ]
+      },
+      "unit_suffixes": {
+        "mmol/L": 1
+      },
+      "unit_inconsistent": false,
+      "below_detection_limit_count": 1,
+      "value_counts_top20": {
+        "94": 2,
+        "6.0": 2,
+        "5.2": 1,
+        "6.1 mmol/L": 1,
+        "5.8": 1,
+        "5.0": 1,
+        "<0.1": 1,
+        "4.9": 1,
+        "6.3": 1,
+        "5.1": 1,
+        "5.9": 1,
+        "48.7": 1,
+        "6.2": 1,
+        "5.3": 1,
+        "5.6": 1,
+        "1.05e1": 1
+      }
+    },
+    "unit_note": {
+      "type_guess": "text",
+      "kind_counts": {
+        "text": 20
+      },
+      "missing_count": 0,
+      "missing_by_mechanism": {},
+      "missing_pct": 0.0,
+      "missing_tokens_seen": {},
+      "distinct_count": 2,
+      "storage_fault_suspect_cells": 0,
+      "value_counts_top20": {
+        "mmol/L": 18,
+        "mg/dL": 2
+      }
+    }
+  },
+  "duplicate_rows_exact": {
+    "groups": 1,
+    "extra_rows": 1
+  },
+  "duplicate_rows_normalised": {
+    "groups": 2,
+    "extra_rows": 2,
+    "note": "case/whitespace-insensitive; superset of exact duplicates"
+  },
+  "non_data_row_candidates": []
+}

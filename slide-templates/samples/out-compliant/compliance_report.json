@@ -1,0 +1,156 @@
+{
+  "template": "Institute Seminar Template 2026",
+  "deck": "Photocatalyst talk — adapted",
+  "rules": [
+    {
+      "rule_id": "R-01",
+      "rule": "Slide size matches template",
+      "source": "template slide_size_in",
+      "check": "geometry compare",
+      "verdict": "pass",
+      "evidence": "template 13.333x7.5in vs deck 13.333x7.5in",
+      "action": ""
+    },
+    {
+      "rule_id": "R-02",
+      "rule": "Every slide uses a template layout; content sits in placeholders (free elements logged)",
+      "source": "template layouts inventory",
+      "check": "mapping validation",
+      "verdict": "pass",
+      "evidence": "4 slides mapped",
+      "action": ""
+    },
+    {
+      "rule_id": "R-03",
+      "rule": "Text uses theme fonts (real inheritance)",
+      "source": "template theme.fonts",
+      "check": "font slot audit",
+      "verdict": "pass",
+      "evidence": "all runs resolve to theme fonts",
+      "action": ""
+    },
+    {
+      "rule_id": "R-04",
+      "rule": "Text/emphasis colors come from the theme palette",
+      "source": "template theme.colors",
+      "check": "color audit",
+      "verdict": "pass",
+      "evidence": "all colors in palette",
+      "action": ""
+    },
+    {
+      "rule_id": "R-05",
+      "rule": "No text below the readable floor (14.0pt body)",
+      "source": "template type_scale_pt / readable floor",
+      "check": "type scale check",
+      "verdict": "pass",
+      "evidence": "all sizes at or above floor",
+      "action": ""
+    },
+    {
+      "rule_id": "R-06",
+      "rule": "No placeholder overflow (estimated lines within capacity)",
+      "source": "layout placeholder capacities",
+      "check": "overflow estimate",
+      "verdict": "pass",
+      "evidence": "all placeholders within capacity",
+      "action": ""
+    },
+    {
+      "rule_id": "R-07",
+      "rule": "Figures scaled proportionally (aspect deviation <= 1%)",
+      "source": "figure container rule",
+      "check": "aspect-ratio check",
+      "verdict": "pass",
+      "evidence": "all figures proportional",
+      "action": ""
+    },
+    {
+      "rule_id": "R-08",
+      "rule": "Every figure/table has a caption",
+      "source": "template caption rule",
+      "check": "caption presence",
+      "verdict": "pass",
+      "evidence": "all captioned",
+      "action": ""
+    },
+    {
+      "rule_id": "R-09",
+      "rule": "Required slides present (title, conclusions)",
+      "source": "template required_slides",
+      "check": "role inventory",
+      "verdict": "pass",
+      "evidence": "all required roles present",
+      "action": ""
+    },
+    {
+      "rule_id": "R-10",
+      "rule": "Footer/slide-number policy applied deck-wide",
+      "source": "template footer_policy",
+      "check": "per-slide footer audit",
+      "verdict": "pass",
+      "evidence": "policy satisfied on all slides",
+      "action": ""
+    },
+    {
+      "rule_id": "R-11",
+      "rule": "Figure/table numbering consistent (references resolve, numbered items referenced)",
+      "source": "evidence map / caption numbering",
+      "check": "reference resolution",
+      "verdict": "pass",
+      "evidence": "unresolved refs: none; unreferenced items: none",
+      "action": ""
+    },
+    {
+      "rule_id": "R-12",
+      "rule": "Body text contrast >= 4.5:1",
+      "source": "theme colors",
+      "check": "contrast computation",
+      "verdict": "pass",
+      "evidence": "text on background = 17.40:1",
+      "action": ""
+    },
+    {
+      "rule_id": "R-13",
+      "rule": "Slide count within task limit (10)",
+      "source": "task constraints",
+      "check": "count check",
+      "verdict": "pass",
+      "evidence": "4 slides",
+      "action": ""
+    }
+  ],
+  "mapping": [
+    {
+      "slide": "s01",
+      "role": "title",
+      "layout": "Title Slide",
+      "layout_known": true
+    },
+    {
+      "slide": "s02",
+      "role": "content",
+      "layout": "Title and Content",
+      "layout_known": true
+    },
+    {
+      "slide": "s03",
+      "role": "content",
+      "layout": "Two Content",
+      "layout_known": true
+    },
+    {
+      "slide": "s04",
+      "role": "conclusions",
+      "layout": "Title and Content",
+      "layout_known": true
+    }
+  ],
+  "slide_flags": [],
+  "summary": {
+    "pass": 13,
+    "fail": 0,
+    "unverified": 0,
+    "slide_flags": 0
+  }
+}

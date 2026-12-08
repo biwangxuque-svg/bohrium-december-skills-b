@@ -1,0 +1,157 @@
+{
+  "case_id": "selftest-nanopub-20",
+  "claims_total": 20,
+  "claims_clean": 19,
+  "claims_publishable": 20,
+  "errors": 0,
+  "warnings": 1,
+  "input_sha256": "1ef21ae2e6b5746480b47ff6b19f30d797f65080efee8c2f46cda3df2d99b11e",
+  "claims": [
+    {
+      "id": "c001",
+      "assertion_text": "At 10 µM, KX-7 decreased E. coli colony counts by 58% after 24 h (p = 0.004).",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c002",
+      "assertion_text": "At 1 µM, KX-7 showed no significant change in E. coli colony counts (p = 0.41).",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c003",
+      "assertion_text": "KX-7 increased membrane permeability in E. coli cultures (fluorescence 2.3x control, p = 0.01).",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c004",
+      "assertion_text": "KX-7 treatment was associated with reduced colony counts after 24 h (mean 41 vs 98 CFU/mL in controls).",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c005",
+      "assertion_text": "The authors suggest KX-7 may inhibit E. coli growth under the tested conditions.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c006",
+      "assertion_text": "Whether KX-7 is effective in other species remains unknown.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c007",
+      "assertion_text": "Whether KX-7 is effective in vivo remains unknown.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c008",
+      "assertion_text": "Colony counts were measured after 24 h of KX-7 treatment.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c009",
+      "assertion_text": "The 10 µM comparison used a two-sided t-test.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c010",
+      "assertion_text": "Membrane permeability was assessed by fluorescence in the same cultures.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c011",
+      "assertion_text": "Control cultures averaged 98 CFU/mL after 24 h.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c012",
+      "assertion_text": "KX-7-treated cultures averaged 41 CFU/mL after 24 h.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c013",
+      "assertion_text": "Each group in the abstract comparison had n = 6.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c014",
+      "assertion_text": "The 58% reduction at 10 µM was statistically significant at p = 0.004.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c015",
+      "assertion_text": "The 1 µM result was not statistically significant (p = 0.41).",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c016",
+      "assertion_text": "Membrane permeability fluorescence was 2.3x the control level under KX-7.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c017",
+      "assertion_text": "The study organism was E. coli in culture.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c018",
+      "assertion_text": "The study question was whether KX-7 affects bacterial growth in E. coli cultures.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c019",
+      "assertion_text": "The discussion claim about inhibition is limited to the tested conditions.",
+      "status": "clean",
+      "publishable": true,
+      "flags": []
+    },
+    {
+      "id": "c020",
+      "assertion_text": "The p-002 results support the abstract association statement.",
+      "status": "flagged",
+      "publishable": true,
+      "flags": [
+        {
+          "severity": "warning",
+          "code": "indirect_evidence_only",
+          "message": "only indirect evidence: mark the assertion as inferred, not directly stated"
+        }
+      ]
+    }
+  ]
+}

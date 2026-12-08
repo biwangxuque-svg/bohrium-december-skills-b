@@ -1,0 +1,183 @@
+{
+  "counts": {
+    "documents": 2,
+    "notes": 7,
+    "by_type": {
+      "claim": 4,
+      "critique": 1,
+      "method": 1,
+      "summary": 1
+    },
+    "by_origin": {
+      "inference": 1,
+      "paraphrase": 6
+    },
+    "questions_open": 2,
+    "questions_total": 2,
+    "links": 3,
+    "contradiction_candidates": 2,
+    "errors": 4,
+    "warnings": 3,
+    "quote_checks": "performed"
+  },
+  "errors": [
+    {
+      "code": "missing_field",
+      "note_id": "n004",
+      "message": "required field 'anchors' missing/empty"
+    },
+    {
+      "code": "unanchored",
+      "note_id": "n004",
+      "message": "note has no anchor"
+    },
+    {
+      "code": "dangling_link",
+      "note_id": "n005",
+      "message": "link target 'n999' does not exist"
+    },
+    {
+      "code": "quote_not_found",
+      "note_id": "n006",
+      "message": "quote not found in source text of paper-a: 'catalyst X doubles the yield to 82%'"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "atomicity_length",
+      "note_id": "n007",
+      "message": "body is 826 chars (> 600); consider splitting into atomic notes"
+    },
+    {
+      "code": "atomicity_multi_claim",
+      "note_id": "n007",
+      "message": "body has 7 sentences; check for multiple ideas"
+    },
+    {
+      "code": "contradiction_candidate",
+      "note_id": "n002",
+      "message": "possible contradiction with n007 (shared: catalysis, catalyst X); adjudicate and link if real"
+    }
+  ],
+  "contradiction_candidates": [
+    {
+      "pair": [
+        "n001",
+        "n002"
+      ],
+      "shared": [
+        "catalysis",
+        "catalyst X",
+        "yield"
+      ],
+      "polarity": {
+        "n001": {
+          "pos": [
+            "increases",
+            "raises"
+          ],
+          "neg": []
+        },
+        "n002": {
+          "pos": [],
+          "neg": [
+            "decreases",
+            "lowers"
+          ]
+        }
+      },
+      "already_linked_contradicts": true
+    },
+    {
+      "pair": [
+        "n002",
+        "n007"
+      ],
+      "shared": [
+        "catalysis",
+        "catalyst X"
+      ],
+      "polarity": {
+        "n002": {
+          "pos": [],
+          "neg": [
+            "decreases",
+            "lowers"
+          ]
+        },
+        "n007": {
+          "pos": [
+            "supports"
+          ],
+          "neg": []
+        }
+      },
+      "already_linked_contradicts": false
+    }
+  ],
+  "index": {
+    "by_topic": {
+      "catalysis": [
+        "n001",
+        "n002",
+        "n003",
+        "n005",
+        "n007"
+      ],
+      "preparation": [
+        "n005"
+      ],
+      "scale-up": [
+        "n004"
+      ],
+      "stability": [
+        "n003"
+      ],
+      "yield": [
+        "n001",
+        "n002",
+        "n006"
+      ]
+    },
+    "by_entity": {
+      "catalyst X": [
+        "n001",
+        "n002",
+        "n003",
+        "n004",
+        "n005",
+        "n006",
+        "n007"
+      ]
+    },
+    "by_document": {
+      "paper-a": [
+        "n001",
+        "n003",
+        "n005",
+        "n006",
+        "n007"
+      ],
+      "paper-b": [
+        "n002"
+      ]
+    },
+    "by_type": {
+      "claim": [
+        "n001",
+        "n002",
+        "n004",
+        "n006"
+      ],
+      "critique": [
+        "n003"
+      ],
+      "method": [
+        "n005"
+      ],
+      "summary": [
+        "n007"
+      ]
+    }
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "assignee_family_counts": {
+    "Example Energy Co., Ltd.": 1,
+    "Example Equipment Co., Ltd.": 1,
+    "Example Materials Co., Ltd.": 1,
+    "Other Example Co., Ltd.": 1
+  },
+  "classification_frequency": {
+    "cpc": {
+      "H01M 10/0525": 1,
+      "H01M 4/366": 3
+    },
+    "cpc_subclass_rollup": {
+      "H01M": 4
+    },
+    "ipc": {
+      "H01M 10/42": 2,
+      "H01M 4/36": 5,
+      "H01M 4/62": 4
+    },
+    "ipc_subclass_rollup": {
+      "H01M": 11
+    }
+  },
+  "dedup_audit": [
+    {
+      "kept_record": "P01",
+      "merged_record": "P02",
+      "publication_number_key": "CN113100001A",
+      "reason": "identical normalized publication number (jurisdiction + serial + kind code)"
+    }
+  ],
+  "dedup_report": {
+    "exact_duplicates_merged": 1,
+    "families": 4,
+    "family_scope": "simple-family semantics (shared priority set); observed linkage within the provided record set only",
+    "guard_flags": 1,
+    "multi_member_families": 3,
+    "patent_records": 10,
+    "patent_records_after_dedup": 9,
+    "provisional_groups": 1,
+    "records_in": 13,
+    "technical_literature_records": 3
+  },
+  "document_type_counts": {
+    "pct_publication": 1,
+    "published_application": 6,
+    "utility_model": 2
+  },
+  "guard_flags": [
+    {
+      "reason": "identical normalized title but different first inventors — kept separate, human arbitration required before any family merge",
+      "records": [
+        "P08",
+        "P09",
+        "P10"
+      ],
+      "title_key": "porous silicon particles with carbon coating"
+    }
+  ],
+  "jurisdiction_counts": {
+    "CN": 4,
+    "EP": 1,
+    "JP": 1,
+    "US": 2,
+    "WO": 1
+  },
+  "keyword_frequency": {
+    "carbon coating": 2,
+    "cell fixture": 1,
+    "composite material": 2,
+    "formation testing": 3,
+    "full cell": 1,
+    "lithium ion battery": 2,
+    "porous silicon": 4,
+    "review": 1,
+    "silicon carbon anode": 5,
+    "test method": 1,
+    "volume expansion": 1
+  },
+  "legal_status": {
+    "counts": {
+      "granted": 1,
+      "pending": 3,
+      "rejected": 1,
+      "unknown": 3,
+      "withdrawn": 1
+    },
+    "note": "statuses are reported only as stated in the input records; unknown is never inferred",
+    "rows": [
+      {
+        "conflict": true,
+        "grade": "D — conflict, register check required",
+        "legal_status": "pending",
+        "legal_status_date": "2024-01-15",
+        "publication_number": "CN113100001A",
+        "record_id": "P01",
+        "source_db": "sample-register-extract"
+      },
+      {
+        "conflict": false,
+        "grade": "B — as stated in provided materials",
+        "legal_status": "pending",
+        "legal_status_date": "2024-02-01",
+        "publication_number": "US20210290001A1",
+        "record_id": "P03",
+        "source_db": "sample-register-extract"
+      },
+      {
+        "conflict": false,
+        "grade": "D — unknown, no status in materials",
+        "legal_status": "unknown",
+        "legal_status_date": null,
+        "publication_number": "WO2021175001A1",
+        "record_id": "P04",
+        "source_db": "sample-register-extract"
+      },
+      {
+        "conflict": false,
+        "grade": "B — as stated in provided materials",
+        "legal_status": "withdrawn",
+        "legal_status_date": "2023-11-30",
+        "publication_number": "EP3900001A1",
+        "record_id": "P05",
+        "source_db": "sample-register-extract"
+      },
+      {
+        "conflict": false,
+        "grade": "B — as stated in provided materials",
+        "legal_status": "granted",
+        "legal_status_date": "2021-11-30",
+        "publication_number": "CN215100001U",
+        "record_id": "P06",
+        "source_db": "sample-register-extract"
+      },
+      {
+        "conflict": false,
+        "grade": "D — unknown, no status in materials",
+        "legal_status": "unknown",
+        "legal_status_date": null,
+        "publication_number": "JP202200001U",
+        "record_id": "P07",
+        "source_db": "sample-register-extract"
+      },
+      {
+        "conflict": false,
+        "grade": "B — as stated in provided materials",
+        "legal_status": "pending",
+        "legal_status_date": "2024-03-01",
+        "publication_number": "CN114200001A",
+        "record_id": "P08",
+        "source_db": "sample-aggregator"
+      },
+      {
+        "conflict": false,
+        "grade": "D — unknown, no status in materials",
+        "legal_status": "unknown",
+        "legal_status_date": null,
+        "publication_number": "US20220180001A1",
+        "record_id": "P09",
+        "source_db": "sample-aggregator"
+      },
+      {
+        "conflict": false,
+        "grade": "B — as stated in provided materials",
+        "legal_status": "rejected",
+        "legal_status_date": "2024-05-09",
+        "publication_number": "CN115300001A",
+        "record_id": "P10",
+        "source_db": "sample-register-extract"
+      }
+    ]
+  },
+  "timeline": {
+    "families_by_earliest_priority_year": {
+      "2020": 1,
+      "2021": 1,
+      "2022": 2
+    },
+    "publications_by_year": {
+      "2021": 5,
+      "2022": 4
+    },
+    "technical_literature_by_year": {
+      "2019": 1,
+      "2020": 1,
+      "2021": 1
+    }
+  }
+}

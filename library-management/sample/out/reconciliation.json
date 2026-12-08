@@ -1,0 +1,13 @@
+{
+  "input_files": 12,
+  "manifest_lines": 12,
+  "every_input_accounted_once": true,
+  "hash_multiset_preserved": true,
+  "proposed_paths_unique_ci": true,
+  "actions": {
+    "flag-review": 1,
+    "keep": 1,
+    "move": 6,
+    "quarantine": 4
+  }
+}

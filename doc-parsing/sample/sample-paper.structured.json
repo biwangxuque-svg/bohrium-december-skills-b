@@ -1,0 +1,460 @@
+{
+ "schema_version": "1.0",
+ "source": {
+  "file": "sample/sample-paper.txt",
+  "pages_total": 3,
+  "extraction": {
+   "mode": "text",
+   "tool": "paged text (no coordinates)"
+  }
+ },
+ "metadata": {
+  "abstract": "Nitrogen-doped titania (N-TiO2) was prepared by a sol-gel route and tested for the photocatalytic degradation of methylene blue under visible light. The doped catalyst removed 92% of the dye within 120 min at pH 7.0, compared with 41% for undoped titania. The apparent rate constant was 0.021 min-1.",
+  "abstract_anchor": {
+   "page": 1,
+   "line_start": 5,
+   "line_end": 9,
+   "block": "p1b5"
+  },
+  "keywords": [
+   "photocatalysis",
+   "nitrogen-doped titania",
+   "methylene blue"
+  ],
+  "title": "Photocatalytic Degradation of Methylene Blue by Nitrogen-Doped Titania under Visible Light",
+  "title_anchor": {
+   "page": 1,
+   "line_start": 0,
+   "line_end": 0,
+   "block": "p1b0"
+  },
+  "authors": [
+   "A. Example, B. Sample, C. Demo"
+  ],
+  "affiliations": [
+   "Department of Chemistry, Example University; Institute of Synthetic Studies"
+  ]
+ },
+ "sections": [
+  {
+   "id": "S1",
+   "level": 1,
+   "number": "1",
+   "title": "Introduction",
+   "anchor": {
+    "page": 1,
+    "line_start": 13,
+    "line_end": 13,
+    "block": "p1b13"
+   },
+   "paragraphs": [
+    {
+     "id": "P6",
+     "text": "Titanium dioxide is a widely used photocatalyst, but its wide band gap limits visible-light activity. Nitrogen doping narrows the band gap and extends absorption into the visible range [1,2]. This study compares doped and undoped titania under identical conditions.",
+     "joins": [
+      {
+       "page": 1,
+       "line": 14,
+       "kind": "hyphenation_join"
+      }
+     ],
+     "anchor": {
+      "page": 1,
+      "line_start": 14,
+      "line_end": 18,
+      "block": "p1b14"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "level": 1,
+   "number": "2",
+   "title": "Methods",
+   "anchor": {
+    "page": 1,
+    "line_start": 20,
+    "line_end": 20,
+    "block": "p1b20"
+   },
+   "paragraphs": []
+  },
+  {
+   "id": "S3",
+   "level": 2,
+   "number": "2.1",
+   "title": "Catalyst preparation",
+   "anchor": {
+    "page": 1,
+    "line_start": 21,
+    "line_end": 21,
+    "block": "p1b21"
+   },
+   "paragraphs": [
+    {
+     "id": "P9",
+     "text": "Titania was prepared by hydrolysis of titanium isopropoxide. The doped sample contained 2.1 at.% nitrogen by XPS. Degradation tests used 50 mg catalyst in 100 mL of 10 mg/L methylene blue solution.",
+     "joins": [],
+     "anchor": {
+      "page": 1,
+      "line_start": 22,
+      "line_end": 24,
+      "block": "p1b22"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "level": 2,
+   "number": "2.2",
+   "title": "Kinetic model",
+   "anchor": {
+    "page": 2,
+    "line_start": 0,
+    "line_end": 0,
+    "block": "p2b0"
+   },
+   "paragraphs": [
+    {
+     "id": "P11",
+     "text": "The degradation followed pseudo-first-order kinetics:",
+     "joins": [],
+     "anchor": {
+      "page": 2,
+      "line_start": 1,
+      "line_end": 1,
+      "block": "p2b1"
+     }
+    },
+    {
+     "id": "P13",
+     "text": "where C0 is the initial concentration, C the concentration at time t, and k the apparent rate constant. The quantum yield Φ was estimated from the absorbed photon flux.",
+     "joins": [],
+     "anchor": {
+      "page": 2,
+      "line_start": 3,
+      "line_end": 5,
+      "block": "p2b3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "level": 1,
+   "number": "3",
+   "title": "Results",
+   "anchor": {
+    "page": 2,
+    "line_start": 7,
+    "line_end": 7,
+    "block": "p2b7"
+   },
+   "paragraphs": [
+    {
+     "id": "P15",
+     "text": "Figure 1 shows the degradation curves. The doped catalyst reached 92% removal at pH 7.0, whereas the undoped catalyst reached 41%.",
+     "joins": [],
+     "anchor": {
+      "page": 2,
+      "line_start": 8,
+      "line_end": 9,
+      "block": "p2b8"
+     }
+    },
+    {
+     "id": "P22",
+     "text": "visible light (λ > 420 nm). Error bars show standard deviation (n = 3).",
+     "joins": [],
+     "anchor": {
+      "page": 2,
+      "line_start": 18,
+      "line_end": 18,
+      "block": "p2b18"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S6",
+   "level": 1,
+   "number": "4",
+   "title": "Discussion",
+   "anchor": {
+    "page": 4,
+    "line_start": 0,
+    "line_end": 0,
+    "block": "p4b0"
+   },
+   "paragraphs": [
+    {
+     "id": "P24",
+     "text": "The enhancement is consistent with band-gap narrowing from 3.2 eV to 2.9 eV. At pH 3.0 the removal dropped to 61%, consistent with weaker dye adsorption on the positively charged surface [3].",
+     "joins": [],
+     "anchor": {
+      "page": 4,
+      "line_start": 1,
+      "line_end": 3,
+      "block": "p4b1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S7",
+   "level": 1,
+   "number": "5",
+   "title": "Conclusions",
+   "anchor": {
+    "page": 4,
+    "line_start": 7,
+    "line_end": 7,
+    "block": "p4b7"
+   },
+   "paragraphs": [
+    {
+     "id": "P27",
+     "text": "Nitrogen doping improved visible-light activity under the tested conditions. Further work should test long-term stability.",
+     "joins": [],
+     "anchor": {
+      "page": 4,
+      "line_start": 8,
+      "line_end": 9,
+      "block": "p4b8"
+     }
+    }
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "id": "T1",
+   "number": 1,
+   "caption": "Table 1  Degradation performance at pH 7.0",
+   "anchor": {
+    "page": 2,
+    "line_start": 11,
+    "line_end": 11,
+    "block": "p2b11"
+   },
+   "columns": [
+    "Catalyst",
+    "Removal (%)",
+    "k (min-1)",
+    "Band gap (eV)"
+   ],
+   "rows": [
+    [
+     "N-TiO2",
+     "92",
+     "0.021",
+     "2.9"
+    ],
+    [
+     "TiO2",
+     "41",
+     "0.006",
+     "3.2"
+    ],
+    [
+     "Blank",
+     "3",
+     "0.0002",
+     "-"
+    ]
+   ],
+   "units": {
+    "Removal (%)": "%",
+    "k (min-1)": "min-1",
+    "Band gap (eV)": "eV"
+   },
+   "notes": [],
+   "continued_from": null
+  }
+ ],
+ "figures": [
+  {
+   "id": "F1",
+   "number": 1,
+   "caption": "Fig. 1  Degradation of methylene blue over N-TiO2 and TiO2 under",
+   "anchor": {
+    "page": 2,
+    "line_start": 17,
+    "line_end": 17,
+    "block": "p2b17"
+   },
+   "in_text_refs": [
+    {
+     "page": 2,
+     "line_start": 8,
+     "line_end": 9,
+     "block": "p2b8"
+    }
+   ]
+  }
+ ],
+ "formulas": [
+  {
+   "id": "EQ1",
+   "number": "1",
+   "text": "ln(C0/C) = k t        (1)",
+   "symbols": [],
+   "anchor": {
+    "page": 2,
+    "line_start": 2,
+    "line_end": 2,
+    "block": "p2b2"
+   }
+  }
+ ],
+ "footnotes": [
+  {
+   "id": "FN1",
+   "marker": "*",
+   "text": "* Corresponding author: a.example@example.edu",
+   "anchor": {
+    "page": 4,
+    "line_start": 5,
+    "line_end": 5,
+    "block": "p4b5"
+   }
+  }
+ ],
+ "references": [
+  {
+   "id": "R1",
+   "raw": "Asahi R, Morikawa T, Ohwaki T, Aoki K, Taga Y. Visible-light photocatalysis in nitrogen-doped titanium oxides. Science. 2001; 293:269-271. doi:10.1126/science.1061051",
+   "authors": "Asahi R, Morikawa T, Ohwaki T, Aoki K, Taga Y. Visible-light photocatalysis in nitrogen-doped titanium oxides. Science",
+   "year": 2001,
+   "title": "; 293:269-271",
+   "venue": "doi:10.1126/science.1061051",
+   "doi": "10.1126/science.1061051",
+   "parse_status": "full",
+   "anchor": {
+    "page": 4,
+    "line_start": 14,
+    "line_end": 16,
+    "block": "p4b14"
+   }
+  },
+  {
+   "id": "R2",
+   "raw": "Serpone N. Is the band gap of pristine TiO2 narrowed by anionand cation-doping of titanium dioxide in second-generation photocatalysts? J Phys Chem B. 2006; 110:24287-24293.",
+   "authors": "Serpone N. Is the band gap of pristine TiO2 narrowed by anionand cation-doping of titanium dioxide in second-generation photocatalysts? J Phys Chem B",
+   "year": 2006,
+   "title": "; 110:24287-24293",
+   "venue": null,
+   "doi": null,
+   "parse_status": "full",
+   "anchor": {
+    "page": 4,
+    "line_start": 17,
+    "line_end": 19,
+    "block": "p4b17"
+   }
+  },
+  {
+   "id": "R3",
+   "raw": "Example A, Sample B. pH effects on dye adsorption onto titania. Journal of Synthetic Catalysis. 2025; 11:55-63.",
+   "authors": "Example A, Sample B. pH effects on dye adsorption onto titania. Journal of Synthetic Catalysis",
+   "year": 2025,
+   "title": "; 11:55-63",
+   "venue": null,
+   "doi": null,
+   "parse_status": "full",
+   "anchor": {
+    "page": 4,
+    "line_start": 20,
+    "line_end": 21,
+    "block": "p4b20"
+   }
+  },
+  {
+   "id": "R4",
+   "raw": "� garbled reference line with unreadable characters ���",
+   "authors": null,
+   "year": null,
+   "title": null,
+   "venue": null,
+   "doi": null,
+   "parse_status": "raw_only",
+   "anchor": {
+    "page": 4,
+    "line_start": 22,
+    "line_end": 22,
+    "block": "p4b22"
+   }
+  }
+ ],
+ "supplementary": [
+  {
+   "text": "Supplementary material: Fig. S1 and Table S1 are provided online.",
+   "anchor": {
+    "page": 4,
+    "line_start": 11,
+    "line_end": 11,
+    "block": "p4b11"
+   }
+  }
+ ],
+ "stripped": [
+  {
+   "page": 1,
+   "kind": "header",
+   "text": "Journal of Synthetic Catalysis 12 (2026) 101-110",
+   "reason": "repeated first line across pages"
+  },
+  {
+   "page": 2,
+   "kind": "header",
+   "text": "Journal of Synthetic Catalysis 12 (2026) 101-110",
+   "reason": "repeated first line across pages"
+  },
+  {
+   "page": 4,
+   "kind": "header",
+   "text": "Journal of Synthetic Catalysis 12 (2026) 101-110",
+   "reason": "repeated first line across pages"
+  }
+ ],
+ "damage": [
+  {
+   "page": 3,
+   "kind": "missing_page",
+   "detail": "page 3 absent from input",
+   "anchor": null
+  },
+  {
+   "page": 4,
+   "kind": "garbled_line",
+   "detail": "unreadable/garbled characters preserved verbatim; not reconstructed",
+   "anchor": {
+    "page": 4,
+    "line_start": 22,
+    "line_end": 22,
+    "block": "p4b22"
+   }
+  }
+ ],
+ "validation": {
+  "required_fields": {
+   "title": true,
+   "authors": true,
+   "abstract": true,
+   "sections": true,
+   "references": true
+  },
+  "anchor_coverage": 1.0,
+  "elements_total": 23,
+  "reference_parse_rate": 0.75,
+  "hyphenation_joins": 1,
+  "damage_items": 2,
+  "reading_order_mode": "as-is",
+  "warnings": [
+   "text mode: no coordinates, column reading order taken as-is and not reconstructed",
+   "2 damage item(s) flagged; affected regions are marked, not reconstructed"
+  ]
+ }
+}

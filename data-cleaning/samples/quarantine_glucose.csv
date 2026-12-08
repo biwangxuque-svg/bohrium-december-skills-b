@@ -1,0 +1,3 @@
+row_id,reason_code,rule_id,survivor_row_id,sample_id,group,collected_on,glucose,unit_note
+14,dup_exact,dedupe:tier1,4,S-003,Control,12/02/2026,94,mg/dL
+16,dup_near,dedupe:tier2,15,S-013,Treatment,2026-12-06,6.0,mmol/L

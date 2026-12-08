@@ -1,0 +1,143 @@
+{
+ "borderline_margin": 0.08,
+ "evidence_type_scores": {
+  "cohort": 0.7,
+  "editorial": 0.05,
+  "meta_analysis": 1.0,
+  "methods": 0.45,
+  "other": 0.2,
+  "preprint": 0.35,
+  "rct": 0.9,
+  "review": 0.8
+ },
+ "exclude_rules": [
+  {
+   "conditions": {
+    "types_in": [
+     "editorial"
+    ]
+   },
+   "description": "Editorials/opinion pieces report no primary evidence",
+   "id": "E1",
+   "hard": true
+  },
+  {
+   "conditions": {
+    "keywords_any": [
+     "recipe",
+     "cooking",
+     "culinary"
+    ]
+   },
+   "description": "Non-biomedical application domain",
+   "id": "E2"
+  },
+  {
+   "conditions": {
+    "year_max": 2019
+   },
+   "description": "Published before 2020 (pre-dates modern LLM/RAG systems)",
+   "id": "E3"
+  }
+ ],
+ "facets": [
+  {
+   "keywords": [
+    "retrieval-augmented",
+    "retrieval augmentation",
+    "retrieval"
+   ],
+   "name": "intervention: retrieval augmentation",
+   "weight": 1.0,
+   "exclude_keywords": [
+    "without retrieval",
+    "no retrieval"
+   ]
+  },
+  {
+   "keywords": [
+    "biomedical",
+    "medical",
+    "clinical"
+   ],
+   "name": "domain: biomedical",
+   "weight": 1.0
+  },
+  {
+   "keywords": [
+    "factual accuracy",
+    "accuracy"
+   ],
+   "name": "outcome: factual accuracy",
+   "weight": 1.0
+  },
+  {
+   "keywords": [
+    "question answering",
+    "questions"
+   ],
+   "name": "task: question answering",
+   "weight": 0.5
+  }
+ ],
+ "include_rules": [
+  {
+   "conditions": {
+    "keywords_any": [
+     "retrieval-augmented",
+     "retrieval augmentation",
+     "hybrid retrieval"
+    ]
+   },
+   "description": "Studies a retrieval-augmented / retrieval-based system",
+   "id": "I1"
+  },
+  {
+   "conditions": {
+    "keywords_any": [
+     "biomedical",
+     "medical",
+     "clinical"
+    ]
+   },
+   "description": "Biomedical/medical/clinical setting",
+   "id": "I2"
+  }
+ ],
+ "include_threshold": 0.35,
+ "method_signals": [
+  {
+   "points": 0.3,
+   "signal": "randomized"
+  },
+  {
+   "points": 0.2,
+   "signal": "preregistered"
+  },
+  {
+   "points": 0.2,
+   "signal": "blinded"
+  },
+  {
+   "points": 0.15,
+   "signal": "confidence interval"
+  },
+  {
+   "points": 0.15,
+   "signal": "held-out"
+  }
+ ],
+ "question": "Does retrieval-augmented generation improve the factual accuracy of LLM answers to biomedical questions, compared with parametric (non-retrieval) LLMs?",
+ "recency": {
+  "matters": true,
+  "reference_year": 2026,
+  "window_years": 8
+ },
+ "tie_break": "score_desc,relevance_desc,year_desc,id_asc",
+ "weights": {
+  "evidence_type": 0.25,
+  "method_quality": 0.2,
+  "recency": 0.1,
+  "relevance": 0.45
+ }
+}

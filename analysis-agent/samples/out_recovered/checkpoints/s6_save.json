@@ -1,0 +1,16 @@
+{
+  "step_id": "s6_save",
+  "op": "save",
+  "status": "passed",
+  "input_versions": {
+    "by_group": "ac43e7ff2e3685aa"
+  },
+  "output_version": null,
+  "checks": [],
+  "meta": {
+    "saved_to": "/home/hatch/workspace/bohrium-challenge/analysis-agent/samples/out_recovered/artifacts/by_group.csv",
+    "format": "csv",
+    "rows": 3
+  },
+  "duration_s": 0.001
+}

@@ -1,0 +1,11 @@
+{
+ "recent_years": 3,
+ "min_term_support": 5,
+ "min_recent_support": 3,
+ "current_year": 2025,
+ "aliases": {
+  "automl": [
+   "neural architecture search"
+  ]
+ }
+}

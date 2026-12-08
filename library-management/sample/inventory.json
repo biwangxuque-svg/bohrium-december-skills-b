@@ -1,0 +1,121 @@
+{
+ "files": [
+  {
+   "hash": "aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111",
+   "metadata": {
+    "project": "cat-diary",
+    "status": "active"
+   },
+   "mtime": "2026-03-01T09:00:00",
+   "path": "张伟/论文初稿.docx",
+   "size": 52000
+  },
+  {
+   "hash": "bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222",
+   "metadata": {
+    "project": "cat-diary",
+    "status": "active"
+   },
+   "mtime": "2026-03-05T09:00:00",
+   "path": "张伟/论文初稿_v2.docx",
+   "size": 54000
+  },
+  {
+   "hash": "cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333",
+   "metadata": {
+    "aliases": [
+     "终稿2"
+    ],
+    "project": "cat-diary",
+    "status": "active"
+   },
+   "mtime": "2026-03-09T09:00:00",
+   "path": "备份/论文初稿_终稿.docx",
+   "size": 54500
+  },
+  {
+   "hash": "dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444",
+   "metadata": {
+    "project": "cat-diary",
+    "status": "reference"
+   },
+   "mtime": "2026-02-01T10:00:00",
+   "path": "下载/smith2024.pdf",
+   "size": 800000
+  },
+  {
+   "hash": "dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444",
+   "metadata": {
+    "project": "cat-diary",
+    "status": "reference"
+   },
+   "mtime": "2026-02-03T10:00:00",
+   "path": "李娜/smith2024 (1).pdf",
+   "size": 800000
+  },
+  {
+   "hash": "eeee5555eeee5555eeee5555eeee5555eeee5555eeee5555eeee5555eeee5555",
+   "metadata": {
+    "project": "cat-diary",
+    "status": "active"
+   },
+   "mtime": "2026-04-01T08:00:00",
+   "path": "数据/raw data #3.csv",
+   "size": 12000
+  },
+  {
+   "hash": "ffff6666ffff6666ffff6666ffff6666ffff6666ffff6666ffff6666ffff6666",
+   "metadata": {
+    "project": "cat-diary",
+    "status": "active"
+   },
+   "mtime": "2026-04-02T08:00:00",
+   "path": "数据/raw-data-3.csv",
+   "size": 12000
+  },
+  {
+   "hash": null,
+   "metadata": {
+    "project": "cat-diary",
+    "status": "active"
+   },
+   "mtime": "2026-04-03T08:00:00",
+   "path": "仪器导出/scan_001.tif",
+   "size": 9000000
+  },
+  {
+   "hash": "1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa",
+   "metadata": {},
+   "mtime": "2026-01-15T08:00:00",
+   "path": "杂项/README.md",
+   "size": 800
+  },
+  {
+   "hash": "2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb",
+   "metadata": {},
+   "mtime": "2026-01-16T08:00:00",
+   "path": "杂项/readme.md",
+   "size": 900
+  },
+  {
+   "hash": "dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444",
+   "metadata": {
+    "project": "cat-diary",
+    "status": "active"
+   },
+   "mtime": "2026-02-01T10:00:00",
+   "path": "cat-diary/papers/active/cat-diary_20260201_smith2024.pdf",
+   "size": 800000
+  },
+  {
+   "path": "王强/raw_data_3.csv",
+   "size": 12500,
+   "hash": "3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc",
+   "mtime": "2026-04-02T09:00:00",
+   "metadata": {
+    "project": "cat-diary",
+    "status": "active"
+   }
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "query": "At what temperature was incubation performed?",
+ "query_terms": [
+  "incubation",
+  "performed",
+  "temperature"
+ ],
+ "verdict": "evidence_found",
+ "reason": "",
+ "hits": [
+  {
+   "chunk_id": "results_memo.md#p002",
+   "doc_id": "results_memo.md",
+   "path": "results_memo.md",
+   "version": null,
+   "is_latest_version": null,
+   "paragraph": 2,
+   "heading": "Results Memo — Enzyme Activity Study",
+   "score": 3.6709,
+   "matched_terms": [
+    "incubation",
+    "performed"
+   ],
+   "query_term_coverage": 0.667,
+   "text": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run. The deviation was logged, and the affected batch was repeated under the corrected setting."
+  },
+  {
+   "chunk_id": "protocol_v2.md#p002",
+   "doc_id": "protocol_v2.md",
+   "path": "protocol_v2.md",
+   "version": "2",
+   "is_latest_version": true,
+   "paragraph": 2,
+   "heading": "Design",
+   "score": 2.3547,
+   "matched_terms": [
+    "incubation",
+    "temperature"
+   ],
+   "query_term_coverage": 0.667,
+   "text": "The planned sample size is 150 samples, with 50 samples per site. Samples are incubated at 30 degrees Celsius for 48 hours before assay. Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification."
+  }
+ ]
+}

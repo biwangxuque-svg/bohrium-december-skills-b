@@ -1,0 +1,770 @@
+{
+  "question": "Does retrieval-augmented generation improve the factual accuracy of LLM answers to biomedical questions, compared with parametric (non-retrieval) LLMs?",
+  "weights_used": {
+    "evidence_type": 0.25,
+    "method_quality": 0.2,
+    "recency": 0.1,
+    "relevance": 0.45
+  },
+  "threshold": 0.35,
+  "dedup_report": {
+    "clusters": [
+      {
+        "key": "title:retrieval augmented generation improves factual accuracy",
+        "members": [
+          "R01",
+          "R02",
+          "R11"
+        ],
+        "reason": "preprint/published version pair",
+        "canonical": "R01",
+        "dropped": [
+          "R02",
+          "R11"
+        ],
+        "metadata_conflicts": [
+          "year differs across versions: [2024, 2025]",
+          "multiple DOIs: ['10.1000/rag.2025.01', '10.1101/2024.11.01.2431']"
+        ]
+      },
+      {
+        "key": "title:retrieval augmented generation for biomedical qa",
+        "members": [
+          "R04",
+          "R05"
+        ],
+        "reason": "preprint/published version pair",
+        "canonical": "R05",
+        "dropped": [
+          "R04"
+        ],
+        "metadata_conflicts": [
+          "year differs across versions: [2024, 2025]"
+        ]
+      }
+    ],
+    "duplicates_removed": 3,
+    "dropped_ids": [
+      "R02",
+      "R11",
+      "R04"
+    ]
+  },
+  "decisions": [
+    {
+      "id": "R01",
+      "title": "Retrieval-augmented generation improves factual accuracy in biomedical question answering: a randomized evaluation",
+      "year": 2025,
+      "type": "rct",
+      "source": "PubMed",
+      "tier": "core_evidence",
+      "versions_merged": [
+        "R02",
+        "R11"
+      ],
+      "decision": "include",
+      "deciding_factor": "score 0.8168 ≥ threshold 0.35, no exclusion matched",
+      "stage2": null,
+      "include_rules_matched": [
+        "I1",
+        "I2"
+      ],
+      "exclude_rules_matched": [],
+      "score": 0.8168,
+      "score_breakdown": {
+        "relevance": 0.8095,
+        "evidence_type": 0.9,
+        "recency": 0.875,
+        "method_quality": 0.7,
+        "weighted": {
+          "relevance": 0.3643,
+          "evidence_type": 0.225,
+          "recency": 0.0875,
+          "method_quality": 0.14
+        }
+      },
+      "facet_hits": [
+        {
+          "facet": "intervention: retrieval augmentation",
+          "matched": [
+            "retrieval-augmented",
+            "retrieval"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "domain: biomedical",
+          "matched": [
+            "biomedical",
+            "medical"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "outcome: factual accuracy",
+          "matched": [
+            "factual accuracy",
+            "accuracy"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        },
+        {
+          "facet": "task: question answering",
+          "matched": [
+            "question answering",
+            "questions"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        }
+      ],
+      "method_signals_found": [
+        "randomized",
+        "preregistered",
+        "blinded"
+      ],
+      "recency_note": "published 2025, age 1y over 8y window",
+      "has_abstract": true,
+      "notes": []
+    },
+    {
+      "id": "R05",
+      "title": "Retrieval-augmented generation for biomedical QA: a benchmark study",
+      "year": 2025,
+      "type": "cohort",
+      "source": "PubMed",
+      "tier": "supporting",
+      "versions_merged": [
+        "R04"
+      ],
+      "decision": "include",
+      "deciding_factor": "score 0.6625 ≥ threshold 0.35, no exclusion matched",
+      "stage2": null,
+      "include_rules_matched": [
+        "I1",
+        "I2"
+      ],
+      "exclude_rules_matched": [],
+      "score": 0.6625,
+      "score_breakdown": {
+        "relevance": 0.6667,
+        "evidence_type": 0.7,
+        "recency": 0.875,
+        "method_quality": 0.5,
+        "weighted": {
+          "relevance": 0.3,
+          "evidence_type": 0.175,
+          "recency": 0.0875,
+          "method_quality": 0.1
+        }
+      },
+      "facet_hits": [
+        {
+          "facet": "intervention: retrieval augmentation",
+          "matched": [
+            "retrieval-augmented",
+            "retrieval"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "domain: biomedical",
+          "matched": [
+            "biomedical",
+            "medical"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "outcome: factual accuracy",
+          "matched": [
+            "accuracy"
+          ],
+          "negated_by": [],
+          "coverage": 0.5
+        },
+        {
+          "facet": "task: question answering",
+          "matched": [
+            "question answering",
+            "questions"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        }
+      ],
+      "method_signals_found": [
+        "preregistered",
+        "confidence interval",
+        "held-out"
+      ],
+      "recency_note": "published 2025, age 1y over 8y window",
+      "has_abstract": true,
+      "notes": []
+    },
+    {
+      "id": "R03",
+      "title": "Does retrieval augmentation help large language models answer medical questions? A systematic review and meta-analysis",
+      "year": 2024,
+      "type": "meta_analysis",
+      "source": "PubMed",
+      "tier": "core_evidence",
+      "versions_merged": [],
+      "decision": "include",
+      "deciding_factor": "score 0.7293 ≥ threshold 0.35, no exclusion matched",
+      "stage2": null,
+      "include_rules_matched": [
+        "I1",
+        "I2"
+      ],
+      "exclude_rules_matched": [],
+      "score": 0.7293,
+      "score_breakdown": {
+        "relevance": 0.8095,
+        "evidence_type": 1.0,
+        "recency": 0.75,
+        "method_quality": 0.2,
+        "weighted": {
+          "relevance": 0.3643,
+          "evidence_type": 0.25,
+          "recency": 0.075,
+          "method_quality": 0.04
+        }
+      },
+      "facet_hits": [
+        {
+          "facet": "intervention: retrieval augmentation",
+          "matched": [
+            "retrieval-augmented",
+            "retrieval augmentation",
+            "retrieval"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        },
+        {
+          "facet": "domain: biomedical",
+          "matched": [
+            "medical"
+          ],
+          "negated_by": [],
+          "coverage": 0.333
+        },
+        {
+          "facet": "outcome: factual accuracy",
+          "matched": [
+            "factual accuracy",
+            "accuracy"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        },
+        {
+          "facet": "task: question answering",
+          "matched": [
+            "question answering",
+            "questions"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        }
+      ],
+      "method_signals_found": [
+        "blinded"
+      ],
+      "recency_note": "published 2024, age 2y over 8y window",
+      "has_abstract": true,
+      "notes": []
+    },
+    {
+      "id": "R06",
+      "title": "Retrieval-augmented generation: a recipe for better cooking answers",
+      "year": 2025,
+      "type": "other",
+      "source": "Crossref",
+      "tier": "pending_review",
+      "versions_merged": [],
+      "decision": "borderline",
+      "deciding_factor": "rule conflict: include ['I1', 'I2'] and exclude ['E2'] both matched; needs stage-2 / human adjudication",
+      "stage2": "escalated: no full text available to resolve",
+      "include_rules_matched": [
+        "I1",
+        "I2"
+      ],
+      "exclude_rules_matched": [
+        "E2"
+      ],
+      "score": 0.309,
+      "score_breakdown": {
+        "relevance": 0.381,
+        "evidence_type": 0.2,
+        "recency": 0.875,
+        "method_quality": 0.0,
+        "weighted": {
+          "relevance": 0.1715,
+          "evidence_type": 0.05,
+          "recency": 0.0875,
+          "method_quality": 0.0
+        }
+      },
+      "facet_hits": [
+        {
+          "facet": "intervention: retrieval augmentation",
+          "matched": [
+            "retrieval-augmented",
+            "retrieval"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "domain: biomedical",
+          "matched": [
+            "biomedical",
+            "medical"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "outcome: factual accuracy",
+          "matched": [],
+          "negated_by": [],
+          "coverage": 0.0
+        },
+        {
+          "facet": "task: question answering",
+          "matched": [],
+          "negated_by": [],
+          "coverage": 0.0
+        }
+      ],
+      "method_signals_found": [],
+      "recency_note": "published 2025, age 1y over 8y window",
+      "has_abstract": true,
+      "notes": []
+    },
+    {
+      "id": "R07",
+      "title": "Factual accuracy of large language models in clinical question answering without retrieval",
+      "year": 2023,
+      "type": "cohort",
+      "source": "PubMed",
+      "tier": "supporting",
+      "versions_merged": [],
+      "decision": "include",
+      "deciding_factor": "score 0.4732 ≥ threshold 0.35, no exclusion matched",
+      "stage2": null,
+      "include_rules_matched": [
+        "I2"
+      ],
+      "exclude_rules_matched": [],
+      "score": 0.4732,
+      "score_breakdown": {
+        "relevance": 0.5238,
+        "evidence_type": 0.7,
+        "recency": 0.625,
+        "method_quality": 0.0,
+        "weighted": {
+          "relevance": 0.2357,
+          "evidence_type": 0.175,
+          "recency": 0.0625,
+          "method_quality": 0.0
+        }
+      },
+      "facet_hits": [
+        {
+          "facet": "intervention: retrieval augmentation",
+          "matched": [
+            "retrieval"
+          ],
+          "negated_by": [
+            "without retrieval",
+            "no retrieval"
+          ],
+          "coverage": 0.0
+        },
+        {
+          "facet": "domain: biomedical",
+          "matched": [
+            "clinical"
+          ],
+          "negated_by": [],
+          "coverage": 0.333
+        },
+        {
+          "facet": "outcome: factual accuracy",
+          "matched": [
+            "factual accuracy",
+            "accuracy"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        },
+        {
+          "facet": "task: question answering",
+          "matched": [
+            "question answering",
+            "questions"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        }
+      ],
+      "method_signals_found": [],
+      "recency_note": "published 2023, age 3y over 8y window",
+      "has_abstract": true,
+      "notes": []
+    },
+    {
+      "id": "R08",
+      "title": "Retrieval-augmented generation in biomedical question answering",
+      "year": 2022,
+      "type": "methods",
+      "source": "SemanticScholar",
+      "tier": "supporting",
+      "versions_merged": [],
+      "decision": "include",
+      "deciding_factor": "inclusion rule matched on title only; abstract missing, stage-2 full-text check required",
+      "stage2": "stage-2 full text confirmed inclusion ['I1', 'I2']",
+      "include_rules_matched": [
+        "I1",
+        "I2"
+      ],
+      "exclude_rules_matched": [],
+      "score": 0.3661,
+      "score_breakdown": {
+        "relevance": 0.4524,
+        "evidence_type": 0.45,
+        "recency": 0.5,
+        "method_quality": 0.0,
+        "weighted": {
+          "relevance": 0.2036,
+          "evidence_type": 0.1125,
+          "recency": 0.05,
+          "method_quality": 0.0
+        }
+      },
+      "facet_hits": [
+        {
+          "facet": "intervention: retrieval augmentation",
+          "matched": [
+            "retrieval-augmented",
+            "retrieval"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "domain: biomedical",
+          "matched": [
+            "biomedical",
+            "medical"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "outcome: factual accuracy",
+          "matched": [],
+          "negated_by": [],
+          "coverage": 0.0
+        },
+        {
+          "facet": "task: question answering",
+          "matched": [
+            "question answering"
+          ],
+          "negated_by": [],
+          "coverage": 0.5
+        }
+      ],
+      "method_signals_found": [],
+      "recency_note": "published 2022, age 4y over 8y window",
+      "has_abstract": false,
+      "notes": []
+    },
+    {
+      "id": "R09",
+      "title": "Hybrid retrieval strategies for medical LLM systems: accuracy and latency trade-offs",
+      "year": 2025,
+      "type": "cohort",
+      "source": "PubMed",
+      "tier": "supporting",
+      "versions_merged": [],
+      "decision": "include",
+      "deciding_factor": "score 0.611 ≥ threshold 0.35, no exclusion matched",
+      "stage2": null,
+      "include_rules_matched": [
+        "I1",
+        "I2"
+      ],
+      "exclude_rules_matched": [],
+      "score": 0.611,
+      "score_breakdown": {
+        "relevance": 0.619,
+        "evidence_type": 0.7,
+        "recency": 0.875,
+        "method_quality": 0.35,
+        "weighted": {
+          "relevance": 0.2786,
+          "evidence_type": 0.175,
+          "recency": 0.0875,
+          "method_quality": 0.07
+        }
+      },
+      "facet_hits": [
+        {
+          "facet": "intervention: retrieval augmentation",
+          "matched": [
+            "retrieval"
+          ],
+          "negated_by": [],
+          "coverage": 0.333
+        },
+        {
+          "facet": "domain: biomedical",
+          "matched": [
+            "medical"
+          ],
+          "negated_by": [],
+          "coverage": 0.333
+        },
+        {
+          "facet": "outcome: factual accuracy",
+          "matched": [
+            "factual accuracy",
+            "accuracy"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        },
+        {
+          "facet": "task: question answering",
+          "matched": [
+            "question answering",
+            "questions"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        }
+      ],
+      "method_signals_found": [
+        "blinded",
+        "confidence interval"
+      ],
+      "recency_note": "published 2025, age 1y over 8y window",
+      "has_abstract": true,
+      "notes": []
+    },
+    {
+      "id": "R10",
+      "title": "Editorial: the promise of AI in medicine",
+      "year": 2025,
+      "type": "editorial",
+      "source": "PubMed",
+      "tier": "excluded",
+      "versions_merged": [],
+      "decision": "exclude",
+      "deciding_factor": "hard exclusion rule(s) matched: ['E1']",
+      "stage2": null,
+      "include_rules_matched": [
+        "I1"
+      ],
+      "exclude_rules_matched": [
+        "E1"
+      ],
+      "score": 0.1857,
+      "score_breakdown": {
+        "relevance": 0.1905,
+        "evidence_type": 0.05,
+        "recency": 0.875,
+        "method_quality": 0.0,
+        "weighted": {
+          "relevance": 0.0857,
+          "evidence_type": 0.0125,
+          "recency": 0.0875,
+          "method_quality": 0.0
+        }
+      },
+      "facet_hits": [
+        {
+          "facet": "intervention: retrieval augmentation",
+          "matched": [
+            "retrieval-augmented",
+            "retrieval"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "domain: biomedical",
+          "matched": [],
+          "negated_by": [],
+          "coverage": 0.0
+        },
+        {
+          "facet": "outcome: factual accuracy",
+          "matched": [],
+          "negated_by": [],
+          "coverage": 0.0
+        },
+        {
+          "facet": "task: question answering",
+          "matched": [],
+          "negated_by": [],
+          "coverage": 0.0
+        }
+      ],
+      "method_signals_found": [],
+      "recency_note": "published 2025, age 1y over 8y window",
+      "has_abstract": true,
+      "notes": []
+    },
+    {
+      "id": "R12",
+      "title": "Long-context models versus retrieval for biomedical question answering: a head-to-head comparison",
+      "year": 2026,
+      "type": "rct",
+      "source": "PubMed",
+      "tier": "core_evidence",
+      "versions_merged": [],
+      "decision": "include",
+      "deciding_factor": "score 0.8593 ≥ threshold 0.35, no exclusion matched",
+      "stage2": null,
+      "include_rules_matched": [
+        "I1",
+        "I2"
+      ],
+      "exclude_rules_matched": [],
+      "score": 0.8593,
+      "score_breakdown": {
+        "relevance": 0.8095,
+        "evidence_type": 0.9,
+        "recency": 1.0,
+        "method_quality": 0.85,
+        "weighted": {
+          "relevance": 0.3643,
+          "evidence_type": 0.225,
+          "recency": 0.1,
+          "method_quality": 0.17
+        }
+      },
+      "facet_hits": [
+        {
+          "facet": "intervention: retrieval augmentation",
+          "matched": [
+            "retrieval-augmented",
+            "retrieval"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "domain: biomedical",
+          "matched": [
+            "biomedical",
+            "medical"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "outcome: factual accuracy",
+          "matched": [
+            "factual accuracy",
+            "accuracy"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        },
+        {
+          "facet": "task: question answering",
+          "matched": [
+            "question answering",
+            "questions"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        }
+      ],
+      "method_signals_found": [
+        "randomized",
+        "preregistered",
+        "blinded",
+        "confidence interval"
+      ],
+      "recency_note": "published 2026 (within window)",
+      "has_abstract": true,
+      "notes": []
+    }
+  ],
+  "ranking": [
+    {
+      "rank": 1,
+      "id": "R12",
+      "title": "Long-context models versus retrieval for biomedical question answering: a head-to-head comparison",
+      "score": 0.8593,
+      "tie_note": null
+    },
+    {
+      "rank": 2,
+      "id": "R01",
+      "title": "Retrieval-augmented generation improves factual accuracy in biomedical question answering: a randomized evaluation",
+      "score": 0.8168,
+      "tie_note": null
+    },
+    {
+      "rank": 3,
+      "id": "R03",
+      "title": "Does retrieval augmentation help large language models answer medical questions? A systematic review and meta-analysis",
+      "score": 0.7293,
+      "tie_note": null
+    },
+    {
+      "rank": 4,
+      "id": "R05",
+      "title": "Retrieval-augmented generation for biomedical QA: a benchmark study",
+      "score": 0.6625,
+      "tie_note": null
+    },
+    {
+      "rank": 5,
+      "id": "R09",
+      "title": "Hybrid retrieval strategies for medical LLM systems: accuracy and latency trade-offs",
+      "score": 0.611,
+      "tie_note": null
+    },
+    {
+      "rank": 6,
+      "id": "R07",
+      "title": "Factual accuracy of large language models in clinical question answering without retrieval",
+      "score": 0.4732,
+      "tie_note": null
+    },
+    {
+      "rank": 7,
+      "id": "R08",
+      "title": "Retrieval-augmented generation in biomedical question answering",
+      "score": 0.3661,
+      "tie_note": null
+    }
+  ],
+  "flow_counts": {
+    "identified": 12,
+    "duplicates_removed": 3,
+    "after_dedup": 9,
+    "screened_title_abstract": 9,
+    "excluded": 1,
+    "borderline_escalated": 1,
+    "included": 7,
+    "exclusion_reasons_tally": {
+      "E1": 1
+    }
+  }
+}

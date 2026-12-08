@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<rect width="960" height="540" fill="#ffffff"/>
+<text x="40" y="60" font-size="24" font-weight="bold" fill="#111">ZC-3 reaches 87.3% removal with a rate constant of 0.0341 min-1</text>
+<text x="70" y="120" font-size="17" fill="#222">• 87.3% removal at 60 min</text><text x="70" y="150" font-size="17" fill="#222">• k = 0.0341 min-1 vs 0.0148 min-1 for pure g-C3N4</text><text x="70" y="180" font-size="17" fill="#222">• Band gap 3.18 eV keeps visible response</text>
+<text x="40" y="505" font-size="12" fill="#666">Evidence: Table 2 (§3.2); Fig. 2 (§3.1)</text>
+<text x="880" y="505" font-size="12" fill="#666">3/6</text>
+</svg>

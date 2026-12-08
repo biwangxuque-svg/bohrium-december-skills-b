@@ -1,0 +1,22 @@
+{
+  "changes": [
+    {
+      "slide": "s04",
+      "change": "added"
+    },
+    {
+      "slide": "s05",
+      "change": "removed"
+    },
+    {
+      "slide": "s02",
+      "change": "modified",
+      "fields": [
+        "title"
+      ]
+    }
+  ],
+  "reordered": true,
+  "before_slides": 4,
+  "after_slides": 4
+}

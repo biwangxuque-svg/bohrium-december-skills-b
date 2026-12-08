@@ -1,0 +1,364 @@
+{
+  "tool": "logic_inventory.py (inventory aid, not a verdict)",
+  "manuscript": "sample/sample-manuscript.md",
+  "sections_found": {
+    "abstract": 3,
+    "introduction": 5,
+    "methods": 5,
+    "results": 4,
+    "discussion": 5,
+    "conclusion": 3
+  },
+  "sentences_total": 25,
+  "claim_like_sentences": 11,
+  "strength_by_section": {
+    "abstract": {
+      "strong": 3
+    },
+    "conclusion": {
+      "strong": 2
+    },
+    "discussion": {
+      "hedged": 1,
+      "strong": 1,
+      "neutral": 1
+    },
+    "introduction": {
+      "hedged": 1
+    },
+    "results": {
+      "hedged": 2
+    }
+  },
+  "claim_inventory": [
+    {
+      "anchor": "MS §abstract ¶1 S1",
+      "section": "abstract",
+      "paragraph": 1,
+      "sentence": 1,
+      "offset": 93,
+      "text": "This study proves that the retrieval-practice app RecallLoop improves learning efficiency for all students.",
+      "claim_like": true,
+      "strength": "strong",
+      "strong_markers": [
+        "proves",
+        "all "
+      ],
+      "hedged_markers": [],
+      "causal_markers": [
+        "improves"
+      ],
+      "conclusive_markers": [],
+      "absolute_terms": [
+        "all",
+        "proves"
+      ],
+      "claim_id": "C001"
+    },
+    {
+      "anchor": "MS §abstract ¶1 S2",
+      "section": "abstract",
+      "paragraph": 1,
+      "sentence": 2,
+      "offset": 93,
+      "text": "Students who used the app scored higher on weekly quizzes, and the app therefore causes better learning outcomes.",
+      "claim_like": true,
+      "strength": "strong",
+      "strong_markers": [
+        "causes"
+      ],
+      "hedged_markers": [],
+      "causal_markers": [
+        "causes"
+      ],
+      "conclusive_markers": [
+        "therefore"
+      ],
+      "absolute_terms": [],
+      "claim_id": "C002"
+    },
+    {
+      "anchor": "MS §abstract ¶1 S3",
+      "section": "abstract",
+      "paragraph": 1,
+      "sentence": 3,
+      "offset": 93,
+      "text": "Universities should adopt RecallLoop in every course.",
+      "claim_like": true,
+      "strength": "strong",
+      "strong_markers": [
+        "every"
+      ],
+      "hedged_markers": [],
+      "causal_markers": [],
+      "conclusive_markers": [],
+      "absolute_terms": [
+        "every"
+      ],
+      "claim_id": "C003"
+    },
+    {
+      "anchor": "MS §introduction ¶1 S5",
+      "section": "introduction",
+      "paragraph": 1,
+      "sentence": 5,
+      "offset": 387,
+      "text": "If motivation alone explained any association, frequent users and non-users with equal motivation would score alike; we return to this possibility in the Discussion.",
+      "claim_like": true,
+      "strength": "hedged",
+      "strong_markers": [],
+      "hedged_markers": [
+        "association"
+      ],
+      "causal_markers": [],
+      "conclusive_markers": [],
+      "absolute_terms": [
+        "any"
+      ],
+      "claim_id": "C004"
+    },
+    {
+      "anchor": "MS §results ¶1 S2",
+      "section": "results",
+      "paragraph": 1,
+      "sentence": 2,
+      "offset": 1575,
+      "text": "App use was associated with greater reported efficiency, although the association was modest and may partly reflect pre-existing study habits.",
+      "claim_like": true,
+      "strength": "hedged",
+      "strong_markers": [],
+      "hedged_markers": [
+        "may",
+        "associated",
+        "association"
+      ],
+      "causal_markers": [],
+      "conclusive_markers": [],
+      "absolute_terms": [],
+      "claim_id": "C005"
+    },
+    {
+      "anchor": "MS §results ¶1 S3",
+      "section": "results",
+      "paragraph": 1,
+      "sentence": 3,
+      "offset": 1575,
+      "text": "The results suggest that RecallLoop use is correlated with quiz performance in this course, but the design cannot separate the effect of the app from the characteristics of students who chose it.",
+      "claim_like": true,
+      "strength": "hedged",
+      "strong_markers": [],
+      "hedged_markers": [
+        "suggest",
+        "correlated"
+      ],
+      "causal_markers": [],
+      "conclusive_markers": [],
+      "absolute_terms": [],
+      "claim_id": "C006"
+    },
+    {
+      "anchor": "MS §discussion ¶1 S1",
+      "section": "discussion",
+      "paragraph": 1,
+      "sentence": 1,
+      "offset": 2115,
+      "text": "The association between app use and quiz scores is consistent with a benefit of retrieval practice.",
+      "claim_like": true,
+      "strength": "hedged",
+      "strong_markers": [],
+      "hedged_markers": [
+        "association"
+      ],
+      "causal_markers": [],
+      "conclusive_markers": [],
+      "absolute_terms": [],
+      "claim_id": "C007"
+    },
+    {
+      "anchor": "MS §discussion ¶1 S2",
+      "section": "discussion",
+      "paragraph": 1,
+      "sentence": 2,
+      "offset": 2115,
+      "text": "Motivation cannot explain the pattern, because the score gap appeared on every quiz.",
+      "claim_like": true,
+      "strength": "strong",
+      "strong_markers": [
+        "every"
+      ],
+      "hedged_markers": [],
+      "causal_markers": [
+        "because"
+      ],
+      "conclusive_markers": [],
+      "absolute_terms": [
+        "every"
+      ],
+      "claim_id": "C008"
+    },
+    {
+      "anchor": "MS §discussion ¶1 S4",
+      "section": "discussion",
+      "paragraph": 1,
+      "sentence": 4,
+      "offset": 2115,
+      "text": "RecallLoop is effective because effective learners choose RecallLoop, and its effectiveness is what makes learners choose it.",
+      "claim_like": true,
+      "strength": "neutral",
+      "strong_markers": [],
+      "hedged_markers": [],
+      "causal_markers": [
+        "because"
+      ],
+      "conclusive_markers": [],
+      "absolute_terms": [],
+      "claim_id": "C009"
+    },
+    {
+      "anchor": "MS §conclusion ¶1 S1",
+      "section": "conclusion",
+      "paragraph": 1,
+      "sentence": 1,
+      "offset": 2732,
+      "text": "Therefore, this study proves that RecallLoop causes better learning for all learners.",
+      "claim_like": true,
+      "strength": "strong",
+      "strong_markers": [
+        "proves",
+        "all ",
+        "causes"
+      ],
+      "hedged_markers": [],
+      "causal_markers": [
+        "causes"
+      ],
+      "conclusive_markers": [
+        "therefore"
+      ],
+      "absolute_terms": [
+        "all",
+        "proves"
+      ],
+      "claim_id": "C010"
+    },
+    {
+      "anchor": "MS §conclusion ¶1 S2",
+      "section": "conclusion",
+      "paragraph": 1,
+      "sentence": 2,
+      "offset": 2732,
+      "text": "The app improves efficiency and should be adopted in every classroom and every workplace training program.",
+      "claim_like": true,
+      "strength": "strong",
+      "strong_markers": [
+        "every"
+      ],
+      "hedged_markers": [],
+      "causal_markers": [
+        "improves"
+      ],
+      "conclusive_markers": [],
+      "absolute_terms": [
+        "every"
+      ],
+      "claim_id": "C011"
+    }
+  ],
+  "strength_escalation_candidates": [
+    {
+      "claim_id": "C001",
+      "anchor": "MS §abstract ¶1 S1",
+      "section": "abstract",
+      "absolute_terms": [
+        "all",
+        "proves"
+      ],
+      "shared_topic_words_with_hedged_results": [
+        "app",
+        "efficiency",
+        "recallloop",
+        "students"
+      ],
+      "note": "strong/absolute wording here; results language on shared topic words is hedged — reviewer: compare the two strengths"
+    },
+    {
+      "claim_id": "C003",
+      "anchor": "MS §abstract ¶1 S3",
+      "section": "abstract",
+      "absolute_terms": [
+        "every"
+      ],
+      "shared_topic_words_with_hedged_results": [
+        "course",
+        "recallloop"
+      ],
+      "note": "strong/absolute wording here; results language on shared topic words is hedged — reviewer: compare the two strengths"
+    },
+    {
+      "claim_id": "C010",
+      "anchor": "MS §conclusion ¶1 S1",
+      "section": "conclusion",
+      "absolute_terms": [
+        "all",
+        "proves"
+      ],
+      "shared_topic_words_with_hedged_results": [
+        "recallloop"
+      ],
+      "note": "strong/absolute wording here; results language on shared topic words is hedged — reviewer: compare the two strengths"
+    },
+    {
+      "claim_id": "C011",
+      "anchor": "MS §conclusion ¶1 S2",
+      "section": "conclusion",
+      "absolute_terms": [
+        "every"
+      ],
+      "shared_topic_words_with_hedged_results": [
+        "app",
+        "efficiency"
+      ],
+      "note": "strong/absolute wording here; results language on shared topic words is hedged — reviewer: compare the two strengths"
+    }
+  ],
+  "key_term_divergence_candidates": [
+    {
+      "term": "efficiency",
+      "occurrences": 7,
+      "anchors": [
+        "MS §abstract ¶1 S1",
+        "MS §introduction ¶1 S3",
+        "MS §introduction ¶1 S4",
+        "MS §methods ¶1 S3",
+        "MS §results ¶1 S2",
+        "MS §discussion ¶1 S3",
+        "MS §conclusion ¶1 S2"
+      ],
+      "definitions_found": [
+        {
+          "anchor": "MS §introduction ¶1 S3",
+          "section": "introduction",
+          "definition": "the study time saved per week compared with a student's usual revision routine"
+        },
+        {
+          "anchor": "MS §discussion ¶1 S3",
+          "section": "discussion",
+          "definition": "grade improvement per unit of tuition cost, and by that standard RecallLoop is clearly the efficient choice for any teac"
+        }
+      ],
+      "context_jaccard_early_vs_late": 0.0,
+      "early_context_words": [
+        "recallloop",
+        "students"
+      ],
+      "late_context_words": [
+        "app",
+        "reported"
+      ],
+      "note": "same term, divergent definitions or surrounding context — reviewer: check for meaning shift (equivocation candidate)"
+    }
+  ],
+  "circularity_candidates": [],
+  "disclaimer": "Flags are look-here candidates for the steelman test in SKILL.md; they are not findings and not defects by themselves.",
+  "pass": true
+}

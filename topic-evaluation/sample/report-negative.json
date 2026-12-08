@@ -1,0 +1,70 @@
+{
+  "weights_normalized": {
+    "novelty": 0.5,
+    "feasibility": 0.5
+  },
+  "validation_problems": [
+    "V2/novelty: score without evidence references (invalid)"
+  ],
+  "needs_sharpening": [
+    {
+      "id": "V1",
+      "gaps": [
+        "variables",
+        "baseline",
+        "falsifiable"
+      ]
+    }
+  ],
+  "ranking": [
+    {
+      "id": "V2",
+      "title": "Model triage with an evidence-free novelty score",
+      "rank": 1,
+      "weighted_score": 4.5,
+      "coverage": 1.0,
+      "provisional": false,
+      "cannot_assess": [],
+      "rank_range_under_perturbation": [
+        1,
+        1
+      ],
+      "per_criterion": {
+        "novelty": {
+          "score": 5,
+          "evidence": [],
+          "delta_type": null
+        },
+        "feasibility": {
+          "score": 4,
+          "evidence": [
+            {
+              "claim": "Dataset public",
+              "locator": "Data",
+              "source": "S2"
+            }
+          ],
+          "delta_type": null
+        }
+      },
+      "risks": [],
+      "improvement_suggestions": []
+    }
+  ],
+  "sensitivity": {
+    "rank_range": {
+      "V2": [
+        1,
+        1
+      ]
+    },
+    "flips": [],
+    "tie_breaks": [],
+    "scenarios_run": 4
+  },
+  "notes": [
+    "Missing evidence is excluded and weights renormalized; it is never scored as zero.",
+    "Topics with coverage < 1 are ranked provisionally.",
+    "Rank flips under x0.8/x1.25 single-weight perturbations mark unstable regions of the ranking."
+  ]
+}
