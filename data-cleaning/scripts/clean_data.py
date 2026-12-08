@@ -1647,6 +1647,78 @@ def clean(path, rules):
                     "re-run"})
     manual_review.sort(key=lambda x: (x["row_id"], x["column"]))
 
+    # ---- v5 gain evidence: adjudication groups (mirroring pass 3),
+    # impact by disposition, naive-baseline comparison, threshold
+    # sensitivity. Additive only; no cleaning decision changes.
+    fault_summary = build_fault_summary(changes, quarantine)
+    numeric_groups = []
+    for col in numeric_cols:
+        rule = col_rules.get(col, {})
+        if rule.get("outlier_flag", True) is False:
+            continue
+        groups = {}
+        for item in kept:
+            if item["is_total"] or col in item.get("exclude_stats", ()):
+                continue
+            v = parse_number(item["row"].get(col, ""))
+            if v is None:
+                continue
+            gname = "_column"
+            if lf and col == lf.get("value_column"):
+                gname = str(item["row"].get(
+                    lf["metric_column"], "")).strip()
+            groups.setdefault(gname, []).append((item["row_id"], v))
+        for gname, pairs in groups.items():
+            mrule = dict(rule)
+            if gname != "_column":
+                mrule.update(rules.get("metrics", {}).get(gname, {}))
+            numeric_groups.append((f"{col}|{gname}", col, gname,
+                                   pairs, mrule.get("valid_range")))
+    impact["by_disposition"] = [
+        {"fault_class": cls, "disposition": e["disposition"],
+         "cells": e["log_entries"], "rows_affected": e["rows_affected"],
+         "example_row_ids": e["example_row_ids"]}
+        for cls, e in fault_summary["by_fault_class"].items()]
+    _flag_codes = ("invalid_out_of_range", "outlier_consensus",
+                   "outlier_single_method")
+    for _key, _blk in impact["per_column"].items():
+        if _key.startswith("metric:"):
+            _metric = _key.split(":", 1)[1]
+            _col = lf["value_column"]
+            _den_b = sum(1 for it in work if not it["is_total"]
+                         and str(it["row"].get(lf["metric_column"], ""))
+                         .strip() == _metric)
+            _den_a = sum(1 for it in kept if not it["is_total"]
+                         and str(it["row"].get(lf["metric_column"], ""))
+                         .strip() == _metric)
+            _flagged = sum(
+                1 for it in kept if not it["is_total"]
+                and str(it["row"].get(lf["metric_column"], "")).strip()
+                == _metric
+                and any(f"{_col}:{c}" in it["flags"]
+                        for c in _flag_codes))
+        else:
+            _col = _key
+            _den_b = sum(1 for it in work if not it["is_total"])
+            _den_a = sum(1 for it in kept if not it["is_total"])
+            _flagged = sum(
+                1 for it in kept
+                if any(f"{_col}:{c}" in it["flags"] for c in _flag_codes))
+        _blk["missing_rate_before"] = (
+            round(_blk["missing_before"] / _den_b, 4) if _den_b else None)
+        _blk["missing_rate_after"] = (
+            round(_blk["missing_after"] / _den_a, 4) if _den_a else None)
+        _blk["rows_before"] = _den_b
+        _blk["rows_after"] = _den_a
+        _blk["outlier_or_invalid_flagged_after"] = _flagged
+    baseline_comparison = _baseline_comparison(
+        rows, fields, kept, quarantine, changes, fault_summary,
+        [(label, col, gname, pairs)
+         for label, col, gname, pairs, _vr in numeric_groups],
+        in_hash)
+    threshold_sensitivity = _threshold_sensitivity(
+        numeric_groups, outlier_report)
+
     quality = {
         "input_file": path, "input_sha256": in_hash, "input_encoding": enc,
         "rules_version": rules.get("rules_version", "unversioned"),
@@ -1662,7 +1734,9 @@ def clean(path, rules):
                                "cleaned.csv",
         "impact": impact,
         "manual_review": manual_review,
-        "fault_summary": build_fault_summary(changes, quarantine),
+        "fault_summary": fault_summary,
+        "baseline_comparison": baseline_comparison,
+        "threshold_sensitivity": threshold_sensitivity,
         "missing_matrix": missing_report,
         "duplicates": dup_report,
         "outliers": outlier_report,
@@ -1769,6 +1843,486 @@ def build_fault_summary(changes, quarantine):
                    "limit, never zero; quarantined = row in "
                    "quarantine.csv with closed-set reason_code.",
     }
+
+
+# ------------------------------------------------- gain evidence (v5)
+# Two additive evidence artifacts. Neither changes any cleaning
+# decision: the baseline comparison replays a mechanical naive
+# cleaner (no dictionary access) on the same input and diffs its
+# outcome against the pipeline's, cell by cell; the threshold
+# sensitivity re-runs the fixed adjudication matrix under ±20%
+# perturbations of the three distribution thresholds and names every
+# verdict that flips. Both exist so gain and adjudication robustness
+# are measured, not narrated.
+
+_BASELINE_MISSING_TOKENS = {"", "na", "n/a", "null", "nan", "none"}
+
+
+def _naive_baseline(rows, fields):
+    """Mechanical naive cleaner: drop blank rows, drop exact
+    whole-row duplicates (keep first), coerce plain numbers
+    (thousands separators removed), map blank/NA tokens to empty,
+    keep everything else verbatim. No dictionary, no unit
+    conversion, no sentinel/compound/date/category handling, no
+    outlier flags. Returns (kept, numeric, dropped) keyed by the
+    same 1-based file-line row_ids the pipeline uses."""
+    kept, numeric, dropped = {}, {}, {}
+    seen = {}
+    for idx, row in enumerate(rows):
+        row_id = idx + 2
+        vals = {c: str(row.get(c, "")) for c in fields}
+        if all(v.strip() == "" for v in vals.values()):
+            dropped[row_id] = "blank_row"
+            continue
+        key = tuple(vals[c] for c in fields)
+        if key in seen:
+            dropped[row_id] = "exact_duplicate"
+            continue
+        seen[key] = row_id
+        out, num = {}, {}
+        for c in fields:
+            s = vals[c].strip()
+            if s.lower() in _BASELINE_MISSING_TOKENS:
+                out[c] = ""
+                continue
+            t = s.replace(",", "") if re.fullmatch(
+                r"[+-]?[\d,]+(\.\d+)?([eE][+-]?\d+)?", s) else s
+            try:
+                fv = float(t)
+                out[c] = fmt_number(fv)
+                num[c] = fv
+            except ValueError:
+                out[c] = s
+        kept[row_id] = out
+        numeric[row_id] = num
+    return kept, numeric, dropped
+
+
+def _values_equal(a, b):
+    sa, sb = str(a).strip(), str(b).strip()
+    if sa == sb:
+        return True
+    fa, fb = parse_number(sa), parse_number(sb)
+    if fa is not None and fb is not None:
+        return abs(fa - fb) <= 1e-9 * max(1.0, abs(fa), abs(fb))
+    return False
+
+
+def _baseline_comparison(rows, fields, kept, quarantine, changes,
+                         fault_summary, numeric_groups, input_sha256):
+    """Diff the naive baseline against the pipeline on the same input.
+
+    Accounting identity (verify-checked): for every fault class,
+    log_entries == same_value + left_faulty + row_removed_by_pipeline
+    + baseline_dropped_row (cell entries), and quarantine entries ==
+    baseline_kept_row + baseline_dropped_row.
+    """
+    b_kept, b_num, b_dropped = _naive_baseline(rows, fields)
+    kept_by_id = {it["row_id"]: it for it in kept}
+    q_by_id = {q["row_id"]: q for q in quarantine}
+    per_class = {}
+    for ch in changes:
+        cls, disp = _fault_class_of(ch)
+        e = per_class.setdefault(cls, {
+            "disposition": disp, "log_entries": 0, "same_value": 0,
+            "left_faulty": 0, "row_removed_by_pipeline": 0,
+            "baseline_dropped_row": 0, "baseline_kept_row": 0,
+            "example_row_ids": []})
+        e["log_entries"] += 1
+        rid = ch.get("row_id")
+        if len(e["example_row_ids"]) < 5 and \
+                rid not in e["example_row_ids"]:
+            e["example_row_ids"].append(rid)
+        if ch.get("after") == "<quarantined>":
+            if rid in b_kept:
+                e["baseline_kept_row"] += 1
+            else:
+                e["baseline_dropped_row"] += 1
+            continue
+        if rid not in b_kept:
+            e["baseline_dropped_row"] += 1
+        elif rid not in kept_by_id:
+            e["row_removed_by_pipeline"] += 1
+        else:
+            col = ch.get("column")
+            delivered = kept_by_id[rid]["row"].get(col, "")
+            if _values_equal(b_kept[rid].get(col, ""), delivered):
+                e["same_value"] += 1
+            else:
+                e["left_faulty"] += 1
+    repaired_classes = ("repaired", "censored", "normalised_to_marker")
+    headline = {
+        "cells_repaired_by_pipeline_left_by_baseline": sum(
+            e["left_faulty"] for e in per_class.values()
+            if e["disposition"] in repaired_classes),
+        "flagged_cells_baseline_carries_silently": sum(
+            e["same_value"] + e["left_faulty"]
+            for e in per_class.values()
+            if e["disposition"] == "flagged_retained"),
+        "duplicate_rows_missed_by_baseline": sum(
+            e["baseline_kept_row"] for c, e in per_class.items()
+            if c in ("quarantine:dup_near", "quarantine:dup_exact")),
+        "nondata_rows_kept_as_data_by_baseline":
+            per_class.get("quarantine:non_data_row", {})
+            .get("baseline_kept_row", 0),
+        "unit_conversions_missed_by_baseline":
+            per_class.get("unit_conversion", {}).get("left_faulty", 0),
+        "rows_baseline_kept_pipeline_quarantined": sum(
+            1 for rid in q_by_id if rid in b_kept),
+        "rows_baseline_dropped_pipeline_kept": sum(
+            1 for rid in kept_by_id if rid in b_dropped),
+    }
+    # Missing-mechanism accounting on delivered rows: cells the
+    # pipeline classified by mechanism while the baseline kept a
+    # token or a sentinel number as if it were data.
+    mech_missed, sentinel_numbers = 0, 0
+    for it in kept:
+        rid = it["row_id"]
+        if rid not in b_kept:
+            continue
+        for col, mech in it.get("missing_mech", {}).items():
+            if str(b_kept[rid].get(col, "")).strip() != "":
+                mech_missed += 1
+                if mech == "sentinel" and col in b_num.get(rid, {}):
+                    sentinel_numbers += 1
+    headline["missing_mechanism_cells_baseline_missed"] = mech_missed
+    headline["sentinel_numbers_baseline_treats_as_measurements"] = \
+        sentinel_numbers
+    # Numeric contamination: per adjudication group, what a naive
+    # column statistic would see vs what the pipeline delivers.
+    contamination = {}
+    for label, col, gname, pairs in numeric_groups:
+        bvals, b_nonnum = [], 0
+        for rid, _v in pairs:
+            if rid in b_num and col in b_num[rid]:
+                bvals.append(b_num[rid][col])
+            elif rid in b_kept:
+                b_nonnum += 1
+        dvals = [v for _rid, v in pairs]
+        contamination[label] = {
+            "baseline_numeric_n": len(bvals),
+            "baseline_median": _dist(bvals).get("median"),
+            "baseline_non_numeric_cells": b_nonnum,
+            "delivered_n": len(dvals),
+            "delivered_median": _dist(dvals).get("median"),
+            "reading": "baseline statistics include sentinel numbers "
+                       "and unconverted mixed-unit values; delivered "
+                       "statistics are on the dictionary target unit "
+                       "with missing mechanisms excluded"}
+    return {
+        "baseline_definition": "mechanical naive cleaner on the same "
+            "input file: drop blank rows; drop exact whole-row "
+            "duplicates (keep first); coerce plain numbers "
+            "(thousands separators removed); blank/NA tokens -> "
+            "empty; everything else verbatim. No dictionary access, "
+            "no unit conversion, no sentinel/compound/date/category "
+            "handling, no outlier adjudication.",
+        "fairness": {
+            "same_input_sha256": input_sha256,
+            "row_identity": "1-based file lines including header, "
+                            "identical for baseline and pipeline",
+            "comparison_scope": "structural fault disposition on "
+                "identical input; not a claim about any external "
+                "agent's score"},
+        "rows": {
+            "rows_in": len(rows),
+            "baseline_rows_kept": len(b_kept),
+            "baseline_dropped_blank":
+                sum(1 for v in b_dropped.values() if v == "blank_row"),
+            "baseline_dropped_exact_duplicate":
+                sum(1 for v in b_dropped.values()
+                    if v == "exact_duplicate"),
+            "pipeline_rows_kept": len(kept),
+            "pipeline_rows_quarantined": len(quarantine)},
+        "headline": headline,
+        "by_fault_class": {c: per_class[c] for c in sorted(per_class)},
+        "numeric_contamination": contamination,
+        "accounting_identity": "per fault class: log_entries == "
+            "same_value + left_faulty + row_removed_by_pipeline + "
+            "baseline_dropped_row (cell entries); quarantine "
+            "entries == baseline_kept_row + baseline_dropped_row",
+    }
+
+
+def _adjudicate_group(pairs, vr, iqr_mult=1.5, z_thr=3.0, mad_thr=3.5):
+    """The fixed adjudication matrix, parameterised for sensitivity.
+
+    Mirrors pass 3 exactly at the default thresholds. Returns
+    {row_id: (code_or_None, verdicts)}."""
+    vals = sorted(v for _, v in pairs)
+    n = len(vals)
+    stats_ok = n >= 8
+    if stats_ok:
+        q1, q3 = quantile(vals, 0.25), quantile(vals, 0.75)
+        iqr = q3 - q1
+        lo_f, hi_f = q1 - iqr_mult * iqr, q3 + iqr_mult * iqr
+        mean = sum(vals) / n
+        sd = math.sqrt(sum((v - mean) ** 2 for v in vals) / (n - 1))
+        med = quantile(vals, 0.5)
+        mad = quantile(sorted(abs(v - med) for v in vals), 0.5)
+    out = {}
+    for row_id, v in pairs:
+        verdicts = {}
+        if vr:
+            verdicts["range"] = "fail" if not (vr[0] <= v <= vr[1]) \
+                else "pass"
+        if stats_ok:
+            verdicts["iqr"] = "flag" if not (lo_f <= v <= hi_f) \
+                else "pass"
+            verdicts["z"] = ("degenerate_sd" if sd == 0 else
+                             "flag" if abs((v - mean) / sd) > z_thr
+                             else "pass")
+            verdicts["mad"] = ("degenerate_mad" if mad == 0 else
+                               "flag" if abs(0.6745 * (v - med) / mad)
+                               > mad_thr else "pass")
+        else:
+            verdicts["iqr"] = verdicts["z"] = verdicts["mad"] = \
+                "insufficient_n"
+        dist_flags = sum(1 for t in ("iqr", "z", "mad")
+                         if verdicts.get(t) == "flag")
+        if verdicts.get("range") == "fail":
+            code = "invalid_out_of_range"
+        elif dist_flags >= 2:
+            code = "outlier_consensus"
+        elif dist_flags == 1:
+            code = "outlier_single_method"
+        else:
+            code = None
+        out[row_id] = (code, verdicts)
+    return out
+
+
+_SENSITIVITY_SCENARIOS = [
+    ("iqr_x0.8", {"iqr_mult": 1.2}),
+    ("iqr_x1.2", {"iqr_mult": 1.8}),
+    ("z_x0.8", {"z_thr": 2.4}),
+    ("z_x1.2", {"z_thr": 3.6}),
+    ("mad_x0.8", {"mad_thr": 2.8}),
+    ("mad_x1.2", {"mad_thr": 4.2}),
+    ("all_x0.8", {"iqr_mult": 1.2, "z_thr": 2.4, "mad_thr": 2.8}),
+    ("all_x1.2", {"iqr_mult": 1.8, "z_thr": 3.6, "mad_thr": 4.2}),
+]
+
+
+def _threshold_sensitivity(numeric_groups, outlier_report):
+    """Re-run adjudication under ±20% threshold perturbations.
+
+    numeric_groups: [(label, col, gname, [(row_id, value)], vr)].
+    The dictionary range verdict is never perturbed (it is a
+    declared physical bound, not a tuned threshold)."""
+    groups_out = {}
+    total_cells = total_unstable = 0
+    for label, col, gname, pairs, vr in numeric_groups:
+        base = _adjudicate_group(pairs, vr)
+        base_flagged = sum(1 for c, _v in base.values() if c)
+        scen_changed, unstable = {}, []
+        scen_codes = {}
+        for sname, kw in _SENSITIVITY_SCENARIOS:
+            alt = _adjudicate_group(pairs, vr, **kw)
+            scen_codes[sname] = {rid: c for rid, (c, _v) in alt.items()}
+            scen_changed[sname] = sum(
+                1 for rid, (c, _v) in alt.items()
+                if c != base[rid][0])
+        for rid, v in pairs:
+            flips = {s: scen_codes[s][rid]
+                     for s, _kw in _SENSITIVITY_SCENARIOS
+                     if scen_codes[s][rid] != base[rid][0]}
+            if flips:
+                unstable.append({
+                    "row_id": rid, "value": v,
+                    "base_code": base[rid][0],
+                    "base_verdicts": base[rid][1],
+                    "flips_to": {s: (c or "no_flag")
+                                 for s, c in flips.items()}})
+        unstable.sort(key=lambda x: x["row_id"])
+        total_cells += len(pairs)
+        total_unstable += len(unstable)
+        groups_out[label] = {
+            "n": len(pairs), "valid_range": vr,
+            "distribution_tests": ("applied" if len(pairs) >= 8 else
+                                   "insufficient_n (n<8): range only; "
+                                   "stable by construction"),
+            "base_flagged": base_flagged,
+            "outlier_report_flagged": len(
+                outlier_report.get(label, {}).get("flagged", [])),
+            "scenario_changed_counts": scen_changed,
+            "unstable_cells": unstable}
+    return {
+        "thresholds": {"iqr_multiplier": 1.5, "z": 3.0,
+                       "mad_modified_z": 3.5, "min_n_for_distribution": 8},
+        "threshold_rationale": "IQR 1.5x (Tukey), |z|>3.0 and "
+            "MAD modified-z>3.5 (Iglewicz-Hoaglin) are the "
+            "conventional defaults, declared here rather than tuned "
+            "per case; the dictionary valid range always overrides "
+            "them and is not perturbed (a declared physical bound, "
+            "not a statistical threshold). Distribution tests "
+            "abstain below n=8 and when SD/MAD is 0. The ±20% "
+            "perturbations below measure how many verdicts are "
+            "threshold artefacts; unstable cells are judgement-"
+            "sensitive and are cross-referenced in manual_review.",
+        "scenarios": [s for s, _kw in _SENSITIVITY_SCENARIOS],
+        "summary": {
+            "groups_tested": len(groups_out),
+            "cells_adjudicated": total_cells,
+            "unstable_cells": total_unstable,
+            "stable_share": (round(1 - total_unstable / total_cells, 4)
+                             if total_cells else None)},
+        "by_group": groups_out,
+    }
+
+
+def render_cleaning_report(quality, input_name):
+    """Human-readable cleaning report rendered from quality.json.
+
+    Every number below is read from the quality dict (which verify
+    recomputes from the delivered files); the report adds no number
+    of its own. Delivery status and the verify verdict live in
+    result.json / verify.json and are pointed to, not duplicated."""
+    q = quality
+    cons = q["conservation"]
+    fs = q.get("fault_summary", {}).get("by_fault_class", {})
+    impact = q.get("impact", {})
+    base = q.get("baseline_comparison", {})
+    sens = q.get("threshold_sensitivity", {})
+    lines = []
+    w = lines.append
+    w("# 数据质量报告 Cleaning report")
+    w("")
+    w(f"- 输入文件 Input: `{input_name}`（SHA-256 "
+      f"`{q.get('input_sha256', '')[:16]}…`，原始文件未修改）")
+    w(f"- 规则版本 Rules: `{q.get('rules_version')}`")
+    w(f"- 守恒对账 Conservation: 输入 {cons['rows_in']} 行 = 保留 "
+      f"{cons['rows_kept']} + 隔离 {cons['rows_quarantined']}"
+      f"（equation_holds: {cons['equation_holds']}）")
+    w(f"- 单元格变更 Cells changed: {q['cells_changed']}；变更日志 "
+      f"{q.get('fault_summary', {}).get('total_log_entries')} 条"
+      "（changes.json 逐格可查）")
+    w("- 交付状态见 result.json；机械核验结果见 verify.json。")
+    w("")
+    w("## 1. 字段级问题清单 Field-level issue list")
+    w("")
+    w("| 字段/指标 | 缺失（按机制） | 异常/无效标记 | 处置后状态 |")
+    w("|---|---|---|---|")
+    mm = q.get("missing_matrix", {})
+    for key, blk in impact.get("per_column", {}).items():
+        mech = ""
+        if key.startswith("metric:"):
+            mech = (f"缺失 {blk.get('missing_before')} → "
+                    f"{blk.get('missing_after')}")
+        else:
+            m = mm.get(key, {})
+            if isinstance(m, dict) and m:
+                mech = ", ".join(
+                    f"{k} {v}" for k, v in
+                    m.get("by_mechanism", {}).items()
+                    if isinstance(v, (int, float)))
+        w(f"| {key} | {mech or '—'}（缺失率 "
+          f"{blk.get('missing_rate_before')} → "
+          f"{blk.get('missing_rate_after')}） | "
+          f"{blk.get('outlier_or_invalid_flagged_after', 0)} | "
+          f"n {blk.get('before', {}).get('n')} → "
+          f"{blk.get('after', {}).get('n')}，中位数 "
+          f"{blk.get('before', {}).get('median')} → "
+          f"{blk.get('after', {}).get('median')} |")
+    w("")
+    w("缺失按机制分开计数（未检测 / 低于检出限 / 哨兵 / 空白 / NA / "
+      "非数值标记），从不插补；低于检出限记为删失，不记 0。")
+    w("")
+    w("## 2. 处置动作与影响 Dispositions and impact")
+    w("")
+    w("| 故障类别 | 处置 | 单元格 | 影响行 | 示例行号 |")
+    w("|---|---|---|---|---|")
+    for e in impact.get("by_disposition", []):
+        w(f"| {e['fault_class']} | {e['disposition']} | {e['cells']} | "
+          f"{e['rows_affected']} | "
+          f"{', '.join(str(x) for x in e['example_row_ids'])} |")
+    w("")
+    w("repaired = 存储/格式故障经声明规则确定性修复（改前/改后在 "
+      "changes.json）；flagged_retained = 原值保留 + qc_flag 待人工"
+      "判断；censored = 低于检出限；quarantined = 行进 "
+      "quarantine.csv 并带闭集原因码。前侧分布为存储修复后、单位"
+      "换算前的口径（unit-naive），后侧为交付表口径。")
+    w("")
+    w("## 3. 异常判定与阈值依据 Outlier adjudication")
+    w("")
+    w("四路判定交叉裁决：字典有效范围（优先于分布，fail 即 "
+      "`invalid_out_of_range`）、IQR 围栏（1.5×IQR，Tukey）、"
+      "|z|>3.0、MAD 修正 z>3.5（Iglewicz–Hoaglin）。范围内但 "
+      "≥2 路分布判据标记为 `outlier_consensus`，仅 1 路为 "
+      "`outlier_single_method`；n<8 时分布判据弃权（insufficient_n）"
+      "只让范围裁决，SD/MAD 为 0 时该路弃权。默认保留加标记，"
+      "删除须工单明示判据。")
+    w("")
+    ss = sens.get("summary", {})
+    w(f"阈值敏感性（±20% 扰动三路分布阈值，字典范围不扰动）："
+      f"共裁决 {ss.get('cells_adjudicated')} 个单元格，"
+      f"判定翻转 {ss.get('unstable_cells')} 个"
+      f"（稳定占比 {ss.get('stable_share')}）。翻转单元格属判断"
+      "敏感项，已在 threshold_sensitivity.json 逐格列明并交叉"
+      "引用 manual_review.json。")
+    w("")
+    for label, g in sens.get("by_group", {}).items():
+        if g.get("unstable_cells"):
+            ids = ", ".join(str(u["row_id"])
+                            for u in g["unstable_cells"][:10])
+            w(f"- {label}：n={g['n']}，基线标记 {g['base_flagged']}，"
+              f"翻转 {len(g['unstable_cells'])}（行号 {ids}）")
+    w("")
+    w("## 4. 增益对照 Gain evidence (naive-baseline comparison)")
+    w("")
+    w("公平对照：同一输入文件、同一行号口径，朴素基线（删空行 + "
+      "删整行完全重复 + 数值强转 + 空白/NA 归一，其余原样保留；"
+      "无字典、无单位换算、无哨兵/复合/日期/类目处理、无异常"
+      "裁决）与本流水线逐格对比。完整逐类对照见 "
+      "baseline_comparison.json。")
+    w("")
+    hl = base.get("headline", {})
+    w(f"- 基线遗留、流水线修复的单元格："
+      f"{hl.get('cells_repaired_by_pipeline_left_by_baseline')}")
+    w(f"- 流水线标记、基线静默携带的异常/无效值："
+      f"{hl.get('flagged_cells_baseline_carries_silently')}")
+    w(f"- 基线漏检的重复行（近似重复）："
+      f"{hl.get('duplicate_rows_missed_by_baseline')}")
+    w(f"- 基线当作数据保留的非数据行："
+      f"{hl.get('nondata_rows_kept_as_data_by_baseline')}")
+    w(f"- 基线未做的单位换算："
+      f"{hl.get('unit_conversions_missed_by_baseline')}")
+    w(f"- 基线漏分的缺失机制单元格："
+      f"{hl.get('missing_mechanism_cells_baseline_missed')}"
+      f"（其中哨兵数值被基线当测量值："
+      f"{hl.get('sentinel_numbers_baseline_treats_as_measurements')}）")
+    w(f"- 行去向：基线保留 {base.get('rows', {}).get('baseline_rows_kept')}"
+      f" 行，流水线保留 {base.get('rows', {}).get('pipeline_rows_kept')}"
+      f" 行 + 隔离 {base.get('rows', {}).get('pipeline_rows_quarantined')}"
+      " 行（逐行原因码见 quarantine.csv）。")
+    w("")
+    w("## 5. 人工确认事项 Manual review")
+    w("")
+    mr = q.get("manual_review", [])
+    by_issue = {}
+    for it in mr:
+        by_issue[it["issue"]] = by_issue.get(it["issue"], 0) + 1
+    w(f"共 {len(mr)} 项保留待人工判断"
+      + (f"（{', '.join(f'{k} {v}' for k, v in sorted(by_issue.items()))}）"
+         if by_issue else "")
+      + "，逐项原值、证据、决策选项与影响见 manual_review.json；"
+        "处置方式是改规则重跑，不直接改产物。")
+    w("")
+    w("## 6. 方法与边界 Method and limits")
+    w("")
+    w("- 字典/工单优先于数据画像：有效范围、换算因子、主键以字典"
+      "声明为准，挖掘不到的参数保持具名待确认项，绝不编造。")
+    w("- 不插补缺失或无效源值，不从表中推断总体统计；分布判据"
+      "只标记不删值。")
+    w("- 每条规则带字典/工单证据引用（rules.json._evidence）；"
+      "每格变更、每行隔离均可按行号回溯原始文件。")
+    w("- 挖掘为模式匹配：非常规表述的字典参数会落为待确认项；"
+      "latin-1/cp1252/gb18030 之外的乱码链只标记；表全内存处理。")
+    w("- 下游统计假设与图表选择记录见 quality.json 的 "
+      "downstream_notes（删失值不得按 0 或检出限入均值；保留的"
+      "异常标记需做敏感性报告）。")
+    w("")
+    return "\n".join(lines) + "\n"
 
 
 def _bimodal_hint(vals):
@@ -1968,7 +2522,7 @@ def scaffold_rules(path):
     fields, rows, _ = read_csv(path)
     prof = profile(path, _DEFAULT_DATE_FORMATS)
     needs = []
-    rules = {"rules_version": "scaffold-4.0", "missing_marker": "",
+    rules = {"rules_version": "scaffold-5.0", "missing_marker": "",
              "date_formats": list(_DEFAULT_DATE_FORMATS), "columns": {}}
     metric_col = _pick_col(fields, _METRIC_NAMES)
     value_col = _pick_col(fields, _VALUE_NAMES)
@@ -2340,8 +2894,24 @@ def _summary_text(ctx):
         "and never imputed; outliers adjudicated by range/IQR/z/MAD "
         "matrix and retained with flags; every removed row is in "
         "quarantine.csv with a closed-set reason_code; every changed "
-        "cell is in changes.json. Verify gate: "
+        "cell is in changes.json. "
+        + _baseline_summary_sentence(q)
+        + "Verify gate: "
         f"{ctx.get('verify_status', 'pending')}.")
+
+
+def _baseline_summary_sentence(q):
+    hl = q.get("baseline_comparison", {}).get("headline", {})
+    if not hl:
+        return ""
+    return ("Naive-baseline comparison on the same input "
+            "(baseline_comparison.json): the pipeline repaired "
+            f"{hl.get('cells_repaired_by_pipeline_left_by_baseline')} "
+            "cells the baseline left faulty, flagged "
+            f"{hl.get('flagged_cells_baseline_carries_silently')} "
+            "values the baseline carries silently, and caught "
+            f"{hl.get('duplicate_rows_missed_by_baseline')} duplicate "
+            "rows the baseline missed. ")
 
 
 def _contract_tokens(name):
@@ -2369,6 +2939,13 @@ _CONTRACT_ALIASES = [
                    "核对清单", "instruction_check")),
     ("impact", ("impact", "影响", "before_after", "前后对照",
                 "质量对照", "comparison")),
+    ("baseline", ("baseline", "基线对照", "增益对照", "公平对照",
+                  "对照实验", "增益证据", "增益可验证", "增益",
+                  "gain_evidence", "ablation", "消融")),
+    ("sensitivity", ("sensitivity", "敏感性", "阈值敏感", "稳健性",
+                     "robustness", "阈值分析")),
+    ("report", ("cleaning_report", "清洗报告", "数据质量报告",
+                "报告全文", "markdown报告", "md报告", "质量报告全文")),
     ("manual_review", ("manual", "人工确认清单", "人工确认",
                        "确认清单", "人工", "复核", "review_items",
                        "待确认", "human_review")),
@@ -2406,7 +2983,40 @@ def _contract_value(key, ctx):
                 "defects_after": q["defects_after"],
                 "fault_summary": q["fault_summary"],
                 "missing_matrix": q["missing_matrix"],
-                "duplicates": q["duplicates"]}
+                "duplicates": q["duplicates"],
+                "baseline_headline":
+                    q.get("baseline_comparison", {}).get("headline"),
+                "threshold_sensitivity_summary":
+                    q.get("threshold_sensitivity", {}).get("summary")}
+    if key == "baseline":
+        bc = q.get("baseline_comparison", {})
+        return {"file": ctx["artifacts"].get("baseline_comparison"),
+                "baseline_definition": bc.get("baseline_definition"),
+                "fairness": bc.get("fairness"),
+                "rows": bc.get("rows"),
+                "headline": bc.get("headline"),
+                "by_fault_class": bc.get("by_fault_class"),
+                "numeric_contamination":
+                    bc.get("numeric_contamination")}
+    if key == "sensitivity":
+        ts = q.get("threshold_sensitivity", {})
+        return {"file": ctx["artifacts"].get("threshold_sensitivity"),
+                "thresholds": ts.get("thresholds"),
+                "threshold_rationale": ts.get("threshold_rationale"),
+                "summary": ts.get("summary"),
+                "unstable_cells": [
+                    {"group": g, **u}
+                    for g, blk in ts.get("by_group", {}).items()
+                    for u in blk.get("unstable_cells", [])]}
+    if key == "report":
+        return {"file": ctx["artifacts"].get("cleaning_report"),
+                "markdown": ctx.get("report_text"),
+                "headline_numbers": {
+                    "conservation": q["conservation"],
+                    "cells_changed": q["cells_changed"],
+                    "baseline_headline":
+                        q.get("baseline_comparison", {})
+                        .get("headline")}}
     if key == "changes":
         return {"file": ctx["artifacts"]["changes"],
                 "entries": ctx["n_changes"]}
@@ -2616,12 +3226,26 @@ def auto(args):
                                  "and impact; resolved by editing "
                                  "rules and re-running, never by "
                                  "editing outputs"})
+            _write_json(os.path.join(tdir, "baseline_comparison.json"),
+                        quality.get("baseline_comparison", {}))
+            _write_json(os.path.join(tdir, "threshold_sensitivity.json"),
+                        quality.get("threshold_sensitivity", {}))
+            report_text = render_cleaning_report(
+                quality, os.path.basename(inp))
+            with open(os.path.join(tdir, "cleaning_report.md"), "w",
+                      encoding="utf-8") as f:
+                f.write(report_text)
             artifacts = {
                 "cleaned": f"{prefix}cleaned.csv",
                 "quarantine": f"{prefix}quarantine.csv",
                 "changes": f"{prefix}changes.json",
                 "quality": f"{prefix}quality.json",
                 "manual_review": f"{prefix}manual_review.json",
+                "baseline_comparison":
+                    f"{prefix}baseline_comparison.json",
+                "threshold_sensitivity":
+                    f"{prefix}threshold_sensitivity.json",
+                "cleaning_report": f"{prefix}cleaning_report.md",
                 "rules": f"{prefix}rules.json",
                 "profile": f"{prefix}profile.json",
                 "verify": "verify.json",
@@ -2632,6 +3256,7 @@ def auto(args):
                    "rules_confirmed": rules_confirmed, "needs": needs,
                    "rule_evidence": rules.get("_evidence", {}),
                    "case_id": case_id, "sources": sources,
+                   "report_text": report_text,
                    "input_name": os.path.basename(inp),
                    "tdir": tdir, "prefix": prefix}
             if multi:
@@ -3079,7 +3704,7 @@ def mine_rules(texts, base_rules, fields, prof):
                           "rules.json, set _scaffold.confirmed=true, "
                           "re-run run-case with --rules"}
     rules["_evidence"] = evidence
-    rules["rules_version"] = "mined-4.0"
+    rules["rules_version"] = "mined-5.0"
     return rules, evidence, advisory
 
 
@@ -3582,6 +4207,178 @@ def verify(args):
                   "; ".join(bad_imp[:5]) if bad_imp else
                   "impact after-side distributions recompute from "
                   "cleaned.csv")
+            # Impact by-disposition reconciliation (v5).
+            if impact.get("by_disposition") is not None:
+                fs = report.get("fault_summary", {})
+                bad_bd = []
+                total_cells = sum(e.get("cells", 0)
+                                  for e in impact["by_disposition"])
+                if total_cells != fs.get("total_log_entries"):
+                    bad_bd.append(
+                        f"by_disposition cells {total_cells} != "
+                        f"fault_summary total {fs.get('total_log_entries')}")
+                for e in impact["by_disposition"]:
+                    fse = fs.get("by_fault_class", {}).get(
+                        e.get("fault_class"), {})
+                    if e.get("cells") != fse.get("log_entries") or \
+                            e.get("rows_affected") != \
+                            fse.get("rows_affected"):
+                        bad_bd.append(
+                            f"{e.get('fault_class')}: impact "
+                            f"{e.get('cells')}/{e.get('rows_affected')} "
+                            f"vs fault_summary {fse.get('log_entries')}"
+                            f"/{fse.get('rows_affected')}")
+                check("impact_by_disposition_reconciles", not bad_bd,
+                      "; ".join(bad_bd[:5]) if bad_bd else
+                      "impact by-disposition table reconciles with "
+                      "the fault summary")
+            # Baseline-comparison reconciliation (v5).
+            bc = report.get("baseline_comparison")
+            if bc is not None:
+                bad_bc = []
+                for cls, e in bc.get("by_fault_class", {}).items():
+                    if cls.startswith("quarantine:"):
+                        s = e.get("baseline_kept_row", 0) + \
+                            e.get("baseline_dropped_row", 0)
+                    else:
+                        s = e.get("same_value", 0) + \
+                            e.get("left_faulty", 0) + \
+                            e.get("row_removed_by_pipeline", 0) + \
+                            e.get("baseline_dropped_row", 0)
+                    if s != e.get("log_entries"):
+                        bad_bc.append(f"{cls}: identity {s} != "
+                                      f"{e.get('log_entries')}")
+                brows = bc.get("rows", {})
+                if brows.get("baseline_rows_kept", 0) + \
+                        brows.get("baseline_dropped_blank", 0) + \
+                        brows.get("baseline_dropped_exact_duplicate",
+                                  0) != brows.get("rows_in"):
+                    bad_bc.append("baseline row identity broken")
+                if raw_rows is not None and orig_fields:
+                    _bk, _bn, _bd = _naive_baseline(raw_rows,
+                                                    orig_fields)
+                    if len(_bk) != brows.get("baseline_rows_kept"):
+                        bad_bc.append(
+                            f"baseline kept recomputed {len(_bk)} != "
+                            f"report {brows.get('baseline_rows_kept')}")
+                    _nb = sum(1 for v in _bd.values()
+                              if v == "blank_row")
+                    _nd = sum(1 for v in _bd.values()
+                              if v == "exact_duplicate")
+                    if _nb != brows.get("baseline_dropped_blank") or \
+                            _nd != brows.get(
+                                "baseline_dropped_exact_duplicate"):
+                        bad_bc.append(
+                            "baseline dropped counts do not recompute "
+                            "from the raw input")
+                check("baseline_comparison_reconciles", not bad_bc,
+                      "; ".join(bad_bc[:5]) if bad_bc else
+                      "baseline comparison identities hold"
+                      + ("; baseline recomputed from raw input"
+                         if raw_rows is not None else ""))
+            # Threshold-sensitivity consistency (v5).
+            ts = report.get("threshold_sensitivity")
+            if ts is not None:
+                bad_ts = []
+                outliers_rep = report.get("outliers", {})
+                for label, g in ts.get("by_group", {}).items():
+                    flagged_rep = {f["row_id"]: f["code"] for f in
+                                   outliers_rep.get(label, {})
+                                   .get("flagged", [])}
+                    if g.get("base_flagged") != len(flagged_rep) or \
+                            g.get("outlier_report_flagged") != \
+                            len(flagged_rep):
+                        bad_ts.append(
+                            f"{label}: base_flagged "
+                            f"{g.get('base_flagged')} vs outlier "
+                            f"report {len(flagged_rep)}")
+                    for u in g.get("unstable_cells", []):
+                        if u.get("base_code") != \
+                                flagged_rep.get(u.get("row_id")):
+                            bad_ts.append(
+                                f"{label} row {u.get('row_id')}: "
+                                f"unstable base_code "
+                                f"{u.get('base_code')} != outlier "
+                                f"report {flagged_rep.get(u.get('row_id'))}")
+                    for sname, cnt in g.get(
+                            "scenario_changed_counts", {}).items():
+                        derived = sum(
+                            1 for u in g.get("unstable_cells", [])
+                            if sname in u.get("flips_to", {}))
+                        if derived != cnt:
+                            bad_ts.append(
+                                f"{label} {sname}: changed {cnt} != "
+                                f"unstable-list {derived}")
+                    # Recompute base verdicts from cleaned.csv.
+                    if cleaned_by_id:
+                        col = label.split("|", 1)[0]
+                        gname = label.split("|", 1)[1] \
+                            if "|" in label else "_column"
+                        mcol = _mcol
+                        if gname != "_column" and not mcol:
+                            for f in (c_fields or []):
+                                if f in (col, "qc_flag"):
+                                    continue
+                                vals_f = {str(r.get(f, "")).strip()
+                                          for r in c_rows}
+                                if gname in vals_f:
+                                    mcol = f
+                                    break
+                        if gname == "_column" or mcol:
+                            pairs = []
+                            for rid, crow in cleaned_by_id.items():
+                                qf = str(crow.get("qc_flag", ""))
+                                if "aggregate_total_row" in qf:
+                                    continue
+                                if f"{col}:unknown_unit" in qf or \
+                                        f"{col}:unknown_metric" in qf:
+                                    continue
+                                if gname != "_column" and str(
+                                        crow.get(mcol, "")).strip() \
+                                        != gname:
+                                    continue
+                                v = parse_number(crow.get(col, ""))
+                                if v is not None:
+                                    pairs.append((rid, v))
+                            vr = outliers_rep.get(label, {}) \
+                                .get("valid_range")
+                            recomputed = {
+                                rid: c for rid, (c, _v) in
+                                _adjudicate_group(pairs, vr).items()
+                                if c}
+                            if recomputed != flagged_rep:
+                                bad_ts.append(
+                                    f"{label}: base verdicts "
+                                    f"recomputed from cleaned.csv "
+                                    f"differ from outlier report")
+                check("sensitivity_consistent", not bad_ts,
+                      "; ".join(bad_ts[:5]) if bad_ts else
+                      "sensitivity base verdicts match the outlier "
+                      "report and scenario counts reconcile")
+            # Cleaning-report consistency (v5).
+            _rep_path = os.path.join(
+                os.path.dirname(os.path.abspath(args.report)),
+                "cleaning_report.md")
+            if os.path.exists(_rep_path):
+                try:
+                    with open(_rep_path, encoding="utf-8") as f:
+                        _rep_text = f.read()
+                    cons = report.get("conservation", {})
+                    _hl = (report.get("baseline_comparison", {})
+                           .get("headline", {}))
+                    _need = [str(cons.get("rows_in")),
+                             str(cons.get("rows_kept")),
+                             str(_hl.get(
+                                 "cells_repaired_by_pipeline_left_"
+                                 "by_baseline"))]
+                    _missing = [n for n in _need if n not in _rep_text]
+                    check("cleaning_report_consistent", not _missing,
+                          f"report missing numbers {_missing}"
+                          if _missing else
+                          "cleaning_report.md carries the conservation "
+                          "and baseline headline numbers")
+                except Exception as e:  # noqa: BLE001
+                    check("cleaning_report_consistent", False, str(e))
             # Manual-review completeness.
             if cleaned_by_id:
                 expected = set()

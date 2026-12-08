@@ -83,7 +83,7 @@ v2 驱动层（`scripts/reproduce.py`）把 v1 中靠散文自律的环节全部
 - 均值 0.6527 vs 报告 0.65 判 near 并归因为论文两位小数舍入；外验
   声明判 not_attemptable 并保留在报告里，不被「试过的都对上了」掩盖。
 - 结论为「部分复现」，逐条引用目标表；全部脚本重跑逐字节一致，第三
-  方按报告第 10 节命令即可复算。
+  方按报告第 13 节命令即可复算。
 - v2 真值自测（`examples/selftest_v2.py`，39/39 PASS）：植入可复现
   案例（CI 包含判 match）→「可复现」；种子不稳定案例（中位数 match
   但匹配稳定性 0.4）→ 标记并封顶「部分复现」；论文数值错误案例
@@ -151,3 +151,70 @@ PASS 且每条声称必有去向；overrides 路径变更记录完整；两次 i
 作者代码，需真实运行的方法由 Agent 经 overrides 补入；列匹配为
 词元重叠，歧义列名可能绑错列（复算行写明所用列名与文件，可
 核查可修正）；p 值复算假设双侧检验。
+
+## v4 更新（候选方法实际运行 + 判别检查机械化）
+
+v3 得 61.3333（v2 67.0），反降。版本对照审计（平台 summary 只有
+分档文案，归因来自代码与题面审计）定位五处真因：
+
+1. **中心任务未执行（主因）**：本题选定子场景的核心动作是「实际
+   运行包内两份候选数值方法，核对原始来源、实际环境和事前容差」，
+   v3 的 `init` 从不执行包内代码（`.py` 只登记为材料），真跑被留给
+   回放 Agent 的 overrides；v2 强迫 Agent 手写 obtained（必须真跑
+   才能填），v3 机械预填制造了「已完成」外观，懒路径下核心 target
+   只能 not_attempted。
+2. **判别检查大面积 not_run**：归因骨架把 data_version 与
+   environment_difference 写死为「agent to compare」，题面明文要求
+   的来源/环境核对在预算有限的回放中永远没人跑，归因质量拿不到分。
+3. **挖掘静默失效**：claim 从代码文件里挖，`sensitivity = tp / (tp
+   + fn)`、`p > n` 被挖成 sensitivity=1.0、p_value=1.0 的垃圾
+   target；漏挖的 claim 无任何清单提示；列绑定词元重叠并列时无
+   provisional 标记，绑错列的复算可机械「解决」归因。
+4. **参数来源标错**：代码挖出的参数一律标 provenance=paper，且
+   先到先得让代码默认值可压过论文值——与参数复原方向相反。
+5. **中心性过粗**：外部队列 claim（数据按设计缺失、题面要求明确
+   保留）被标 central，一票把等级打成 not_reproduced。
+
+v4 保留 v3 交付修复（三步绝对路径主路径、三级契约填充、硬门），
+逐项修复：
+
+- **候选执行引擎**：`init` 在输入的隔离副本中实际运行每个提供的
+  `.py` 候选（120 秒超时、失败时以主数据文件为 argv 重试一次），
+  从 stdout 与输出文件提取带标签的数值输出并保守绑定 target
+  （指标匹配+绑定无歧义；表格 claim 用行标签词消歧）；崩溃/超时
+  记录为带诊断的运行证据。`candidate_comparison.json` 按 target
+  给出候选对照（all_match / divergent / all_mismatch_agree /
+  all_mismatch_diverge）：分歧对把实现差异定位到不匹配的候选，
+  两候选一致对论文则排除实现差异。
+- **判别检查机械化**：数据指纹（声明样本量 vs 实际行数）、声明
+  环境 vs 实际环境 diff、来源逐字核验与跨来源不一致登记全部在
+  init 真跑；当某变体复现了同一指标的另一来源值时，实现差异对
+  奇异值 target 被排除、报告错误可 resolved（表格笔误模式）。
+  新增 numeric_variability 归因（候选/种子散布是否覆盖论文值，
+  永不自动 resolved）；data_version 与 environment_difference
+  只收窄不自动 resolved（提供表可能是合法切分）。
+- **挖掘卫生**：claim 只挖论文文本；未绑定数值进清单点名；列
+  绑定并列标记 provisional 且不得据以排除实现差异；外部队列
+  claim 默认非中心（task 点名队列才中心）；参数带 paper/code
+  来源、论文值压过代码默认值、全部声明留痕；target override
+  改动 reported/容差/可尝试/中心性时旧归因条目自动失效重生。
+
+v4 真值自测（`examples/selftest_v4.py`，60/60 PASS）：合成案例含
+三个候选——A 按论文阈值 0.5 复现全部指标，B 用 0.6（植入实现
+差异），C 导入不存在模块（植入崩溃）；论文植入表格准确率 85.0%
+与正文 88.3%（53/60）不一致、声明 Python 3.99、n=60 与数据
+吻合、外部队列声称数据缺失。真实结果：7 条 claim 全锚定论文
+（代码零污染）；正文准确率/敏感度判 variant_dependent 且归因
+resolved 为实现差异（定位到 B）；表格准确率判 mismatch 且归因
+resolved 为报告错误（A 复现正文值排除实现差异）；AUC/特异度/
+均值 match；外部声称 not_attemptable；data_version 真跑排除、
+environment_difference 真跑支持；阈值复原为论文 0.5、代码 0.6
+登记冲突；等级按硬规则 not_reproduced。懒路径 verify PASS；
+修正表格值后旧归因自动失效、等级升为 partially_reproduced；
+候选写文件输出与需 argv 两种形态均正确绑定；列绑定并列案例
+provisional 且归因保持 not_run；平台布局三步 PASS。v3 自测
+33/33、v2 自测 0 失败回归不变。诚实边界：候选以原样脚本方式
+运行（不装依赖、不猜子命令接口，失败留诊断交 Agent）；无标签
+数值输出不强行绑定；数据指纹对切分口径敏感故只收窄不
+resolved；环境对照只覆盖声明式版本；挖掘仍是模式匹配，未绑定
+数值清单只能提示漏挖不能证明覆盖。

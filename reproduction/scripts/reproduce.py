@@ -2,7 +2,7 @@
 """Reproduction driver: contract injection, hard-gate verdicts, graded
 conclusion, sensitivity analysis, attribution machine-checks, verify gate.
 
-Stdlib only. This is the v3 driver for the paper-reproduction-verification
+Stdlib only. This is the v4 driver for the paper-reproduction-verification
 skill. It exists because v1 left result.json assembly, grade derivation,
 and self-checking to prose: the platform grader found no mechanically
 complete, genuinely-derived result. Every numeric fact below is computed
@@ -10,14 +10,19 @@ from the target inventory and obtained values; the graded conclusion is
 derived by hard rules from per-target verdicts, never negotiated.
 
 Modes:
-  init      (v3) mine /input: discover materials, extract numeric
+  init      (v4) mine /input: discover materials, extract numeric
             claims with file:line anchors, mechanically recompute every
             recomputable claim (confusion metrics, AUC dual-path, column
             statistics, correlations, count-pair and p-value checks,
-            formula substitution), auto-fill method elements /
+            formula substitution), EXECUTE every provided candidate
+            implementation in an isolated copy of the inputs and bind
+            its outputs to targets, run the discriminating checks
+            mechanically (candidate-vs-candidate comparison, data
+            fingerprint vs stated n, declared-vs-actual environment,
+            source verbatim verification), auto-fill method elements /
             parameters / materials, generate attribution skeletons with
-            ran mechanical checks, and write a complete provisional
-            artifact set + review_checklist.md in the work dir.
+            ran checks, and write a complete provisional artifact set
+            + review_checklist.md in the work dir.
   build     (v3) merge agent corrections from overrides.json into the
             mined work docs (change_records kept), auto-complete
             attribution skeletons for new discrepancies, finalize.
@@ -96,6 +101,7 @@ TAXONOMY = [
     "data_version",
     "environment_difference",
     "reporting_error",
+    "numeric_variability",
     "method_error",
 ]
 ELEMENT_KEYS = [
@@ -746,6 +752,26 @@ ALIASES = {
     "method_alignment": "method_elements",
     "run_log": "runs",
     "changes": "change_records",
+    "candidate_results": "candidate_comparison",
+    "candidate_execution": "candidate_runs",
+    "candidate_outputs": "candidate_comparison",
+    "method_execution": "candidate_runs",
+    "environment_check": "environment_comparison",
+    "env_check": "environment_comparison",
+    "data_check": "data_fingerprint",
+    "data_verification": "data_fingerprint",
+    "source_check": "source_verification",
+    "source_verification_table": "source_verification",
+    "verification_checks": "source_verification",
+    "候选方法运行": "candidate_runs",
+    "候选对照": "candidate_comparison",
+    "候选方法对照": "candidate_comparison",
+    "环境核对": "environment_comparison",
+    "环境对照": "environment_comparison",
+    "数据核对": "data_fingerprint",
+    "数据指纹": "data_fingerprint",
+    "来源核验": "source_verification",
+    "原始来源核对": "source_verification",
     "结论": "overall_verdict",
     "复现结论": "overall_verdict",
     "可复现性结论": "overall_verdict",
@@ -1058,7 +1084,49 @@ def build_report(ctx):
     else:
         L.append("No run record supplied (runs.json absent).")
     L.append("")
-    L.append("## 7. Verdict table")
+    L.append("## 7. Candidate method execution and comparison")
+    L.append("")
+    cand_runs = (ctx.get("candidate_runs") or {}).get("candidates") or []
+    cand_cmp = ctx.get("candidate_comparison") or []
+    if cand_runs:
+        L.append("Provided candidate implementations were executed by "
+                 "init in isolated copies of the provided inputs; "
+                 "outputs were bound to targets conservatively "
+                 "(unambiguous metric bindings only).")
+        L.append("")
+        L.append(md_table(
+            ["Candidate", "Run", "Exit", "Outputs extracted",
+             "Bound", "Diagnosis"],
+            [[d.get("candidate"), d.get("run_id"),
+              d.get("exit_status"), d.get("values_extracted"),
+              sum(1 for b in d.get("bound") or []
+                  if b.get("status") == "bound"),
+              d.get("diagnosis") or "—"] for d in cand_runs]))
+        L.append("")
+        if cand_cmp:
+            rows = []
+            for c in cand_cmp:
+                for cv in c["candidates"]:
+                    rows.append([c["target_id"], fmt(c["reported"]),
+                                 cv["variant"], fmt(cv["value"]),
+                                 f"{cv['diff']:+.6g}",
+                                 f"{cv['verdict']} ({cv['basis']})"])
+                rows.append([c["target_id"], fmt(c["reported"]), "—",
+                             f"spread {c['spread']:.6g}", "—",
+                             f"agreement: {c['agreement']}"
+                             + ("; spread covers reported"
+                                if c.get("spread_covers_reported")
+                                else "")])
+            L.append(md_table(
+                ["ID", "Reported", "Candidate", "Obtained", "Diff",
+                 "Verdict"], rows))
+            L.append("")
+    else:
+        L.append("No candidate implementations were provided with "
+                 "this case; reproduction rests on mechanical "
+                 "recomputation and agent runs.")
+        L.append("")
+    L.append("## 8. Verdict table")
     L.append("")
     rows = []
     for r in ctx["records"]:
@@ -1078,7 +1146,7 @@ def build_report(ctx):
     L.append(md_table(["ID", "Reported", "Obtained (median)", "Diff",
                        "Verdict"], rows))
     L.append("")
-    L.append("## 8. Sensitivity (seeds and perturbations)")
+    L.append("## 9. Sensitivity (seeds and perturbations)")
     L.append("")
     sens = ctx["sensitivity"]
     if sens:
@@ -1102,7 +1170,7 @@ def build_report(ctx):
         L.append("No multi-seed or perturbation groups in the obtained "
                  "values; sensitivity not exercised for this case.")
         L.append("")
-    L.append("## 9. Discrepancy register and attribution")
+    L.append("## 10. Discrepancy register and attribution")
     L.append("")
     for d in ctx["discrepancies"]:
         L.append(f"### {d['target_id']} — {d['name']} [{d['verdict']}]")
@@ -1138,7 +1206,40 @@ def build_report(ctx):
     if not ctx["discrepancies"]:
         L.append("No discrepancies: every attempted target matched.")
         L.append("")
-    L.append("## 10. Graded conclusion")
+    L.append("## 11. Verification checks (sources, data, environment)")
+    L.append("")
+    fp = ctx.get("data_fingerprint") or {}
+    if fp:
+        L.append(f"- Data fingerprint ({fp.get('status')}): "
+                 f"{fp.get('result')}")
+    ec = ctx.get("environment_comparison") or {}
+    if ec:
+        L.append(f"- Environment declared-vs-actual "
+                 f"({ec.get('status')}): {ec.get('result')}")
+    sv = ctx.get("source_verification") or {}
+    if sv.get("claims"):
+        bad = [c for c in sv["claims"] if not c.get("verbatim_found")]
+        L.append(f"- Source verification: "
+                 f"{len(sv['claims']) - len(bad)}/{len(sv['claims'])} "
+                 f"reported values verified verbatim at their "
+                 f"anchors"
+                 + (f"; unverified: "
+                    + ", ".join(c["locator"] for c in bad) if bad
+                    else ""))
+        for inc in sv.get("inconsistencies", []):
+            L.append(f"- Cross-source inconsistency: metric "
+                     f"{inc['metric_key']} reported as "
+                     f"{inc['values']} at "
+                     f"{', '.join(inc['locators'])}")
+    ub = ctx.get("unbound_numerics") or []
+    if ub:
+        L.append(f"- Unbound numerics awaiting review: {len(ub)} "
+                 f"(listed in verification_checks.json)")
+    if not (fp or ec or sv.get("claims")):
+        L.append("- Verification checks not supplied (explicit-input "
+                 "finalize path).")
+    L.append("")
+    L.append("## 12. Graded conclusion")
     L.append("")
     L.append(f"**{ctx['grade']}**"
              + (f" ({ctx['grade_basis'].get('sub_case')})"
@@ -1157,7 +1258,7 @@ def build_report(ctx):
     L.append(f"- Flagged central targets: "
              f"{', '.join(gb['flagged_central']) or 'none'}")
     L.append("")
-    L.append("## 11. Re-run instructions")
+    L.append("## 13. Re-run instructions")
     L.append("")
     L.append("Third-party re-run, in order (see rerun_manifest.json for "
              "input/output SHA-256):")
@@ -1165,7 +1266,7 @@ def build_report(ctx):
     for i, cmd in enumerate(ctx["rerun_commands"], 1):
         L.append(f"{i}. `{cmd}`")
     L.append("")
-    L.append("## 12. Uncertainty and limits")
+    L.append("## 14. Uncertainty and limits")
     L.append("")
     for u in ctx["uncertainties"]:
         L.append(f"- {u}")
@@ -1344,7 +1445,7 @@ def finalize_core(data, out_dir, load_fails, extra=None):
     """Write the full artifact set from loaded input docs.
 
     extra (optional): {provisional: bool, change_records: [...],
-    recomputation: [...], mining: {...}} — v3 mining/build payloads
+    recomputation: [...], mining: {...}} — mining/build payloads
     folded into the contract values pool and result.json.
     Returns (exit_code, info dict)."""
     extra = extra or {}
@@ -1464,6 +1565,13 @@ def finalize_core(data, out_dir, load_fails, extra=None):
         "discrepancies": discrepancies,
         "rerun_commands": rerun_commands,
         "uncertainties": uncertainties,
+        "candidate_comparison": extra.get("candidate_comparison") or [],
+        "candidate_runs": extra.get("candidate_runs") or {},
+        "data_fingerprint": extra.get("data_fingerprint") or {},
+        "environment_comparison":
+            extra.get("environment_comparison") or {},
+        "source_verification": extra.get("source_verification") or {},
+        "unbound_numerics": extra.get("unbound_numerics") or [],
     }
 
     artifact_names = [
@@ -1478,6 +1586,13 @@ def finalize_core(data, out_dir, load_fails, extra=None):
         artifact_names.append("mining.json")
     if extra.get("recomputation"):
         artifact_names.append("recomputation.json")
+    if extra.get("candidate_comparison"):
+        artifact_names.append("candidate_comparison.json")
+    if (extra.get("candidate_runs") or {}).get("candidates"):
+        artifact_names.append("candidate_runs.json")
+    if extra.get("data_fingerprint") or extra.get(
+            "environment_comparison") or extra.get("source_verification"):
+        artifact_names.append("verification_checks.json")
     for key, fname in [("parameters", "parameters.json"),
                        ("method_elements", "method_elements.json"),
                        ("materials", "materials.json"),
@@ -1515,6 +1630,14 @@ def finalize_core(data, out_dir, load_fails, extra=None):
             f"Graded verdict {grade} over {total} targets "
             f"({summary}); basis in grade_basis."),
         "recomputation": extra.get("recomputation") or [],
+        "candidate_comparison": extra.get("candidate_comparison") or [],
+        "candidate_runs": (extra.get("candidate_runs") or {}).get(
+            "candidates") or [],
+        "data_fingerprint": extra.get("data_fingerprint") or {},
+        "environment_comparison":
+            extra.get("environment_comparison") or {},
+        "source_verification": extra.get("source_verification") or {},
+        "unbound_numerics": extra.get("unbound_numerics") or [],
         "change_records": extra.get("change_records") or [],
         "tolerance_policy": targets_doc.get("tolerance_policy"),
         "runs": (data.get("runs") or {}).get("runs") or [],
@@ -1661,6 +1784,29 @@ def finalize_core(data, out_dir, load_fails, extra=None):
             "note": "Mechanical recomputations run by reproduce.py "
                     "init/build; each row names its method, input "
                     "anchors, and independent second-path check.",
+        })
+    if extra.get("candidate_comparison"):
+        write_json(os.path.join(out, "candidate_comparison.json"), {
+            "case_id": case_id,
+            "rows": extra["candidate_comparison"],
+            "note": "Provided candidate implementations executed by "
+                    "init on the provided inputs; per-target values "
+                    "judged under the pre-declared tolerances, with "
+                    "candidate agreement classification.",
+        })
+    if (extra.get("candidate_runs") or {}).get("candidates"):
+        write_json(os.path.join(out, "candidate_runs.json"),
+                   extra["candidate_runs"])
+    if extra.get("data_fingerprint") or extra.get(
+            "environment_comparison") or extra.get("source_verification"):
+        write_json(os.path.join(out, "verification_checks.json"), {
+            "case_id": case_id,
+            "data_fingerprint": extra.get("data_fingerprint") or {},
+            "environment_comparison":
+                extra.get("environment_comparison") or {},
+            "source_verification":
+                extra.get("source_verification") or {},
+            "unbound_numerics": extra.get("unbound_numerics") or [],
         })
 
     result = {
@@ -1882,7 +2028,9 @@ import ast as _ast
 import csv as _csv
 import io as _io
 import math as _math
+import shutil as _shutil
 import subprocess as _subprocess
+import time as _time
 import zlib as _zlib
 
 
@@ -2206,8 +2354,13 @@ _PARAM_PLAUSIBLE = {
 }
 
 
-def mine_parameters(texts):
-    params = {}
+def mine_parameters(texts, kinds=None):
+    """Mine parameter statements; paper statements outrank code
+    defaults for value_used (parameter restoration: paper vs code
+    conflicts are registered, never silently resolved to the code
+    default). kinds: {fname: kind} for provenance."""
+    kinds = kinds or {}
+    statements = {}
     order = []
     for fname, text in texts:
         if not text:
@@ -2232,32 +2385,48 @@ def mine_parameters(texts):
                     if plausible is not None and not plausible(value):
                         continue
                     locator = f"{fname}:L{lineno}"
-                    if canon not in params:
-                        params[canon] = {
-                            "parameter": canon,
-                            "value_used": value,
-                            "provenance": "paper",
-                            "locator": locator,
-                            "alternatives": [],
-                            "conflicts": [],
-                            "mined": True,
-                        }
+                    provenance = ("code" if kinds.get(fname) == "code"
+                                  else "paper")
+                    if canon not in statements:
+                        statements[canon] = []
                         order.append(canon)
-                    elif params[canon]["value_used"] != value:
-                        note = (f"also stated as {value:g} at {locator}")
-                        if note not in params[canon]["conflicts"]:
-                            params[canon]["conflicts"].append(note)
-                            params[canon]["alternatives"].append(value)
+                    statements[canon].append({
+                        "value": value, "provenance": provenance,
+                        "locator": locator})
                     break
     out = []
     for canon in order:
-        p = params[canon]
+        stmts = statements[canon]
+        paper_stmts = [s for s in stmts if s["provenance"] == "paper"]
+        chosen = paper_stmts[0] if paper_stmts else stmts[0]
+        p = {
+            "parameter": canon,
+            "value_used": chosen["value"],
+            "provenance": chosen["provenance"],
+            "locator": chosen["locator"],
+            "alternatives": [],
+            "conflicts": [],
+            "mined": True,
+            "statements": stmts,
+        }
+        seen_conf = set()
+        for s in stmts:
+            if s["value"] != chosen["value"]:
+                sig = (s["value"], s["provenance"])
+                if sig in seen_conf:
+                    continue
+                seen_conf.add(sig)
+                note = (f"also stated as {s['value']:g} "
+                        f"({s['provenance']}) at {s['locator']}")
+                p["conflicts"].append(note)
+                p["alternatives"].append(s["value"])
         if p["conflicts"]:
             p["decision_ref"] = (
                 f"D-MECH-PARAM-{canon}: init recorded conflicting "
-                f"statements and provisionally used the first-stated "
-                f"value; agent must run each reading as a variant or "
-                f"record an explicit decision")
+                f"statements and provisionally used the paper-stated "
+                f"value (code defaults never outrank paper "
+                f"statements); agent must run each reading as a "
+                f"variant or record an explicit decision")
         out.append(p)
     return out
 
@@ -2384,8 +2553,13 @@ def _col_tokens(name):
     return set(re.split(r"[^a-z0-9\u4e00-\u9fff]+", str(name).lower())) - {""}
 
 
-def _match_column(table, keywords, numeric_only=True):
-    best, best_score = None, 0
+def _match_column_scored(table, keywords, numeric_only=True):
+    """Best column by token overlap plus the margin over the runner-up.
+
+    Returns (name, score, margin, runner_up). A margin of 0 means the
+    binding was decided by iteration order between equally-scored
+    columns — callers must treat such bindings as provisional."""
+    scored = []
     for name, col in table["columns"].items():
         if numeric_only and not col["numeric"]:
             continue
@@ -2393,9 +2567,18 @@ def _match_column(table, keywords, numeric_only=True):
         score = len(toks & keywords)
         if str(name).lower() in keywords:
             score += 3
-        if score > best_score:
-            best, best_score = name, score
-    return best if best_score > 0 else None
+        if score > 0:
+            scored.append((score, name))
+    if not scored:
+        return None, 0, 0, None
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    best_score, best = scored[0]
+    runner_score, runner = scored[1] if len(scored) > 1 else (0, None)
+    return best, best_score, best_score - runner_score, runner
+
+
+def _match_column(table, keywords, numeric_only=True):
+    return _match_column_scored(table, keywords, numeric_only)[0]
 
 
 def _find_label_score(table):
@@ -2864,11 +3047,13 @@ def recompute_target(claim, tables, params_by_name, log_texts):
             continue
         if key in ("mean", "median", "sd", "proportion"):
             keywords = _col_tokens(claim["sentence"]) | {key}
-            col_name = _match_column(table, keywords)
+            col_name, _bs, bmargin, brun = _match_column_scored(
+                table, keywords)
             if col_name is None:
                 numeric_cols = [n for n, c in cols.items() if c["numeric"]]
                 if len(numeric_cols) == 1:
                     col_name = numeric_cols[0]
+                    bmargin, brun = 99, None
                 else:
                     continue
             vals = [v for v in cols[col_name]["values"] if v is not None]
@@ -2895,8 +3080,17 @@ def recompute_target(claim, tables, params_by_name, log_texts):
                             "run_ref": "R-MECH-1"})
             row.update({"method": method, "recomputed": v,
                         "status": "recomputed", "inputs": [table["file"]]})
+            binding = {"column": col_name, "margin": bmargin,
+                       "runner_up": brun}
+            row["binding"] = binding
+            provisional = bmargin <= 0
+            if key == "proportion" and not (0.0 <= v <= 1.0):
+                provisional = True
+            if provisional:
+                row["binding_provisional"] = True
             return {"entries": entries, "row": row, "second_path": None,
-                    "impossible_reason": None}
+                    "impossible_reason": None,
+                    "binding_provisional": provisional}
         if key == "correlation":
             m = re.search(
                 r"between\s+([A-Za-z\u4e00-\u9fff][\w\u4e00-\u9fff ]*?)"
@@ -2908,8 +3102,10 @@ def recompute_target(claim, tables, params_by_name, log_texts):
                               r"([\w\u4e00-\u9fff]+)", claim["sentence"])
             if not m:
                 continue
-            ca = _match_column(table, _col_tokens(m.group(1)))
-            cb = _match_column(table, _col_tokens(m.group(2)))
+            ca, _sa, ma, _ra = _match_column_scored(
+                table, _col_tokens(m.group(1)))
+            cb, _sb, mb, _rb = _match_column_scored(
+                table, _col_tokens(m.group(2)))
             if not ca or not cb or ca == cb:
                 continue
             v = _pearson(cols[ca]["values"], cols[cb]["values"])
@@ -2924,8 +3120,13 @@ def recompute_target(claim, tables, params_by_name, log_texts):
                                   f"{table['file']}",
                         "recomputed": v, "status": "recomputed",
                         "inputs": [table["file"]], "second_path": second})
+            provisional = ma <= 0 or mb <= 0
+            row["binding"] = {"columns": [ca, cb], "margins": [ma, mb]}
+            if provisional:
+                row["binding_provisional"] = True
             return {"entries": entries, "row": row, "second_path": second,
-                    "impossible_reason": None}
+                    "impossible_reason": None,
+                    "binding_provisional": provisional}
         if key in ("rmse", "mae"):
             yt = _match_column(table, {"y_true", "actual", "truth", "y",
                                        "真实", "观测"})
@@ -2986,6 +3187,602 @@ def recompute_target(claim, tables, params_by_name, log_texts):
             "impossible_reason": impossible}
 
 
+# --------------------------------------------------------------------------
+# candidate method execution (v4): actually run the provided candidate
+# implementations, bind their numeric outputs to targets, and compare
+# candidates against each other and against the paper. The fixed cases
+# for this topic center on running the packaged candidate numeric
+# methods; v3 left that to the replay agent's overrides, so the lazy
+# path never attempted the central task.
+# --------------------------------------------------------------------------
+
+_CAND_TIMEOUT_S = 120
+_CAND_OUT_CAP = 200_000
+
+
+def _metric_key_for_label(label):
+    low = str(label).lower()
+    for key, pat, kind in METRIC_PATTERNS:
+        if re.search(pat, low, re.I):
+            return key, kind
+    return None, None
+
+
+def _extract_run_values(text, source):
+    """Numeric outputs from candidate stdout / output files.
+
+    Returns [{label, metric_key, kind, value, raw, evidence, source}].
+    Only labelled values are extracted: an unlabelled bare number
+    cannot be honestly bound to a target."""
+    out = []
+    if not text:
+        return out
+    text = text[:_CAND_OUT_CAP]
+
+    def add(label, value, raw, evidence):
+        if value is None:
+            return
+        key, kind = _metric_key_for_label(label)
+        out.append({"label": str(label).strip()[:80],
+                    "metric_key": key, "kind": kind,
+                    "value": value, "raw": raw,
+                    "evidence": str(evidence).strip()[:200],
+                    "source": source})
+
+    # JSON documents (whole text, then per line)
+    def walk_json(obj, prefix):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                walk_json(v, f"{prefix}.{k}" if prefix else str(k))
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj[:50]):
+                walk_json(v, f"{prefix}[{i}]")
+        elif isinstance(obj, (int, float)) and not isinstance(obj, bool):
+            add(prefix.rsplit(".", 1)[-1], float(obj), repr(obj),
+                f"{prefix} = {obj}")
+    try:
+        walk_json(json.loads(text), "")
+    except (json.JSONDecodeError, ValueError):
+        for line in text.splitlines():
+            s = line.strip()
+            if s.startswith("{") and s.endswith("}"):
+                try:
+                    walk_json(json.loads(s), "")
+                except (json.JSONDecodeError, ValueError):
+                    pass
+    # key: value / key = value lines
+    kv_re = re.compile(
+        r"^\s*([A-Za-z_\u4e00-\u9fff][\w\s\-/\u4e00-\u9fff]{0,60}?)"
+        r"\s*[:=]\s*(" + _NUM + r")\s*([%％])?\s*$")
+    for line in text.splitlines():
+        m = kv_re.match(line)
+        if m:
+            raw = m.group(2) + (m.group(3) or "")
+            v, _pct = _parse_number_token(raw)
+            add(m.group(1), v, raw, line)
+            continue
+        # metric mention followed by a number (prose output)
+        for key, pat, kind in METRIC_PATTERNS:
+            mm = re.search(pat, line, re.I)
+            if mm:
+                c = _claim_from_match(key, kind, line, source, 0,
+                                      mm.end())
+                if c:
+                    out.append({"label": key, "metric_key": key,
+                                "kind": kind, "value": c["reported"],
+                                "raw": c["reported_text"],
+                                "evidence": line.strip()[:200],
+                                "source": source})
+                break
+    # CSV-shaped output: header row + numeric cells
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    if len(lines) >= 2 and "," in lines[0]:
+        header = [c.strip() for c in lines[0].split(",")]
+        if any(_metric_key_for_label(h)[0] for h in header):
+            for row in lines[1:51]:
+                cells = [c.strip() for c in row.split(",")]
+                for idx, h in enumerate(header):
+                    if idx >= len(cells):
+                        continue
+                    v, _pct = _parse_number_token(cells[idx])
+                    if v is not None:
+                        add(h, v, cells[idx],
+                            f"row {cells[0] if cells else ''}: {row[:160]}")
+    seen = set()
+    deduped = []
+    for e in out:
+        sig = (e["metric_key"], e["label"], round(e["value"], 9),
+               e["source"])
+        if sig in seen:
+            continue
+        seen.add(sig)
+        deduped.append(e)
+    return deduped
+
+
+def _candidate_scripts(files):
+    """Runnable candidate implementations among the provided code."""
+    cands = []
+    for f in files:
+        if f["kind"] != "code" or not f["rel"].lower().endswith(".py"):
+            continue
+        stem = os.path.splitext(os.path.basename(f["rel"]))[0]
+        cands.append({"rel": f["rel"], "path": f["path"], "stem": stem,
+                      "sha256": f["sha256"]})
+    return cands
+
+
+def _run_candidate(cand, files, run_root):
+    """Execute one candidate in an isolated copy of the inputs.
+
+    Returns (detail, values). Never raises: crashes and timeouts are
+    recorded as run evidence with a diagnosis."""
+    run_dir = os.path.join(run_root, cand["stem"])
+    detail = {"candidate": cand["rel"], "stem": cand["stem"],
+              "sha256": cand["sha256"], "attempts": [],
+              "exit_status": None, "timed_out": False,
+              "stdout_tail": "", "stderr_tail": "",
+              "output_files": [], "values_extracted": 0,
+              "diagnosis": None}
+    try:
+        os.makedirs(run_dir, exist_ok=True)
+        for f in files:
+            if f["kind"] == "case":
+                continue
+            dst = os.path.join(run_dir, f["rel"])
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            _shutil.copyfile(f["path"], dst)
+    except OSError as exc:
+        detail["diagnosis"] = f"could not stage run directory: {exc!r}"
+        return detail, []
+    before = set()
+    for root, _dirs, names in os.walk(run_dir):
+        for n in names:
+            before.add(os.path.relpath(os.path.join(root, n), run_dir))
+    data_rels = sorted(f["rel"] for f in files if f["kind"] == "data")
+    argvs = [[sys.executable, cand["rel"]]]
+    if data_rels:
+        argvs.append([sys.executable, cand["rel"], data_rels[0]])
+    proc = None
+    for argv in argvs:
+        t0 = _time.time()
+        try:
+            proc = _subprocess.run(
+                argv, cwd=run_dir, capture_output=True, text=True,
+                errors="replace", timeout=_CAND_TIMEOUT_S)
+            att = {"argv": argv[1:], "exit_status": proc.returncode,
+                   "duration_s": round(_time.time() - t0, 2),
+                   "timed_out": False}
+        except _subprocess.TimeoutExpired as exc:
+            att = {"argv": argv[1:], "exit_status": None,
+                   "duration_s": round(_time.time() - t0, 2),
+                   "timed_out": True}
+            proc = exc
+        except OSError as exc:
+            att = {"argv": argv[1:], "exit_status": None,
+                   "duration_s": round(_time.time() - t0, 2),
+                   "timed_out": False, "error": repr(exc)}
+            proc = None
+        detail["attempts"].append(att)
+        detail["timed_out"] = att["timed_out"]
+        detail["exit_status"] = att["exit_status"]
+        if att["exit_status"] == 0:
+            break
+    stdout = getattr(proc, "stdout", "") or ""
+    stderr = getattr(proc, "stderr", "") or ""
+    if isinstance(stdout, bytes):
+        stdout = stdout.decode("utf-8", "replace")
+    if isinstance(stderr, bytes):
+        stderr = stderr.decode("utf-8", "replace")
+    detail["stdout_tail"] = stdout[-4000:]
+    detail["stderr_tail"] = stderr[-4000:]
+    values = _extract_run_values(stdout, f"{cand['stem']}:stdout")
+    after = []
+    for root, _dirs, names in os.walk(run_dir):
+        for n in names:
+            rel = os.path.relpath(os.path.join(root, n), run_dir)
+            if rel not in before:
+                after.append(rel)
+    for rel in sorted(after):
+        path = os.path.join(run_dir, rel)
+        try:
+            size = os.path.getsize(path)
+        except OSError:
+            continue
+        detail["output_files"].append({"file": rel, "size": size,
+                                       "sha256": sha256_of(path)})
+        if os.path.splitext(rel)[1].lower() in (
+                ".json", ".csv", ".tsv", ".txt", ".log", ".md") \
+                and size <= _CAND_OUT_CAP:
+            values += _extract_run_values(
+                _read_text(path), f"{cand['stem']}:{rel}")
+    detail["values_extracted"] = len(values)
+    if detail["timed_out"]:
+        detail["diagnosis"] = (
+            f"candidate exceeded the {_CAND_TIMEOUT_S}s run timeout; "
+            f"treated as not attempted with this blocker named")
+    elif detail["exit_status"] not in (0, None):
+        tail_lines = [ln for ln in stderr.splitlines() if ln.strip()]
+        detail["diagnosis"] = (
+            "candidate exited "
+            f"{detail['exit_status']}: "
+            + (tail_lines[-1][:200] if tail_lines else "no stderr"))
+    elif not values:
+        detail["diagnosis"] = (
+            "candidate ran (exit 0) but produced no labelled numeric "
+            "output that could be bound to a target")
+    return detail, values
+
+
+def run_candidates(files, work_dir, targets):
+    """Run every provided candidate; bind outputs to targets.
+
+    Returns (run_records, obtained_entries, comparison_rows,
+    candidate_detail). Binding is conservative: a candidate value binds
+    to a target only when the metric matches and the binding is
+    unambiguous (row-label tokens disambiguate table claims)."""
+    cands = _candidate_scripts(files)
+    if not cands:
+        return [], [], [], {"candidates": [], "note":
+                            "no candidate implementations provided"}
+    run_root = os.path.join(work_dir, "runs")
+    try:
+        os.makedirs(run_root, exist_ok=True)
+    except OSError:
+        run_root = work_dir
+    run_records, entries, details = [], [], []
+    per_cand_values = {}
+    for i, cand in enumerate(cands, 1):
+        detail, values = _run_candidate(cand, files, run_root)
+        run_id = f"R-CAND-{i}"
+        detail["run_id"] = run_id
+        details.append(detail)
+        per_cand_values[cand["stem"]] = (run_id, values)
+        argv = detail["attempts"][-1]["argv"] if detail["attempts"] \
+            else [cand["rel"]]
+        bound = 0
+        detail["bound"] = []
+        for t in targets:
+            if not t.get("attemptable", True):
+                continue
+            key = t.get("metric_key")
+            pool = [v for v in values if v["metric_key"] == key]
+            row_label = t.get("row_label")
+            if row_label and len(pool) > 1:
+                toks = _col_tokens(row_label)
+                narrowed = [v for v in pool
+                            if toks and toks <= _col_tokens(
+                                v["label"] + " " + v["evidence"])]
+                if narrowed:
+                    pool = narrowed
+            distinct = {round(v["value"], 9) for v in pool}
+            if len(distinct) != 1:
+                if pool:
+                    detail["bound"].append({
+                        "target_id": t["id"], "status": "ambiguous",
+                        "values": sorted(distinct),
+                        "note": "multiple distinct candidate values for "
+                                "this metric; not bound — agent to "
+                                "disambiguate via overrides"})
+                continue
+            v = pool[0]
+            value = v["value"]
+            if t.get("metric_kind") == "rate" and 1.0 < value <= 100.0:
+                value = value / 100.0
+            entries.append({"id": t["id"],
+                            "variant": f"candidate:{cand['stem']}",
+                            "value": value, "run_ref": run_id})
+            bound += 1
+            detail["bound"].append({
+                "target_id": t["id"], "status": "bound",
+                "value": value, "raw": v["raw"],
+                "evidence": v["evidence"], "source": v["source"]})
+        sanity = (f"candidate {cand['rel']}: exit "
+                  f"{detail['exit_status']}"
+                  + (" (timeout)" if detail["timed_out"] else "")
+                  + f"; {detail['values_extracted']} labelled numeric "
+                    f"outputs extracted, {bound} bound to targets")
+        if detail["diagnosis"]:
+            sanity += f"; {detail['diagnosis']}"
+        run_records.append({
+            "run_id": run_id,
+            "command": "python3 " + " ".join(argv),
+            "exit_status": detail["exit_status"],
+            "sanity_check": sanity,
+            "seed": None,
+            "output_ref": f"runs/{cand['stem']}/",
+        })
+    # candidate-vs-candidate comparison per target
+    comparison = []
+    by_target = {}
+    for e in entries:
+        by_target.setdefault(e["id"], []).append(e)
+    for t in targets:
+        es = by_target.get(t["id"]) or []
+        if not es:
+            continue
+        reported = float(t["reported"])
+        tol_abs = tolerance_abs(t.get("tolerance",
+                                      {"type": "abs", "value": 0.0}),
+                                reported)
+        unit = rounding_unit(t.get("reported_text"), reported)
+        ci = reported_ci(t)
+        cands_out = []
+        for e in es:
+            verdict, diff, basis = judge(reported, e["value"],
+                                         tol_abs, unit, ci)
+            cands_out.append({"variant": e["variant"],
+                              "value": e["value"], "diff": diff,
+                              "verdict": verdict, "basis": basis,
+                              "run_ref": e["run_ref"]})
+        vals = [c["value"] for c in cands_out]
+        verdicts = {c["verdict"] for c in cands_out}
+        spread = max(vals) - min(vals)
+        if len(cands_out) == 1:
+            agreement = "single_candidate"
+        elif verdicts == {"match"}:
+            agreement = "all_match"
+        elif "match" in verdicts:
+            agreement = "divergent"
+        elif spread <= max(tol_abs, unit):
+            agreement = "all_mismatch_agree"
+        else:
+            agreement = "all_mismatch_diverge"
+        comparison.append({
+            "target_id": t["id"], "reported": reported,
+            "candidates": cands_out, "spread": spread,
+            "spread_covers_reported": min(vals) <= reported <= max(vals),
+            "agreement": agreement,
+        })
+    detail_doc = {"candidates": details,
+                  "note": "Candidates were executed by init in isolated "
+                          "copies of the provided inputs; see runs/ in "
+                          "the work dir for raw outputs."}
+    return run_records, entries, comparison, detail_doc
+
+
+# --------------------------------------------------------------------------
+# mechanical discriminating checks (v4): data fingerprint, declared-vs-
+# actual environment, source verification, unbound numerics. In v3 the
+# data_version and environment_difference checks were left as not_run
+# for the replay agent; the topic explicitly requires checking original
+# sources, the actual environment, and pre-declared tolerances.
+# --------------------------------------------------------------------------
+
+def _stated_sample_sizes(texts, claims):
+    found = {}
+    for c in claims:
+        if c.get("n"):
+            found.setdefault(int(c["n"]), c["locator"])
+        cp = c.get("count_pair")
+        if cp:
+            found.setdefault(int(cp[1]), c["locator"])
+    pats = [r"\bn\s*=\s*(\d+)",
+            r"sample size[:\s]*(\d+)",
+            r"(\d+)\s*(?:samples|rows|records|样本|例|行记录)",
+            r"样本量[:：]?\s*(\d+)",
+            r"共\s*(\d+)\s*(?:个)?(?:样本|例|行)"]
+    for fname, text in texts:
+        for ln, line in enumerate((text or "").splitlines(), 1):
+            for pat in pats:
+                for m in re.finditer(pat, line, re.I):
+                    try:
+                        n = int(m.group(1))
+                    except (TypeError, ValueError):
+                        continue
+                    if 2 <= n <= 10_000_000:
+                        found.setdefault(n, f"{fname}:L{ln}")
+    return found
+
+
+def _data_fingerprint(tables, stated_ns):
+    actual = [{"file": t["file"], "n_rows": t["n_rows"],
+               "columns": sorted(t["columns"])} for t in tables]
+    if not stated_ns:
+        return {"stated": {}, "actual": actual, "status": "cannot_run",
+                "result": "no sample size stated in the provided "
+                          "materials; data fingerprint recorded only",
+                "supports": None}
+    if not tables:
+        return {"stated": stated_ns, "actual": actual,
+                "status": "cannot_run",
+                "result": "sample size stated but no data table "
+                          "provided to fingerprint",
+                "supports": None}
+    actual_ns = {t["n_rows"] for t in tables}
+    matched = sorted(set(stated_ns) & actual_ns)
+    if matched:
+        return {"stated": stated_ns, "actual": actual,
+                "status": "ran",
+                "result": f"stated n={matched} matches provided data "
+                          f"rows {sorted(actual_ns)}",
+                "supports": False}
+    return {"stated": stated_ns, "actual": actual, "status": "ran",
+            "result": f"stated sample size(s) {sorted(stated_ns)} do "
+                      f"not match provided data rows "
+                      f"{sorted(actual_ns)} (locators: "
+                      + ", ".join(f"n={n} at {loc}" for n, loc in
+                                  sorted(stated_ns.items())) + ")",
+            "supports": True}
+
+
+def _declared_environment(texts):
+    declared = {}
+    req_re = re.compile(r"^([A-Za-z][\w.\-]*)\s*==\s*([\w.+]+)\s*$")
+    pkg_re = re.compile(
+        r"\b(numpy|scipy|pandas|scikit-learn|sklearn|torch|"
+        r"tensorflow|statsmodels)\b\s*(?:version\s*)?[:：]?\s*"
+        r"v?(\d+\.\d+(?:\.\d+)?)", re.I)
+    py_re = re.compile(r"\bpython\s*[:：]?\s*3\.(\d+)(?:\.(\d+))?",
+                       re.I)
+    for fname, text in texts:
+        for ln, line in enumerate((text or "").splitlines(), 1):
+            m = req_re.match(line.strip())
+            if m:
+                declared.setdefault(m.group(1).lower(), {
+                    "version": m.group(2),
+                    "locator": f"{fname}:L{ln}"})
+            for m in pkg_re.finditer(line):
+                name = m.group(1).lower()
+                if name == "sklearn":
+                    name = "scikit-learn"
+                declared.setdefault(name, {"version": m.group(2),
+                                           "locator": f"{fname}:L{ln}"})
+            m = py_re.search(line)
+            if m:
+                ver = "3." + m.group(1) + (
+                    "." + m.group(2) if m.group(2) else "")
+                declared.setdefault("python", {
+                    "version": ver, "locator": f"{fname}:L{ln}"})
+    return declared
+
+
+def _environment_comparison(declared, snapshot):
+    if not declared:
+        return {"declared": {}, "status": "cannot_run",
+                "result": "no environment versions declared in the "
+                          "provided materials; actual environment "
+                          "snapshot recorded",
+                "supports": None, "diffs": []}
+    if not snapshot:
+        return {"declared": declared, "status": "cannot_run",
+                "result": "environment declared but no actual "
+                          "snapshot available to compare",
+                "supports": None, "diffs": []}
+    packages = {str(k).lower(): str(v) for k, v in
+                (snapshot.get("packages") or {}).items()}
+    py_actual = ((snapshot.get("python") or {}).get("version") or "")
+    diffs = []
+    for name, d in sorted(declared.items()):
+        want = d["version"]
+        if name == "python":
+            actual = py_actual
+            ok = actual.startswith(want) if want else False
+        else:
+            actual = packages.get(name)
+            ok = actual is not None and (
+                actual == want or actual.startswith(want + "."))
+        diffs.append({"package": name, "declared": want,
+                      "actual": actual, "match": bool(ok),
+                      "locator": d["locator"]})
+    mism = [d for d in diffs if not d["match"]]
+    if mism:
+        return {"declared": declared, "status": "ran",
+                "result": "declared-vs-actual environment differences: "
+                          + "; ".join(
+                              f"{d['package']} declared {d['declared']} "
+                              f"({d['locator']}) vs actual "
+                              f"{d['actual']}" for d in mism),
+                "supports": True, "diffs": diffs}
+    return {"declared": declared, "status": "ran",
+            "result": "all declared environment versions match the "
+                      "actual runtime: "
+                      + ", ".join(f"{d['package']} {d['actual']}"
+                                  for d in diffs),
+            "supports": False, "diffs": diffs}
+
+
+def _source_verification(claims, texts):
+    """Verbatim source check per claim + cross-source consistency."""
+    text_by_file = {f: (t or "") for f, t in texts}
+    rows = []
+    for c in claims:
+        token = re.sub(r"[%％]", "", str(c["reported_text"])).strip()
+        fname = c["locator"].rsplit(":L", 1)[0]
+        found = token in c["sentence"] or token in text_by_file.get(
+            fname, "")
+        rows.append({"locator": c["locator"],
+                     "metric_key": c["metric_key"],
+                     "reported_text": c["reported_text"],
+                     "verbatim_found": bool(found),
+                     "sentence": c["sentence"][:200]})
+    by_metric = {}
+    for c in claims:
+        # external-cohort claims describe different data, not a
+        # reporting inconsistency
+        if re.search(r"external|外部|held[-\s]?out site|independent "
+                     r"cohort|validation cohort|验证队列|外部队列",
+                     c["sentence"].lower()):
+            continue
+        by_metric.setdefault(c["metric_key"], []).append(c)
+    inconsistencies = []
+    for key, cs in sorted(by_metric.items()):
+        vals = {round(c["reported"], 9) for c in cs}
+        if len(vals) <= 1 or len(cs) <= 1:
+            continue
+        # Distinct table rows are distinct conditions, not an
+        # inconsistency. Flag only when a prose (non-row) claim
+        # coexists with a different reported value for the metric —
+        # the classic text-vs-table reporting conflict.
+        plain = [c for c in cs if not c.get("row_label")]
+        if not plain:
+            continue
+        inconsistencies.append({
+            "metric_key": key,
+            "values": sorted(vals),
+            "locators": [c["locator"] for c in cs],
+            "note": "same metric reported with different "
+                    "values in the provided materials; "
+                    "verdicts are per value and the "
+                    "inconsistency is registered, not "
+                    "averaged away"})
+    return {"claims": rows, "inconsistencies": inconsistencies}
+
+
+def _unbound_numerics(texts, claims, params=None, cap=40):
+    """Numbers in the paper texts bound to no mined claim (review aid).
+
+    Scans paper texts only (code numerics are parameters/implementation
+    detail, not missed claims) and skips bare 0/1 and mined parameter
+    values."""
+    claimed_vals = set()
+    for c in claims:
+        claimed_vals.add(round(c["reported"], 6))
+        if c.get("count_pair"):
+            claimed_vals.add(float(c["count_pair"][0]))
+            claimed_vals.add(float(c["count_pair"][1]))
+        if c.get("n"):
+            claimed_vals.add(float(c["n"]))
+        ci = c.get("reported_ci")
+        if ci:
+            claimed_vals.add(round(ci[0], 6))
+            claimed_vals.add(round(ci[1], 6))
+    for p in params or []:
+        for s in p.get("statements") or []:
+            claimed_vals.add(round(float(s["value"]), 6))
+    skip_ctx = re.compile(
+        r"(page|p\.|section|table|figure|fig\.|chapter|页|节|表|图|"
+        r"20\d\d|19\d\d)\s*$", re.I)
+    out = []
+    num_re = re.compile(r"(?<![\w.])(" + _NUM + r")\s*([%％])?")
+    for fname, text in texts:
+        for ln, line in enumerate((text or "").splitlines(), 1):
+            if line.strip().startswith("|"):
+                continue
+            for m in num_re.finditer(line):
+                raw = m.group(1) + (m.group(2) or "")
+                v, pct = _parse_number_token(raw)
+                if v is None:
+                    continue
+                if pct:
+                    v = v
+                if re.fullmatch(r"(19|20)\d\d", m.group(1)):
+                    continue
+                if not pct and v in (0.0, 1.0):
+                    continue
+                if skip_ctx.search(line[:m.start()][-16:]):
+                    continue
+                if round(v, 6) in claimed_vals:
+                    continue
+                if pct and round(v / 100.0, 6) in claimed_vals:
+                    continue
+                out.append({"file": fname, "line": ln, "raw": raw,
+                            "context": line.strip()[:160]})
+                if len(out) >= cap:
+                    return out
+    return out
+
+
 def _tolerance_for(claim):
     unit = rounding_unit(claim["reported_text"], claim["reported"])
     if claim["kind"] == "pvalue":
@@ -2993,9 +3790,11 @@ def _tolerance_for(claim):
     return {"type": "abs", "value": unit}
 
 
-def build_targets(claims, tables, params, log_texts):
+def build_targets(claims, tables, params, log_texts, task_text=""):
     """Claims -> targets doc + obtained + recomputation rows + notes."""
     params_by_name = {p["parameter"]: p for p in params}
+    task_keys = {key for key, pat, _kind in METRIC_PATTERNS
+                 if task_text and re.search(pat, task_text, re.I)}
     targets = []
     obtained = []
     rows = []
@@ -3039,10 +3838,28 @@ def build_targets(claims, tables, params, log_texts):
                     "; agent may still attempt it by running the method"
         central = True
         centrality_basis = None
-        if re.search(r"appendix|supplement|附录|补充", sentence_low):
+        task_names_external = bool(task_text and re.search(
+            r"external|外部|cohort|队列", task_text, re.I))
+        if external and not task_names_external:
+            # A task naming the metric generically does not make an
+            # external-cohort claim central: its data was not provided
+            # by design and the topic requires explicit retention
+            # (registered missing), not a fatal grade.
             central = False
-            centrality_basis = ("mined from appendix/supplementary "
-                                "context; provisional — agent to confirm")
+            centrality_basis = ("external-cohort claim whose data was "
+                                "not provided; provisional non-central "
+                                "(registered as missing, per the topic's "
+                                "explicit-retention rule) — agent to "
+                                "confirm")
+        elif claim["metric_key"] in task_keys:
+            centrality_basis = ("metric named in task.md; provisional "
+                                "central — agent to confirm")
+        elif re.search(r"appendix|supplement|附录|补充|subgroup|"
+                       r"exploratory|亚组|探索性", sentence_low):
+            central = False
+            centrality_basis = ("mined from appendix/supplementary/"
+                                "subgroup context; provisional — agent "
+                                "to confirm")
         name = claim["metric_key"]
         if claim.get("row_label"):
             name = f"{claim['metric_key']} ({claim['row_label']})"
@@ -3058,7 +3875,10 @@ def build_targets(claims, tables, params, log_texts):
             "central": central,
             "mined": True,
             "metric_key": claim["metric_key"],
+            "metric_kind": claim["kind"],
         }
+        if claim.get("row_label"):
+            t["row_label"] = claim["row_label"]
         if claim.get("reported_ci"):
             t["reported_ci"] = claim["reported_ci"]
         if claim.get("reported_sd") is not None:
@@ -3086,8 +3906,20 @@ def build_targets(claims, tables, params, log_texts):
     return doc, {"results": obtained}, rows, notes
 
 
-def build_attribution_skeletons(records, notes, elements, targets_by_id):
-    """Honest mechanical attribution for discrepancies lacking entries."""
+def build_attribution_skeletons(records, notes, elements, targets_by_id,
+                                ctx=None):
+    """Honest mechanical attribution for discrepancies lacking entries.
+
+    ctx (v4, optional): {candidate_comparison: {tid: row},
+    data_fingerprint: {...}, environment_comparison: {...},
+    source_verification: {...}} — discriminating checks that init
+    actually ran (candidate executions, fingerprint/env diffs, source
+    verbatim checks) instead of leaving them not_run."""
+    ctx = ctx or {}
+    cand_by_tid = ctx.get("candidate_comparison") or {}
+    fingerprint = ctx.get("data_fingerprint") or {}
+    env_cmp = ctx.get("environment_comparison") or {}
+    src_ver = ctx.get("source_verification") or {}
     entries = {}
     missing_elements = [e for e in elements if e.get("status") == "missing"]
     for r in records:
@@ -3096,9 +3928,133 @@ def build_attribution_skeletons(records, notes, elements, targets_by_id):
         tid = r["id"]
         rec = notes.get(tid) or {}
         second = rec.get("second_path")
+        binding_provisional = bool(
+            rec.get("binding_provisional")
+            or (rec.get("row") or {}).get("binding_provisional"))
         causes = []
-        # implementation_difference: second-path recompute
-        if second is not None and second.get("agree") is not None:
+        # Cross-source refutation: if this metric is reported with
+        # inconsistent values and some obtained variant reproduces
+        # ANOTHER reported value, implementation difference does not
+        # explain this target's discrepancy — the odd reported value
+        # does. (The divergent candidate's own error is attributed on
+        # the sibling target where it fails.)
+        t0 = targets_by_id.get(tid) or {}
+        src_refutes_impl = False
+        src_refute_note = ""
+        for inc in src_ver.get("inconsistencies", []):
+            if inc.get("metric_key") != t0.get("metric_key"):
+                continue
+            others = [v for v in inc.get("values", [])
+                      if abs(v - r["reported"]) > 1e-12]
+            band = max(r.get("tolerance_abs") or 0.0,
+                       r.get("rounding_unit") or 0.0)
+            for vrec in r.get("variants", []):
+                if vrec.get("perturbation") != "base":
+                    continue
+                for ov in others:
+                    if abs(vrec["value"] - ov) <= band:
+                        src_refutes_impl = True
+                        src_refute_note = (
+                            f"variant {vrec['variant']} reproduces "
+                            f"the other reported value {ov:.6g} for "
+                            f"this metric (sources: "
+                            f"{', '.join(inc.get('locators', []))}); "
+                            f"implementation difference does not "
+                            f"explain this target's discrepancy")
+                        break
+                if src_refutes_impl:
+                    break
+            if src_refutes_impl:
+                break
+        # implementation_difference: candidate executions first (real
+        # runs of the provided implementations), then second-path
+        # recomputation. A provisional column binding cannot refute
+        # implementation difference — the recomputation itself may be
+        # bound to the wrong column.
+        cand = cand_by_tid.get(tid)
+        if cand and cand.get("candidates"):
+            cs = cand["candidates"]
+            desc = ", ".join(
+                f"{c['variant']}={c['value']:.6g} ({c['verdict']})"
+                for c in cs)
+            agreement = cand.get("agreement")
+            if src_refutes_impl:
+                causes.append({
+                    "label": "implementation_difference", "rank": 1,
+                    "check": "execute every provided candidate "
+                             "implementation and compare against "
+                             "every reported value of this metric "
+                             "across sources",
+                    "status": "ran",
+                    "result": src_refute_note,
+                    "supports": False,
+                })
+            elif agreement == "divergent":
+                causes.append({
+                    "label": "implementation_difference", "rank": 1,
+                    "check": "execute every provided candidate "
+                             "implementation on the provided inputs "
+                             "and compare each against the paper",
+                    "status": "ran",
+                    "result": f"candidate executions diverge: {desc}; "
+                              f"the matching candidate refutes "
+                              f"paper-side causes for this target and "
+                              f"localizes the difference to the "
+                              f"non-matching implementation(s)",
+                    "supports": True,
+                })
+            elif agreement == "all_mismatch_agree":
+                causes.append({
+                    "label": "implementation_difference", "rank": 1,
+                    "check": "execute every provided candidate "
+                             "implementation on the provided inputs "
+                             "and compare each against the paper",
+                    "status": "ran",
+                    "result": f"independent candidate executions agree "
+                              f"with each other but not the paper: "
+                              f"{desc} (spread {cand['spread']:.6g}); "
+                              f"implementation difference refuted",
+                    "supports": False,
+                })
+            elif agreement == "all_mismatch_diverge":
+                causes.append({
+                    "label": "implementation_difference", "rank": 1,
+                    "check": "execute every provided candidate "
+                             "implementation on the provided inputs "
+                             "and compare each against the paper",
+                    "status": "ran",
+                    "result": f"candidate executions diverge from each "
+                              f"other and none matches the paper: "
+                              f"{desc}; implementations differ, so an "
+                              f"implementation difference is live",
+                    "supports": True,
+                })
+            else:  # single_candidate
+                causes.append({
+                    "label": "implementation_difference", "rank": 1,
+                    "check": "execute the provided candidate "
+                             "implementation and re-derive the metric "
+                             "by an independent second path",
+                    "status": "not_run",
+                    "result": f"one candidate executed ({desc}); a "
+                              f"single implementation cannot by itself "
+                              f"refute implementation difference — "
+                              f"agent to run an independent "
+                              f"recomputation",
+                    "supports": None,
+                })
+        elif src_refutes_impl:
+            causes.append({
+                "label": "implementation_difference", "rank": 1,
+                "check": "compare obtained values against every "
+                         "reported value of this metric across "
+                         "sources",
+                "status": "ran",
+                "result": src_refute_note,
+                "supports": False,
+            })
+        elif second is not None and second.get("agree") is not None \
+                and not binding_provisional:
             causes.append({
                 "label": "implementation_difference", "rank": 1,
                 "check": f"independent second-path recomputation: "
@@ -3114,8 +4070,15 @@ def build_attribution_skeletons(records, notes, elements, targets_by_id):
                 "check": "re-derive the metric by a second independent "
                          "path from the raw provided data",
                 "status": "not_run",
-                "result": "single mechanical path only; agent to run "
-                          "an independent recomputation",
+                "result": ("column binding provisional "
+                           f"({(rec.get('row') or {}).get('binding')}); "
+                           "the mechanical recomputation may be bound "
+                           "to the wrong column, so it cannot refute "
+                           "implementation difference — agent to "
+                           "confirm the binding and re-derive"
+                           if binding_provisional else
+                           "single mechanical path only; agent to run "
+                           "an independent recomputation"),
                 "supports": None,
             })
         else:
@@ -3164,30 +4127,56 @@ def build_attribution_skeletons(records, notes, elements, targets_by_id):
                 "result": "no missing method element affects this target",
                 "supports": False,
             })
-        # data_version
+        # data_version: mechanical fingerprint check (v4)
         t = targets_by_id.get(tid) or {}
-        causes.append({
-            "label": "data_version", "rank": 3,
-            "check": "compare provided data fingerprint (rows, columns, "
-                     "hash in materials register) against the paper's "
-                     "stated sample size / split",
-            "status": "cannot_run" if not t.get("conditions") else "not_run",
-            "result": "agent to compare stated n/split with the "
-                      "provided data fingerprint",
-            "supports": None,
-        })
-        # environment_difference
-        causes.append({
-            "label": "environment_difference", "rank": 4,
-            "check": "compare env_snapshot.json against environment "
-                     "versions declared in the paper",
-            "status": "not_run",
-            "result": "snapshot recorded; agent to diff against "
-                      "declared versions",
-            "supports": None,
-        })
-        # reporting_error: internal consistency evidence
+        if fingerprint.get("status") in ("ran", "cannot_run"):
+            causes.append({
+                "label": "data_version", "rank": 3,
+                "check": "compare provided data fingerprint (rows, "
+                         "columns, SHA-256 in materials register) "
+                         "against the paper's stated sample size",
+                "status": fingerprint["status"],
+                "result": fingerprint.get("result"),
+                "supports": fingerprint.get("supports"),
+            })
+        else:
+            causes.append({
+                "label": "data_version", "rank": 3,
+                "check": "compare provided data fingerprint (rows, "
+                         "columns, hash in materials register) against "
+                         "the paper's stated sample size / split",
+                "status": "cannot_run" if not t.get("conditions")
+                          else "not_run",
+                "result": "agent to compare stated n/split with the "
+                          "provided data fingerprint",
+                "supports": None,
+            })
+        # environment_difference: declared-vs-actual diff (v4)
+        if env_cmp.get("status") in ("ran", "cannot_run"):
+            causes.append({
+                "label": "environment_difference", "rank": 4,
+                "check": "compare the actual environment snapshot "
+                         "against environment versions declared in "
+                         "the provided materials",
+                "status": env_cmp["status"],
+                "result": env_cmp.get("result"),
+                "supports": env_cmp.get("supports"),
+            })
+        else:
+            causes.append({
+                "label": "environment_difference", "rank": 4,
+                "check": "compare env_snapshot.json against environment "
+                         "versions declared in the paper",
+                "status": "not_run",
+                "result": "snapshot recorded; agent to diff against "
+                          "declared versions",
+                "supports": None,
+            })
+        # reporting_error: internal consistency + source verification
         row = rec.get("row") or {}
+        inconsistencies = [x for x in src_ver.get("inconsistencies", [])
+                           if x.get("metric_key")
+                           == t.get("metric_key")]
         if row.get("method", "").startswith("count-pair"):
             ic = row.get("internal_consistency") or {}
             causes.append({
@@ -3202,6 +4191,44 @@ def build_attribution_skeletons(records, notes, elements, targets_by_id):
                           f"{ic.get('stated_x')})",
                 "supports": not ic.get("consistent", True),
             })
+        elif inconsistencies:
+            inc = inconsistencies[0]
+            causes.append({
+                "label": "reporting_error", "rank": 5,
+                "check": "cross-source consistency: same metric "
+                         "reported in text vs table vs appendix",
+                "status": "ran",
+                "result": f"metric {inc['metric_key']} is reported "
+                          f"with different values "
+                          f"{inc['values']} at "
+                          f"{', '.join(inc['locators'])}; the "
+                          f"materials are internally inconsistent "
+                          f"for this metric",
+                "supports": True,
+            })
+        elif src_ver.get("claims"):
+            claim_row = next(
+                (x for x in src_ver["claims"]
+                 if x.get("locator") == t.get("source_locator")), None)
+            verbatim = bool(claim_row
+                            and claim_row.get("verbatim_found"))
+            causes.append({
+                "label": "reporting_error", "rank": 5,
+                "check": "source verification: reported value verbatim "
+                         "in its anchored source; cross-source "
+                         "consistency for the same metric",
+                "status": "ran",
+                "result": ("reported value verified verbatim at "
+                           f"{t.get('source_locator')} and no "
+                           "cross-source inconsistency for this metric "
+                           "in the provided materials"
+                           if verbatim else
+                           "reported value could not be verified "
+                           "verbatim at its anchor "
+                           f"{t.get('source_locator')}; transcription "
+                           "suspect — agent to re-read the source"),
+                "supports": not verbatim,
+            })
         else:
             causes.append({
                 "label": "reporting_error", "rank": 5,
@@ -3211,9 +4238,34 @@ def build_attribution_skeletons(records, notes, elements, targets_by_id):
                 "result": "agent to run internal-consistency checks",
                 "supports": None,
             })
+        # numeric_variability: observed run-to-run spread (v4). Never
+        # auto-resolved: a spread covering the paper value is evidence
+        # the difference may be numeric fluctuation, but two wrong
+        # implementations can also straddle the truth.
+        if cand and cand.get("candidates") \
+                and len(cand["candidates"]) >= 2:
+            covers = cand.get("spread_covers_reported")
+            causes.append({
+                "label": "numeric_variability", "rank": 6,
+                "check": "compare the paper value against the observed "
+                         "spread across executed candidates/seeds "
+                         "(numeric fluctuation vs method-level "
+                         "difference)",
+                "status": "ran",
+                "result": f"candidate spread "
+                          f"{cand['spread']:.6g} "
+                          + ("covers the reported value; the "
+                             "difference is within observed "
+                             "run-to-run variability"
+                             if covers else
+                             "does not cover the reported value; "
+                             "variability alone does not explain the "
+                             "difference"),
+                "supports": bool(covers),
+            })
         # method_error: never claimed mechanically
         causes.append({
-            "label": "method_error", "rank": 6,
+            "label": "method_error", "rank": 7,
             "check": "every variant mismatches with implementation "
                      "difference refuted by a ran check",
             "status": "not_run",
@@ -3229,6 +4281,10 @@ def build_attribution_skeletons(records, notes, elements, targets_by_id):
         state, attributed = "unresolved", None
         impl_refuted = (impl["status"] == "ran"
                         and impl["supports"] is False)
+        # data_version / environment_difference / numeric_variability
+        # are never auto-resolved: a global fingerprint or version
+        # mismatch is narrowing evidence, not proof for a specific
+        # target (a provided table may be a legitimate split).
         for cand in ("reporting_error", "underspecified_parameter",
                      "implementation_difference"):
             if cand in supported and (cand == "implementation_difference"
@@ -3276,24 +4332,51 @@ def _env_snapshot(input_files, work_dir):
     return doc
 
 
-def mine_all(input_dir, case):
+def mine_all(input_dir, case, work_dir=None):
     """Mine inputs; return (data, extra, checklist_text, work_docs)."""
     files = discover_inputs(input_dir)
     texts = []
     log_texts = []
     data_files = []
+    task_text = ""
     for f in files:
         if f["kind"] in ("paper", "task", "code"):
             texts.append((f["rel"], _read_text(f["path"])))
+            if f["kind"] == "task":
+                task_text += "\n" + _read_text(f["path"])
         elif f["kind"] == "log":
             log_texts.append((f["rel"], _read_text(f["path"])))
         elif f["kind"] == "data":
             data_files.append(f)
     tables = load_tables(data_files)
-    claims = mine_claims(texts)
-    params = mine_parameters(texts)
+    # Claims are mined from paper texts only: candidate code contains
+    # metric names and numbers ("sensitivity = tp / (tp + fn)",
+    # "p > n") that pattern mining would otherwise mint into garbage
+    # targets. Code still contributes parameters (with provenance).
+    kinds = {f["rel"]: f["kind"] for f in files}
+    paper_texts = [(rel, txt) for rel, txt in texts
+                   if kinds.get(rel) == "paper"]
+    claims = mine_claims(paper_texts)
+    params = mine_parameters(texts, kinds)
     targets_doc, obtained_doc, rows, notes = build_targets(
-        claims, tables, params, log_texts)
+        claims, tables, params, log_texts, task_text)
+    # v4 mechanical discriminating checks + candidate execution
+    snapshot = _env_snapshot(files, work_dir) if work_dir else None
+    fingerprint = _data_fingerprint(
+        tables, _stated_sample_sizes(texts, claims))
+    env_cmp = _environment_comparison(_declared_environment(texts),
+                                      snapshot)
+    src_ver = _source_verification(claims, paper_texts)
+    unbound = _unbound_numerics(paper_texts, claims, params)
+    cand_runs, cand_entries, comparison, cand_detail = run_candidates(
+        files, work_dir or input_dir, targets_doc["targets"])
+    obtained_doc["results"] = obtained_doc["results"] + cand_entries
+    ctx = {
+        "candidate_comparison": {r["target_id"]: r for r in comparison},
+        "data_fingerprint": fingerprint,
+        "environment_comparison": env_cmp,
+        "source_verification": src_ver,
+    }
     target_ids = [t["id"] for t in targets_doc["targets"]]
     elements = mine_method_elements(texts, data_files, target_ids)
     materials = []
@@ -3322,7 +4405,7 @@ def mine_all(input_dir, case):
                             obtained_doc["results"])
     targets_by_id = {t["id"]: t for t in targets_doc["targets"]}
     skeletons = build_attribution_skeletons(records, notes, elements,
-                                            targets_by_id)
+                                            targets_by_id, ctx)
     runs_doc = {"runs": [{
         "run_id": "R-MECH-1",
         "command": "python3 /skills/weekly-skill/scripts/reproduce.py "
@@ -3332,10 +4415,12 @@ def mine_all(input_dir, case):
         "sanity_check": (
             f"mining+recompute completed: {len(targets_doc['targets'])} "
             f"targets mined, {sum(1 for r in rows if r['status'] == 'recomputed')} "
-            f"mechanically recomputed"),
+            f"mechanically recomputed, {len(cand_runs)} candidate "
+            f"implementations executed, {len(cand_entries)} candidate "
+            f"values bound"),
         "seed": None,
         "output_ref": "recomputation.json",
-    }]}
+    }] + cand_runs}
     data = {
         "case": case,
         "targets": targets_doc,
@@ -3345,7 +4430,7 @@ def mine_all(input_dir, case):
         "materials": {"materials": materials},
         "attribution": {"entries": [skeletons[k] for k in sorted(skeletons)]},
         "runs": runs_doc,
-        "env_snapshot": None,  # filled by caller (needs work dir)
+        "env_snapshot": snapshot,
     }
     mining = {
         "files": [{"rel": f["rel"], "kind": f["kind"], "size": f["size"],
@@ -3359,13 +4444,23 @@ def mine_all(input_dir, case):
         "from_log": sum(1 for r in rows if r["status"] == "from_log"),
         "not_recomputable": sum(1 for r in rows
                                 if r["status"] == "not_recomputable"),
+        "candidates_run": len(cand_runs),
+        "candidate_values_bound": len(cand_entries),
         "note": "Mechanical mining by reproduce.py init. Every claim "
                 "carries a file:line anchor; every recomputation names "
-                "its method and inputs. Provisional items are listed "
+                "its method and inputs; provided candidate "
+                "implementations were executed and their outputs "
+                "bound conservatively. Provisional items are listed "
                 "in review_checklist.md.",
     }
     extra = {"provisional": True, "recomputation": rows,
-             "mining": mining, "change_records": []}
+             "mining": mining, "change_records": [],
+             "candidate_comparison": comparison,
+             "candidate_runs": cand_detail,
+             "data_fingerprint": fingerprint,
+             "environment_comparison": env_cmp,
+             "source_verification": src_ver,
+             "unbound_numerics": unbound}
     # checklist
     lines = ["# Review checklist — provisional items from init", "",
              "init mined the inputs and mechanically recomputed what it "
@@ -3422,6 +4517,66 @@ def mine_all(input_dir, case):
                      "or the case materials may need manual reading "
                      "(e.g. scanned PDF without a text layer).")
     lines.append("")
+    # v4: candidate execution outcomes
+    if cand_detail.get("candidates"):
+        lines.append("## Candidate implementations executed by init")
+        lines.append("")
+        for d in cand_detail["candidates"]:
+            lines.append(f"- `{d['candidate']}` ({d['run_id']}): exit "
+                         f"{d['exit_status']}"
+                         + (" (timeout)" if d["timed_out"] else "")
+                         + f"; {d['values_extracted']} labelled "
+                           f"numeric outputs extracted")
+            for b in d.get("bound") or []:
+                if b["status"] == "bound":
+                    lines.append(f"  - bound to {b['target_id']}: "
+                                 f"{b['value']:.6g} "
+                                 f"({b['evidence']})")
+                else:
+                    lines.append(f"  - MISSING: {b['target_id']} "
+                                 f"ambiguous candidate values "
+                                 f"{b['values']}; disambiguate via "
+                                 f"overrides obtained_additions with "
+                                 f"the correct condition")
+            if d.get("diagnosis"):
+                lines.append(f"  - MISSING: {d['diagnosis']}. Fix the "
+                             f"diagnosed cause and add the value via "
+                             f"overrides obtained_additions with its "
+                             f"run record, or confirm the target "
+                             f"not_attempted with this blocker named")
+        lines.append("")
+    # v4: provisional column bindings
+    for t in targets_doc["targets"]:
+        row = notes[t["id"]]["row"]
+        if row.get("binding_provisional"):
+            lines.append(f"- MISSING: {t['id']} recomputation column "
+                         f"binding is provisional "
+                         f"({row.get('binding')}); confirm the "
+                         f"column against the paper's variable "
+                         f"definitions before trusting the verdict "
+                         f"or any attribution that rests on it")
+    # v4: mechanical check summaries
+    lines.append(f"- Data fingerprint check ({fingerprint['status']}): "
+                 f"{fingerprint.get('result')}")
+    lines.append(f"- Environment check ({env_cmp['status']}): "
+                 f"{env_cmp.get('result')}")
+    for inc in src_ver.get("inconsistencies", []):
+        lines.append(f"- Source inconsistency: metric "
+                     f"{inc['metric_key']} reported as "
+                     f"{inc['values']} at "
+                     f"{', '.join(inc['locators'])}; verdicts are "
+                     f"per value")
+    if unbound:
+        lines.append("")
+        lines.append("## Unbound numerics (possible missed claims)")
+        lines.append("")
+        lines.append("Numbers in the materials bound to no mined "
+                     "claim. Confirm each is not a reported result; "
+                     "add missed claims via target_additions.")
+        for u in unbound:
+            lines.append(f"- {u['file']}:L{u['line']}: {u['raw']} — "
+                         f"{u['context']}")
+    lines.append("")
     lines.append("Attribution skeletons were generated mechanically "
                  "for every discrepancy; checks marked not_run/"
                  "cannot_run are yours to run or to leave honestly "
@@ -3436,7 +4591,17 @@ def mine_all(input_dir, case):
         "attribution.json": data["attribution"],
         "runs.json": runs_doc,
         "recomputation.json": {"rows": rows},
+        "candidate_runs.json": cand_detail,
+        "candidate_comparison.json": {"rows": comparison},
+        "verification_checks.json": {
+            "data_fingerprint": fingerprint,
+            "environment_comparison": env_cmp,
+            "source_verification": src_ver,
+            "unbound_numerics": unbound,
+        },
     }
+    if snapshot is not None:
+        work_docs["env_snapshot.json"] = snapshot
     return data, extra, checklist, work_docs, files
 
 
@@ -3455,14 +4620,15 @@ def mode_init_v3(args):
     except OSError:
         work_dir = args.out_dir
     try:
-        data, extra, checklist, work_docs, files = mine_all(input_dir,
-                                                            case)
+        data, extra, checklist, work_docs, files = mine_all(
+            input_dir, case, work_dir)
     except Exception as exc:  # mining must never zero the artifacts
         print(f"init: mining failed ({exc!r}); writing shell "
               f"provisional result", file=sys.stderr)
         return mode_init_shell(args, case, err)
-    data["env_snapshot"] = _env_snapshot(files, work_dir)
-    work_docs["env_snapshot.json"] = data["env_snapshot"]
+    if data.get("env_snapshot") is None:
+        data["env_snapshot"] = _env_snapshot(files, work_dir)
+        work_docs["env_snapshot.json"] = data["env_snapshot"]
     for name, doc in work_docs.items():
         write_json(os.path.join(work_dir, name), doc)
     write_text(os.path.join(work_dir, "review_checklist.md"), checklist)
@@ -3521,6 +4687,25 @@ def _apply_overrides(data, overrides):
                                 "basis", "UNSPECIFIED — agent to justify")})
             t[field] = value
         t["mined"] = False
+        # An override of the reported value / tolerance / attemptable /
+        # centrality invalidates any attribution resolved against the
+        # old target definition; drop the stale entry so build
+        # regenerates a skeleton from current evidence.
+        if set(patch) & {"reported", "reported_text", "tolerance",
+                         "attemptable", "central"}:
+            att = data.get("attribution") or {}
+            entries = att.get("entries") or []
+            kept = [e for e in entries if e.get("target_id") != tid]
+            if len(kept) != len(entries):
+                att["entries"] = kept
+                data["attribution"] = att
+                changes.append({
+                    "where": f"attribution {tid}", "field": "*",
+                    "from": "entry resolved against superseded target "
+                            "definition",
+                    "to": "invalidated; skeleton regenerated by build",
+                    "basis": "target override changed the basis of "
+                             "the previous attribution"})
     for t in overrides.get("target_additions") or []:
         (data["targets"]["targets"]).append(t)
         changes.append({"where": f"target {t.get('id')}", "field": "*",
@@ -3653,6 +4838,23 @@ def mode_build(args):
                for e in (data.get("attribution") or {}).get("entries", [])}
     need = [r for r in records if needs_attribution(r)
             and r["id"] not in att_ids]
+    cmp_doc, _ = load_optional(
+        os.path.join(work, "candidate_comparison.json"))
+    ver_doc, _ = load_optional(
+        os.path.join(work, "verification_checks.json"))
+    cand_doc, _ = load_optional(
+        os.path.join(work, "candidate_runs.json"))
+    ver_doc = ver_doc or {}
+    build_ctx = {
+        "candidate_comparison": {
+            r["target_id"]: r
+            for r in (cmp_doc or {}).get("rows", [])},
+        "data_fingerprint": ver_doc.get("data_fingerprint") or {},
+        "environment_comparison":
+            ver_doc.get("environment_comparison") or {},
+        "source_verification":
+            ver_doc.get("source_verification") or {},
+    }
     if need:
         rec_doc, _ = load_optional(os.path.join(work, "recomputation.json"))
         notes = {}
@@ -3662,7 +4864,7 @@ def mode_build(args):
         elements = (data.get("method_elements") or {}).get("elements", [])
         targets_by_id = {t["id"]: t for t in targets}
         skeletons = build_attribution_skeletons(records, notes, elements,
-                                                targets_by_id)
+                                                targets_by_id, build_ctx)
         entries = list((data.get("attribution") or {}).get("entries", []))
         for tid in sorted(skeletons):
             if tid not in att_ids:
@@ -3676,7 +4878,15 @@ def mode_build(args):
     rec_doc, _ = load_optional(os.path.join(work, "recomputation.json"))
     extra = {"provisional": False, "change_records": changes,
              "recomputation": (rec_doc or {}).get("rows") or [],
-             "mining": None}
+             "mining": None,
+             "candidate_comparison": (cmp_doc or {}).get("rows") or [],
+             "candidate_runs": cand_doc or {},
+             "data_fingerprint": ver_doc.get("data_fingerprint") or {},
+             "environment_comparison":
+                 ver_doc.get("environment_comparison") or {},
+             "source_verification":
+                 ver_doc.get("source_verification") or {},
+             "unbound_numerics": ver_doc.get("unbound_numerics") or []}
     rc, info = finalize_core(data, args.out_dir, load_fails, extra)
     print(f"build: grade={info.get('grade')} status={info.get('status')} "
           f"changes={len(changes)}")

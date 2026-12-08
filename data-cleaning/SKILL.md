@@ -1,6 +1,6 @@
 ---
 name: auditable-data-cleaning
-description: "Clean research datasets auditably in one command — run-case discovers the case materials under /input, mines the data dictionary and cleaning workorder into evidence-backed per-field/per-metric rules (target units, conversion factors, valid ranges, compound kinds, dedupe key, category sets, sentinel declarations, each with a file:line citation), then cleans mechanically: storage/encoding repair with sequence-level mojibake detection, missing-mechanism classification without imputation, sentinel confirmation (a legitimate 999 inside its declared range stays a measurement), compound-cell splitting that never destroys an undeclared ± value, precision-tolerant three-tier dedupe, range/IQR/z/MAD outlier adjudication on correctly-scaled values only, closed-set quarantine under a conservation invariant, a before/after impact comparison, a manual-review list naming every retained judgement item with decision options, and a verify gate that recomputes the report from the delivered files (including change-log chain continuity). Use for CSV/TSV/table cleaning, published aggregate-table transcription repair, encoding or unit repair, duplicate removal, and data-quality reporting tasks."
+description: "Clean research datasets auditably in one command — run-case discovers the case materials under /input, mines the data dictionary and cleaning workorder into evidence-backed per-field/per-metric rules (target units, conversion factors, valid ranges, compound kinds, dedupe key, category sets, sentinel declarations, each with a file:line citation), then cleans mechanically: storage/encoding repair with sequence-level mojibake detection, missing-mechanism classification without imputation, sentinel confirmation (a legitimate 999 inside its declared range stays a measurement), compound-cell splitting that never destroys an undeclared ± value, precision-tolerant three-tier dedupe, range/IQR/z/MAD outlier adjudication on correctly-scaled values only, closed-set quarantine under a conservation invariant, a before/after impact comparison with a per-disposition impact table, a manual-review list naming every retained judgement item with decision options, gain evidence from a mechanical naive-baseline comparison on the same input, threshold-sensitivity analysis naming every adjudication verdict that flips under ±20% threshold perturbation, a human-readable cleaning report rendered from the verified numbers, and a verify gate that recomputes the report from the delivered files (including change-log chain continuity). Use for CSV/TSV/table cleaning, published aggregate-table transcription repair, encoding or unit repair, duplicate removal, and data-quality reporting tasks."
 ---
 
 # Auditable Data Cleaning — 科研数据清洗与处理
@@ -21,9 +21,11 @@ This discovers the case materials under `/input` (`case.json`,
 `task.md`, data tables, data dictionary, cleaning workorder), mines
 the dictionary and workorder into evidence-backed rules (each mined
 factor/range/key carries a `{file, line, quote}` citation in
-`rules.json._evidence`), cleans every table, fills every
-`output_contract` field it honestly can (Chinese field names
-included), runs the verify gate, and writes
+`rules.json._evidence`), cleans every table, computes the
+naive-baseline gain comparison and the adjudication threshold
+sensitivity, renders `cleaning_report.md` from the verified
+numbers, fills every `output_contract` field it honestly can
+(Chinese field names included), runs the verify gate, and writes
 `/app/output/review_checklist.md` naming every remaining item. Read
 the printed summary line and the checklist. **Do not hand-transcribe
 dictionary values or workorder lines** — mining reads the files
@@ -104,9 +106,32 @@ complete.
   - `changes.json` — the per-cell change log.
   - `quality.json` — the data-quality report (conservation block,
     fault-class summary, missing matrix, duplicate tiers, outlier
-    adjudication, before/after `impact` comparison, downstream
-    assumption/chart notes). `defects_after` is recomputed from the
-    delivered rows only, so it describes the table you ship.
+    adjudication, before/after `impact` comparison including a
+    per-disposition impact table and per-column missing rates,
+    downstream assumption/chart notes, plus the
+    `baseline_comparison` and `threshold_sensitivity` evidence
+    blocks). `defects_after` is recomputed from the delivered rows
+    only, so it describes the table you ship.
+  - `cleaning_report.md` — the human-readable data-quality report
+    rendered from `quality.json` (field-level issue list,
+    disposition actions and impact, adjudication thresholds and
+    their sensitivity, baseline gain evidence, manual-review
+    summary, method and limits). Every number in it is read from
+    the verified artifacts; it adds no number of its own.
+  - `baseline_comparison.json` — fair-control gain evidence: a
+    mechanical naive cleaner (drop blank rows, drop exact whole-row
+    duplicates, coerce plain numbers, blank/NA → empty, everything
+    else verbatim; no dictionary access) replayed on the same
+    input file under the same row identity, diffed cell by cell
+    against the pipeline (faults repaired vs left, flagged values
+    carried silently, duplicates and non-data rows missed,
+    sentinel numbers treated as measurements, per-group numeric
+    contamination of naive column statistics).
+  - `threshold_sensitivity.json` — the adjudication matrix re-run
+    under ±20% perturbations of the three distribution thresholds
+    (IQR multiplier, z, MAD-z; the dictionary range is a declared
+    bound and is never perturbed), naming every cell whose verdict
+    flips, with the threshold rationale stated.
   - `manual_review.json` — every retained cell/row needing human
     judgement (key conflicts, unknown units/metrics, encoding
     suspects, out-of-range and outlier flags, undeclared compound
@@ -185,6 +210,19 @@ Every flagged cell's log entry records all verdicts and the scores
 (fences, z, MAD-z), so a reviewer can see *why* the tests agreed or
 disagreed. Deletion, capping, or winsorising requires a stated
 criterion in the workorder or dictionary, quoted in the rule.
+
+Threshold rationale: IQR 1.5× (Tukey), |z| > 3.0, and MAD modified
+z > 3.5 (Iglewicz–Hoaglin) are the conventional defaults, declared
+here rather than tuned per case; the dictionary range is a declared
+physical bound and overrides them. Because any fixed threshold is
+partly conventional, the pipeline also reports how many verdicts
+are threshold artefacts: `threshold_sensitivity.json` re-runs the
+matrix at ±20% on each distribution threshold and names every cell
+whose verdict flips (e.g. `outlier_single_method` → no flag, or →
+`outlier_consensus`). Unstable cells are judgement-sensitive by
+construction and are cross-referenced in `manual_review.json`;
+stable verdicts (including every range verdict, which is never
+perturbed) need no threshold defence.
 
 ### Duplicate records — three tiers on the declared key
 
@@ -311,6 +349,44 @@ row), and the impact of quarantining. The verify gate checks the
 list is complete against the delivered `qc_flag` column — a flagged
 cell missing from the list fails the gate.
 
+`quality.json.impact.by_disposition` quantifies each disposition
+class's footprint (fault class → cells changed, rows affected,
+example row_ids), and each `impact.per_column` entry carries
+missing counts **and rates** before/after plus the delivered
+outlier/invalid flag count, so the effect of every disposition
+type is a number, not an adjective.
+
+### Gain evidence and the cleaning report
+
+Gain claims need a fair control, not prose. `baseline_comparison`
+replays a mechanical naive cleaner on the **same input file**
+(same SHA-256, same 1-based row identity): drop blank rows, drop
+exact whole-row duplicates, coerce plain numbers (thousands
+separators removed), blank/NA tokens → empty, everything else
+verbatim — no dictionary, no unit conversion, no sentinel,
+compound, date, or category handling, no outlier adjudication.
+The diff is reported per fault class with a verify-checked
+accounting identity (every log entry is accounted as same-value,
+left-faulty, row-removed-by-pipeline, or baseline-dropped), plus
+headline counts (cells repaired that the baseline leaves faulty,
+flagged values the baseline carries silently, duplicates and
+non-data rows the baseline misses, sentinel numbers it treats as
+measurements, missing-mechanism cells it cannot distinguish) and
+per-group numeric contamination (the median a naive column
+statistic would report vs the delivered median, with the count of
+cells the baseline cannot even parse as numbers). The comparison
+is structural evidence on identical input; it does not claim any
+external agent's score.
+
+`cleaning_report.md` renders the same verified numbers as a
+readable report — field-level issue list (missing by mechanism,
+flag counts, before/after n and median), disposition actions and
+impact, adjudication thresholds with their sensitivity results,
+the baseline gain evidence, the manual-review summary, and method
+limits. It is generated from `quality.json` after cleaning and
+before the verify gate, and the gate checks that its headline
+numbers match the artifacts.
+
 ## Long-format tables (per-metric rules)
 
 Published aggregate tables are often long-format: a metric column, a
@@ -394,6 +470,10 @@ in the log, and named in `manual_review.json`.
   is checked before delivery by the verify gate.
 - **Report numbers are computed, never narrated.** If a number
   appears in the report, it was counted from the delivered files.
+- **Gain is measured against a fair control.** The naive-baseline
+  comparison runs on the identical input under identical row
+  identity; its accounting identities are verify-checked. A gain
+  claim without the comparison artifact is not made.
 - **Partial honesty beats complete theatre.** An undecodable file, an
   all-missing column, or an unresolvable key conflict produces a
   `partial` status with the gap named — not a fabricated completion.
@@ -468,7 +548,7 @@ Optional keys: `char_map` (extra storage repairs),
 column), per-column `source_unit` (whole-column declared unit).
 Scaffold-generated files carry `_scaffold.needs_confirmation`;
 `run-case` instead mines the dictionary/workorder and writes
-`rules_version: mined-4.0` with `_evidence` (file:line citations
+`rules_version: mined-5.0` with `_evidence` (file:line citations
 per rule), `_scaffold.needs_confirmation` holding only *blocking*
 needs (dictionary values the miner could not extract, e.g. a
 conversion factor for an observed unit) and `_scaffold.advisory`
@@ -488,11 +568,16 @@ pipeline `run-case` drives per table), `verify` (re-run the gate
 on a finished deliverable set). The verify gate recomputes, from
 the delivered files: conservation, quarantine reason codes and log
 coverage, fault-summary reconciliation, `defects_after` (missing
-cells and flag counts), the impact after-side distributions,
-change-log chain continuity (first `before` = raw cell, sequential
-`before`/`after`, final `after` = delivered cell, no unlogged
-changes), manual-review completeness, workorder evidence, and
-complete-status contract fullness. Prefer `run-case`.
+cells and flag counts), the impact after-side distributions and
+the by-disposition impact table, change-log chain continuity
+(first `before` = raw cell, sequential `before`/`after`, final
+`after` = delivered cell, no unlogged changes), manual-review
+completeness, the baseline comparison's accounting identities
+(and, when the raw input is locatable, the baseline itself),
+sensitivity base verdicts against the outlier report and
+`cleaned.csv`, cleaning-report headline numbers, workorder
+evidence, and complete-status contract fullness (29 checks on a
+full deliverable set). Prefer `run-case`.
 
 ## Hard rules
 
@@ -529,6 +614,13 @@ complete-status contract fullness. Prefer `run-case`.
   `samples/quarantine_*.csv`, `samples/changes*.json`,
   `samples/quality*.json` — real outputs of running the script on
   the samples (reproducible; see `self-test.md`).
+- `samples/selftest_v5.py` — gain-evidence battery: the v4
+  ground-truth case with an extended contract (baseline headline
+  numbers asserted against the injected faults, sensitivity
+  identities, report contents, new contract fields, new verify
+  checks, byte-identical rerun), a wide-format mini-case with an
+  engineered threshold flip (19.0 between the 1.5× and 1.8× IQR
+  fences), and the full v4 battery as a subprocess regression.
 - `samples/selftest_v4.py` — ground-truth case simulation: a full
   synthetic case (Chinese contract fields, dictionary, workorder,
   long-format table with 20+ injected faults incl. a legitimate 999,
@@ -537,5 +629,5 @@ complete-status contract fullness. Prefer `run-case`.
   through the lazy `run-case` path, plus v3 conservation regression
   and a platform-layout run. `samples/selftest_v3.py` is retained.
 - `self-test.md` — sample runs with conservation equations,
-  adjudication outcomes, and verify-gate results (v1–v3 records
-  retained, v4 appended with the version-comparison audit).
+  adjudication outcomes, and verify-gate results (v1–v4 records
+  retained, v5 appended with the gain-evidence audit).

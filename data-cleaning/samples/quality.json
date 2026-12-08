@@ -96,14 +96,129 @@
           "max": 48.7
         },
         "missing_before": 3,
-        "missing_after": 3
+        "missing_after": 3,
+        "missing_rate_before": 0.15,
+        "missing_rate_after": 0.1667,
+        "rows_before": 20,
+        "rows_after": 18,
+        "outlier_or_invalid_flagged_after": 2
       }
     },
     "rows_in": 20,
     "rows_kept": 18,
     "rows_quarantined": 2,
     "cells_changed": 20,
-    "note": "before-side distributions are unit-naive (storage-repaired, pre-conversion) and exclude missing/censored cells; after-side is the delivered table. Descriptive comparison only; no population inference."
+    "note": "before-side distributions are unit-naive (storage-repaired, pre-conversion) and exclude missing/censored cells; after-side is the delivered table. Descriptive comparison only; no population inference.",
+    "by_disposition": [
+      {
+        "fault_class": "below_detection_limit",
+        "disposition": "censored",
+        "cells": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          9
+        ]
+      },
+      {
+        "fault_class": "category_variant",
+        "disposition": "repaired",
+        "cells": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          6
+        ]
+      },
+      {
+        "fault_class": "date_format",
+        "disposition": "repaired",
+        "cells": 4,
+        "rows_affected": 4,
+        "example_row_ids": [
+          3,
+          4,
+          5,
+          14
+        ]
+      },
+      {
+        "fault_class": "missing_value",
+        "disposition": "normalised_to_marker",
+        "cells": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          7
+        ]
+      },
+      {
+        "fault_class": "numeric_format",
+        "disposition": "repaired",
+        "cells": 4,
+        "rows_affected": 4,
+        "example_row_ids": [
+          6,
+          15,
+          16,
+          21
+        ]
+      },
+      {
+        "fault_class": "outlier_or_invalid",
+        "disposition": "flagged_retained",
+        "cells": 2,
+        "rows_affected": 2,
+        "example_row_ids": [
+          17,
+          21
+        ]
+      },
+      {
+        "fault_class": "quarantine:dup_exact",
+        "disposition": "quarantined",
+        "cells": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          14
+        ]
+      },
+      {
+        "fault_class": "quarantine:dup_near",
+        "disposition": "quarantined",
+        "cells": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          16
+        ]
+      },
+      {
+        "fault_class": "unit_conversion",
+        "disposition": "repaired",
+        "cells": 5,
+        "rows_affected": 3,
+        "example_row_ids": [
+          3,
+          4,
+          14
+        ]
+      },
+      {
+        "fault_class": "unknown_category",
+        "disposition": "flagged_retained",
+        "cells": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          20
+        ]
+      },
+      {
+        "fault_class": "whitespace",
+        "disposition": "repaired",
+        "cells": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          15
+        ]
+      }
+    ]
   },
   "manual_review": [
     {
@@ -249,6 +364,235 @@
     "total_log_entries": 22,
     "quarantined_rows": 2,
     "reading": "repaired = storage/format fault deterministically fixed with before/after in changes.json; flagged_retained = value kept verbatim with qc_flag for human judgement; censored = below detection limit, never zero; quarantined = row in quarantine.csv with closed-set reason_code."
+  },
+  "baseline_comparison": {
+    "baseline_definition": "mechanical naive cleaner on the same input file: drop blank rows; drop exact whole-row duplicates (keep first); coerce plain numbers (thousands separators removed); blank/NA tokens -> empty; everything else verbatim. No dictionary access, no unit conversion, no sentinel/compound/date/category handling, no outlier adjudication.",
+    "fairness": {
+      "same_input_sha256": "b4fb65389170e389ff0fa226469e29ea51427f5724134aca8ca5e25d6c28fd8c",
+      "row_identity": "1-based file lines including header, identical for baseline and pipeline",
+      "comparison_scope": "structural fault disposition on identical input; not a claim about any external agent's score"
+    },
+    "rows": {
+      "rows_in": 20,
+      "baseline_rows_kept": 19,
+      "baseline_dropped_blank": 0,
+      "baseline_dropped_exact_duplicate": 1,
+      "pipeline_rows_kept": 18,
+      "pipeline_rows_quarantined": 2
+    },
+    "headline": {
+      "cells_repaired_by_pipeline_left_by_baseline": 9,
+      "flagged_cells_baseline_carries_silently": 3,
+      "duplicate_rows_missed_by_baseline": 1,
+      "nondata_rows_kept_as_data_by_baseline": 0,
+      "unit_conversions_missed_by_baseline": 3,
+      "rows_baseline_kept_pipeline_quarantined": 1,
+      "rows_baseline_dropped_pipeline_kept": 0,
+      "missing_mechanism_cells_baseline_missed": 2,
+      "sentinel_numbers_baseline_treats_as_measurements": 1
+    },
+    "by_fault_class": {
+      "below_detection_limit": {
+        "disposition": "censored",
+        "log_entries": 1,
+        "same_value": 0,
+        "left_faulty": 1,
+        "row_removed_by_pipeline": 0,
+        "baseline_dropped_row": 0,
+        "baseline_kept_row": 0,
+        "example_row_ids": [
+          9
+        ]
+      },
+      "category_variant": {
+        "disposition": "repaired",
+        "log_entries": 1,
+        "same_value": 0,
+        "left_faulty": 1,
+        "row_removed_by_pipeline": 0,
+        "baseline_dropped_row": 0,
+        "baseline_kept_row": 0,
+        "example_row_ids": [
+          6
+        ]
+      },
+      "date_format": {
+        "disposition": "repaired",
+        "log_entries": 4,
+        "same_value": 0,
+        "left_faulty": 3,
+        "row_removed_by_pipeline": 0,
+        "baseline_dropped_row": 1,
+        "baseline_kept_row": 0,
+        "example_row_ids": [
+          3,
+          4,
+          5,
+          14
+        ]
+      },
+      "missing_value": {
+        "disposition": "normalised_to_marker",
+        "log_entries": 1,
+        "same_value": 0,
+        "left_faulty": 1,
+        "row_removed_by_pipeline": 0,
+        "baseline_dropped_row": 0,
+        "baseline_kept_row": 0,
+        "example_row_ids": [
+          7
+        ]
+      },
+      "numeric_format": {
+        "disposition": "repaired",
+        "log_entries": 4,
+        "same_value": 3,
+        "left_faulty": 0,
+        "row_removed_by_pipeline": 1,
+        "baseline_dropped_row": 0,
+        "baseline_kept_row": 0,
+        "example_row_ids": [
+          6,
+          15,
+          16,
+          21
+        ]
+      },
+      "outlier_or_invalid": {
+        "disposition": "flagged_retained",
+        "log_entries": 2,
+        "same_value": 2,
+        "left_faulty": 0,
+        "row_removed_by_pipeline": 0,
+        "baseline_dropped_row": 0,
+        "baseline_kept_row": 0,
+        "example_row_ids": [
+          17,
+          21
+        ]
+      },
+      "quarantine:dup_exact": {
+        "disposition": "quarantined",
+        "log_entries": 1,
+        "same_value": 0,
+        "left_faulty": 0,
+        "row_removed_by_pipeline": 0,
+        "baseline_dropped_row": 1,
+        "baseline_kept_row": 0,
+        "example_row_ids": [
+          14
+        ]
+      },
+      "quarantine:dup_near": {
+        "disposition": "quarantined",
+        "log_entries": 1,
+        "same_value": 0,
+        "left_faulty": 0,
+        "row_removed_by_pipeline": 0,
+        "baseline_dropped_row": 0,
+        "baseline_kept_row": 1,
+        "example_row_ids": [
+          16
+        ]
+      },
+      "unit_conversion": {
+        "disposition": "repaired",
+        "log_entries": 5,
+        "same_value": 0,
+        "left_faulty": 3,
+        "row_removed_by_pipeline": 0,
+        "baseline_dropped_row": 2,
+        "baseline_kept_row": 0,
+        "example_row_ids": [
+          3,
+          4,
+          14
+        ]
+      },
+      "unknown_category": {
+        "disposition": "flagged_retained",
+        "log_entries": 1,
+        "same_value": 1,
+        "left_faulty": 0,
+        "row_removed_by_pipeline": 0,
+        "baseline_dropped_row": 0,
+        "baseline_kept_row": 0,
+        "example_row_ids": [
+          20
+        ]
+      },
+      "whitespace": {
+        "disposition": "repaired",
+        "log_entries": 1,
+        "same_value": 1,
+        "left_faulty": 0,
+        "row_removed_by_pipeline": 0,
+        "baseline_dropped_row": 0,
+        "baseline_kept_row": 0,
+        "example_row_ids": [
+          15
+        ]
+      }
+    },
+    "numeric_contamination": {
+      "glucose|_column": {
+        "baseline_numeric_n": 14,
+        "baseline_median": 5.85,
+        "baseline_non_numeric_cells": 1,
+        "delivered_n": 15,
+        "delivered_median": 5.8,
+        "reading": "baseline statistics include sentinel numbers and unconverted mixed-unit values; delivered statistics are on the dictionary target unit with missing mechanisms excluded"
+      }
+    },
+    "accounting_identity": "per fault class: log_entries == same_value + left_faulty + row_removed_by_pipeline + baseline_dropped_row (cell entries); quarantine entries == baseline_kept_row + baseline_dropped_row"
+  },
+  "threshold_sensitivity": {
+    "thresholds": {
+      "iqr_multiplier": 1.5,
+      "z": 3.0,
+      "mad_modified_z": 3.5,
+      "min_n_for_distribution": 8
+    },
+    "threshold_rationale": "IQR 1.5x (Tukey), |z|>3.0 and MAD modified-z>3.5 (Iglewicz-Hoaglin) are the conventional defaults, declared here rather than tuned per case; the dictionary valid range always overrides them and is not perturbed (a declared physical bound, not a statistical threshold). Distribution tests abstain below n=8 and when SD/MAD is 0. The ±20% perturbations below measure how many verdicts are threshold artefacts; unstable cells are judgement-sensitive and are cross-referenced in manual_review.",
+    "scenarios": [
+      "iqr_x0.8",
+      "iqr_x1.2",
+      "z_x0.8",
+      "z_x1.2",
+      "mad_x0.8",
+      "mad_x1.2",
+      "all_x0.8",
+      "all_x1.2"
+    ],
+    "summary": {
+      "groups_tested": 1,
+      "cells_adjudicated": 15,
+      "unstable_cells": 0,
+      "stable_share": 1.0
+    },
+    "by_group": {
+      "glucose|_column": {
+        "n": 15,
+        "valid_range": [
+          1.0,
+          30.0
+        ],
+        "distribution_tests": "applied",
+        "base_flagged": 2,
+        "outlier_report_flagged": 2,
+        "scenario_changed_counts": {
+          "iqr_x0.8": 0,
+          "iqr_x1.2": 0,
+          "z_x0.8": 0,
+          "z_x1.2": 0,
+          "mad_x0.8": 0,
+          "mad_x1.2": 0,
+          "all_x0.8": 0,
+          "all_x1.2": 0
+        },
+        "unstable_cells": []
+      }
+    }
   },
   "missing_matrix": {
     "sample_id": {

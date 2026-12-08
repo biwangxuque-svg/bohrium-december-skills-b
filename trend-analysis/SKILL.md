@@ -1,6 +1,6 @@
 ---
 name: research-frontier-trend-analysis
-description: Analyze research frontiers and trends from a defined literature corpus with computed, re-checkable evidence — mine the case materials mechanically into analyzable records (JSON/CSV/BibTeX/RIS/Markdown/PDF), compute yearly volume/share/growth and per-term year matrices with slope CIs so discrete fluctuation is separated from real inflection points, track hotspot migration across early/mid/recent windows, detect cooling signals and rename candidates before judging births or deaths, stage topics by quantitative criteria with signal grades, pick per-stage and per-period representative works by combined criteria (never total citations alone), grade forecasts as data-supported extrapolations, bounded qualitative scenarios, or indeterminable, and claim research gaps only with documented exclusion evidence. Every trend statement is registered with its numbers, data anchor, verbatim evidence quotes, and named counter-records. Use when a direction must be judged — where it stands, where it is heading, and where the real openings are.
+description: Analyze research frontiers and trends from a defined literature corpus with computed, re-checkable evidence — mine the case materials mechanically into analyzable records (JSON/CSV/BibTeX/RIS/Markdown/PDF), compute yearly volume/share/growth and per-term year matrices with slope CIs so discrete fluctuation is separated from real inflection points, track hotspot migration across early/mid/recent windows, detect cooling signals and rename candidates before judging births or deaths, stage topics by quantitative criteria with signal grades, judge frontiers by an explicit three-signal rule (confirmed growth AND novelty or citation signal), trace evolution chains (merge/split/succession candidates) with mechanical driver hypotheses around each changepoint, prove the gain against naive count/citation baselines run on the same corpus, pick per-stage and per-period representative works by combined criteria (never total citations alone), grade forecasts as data-supported extrapolations, bounded qualitative scenarios, or indeterminable — each with invalidation conditions and a hold-out backtest of the interval method — and claim research gaps only with documented exclusion evidence. Every trend statement is registered with its numbers, data anchor, verbatim evidence quotes, and named counter-records. Use when a direction must be judged — where it stands, where it is heading, and where the real openings are.
 ---
 
 # Research Frontier & Trend Analysis — 研究前沿与趋势分析
@@ -51,9 +51,13 @@ already a complete provisional deliverable.
    near_misses with why each does not fill the gap,
    claim_boundary). Protocol lines mined from the materials may
    prefill sources/query/date — verify them, do not just accept.
-4. Evolution drivers: for each emerging/declining topic, record
-   when it changed and because of what, in `overrides.json`
-   `drivers` (label evidenced with record ids, or hypothesized).
+4. Evolution drivers: `driver_candidates` already states, per
+   changepoint, the mechanical correlates (venues/authors
+   entering, co-terms gained/lost, velocity shift). Confirm or
+   refute each from the materials and record the driver in
+   `overrides.json` `drivers` (label evidenced with record ids,
+   or hypothesized); unconfirmed hypotheses stay labelled
+   hypothesized in the output.
 5. Protocol deviations: log any deviation from the case protocol
    in `overrides.json` `protocol_deviations` with its effect.
    Bounded-proposal constraints in the case bound all
@@ -187,12 +191,50 @@ inferences, and indeterminable points stay distinguished.
   term lifecycle table, and the evidence matrix; do not use
   statistical language ("significant", "proven trend") the
   intervals cannot support.
+- **Frontier verdicts** (`frontier_assessment`): frontier =
+  growth confirmed (burst CI > 0 or share-slope CI > 0) AND
+  (novelty: late birth, ≥70% of the term's records in the recent
+  window, or ≥30% recent records carrying a co-term first seen
+  recently; OR citation: recent mean velocity ≥1.2× the corpus
+  recent median). Growth alone is `established_growth`; novelty
+  or citation without confirmed growth is `watch`. Narrate the
+  three signals with their numbers; a frontier verdict is
+  corpus-bounded, never a global claim.
+- **Evolution chains** (`evolution_chains`): rename and
+  successor links assembled into chains with change years, plus
+  merge candidates (co-term Jaccard convergence AND growing
+  direct co-occurrence) and split candidates (co-term turnover
+  into ≥2 late clusters). All are candidates — confirm by
+  reading whether topics truly fused/fissioned.
+- **Driver hypotheses** (`driver_candidates`): around each
+  material changepoint, the mechanical before/after correlates
+  (venues/authors entering, co-terms gained/lost, velocity
+  shift). State them as hypotheses with their evidence records;
+  upgrade to a driver claim only with material evidence via
+  overrides. "When" is computed; "because of what" starts as a
+  labelled hypothesis, never asserted from correlates alone.
+- **Baseline comparison** (`baseline_comparison`): naive
+  baselines (raw count growth, count ranking, citation totals)
+  run on the same corpus; every disagreement with the computed
+  judgments is tabulated with reason codes (base effect,
+  corpus-growth artifact, CI includes 0, share-vs-count
+  divergence). This table is the verifiable-gain evidence —
+  cite it when claiming the skill improves on a base agent.
+  Zero disagreements is reported as zero, not manufactured.
+- **Source composition** (`source_composition`): per-period
+  source/venue mix; a source appearing only from a later period
+  is a coverage-break candidate — absolute growth across that
+  boundary is suspect, prefer share trends.
 - **Forecasts are graded**: `data_supported_extrapolation`
   (interval forecast, slope CI excludes 0),
   `qualitative_scenario` (bounded direction statement, no
   invented magnitudes), `indeterminable` (no defensible direction
   at current support). Narrate ranges and scenarios with their
-  assumptions and uncertainty sources; never point destinies.
+  assumptions, uncertainty sources, and invalidation conditions;
+  never point destinies. `forecast_backtest` holds out the last
+  two years and scores the same interval models — report its PI
+  coverage alongside any forecast you narrate; low coverage
+  means read the grades down.
 - **Gaps**: three candidate sources — independence-surprise
   intersections, abandoned topics, and open questions mined from
   limitation/future-work sentences (repeatedly raised across
@@ -248,6 +290,32 @@ inferences, and indeterminable points stay distinguished.
   yearly share (terms) with 95% prediction intervals; graded as
   above; numeric forecasts withheld when <5 yearly points or in
   small-n mode (bounded scenarios instead where signal permits).
+  Each numeric forecast carries invalidation conditions.
+- **Frontier rule**: growth = burst CI > 0 or share-slope CI > 0;
+  novelty = first year in the later half of the span, recent
+  concentration (recent/total) ≥ 0.7, or new-combination share
+  ≥ 0.3 (recent records carrying a co-term first seen in the
+  recent window); citation = recent mean velocity ≥ 1.2 × corpus
+  recent median velocity. frontier = growth ∧ (novelty ∨
+  citation); established_growth = growth only; watch = novelty
+  or citation only; else not_frontier.
+- **Merge candidate**: both terms present early (≥2 records);
+  co-term Jaccard late ≥ 0.4 and rises ≥ 0.3 vs early; direct
+  co-occurrence late ≥ 2 and > early. **Split candidate**: own
+  co-term Jaccard early-vs-late ≤ 0.3, ≥3 records each side, late
+  co-terms form ≥2 co-occurrence clusters of size ≥2.
+- **Driver candidates**: changepoint delta ≥ 0.02; before/after
+  comparison of venues, authors, co-term sets, mean velocity
+  (shift ≥ 50% flagged). Tier is always `hypothesized`.
+- **Baselines**: raw-growth = annualized recent/baseline count
+  ratio ≥ 2 and recent ≥ 3 (no share correction, no CI);
+  count ranking = top terms by total; citation totals = top
+  records by citations. Disagreement kinds:
+  `baseline_false_emerging`, `baseline_missed_emerging`.
+- **Backtest**: needs ≥7 yearly points; fit on all but the last
+  2 years, score held-out corpus counts and term shares;
+  PI coverage = share of predictions whose actual falls inside
+  the 95% PI.
 
 ## Failure handling
 
@@ -309,13 +377,24 @@ python3 trend_analysis.py verify --case /tmp/trend-demo-in/case.json --out-dir /
 ```
 
 Real output: init mines 453 records from 3 files and reports
-`records_used=453 terms=14 claims=99 status=partial
+`records_used=453 terms=14 claims=134 status=partial
 unfilled=['journal_submission_id']` — that field is deliberately
 unfillable from the materials, so the honest partial is correct;
-verify passes 21/21. The review checklist surfaces the planted
+verify passes 26/26. The review checklist surfaces the planted
 rename (`neural architecture search` 2017–2021 → `automl`
 2021–2025) as a candidate; confirming it in config aliases and
-rebuilding yields the merged reading below.
+rebuilding yields the merged reading below. The v4 blocks on the
+init (unmerged) reading: frontiers by the three-signal rule are
+quantum machine learning (burst +0.1412, recent concentration
+0.8438), automl, graph neural networks, and federated learning,
+with theory as established_growth; the naive count-ranking
+baseline instead puts deep learning and expert systems in its
+frontier list, and the raw-growth baseline false-flags privacy
+and theory as emerging (share burst CIs include 0) — both
+disagreements are tabulated with reasons. The forecast backtest
+(fit 2016–2023, holdout 2024–2025) scores 95% PI coverage 0.8
+over 30 predictions; merge candidate federated learning ×
+privacy, split candidate theory.
 
 Findings on the synthetic corpus (453 records, 2016–2025, merged
 config): quantum machine learning emerges (burst +0.1412, 95% CI

@@ -1,5 +1,131 @@
 # Self-test — paper-reproduction-verification
 
+## v4 (candidate execution + mechanical discriminating checks)
+
+v3 scored 61.3333 (v2 67.0, v1 66.6667), outcome `partial` — a
+regression. Version audit (attempt 151221's summary is band text
+only; attribution from code + topic audit):
+
+1. **The central task was never executed.** This topic's chosen
+   sub-scenario is "run the two packaged candidate numeric methods,
+   check original sources, the actual environment, and pre-declared
+   tolerances". v3's `init` never executed provided code (`.py`
+   files were only registered as materials); running the method was
+   left to the replay agent's overrides. v2 forced the agent to
+   author `obtained.json` by hand — it had to run things to fill it.
+   v3's mechanical pre-fill created an appearance of completeness
+   while core targets stayed `not_attempted` on the lazy path.
+2. **Discriminating checks left `not_run`.** The v3 attribution
+   skeleton hard-coded `data_version` and `environment_difference`
+   as "agent to compare" — exactly the source/environment checks the
+   topic names. Under a finite budget they stayed unrun and
+   attribution quality starved.
+3. **Silent mining failures.** Claims were mined from code files
+   too: `sensitivity = tp / (tp + fn)` and `p > n` mint garbage
+   targets (sensitivity = 1.0, p_value = 1.0) with garbage
+   tolerances. Missed claims left no trace. Column bindings decided
+   by token-overlap ties carried no provisional flag, so a
+   mis-bound recomputation could mechanically "resolve" attribution.
+4. **Parameter provenance wrong.** Code-mined parameters were
+   labelled `paper`, and first-stated-wins let a code default
+   outrank the paper — the opposite of parameter restoration.
+5. **Centrality too crude.** Only appendix context downgraded; an
+   external-cohort claim (data absent by design, explicitly retained
+   per the topic) counted central and forced `not_reproduced`.
+
+v4 keeps the v3 delivery fixes (three-step absolute-path main path,
+three-tier contract filling, hard gates) and repairs the above:
+
+- **Candidate execution engine.** `init` runs every provided `.py`
+  candidate in an isolated copy of the inputs (120 s timeout, one
+  argv retry with the primary data file), extracts labelled numeric
+  outputs from stdout and output files, and binds them to targets
+  conservatively (metric match + unambiguous binding; row-label
+  tokens disambiguate table claims). Crashes/timeouts are run
+  records with diagnoses. `candidate_comparison.json` classifies
+  agreement per target; a divergent pair resolves
+  `implementation_difference` localized to the non-matching
+  candidate, two candidates agreeing against the paper refute it.
+- **Checks run mechanically.** Data fingerprint (stated n vs actual
+  rows), declared-vs-actual environment diff, source verbatim
+  verification with cross-source inconsistency registration. When an
+  obtained variant reproduces *another* reported value of an
+  inconsistent metric, implementation difference is refuted for the
+  odd value's target (the table-typo pattern). `numeric_variability`
+  joins the taxonomy (candidate/seed spread vs paper value; never
+  auto-resolved). `data_version`/`environment_difference` narrow but
+  never auto-resolve (a provided table may be a legitimate split).
+- **Mining hygiene.** Claims mined from paper texts only; unbound
+  numerics listed in the checklist; tied column bindings marked
+  provisional and barred from refuting implementation difference;
+  external-cohort claims provisional non-central unless the task
+  names the cohort; parameters carry `paper`/`code` provenance with
+  paper statements outranking code defaults and all statements
+  recorded. A `target_overrides` change to reported/tolerance/
+  attemptable/centrality invalidates the target's attribution entry
+  so `build` regenerates it from current evidence.
+
+### Truth-based self-test (real run)
+
+`python3 examples/selftest_v4.py` — 60/60 PASS. Bundled case
+(`examples/v4-case/input`): paper states accuracy 88.3% (53/60),
+AUC 0.923, sensitivity 83.3%, specificity 93.3%, mean 0.491,
+external accuracy 81.0%, table accuracy 85.0% (planted
+inconsistency), "Python 3.99", n = 60; candidate A (threshold 0.5)
+reproduces the paper, candidate B (threshold 0.6) diverges on
+accuracy/sensitivity, candidate C crashes on a missing module:
+
+- 7 claims mined, all anchored in paper.md (none from code); 3
+  candidate run records; C's `ModuleNotFoundError` recorded as a
+  diagnosis and named MISSING in the checklist.
+- Prose accuracy/sensitivity `variant_dependent` (A 0.8833/0.8333
+  match, B 0.7833/0.6333 mismatch) with attribution resolved to
+  `implementation_difference`; AUC/specificity/mean `match`;
+  external claim `not_attemptable`; table accuracy `mismatch`
+  resolved to `reporting_error` with implementation refuted via the
+  cross-source match (A reproduces the prose value).
+- `data_version` ran and refuted (stated n = 60 matches 60 rows);
+  `environment_difference` ran and supported (declared Python 3.99
+  vs actual); threshold restored to paper 0.5 with code 0.6
+  registered as a conflict; grade `not_reproduced`
+  (materials_do_not_support_claim, fatal = table target).
+- Lazy path (init → build → verify) PASS; only `sponsor_notes`
+  honestly unfilled. Determinism: second init byte-identical verdict
+  summary. Overrides path: correcting the table value to 0.883
+  invalidates the stale attribution, regenerates it, and lifts the
+  grade to `partially_reproduced` with change_records; verify PASS.
+- Case 2: candidate writing `metrics.json` bound from the output
+  file; candidate requiring argv bound via the retry path.
+  Case 3: tied column binding (`score_a`/`score_b`, margin 0)
+  marked provisional; its attribution keeps
+  `implementation_difference` at `not_run` with the binding named.
+- Platform layout (isolated `weekly-skill` copy, foreign cwd):
+  three-step PASS. Regressions: `selftest_v3.py` 33/33,
+  `selftest_v2.py` 0 failures.
+
+### v4 limits
+
+- Candidate execution runs scripts as-is (`python3 <script>`, one
+  argv retry with the primary data file). Candidates needing
+  subcommands, config files, package installs, or GPU will fail with
+  a recorded diagnosis and remain agent work via overrides; the
+  engine does not install dependencies or guess interfaces beyond
+  the one retry.
+- Output binding requires labelled numeric outputs (JSON keys,
+  `key = value` lines, metric prose, CSV headers). Unlabelled or
+  figure-only outputs cannot be bound honestly and are listed for
+  the agent instead.
+- The data-fingerprint check compares stated sample sizes against
+  provided table rows; a stated n for a different split than the
+  provided table can support `data_version` spuriously — which is
+  why it narrows attribution but never auto-resolves it.
+- Environment comparison covers declared `pkg==version`,
+  named-package, and Python-version statements; undeclared
+  environment factors (BLAS threading, hardware) remain snapshot
+  evidence only.
+- Mining remains pattern matching over the metric table; unbound
+  numerics surface likely misses but cannot prove coverage.
+
 ## v3 (mining + mechanical recomputation + build)
 
 v2 scored 67.0 (v1 66.6667) with outcome `partial`: the judging engine

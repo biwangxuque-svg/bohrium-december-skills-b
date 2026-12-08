@@ -1,6 +1,6 @@
 ---
 name: paper-reproduction-verification
-description: Reproduce a paper's reported results and verify them defensibly — mechanically mine every numeric claim from the provided paper, tables, and logs with file:line anchors; recompute each recomputable claim from the provided data in code (confusion metrics, dual-path AUC, column statistics, correlations, count-pair and p-value checks, formula substitution) under tolerances declared before verdicts; restore method elements and parameters with provenance, grading every missing element fatal / inferable / negligible; attribute every discrepancy to ranked candidate causes each with a discriminating check that was actually run (mechanical second-path checks included); and deliver a graded reproducibility report (reproduced / partially reproduced / not reproduced / cannot judge) derived by hard rules from the verdict table, re-runnable by a third party from the recorded environment snapshot, decision records, commands, and output hashes. Use for paper-reproduction and method-verification tasks over provided papers, appendices, code, logs, and datasets.
+description: Reproduce a paper's reported results and verify them defensibly — mechanically mine every numeric claim from the provided paper and tables with file:line anchors; actually execute every provided candidate implementation in an isolated copy of the inputs and bind its outputs to targets; recompute each recomputable claim from the provided data in code (confusion metrics, dual-path AUC, column statistics, correlations, count-pair and p-value checks, formula substitution) under tolerances declared before verdicts; run the discriminating checks mechanically (candidate-vs-candidate comparison, data fingerprint vs stated sample size, declared-vs-actual environment diff, source verbatim verification); restore method elements and parameters with provenance (paper statements outrank code defaults), grading every missing element fatal / inferable / negligible; attribute every discrepancy to ranked candidate causes each with a discriminating check that was actually run; and deliver a graded reproducibility report (reproduced / partially reproduced / not reproduced / cannot judge) derived by hard rules from the verdict table, re-runnable by a third party from the recorded environment snapshot, decision records, commands, and output hashes. Use for paper-reproduction and method-verification tasks over provided papers, appendices, code, logs, and datasets.
 ---
 
 # Paper Reproduction & Method Verification — 论文复现与方法验证
@@ -11,10 +11,15 @@ description: Reproduce a paper's reported results and verify them defensibly —
 python3 /skills/weekly-skill/scripts/reproduce.py init --case /input/case.json --input-dir /input --work-dir /app/work --out-dir /app/output
 ```
 
-Step 1 mines all inputs and mechanically recomputes what it can,
-writing a complete provisional artifact set to `/app/output`, the mined
-working documents to `/app/work`, and `/app/work/review_checklist.md`
-naming every provisional item and every MISSING item.
+Step 1 mines all inputs, mechanically recomputes what it can,
+**executes every provided candidate implementation** in an isolated
+copy of the inputs (crashes and timeouts recorded as run evidence with
+diagnoses), runs the data-fingerprint / environment / source-verbatim
+checks, and writes a complete provisional artifact set to
+`/app/output`, the mined working documents to `/app/work`, and
+`/app/work/review_checklist.md` naming every provisional item and
+every MISSING item (including candidate failures and unbound
+numerics).
 
 ```bash
 python3 /skills/weekly-skill/scripts/reproduce.py build --case /input/case.json --work-dir /app/work --out-dir /app/output
@@ -47,9 +52,15 @@ Hard rules for the main path:
 - `init` owns `/app/work`: it writes `targets.json`, `obtained.json`,
   `parameters.json`, `method_elements.json`, `materials.json`,
   `attribution.json`, `runs.json`, `env_snapshot.json`,
-  `recomputation.json`, and `review_checklist.md` there. Do not
-  hand-edit those files; express every correction through
-  `overrides.json` so it lands in `change_records`.
+  `recomputation.json`, `candidate_runs.json`,
+  `candidate_comparison.json`, `verification_checks.json`,
+  `review_checklist.md`, and candidate run outputs under `runs/`
+  there. Do not hand-edit those files; express every correction
+  through `overrides.json` so it lands in `change_records`. A
+  `target_overrides` change to a reported value, tolerance,
+  attemptable flag, or centrality invalidates that target's
+  attribution entry (it was resolved against the old definition);
+  `build` regenerates the skeleton from current evidence.
 - A provisional result exists from Step 1 onward. If you run out of
   budget, deliver the provisional set — it is field-complete and
   honest about what is missing.
@@ -113,13 +124,43 @@ This skill runs reproduction as an auditable loop with four obligations:
 ## What init does mechanically (so you know what to trust and what to check)
 
 - **Claim mining.** Numeric claims are extracted from paper text
-  (wrapped lines joined), markdown tables, and logs: metric name +
+  (wrapped lines joined) and markdown tables: metric name +
   value with printed precision preserved, reported CI/SD, count pairs
   like `88.3% (53/60)`, sample sizes — each with a `file:line` anchor
-  and the full claim sentence as conditions. Claims about external /
+  and the full claim sentence as conditions. Claims are mined from
+  paper texts only, never from candidate code (code contains metric
+  names and numbers that pattern mining would mint into garbage
+  targets). Claims about external /
   held-out cohorts whose data was not provided become
   `not_attemptable` with the missing material named; init never tests
-  an external claim against internal data.
+  an external claim against internal data. Numbers bound to no mined
+  claim are listed in the checklist as unbound numerics so a missed
+  claim is visible, not silent.
+- **Candidate execution.** Every provided `.py` candidate is run in
+  an isolated copy of the inputs (120 s timeout; one argv retry with
+  the primary data file when the bare run fails). Labelled numeric
+  outputs (stdout JSON / key-value lines / output files) are bound to
+  targets conservatively — metric match plus unambiguous binding
+  (row-label tokens disambiguate table claims); ambiguous values are
+  named in the checklist, never guessed. Each candidate becomes a
+  `candidate:<stem>` variant with a real run record, and
+  `candidate_comparison.json` classifies per-target agreement
+  (all_match / divergent / all_mismatch_agree /
+  all_mismatch_diverge / single_candidate). A divergent pair
+  localizes an implementation difference to the non-matching
+  candidate; two candidates agreeing against the paper refute
+  implementation difference.
+- **Mechanical discriminating checks.** Data fingerprint: stated
+  sample sizes mined from the materials vs actual table rows.
+  Environment: versions declared in the materials (`pkg==x.y`,
+  `Python 3.x`) diffed against the actual snapshot. Source
+  verification: every reported value checked verbatim at its anchor,
+  and same-metric cross-source inconsistencies (text vs table)
+  registered. When an obtained variant reproduces *another* reported
+  value of an inconsistent metric, implementation difference is
+  refuted for the odd value's target and reporting error can resolve.
+  Column bindings decided by a token-overlap tie are marked
+  provisional and cannot refute implementation difference.
 - **Recomputation.** Each claim is recomputed from the provided
   materials where mechanically possible: confusion-matrix metrics
   (accuracy/sensitivity/specificity/precision/F1) from label+score or
@@ -137,18 +178,24 @@ This skill runs reproduction as an auditable loop with four obligations:
   environment_versions, evaluation_metric, split_protocol) are filled
   from textual evidence with locators; parameters are mined only where
   an assignment connector ties name to value (`threshold of 0.5`,
-  `learning_rate = 0.01`), with per-parameter plausibility checks and
-  conflicts registered. Parameter extraction deliberately refuses
-  noun-phrase numbers ("threshold classifier on 60 samples" does not
-  mint `threshold=60`).
+  `learning_rate = 0.01`), with per-parameter plausibility checks.
+  Every statement carries provenance (`paper` / `code`); the restored
+  value is the paper statement when one exists — code defaults never
+  outrank the paper — and conflicting statements (e.g. paper
+  threshold 0.5 vs code default 0.6) are registered as conflicts with
+  alternatives to run as variants. Parameter extraction deliberately
+  refuses noun-phrase numbers ("threshold classifier on 60 samples"
+  does not mint `threshold=60`).
 - **Attribution skeletons.** Every provisional discrepancy gets ranked
-  causes with checks: implementation difference is tested by the
-  second-path recomputation (ran, with result); underspecified
-  parameter by variant spread and the missing-element checklist;
-  reporting error by internal-consistency arithmetic (claimed
-  proportion × n vs stated count). `method_error` is never claimed
-  mechanically. Skeletons resolve only when the hard gates are
-  genuinely met.
+  causes with checks actually run: implementation difference by
+  candidate executions and the second-path recomputation;
+  underspecified parameter by variant spread and the missing-element
+  checklist; data version by the fingerprint check; environment
+  difference by the declared-vs-actual diff; reporting error by
+  internal-consistency arithmetic and source verification; numeric
+  variability by the observed candidate/seed spread (never
+  auto-resolved). `method_error` is never claimed mechanically.
+  Skeletons resolve only when the hard gates are genuinely met.
 - **Honest limits.** Mining is pattern matching: unusual phrasings can
   be missed or misread, which is why every claim carries its anchor
   sentence and the checklist asks you to confirm centrality,
@@ -181,6 +228,13 @@ This skill runs reproduction as an auditable loop with four obligations:
     references.
   - `recomputation.json` — claimed vs mechanically recomputed values
     with methods, input anchors, and second-path checks.
+  - `candidate_comparison.json`, `candidate_runs.json` — per-target
+    candidate values judged under the pre-declared tolerances with
+    agreement classification, and the candidate execution records
+    (commands, exit statuses, output hashes, diagnoses).
+  - `verification_checks.json` — data fingerprint, declared-vs-actual
+    environment comparison, source verbatim verification with
+    cross-source inconsistencies, and unbound numerics.
   - `discrepancy_register.md` — every discrepancy with ranked candidate
     causes, discriminating checks, and attribution state.
   - `materials_register.md`, `method_elements.md`, `parameter_table.md`
@@ -272,7 +326,14 @@ Read `/app/work/review_checklist.md` top to bottom. For each item:
    a variant — variant-dependence is evidence, not noise to average
    away. If a target truly cannot be attempted, confirm
    `not_attemptable` with the missing material named (register it via
-   `material_additions` if init missed it).
+   `material_additions` if init missed it). Candidate executions that
+   crashed, timed out, or produced ambiguous bindings are named in
+   the checklist with their diagnoses: fix the diagnosed cause
+   (missing module, wrong interface, ambiguous condition) and add
+   the value via `obtained_additions`, or leave the blocker named.
+   Confirm every provisional column binding and every unbound
+   numeric: a binding tie means the recomputation may be reading the
+   wrong column.
 3. **Run the remaining discriminating checks.** Attribution skeletons
    mark checks `not_run` / `cannot_run`: data-version fingerprint
    comparison, environment diff, internal-consistency checks beyond
@@ -335,23 +396,35 @@ Obtained additions must carry a run record (`command`, `exit_status`,
 
 ## Worked example (runs verbatim)
 
-`examples/v3-case/input/` is a constructed threshold-classifier case
-(6 claims: three match, one planted mean mismatch, one internally
-inconsistent proportion, one external-cohort claim; threshold stated,
-seed unstated):
+`examples/v4-case/input/` is a constructed threshold-classifier case
+with three candidate implementations: candidate A thresholds at the
+paper's stated 0.5 and reproduces accuracy/sensitivity/specificity/
+AUC; candidate B thresholds at 0.6 (planted implementation
+difference); candidate C imports a nonexistent module (planted run
+failure). The paper plants a table accuracy (85.0%) inconsistent with
+its prose (88.3%, 53/60), declares "Python 3.99", states n = 60, and
+reports an external-cohort accuracy whose data is absent:
 
 ```bash
-python3 /skills/weekly-skill/scripts/reproduce.py init --case examples/v3-case/input/case.json --input-dir examples/v3-case/input --work-dir /app/work --out-dir /app/output
-python3 /skills/weekly-skill/scripts/reproduce.py build --case examples/v3-case/input/case.json --work-dir /app/work --out-dir /app/output
-python3 /skills/weekly-skill/scripts/reproduce.py verify --out-dir /app/output --case examples/v3-case/input/case.json
+python3 /skills/weekly-skill/scripts/reproduce.py init --case examples/v4-case/input/case.json --input-dir examples/v4-case/input --work-dir /app/work --out-dir /app/output
+python3 /skills/weekly-skill/scripts/reproduce.py build --case examples/v4-case/input/case.json --work-dir /app/work --out-dir /app/output
+python3 /skills/weekly-skill/scripts/reproduce.py verify --out-dir /app/output --case examples/v4-case/input/case.json
 ```
 
-Expected: 6 claims mined, 5 recomputed; verdicts match 3 / mismatch 2 /
-not_attemptable 1; the inconsistent proportion resolves to
-`reporting_error` (count pair 30/60 = 0.5 vs claimed 45.0%, exact
-arithmetic refutes implementation difference); grade
-`not_reproduced`; verify PASS. Real outputs and the full assertion
-suite: `examples/selftest_v3.py`, `self-test.md`.
+Expected: 7 claims mined (none from code), 3 candidates executed
+(C's crash recorded with diagnosis); prose accuracy and sensitivity
+`variant_dependent` with attribution resolved to
+`implementation_difference` localized to candidate B; table accuracy
+`mismatch` resolved to `reporting_error` (candidate A reproduces the
+prose value, refuting implementation difference for the table
+target); AUC/specificity/mean `match`; external claim
+`not_attemptable`; data fingerprint refutes `data_version`,
+environment diff supports `environment_difference`; threshold
+restored to the paper's 0.5 with the code 0.6 registered as a
+conflict; grade `not_reproduced`; verify PASS. Real outputs and the
+full assertion suite: `examples/selftest_v4.py`, `self-test.md`.
+The v3 worked example (`examples/v3-case/`, `examples/selftest_v3.py`)
+remains as a regression suite.
 
 The v2 explicit-input flow remains available for cases where you
 author the input documents yourself (`finalize` with
@@ -360,14 +433,15 @@ author the input documents yourself (`finalize` with
 ## Bundled scripts
 
 - `scripts/reproduce.py` — stdlib only. Modes: `init` (mine +
-  recompute + provisional artifact set), `build` (merge overrides +
-  finalize), `validate` (structural input checks), `finalize`
-  (explicit-input judging: hard-gate verdicts incl. reported-CI
-  containment, seed-median stability, perturbation flips, hard-rule
-  grade derivation, contract filling, artifact set, rerun manifest,
-  self-check), `verify` (independent recomputation gate). Never exits
-  with zero artifacts; exit 2 only when the output directory is
-  unwritable.
+  recompute + execute provided candidates + mechanical
+  discriminating checks + provisional artifact set), `build` (merge
+  overrides + finalize), `validate` (structural input checks),
+  `finalize` (explicit-input judging: hard-gate verdicts incl.
+  reported-CI containment, seed-median stability, perturbation
+  flips, hard-rule grade derivation, contract filling, artifact set,
+  rerun manifest, self-check), `verify` (independent recomputation
+  gate). Never exits with zero artifacts; exit 2 only when the
+  output directory is unwritable.
 - `scripts/compare_results.py` — stdlib only. The standalone v1
   comparator (targets + obtained → verdicts + register skeleton); its
   verdict semantics are preserved inside `reproduce.py` and it remains
@@ -397,6 +471,9 @@ Templates: `templates/overrides.template.json`,
 | Paper text, appendix, and code defaults conflict | Record the conflict in the parameter table; run each reading as a variant; report variant-dependence as the finding. |
 | Metric definition ambiguous (tie rules, averaging, AUC variant) | Declare the chosen reading as a decision with alternatives; on mismatch, the alternative reading is the first discriminating check. init already emits tie-rule variants when tied scores exist. |
 | Run crashes or environment cannot be built | Checkpoint failure record with diagnosis; attempt recovery by fixing the diagnosed cause; if unrecoverable, targets become `not_attempted` with the blocker named — not silently dropped. |
+| Provided candidate crashes / times out / needs arguments | init records the run with exit status and stderr diagnosis and retries once with the primary data file as argv; the checklist names the failure. Fix the diagnosed cause and add the value via `obtained_additions`, or leave the blocker named. A crashed candidate is evidence about the provided materials, not a target to delete. |
+| Candidate outputs ambiguous for a target | Values are not bound; the checklist lists the distinct values. Disambiguate by condition (row label, split, seed) via `obtained_additions`; never pick the value closest to the paper. |
+| Recomputation column binding tied | Binding marked provisional; the verdict stands but implementation difference cannot be refuted on its basis. Confirm the column against the paper's variable definitions. |
 | Result mismatches under every variant | Exhaust discriminating checks (independent recomputation first); attribute per taxonomy; `method_error` only when variants and checks are exhausted — the gate enforces this. |
 | Reported value internally inconsistent (text vs table) | Record both reported values (separate targets or a `reporting_error` candidate with the inconsistency as its ran check); verdict per value. |
 | Nondeterministic method (seeds, parallel reductions) | Run ≥3 seeds; verdict on the median with match stability reported; low stability caps the grade. A single lucky seed is not a match. |

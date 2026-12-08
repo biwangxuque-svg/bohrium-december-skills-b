@@ -278,6 +278,21 @@ FACT_ALIASES = {
     "sources": "sources", "sourcelocators": "sources",
     "changelog": "change_log", "status": "status",
     "timeline": "timeline", "recordtimeline": "timeline",
+    "frontierassessment": "frontier_assessment",
+    "frontierverdict": "frontier_assessment",
+    "frontierjudgment": "frontier_assessment",
+    "evolutionchains": "evolution_chains",
+    "topicchains": "evolution_chains",
+    "drivercandidates": "driver_candidates",
+    "evolutiondrivers": "driver_candidates",
+    "drivers": "driver_candidates",
+    "baselinecomparison": "baseline_comparison",
+    "gaincomparison": "baseline_comparison",
+    "baseline": "baseline_comparison",
+    "forecastbacktest": "forecast_backtest",
+    "backtest": "forecast_backtest",
+    "sourcecomposition": "source_composition",
+    "coveragebreaks": "source_composition",
     "hotspotmigration": "hotspot_migration",
     "hotspots": "hotspot_migration",
     "methodevolution": "method_evolution",
@@ -301,8 +316,21 @@ FACT_ALIASES = {
     "主题演化": "topic_evolution", "主题演进": "topic_evolution",
     "演化分析": "topic_evolution", "主题阶段": "stages",
     "阶段划分": "stage_periods", "发展阶段": "stage_periods",
-    "新兴主题": "emerging_topics", "前沿方向": "emerging_topics",
-    "研究前沿": "emerging_topics", "热点": "hotspot_migration",
+    "新兴主题": "emerging_topics", "前沿方向": "frontier_assessment",
+    "研究前沿": "frontier_assessment", "前沿判定": "frontier_assessment",
+    "前沿评估": "frontier_assessment", "前沿识别": "frontier_assessment",
+    "演化链": "evolution_chains", "主题演化链": "evolution_chains",
+    "合并分裂": "evolution_chains", "主题合并": "evolution_chains",
+    "主题分裂": "evolution_chains",
+    "演化动因": "driver_candidates", "变化原因": "driver_candidates",
+    "驱动因素": "driver_candidates", "动因": "driver_candidates",
+    "基线对照": "baseline_comparison", "增益对照": "baseline_comparison",
+    "增益验证": "baseline_comparison", "对照组": "baseline_comparison",
+    "预测回测": "forecast_backtest", "回测": "forecast_backtest",
+    "预测验证": "forecast_backtest",
+    "来源构成": "source_composition", "数据口径": "source_composition",
+    "覆盖变化": "source_composition",
+    "热点": "hotspot_migration",
     "热点迁移": "hotspot_migration", "热点演变": "hotspot_migration",
     "衰退主题": "declining_topics", "降温": "cooling_signals",
     "降温信号": "cooling_signals",
@@ -1660,7 +1688,13 @@ def forecasts(records, terms, yearly_rows, cfg, small_n=False):
                     "coverage/composition change in future corpus "
                     "years", "regime change (new method/dataset) "
                     "outside the fitted window",
-                    "recent-edge indexing lag in the fitted counts"]}
+                    "recent-edge indexing lag in the fitted counts"],
+                "invalidation_conditions": [
+                    "a coverage break (new source/backfile) enters "
+                    "the corpus",
+                    "the next two yearly counts fall outside the "
+                    "95% prediction interval on the same side",
+                    "inclusion rules or date caliber change"]}
     if out["corpus"] is None:
         out["corpus"] = {"forecast_status": "insufficient_data",
                          "reason": "fewer than 5 yearly points or "
@@ -1750,7 +1784,13 @@ def forecasts(records, terms, yearly_rows, cfg, small_n=False):
                 if not slope_confirmed else
                 "interval widens with horizon",
                 "regime change outside fitted window",
-                "alias/rename changes would redefine the series"]})
+                "alias/rename changes would redefine the series"],
+            "invalidation_conditions": [
+                "the term is renamed/merged (series redefined)",
+                "the next two yearly shares fall outside the 95% "
+                "prediction interval on the same side",
+                "a successor method displaces it (see evolution "
+                "chains)"]})
     return out
 
 
@@ -2172,6 +2212,534 @@ def rename_candidates(records, cfg):
     return out[:12]
 
 
+# ------------------------------------------------- v4 quality blocks
+
+def _median(xs):
+    xs = sorted(xs)
+    if not xs:
+        return None
+    m = len(xs) // 2
+    return xs[m] if len(xs) % 2 else (xs[m - 1] + xs[m]) / 2.0
+
+
+def _velocity_of(r, current_year):
+    return r["citations"] / max(current_year - r["year"] + 1, 1)
+
+
+def frontier_assessment(records, terms, cfg):
+    """Explicit frontier rule (v4): a topic is a research frontier
+    only when a growth signal is confirmed AND at least one of a
+    novelty signal or a citation signal fires. Each signal is a
+    computed, stated rule with its numbers — never a vibe.
+
+    - growth: burst 95% CI excludes 0 from above, or share-slope
+      95% CI entirely > 0.
+    - novelty: first appearance in the later half of the corpus
+      span, or >=30% of the term's recent records carry a co-term
+      first seen in the recent window (new combinations).
+    - citation: mean citation velocity of the term's recent
+      records >= 1.2x the median velocity of all recent records.
+    Verdicts: frontier (growth + novelty/citation),
+    established_growth (growth only), watch (novelty or citation
+    without confirmed growth), not_frontier, insufficient."""
+    years = sorted({r["year"] for r in records})
+    if not years or not terms:
+        return {"rule": "growth confirmed AND (novelty OR citation)",
+                "rows": [], "frontiers": []}
+    current_year = cfg.get("current_year") or years[-1]
+    recent_years = cfg.get("recent_years", 3)
+    recent_start = years[-1] - recent_years + 1
+    mid = (years[0] + years[-1]) / 2.0
+    # first-seen year per term (for novelty co-term signal)
+    first_seen = {}
+    for r in records:
+        for t in set(r["terms"]):
+            if t not in first_seen or r["year"] < first_seen[t]:
+                first_seen[t] = r["year"]
+    recent_recs = [r for r in records if r["year"] >= recent_start]
+    recent_vel_med = _median([_velocity_of(r, current_year)
+                              for r in recent_recs])
+    by_term_recent = defaultdict(list)
+    for r in recent_recs:
+        for t in set(r["terms"]):
+            by_term_recent[t].append(r)
+    rows = []
+    for t in terms:
+        term = t["term"]
+        ci = t.get("burst_ci95") or [None, None]
+        slope_ci = (t.get("share_slope") or {}).get("ci95") or [None, None]
+        growth = bool((ci[0] is not None and ci[0] > 0) or
+                      (slope_ci[0] is not None and slope_ci[0] > 0))
+        recs = by_term_recent.get(term, [])
+        new_combo = 0
+        for r in recs:
+            if any(u != term and first_seen.get(u, 0) >= recent_start
+                   for u in set(r["terms"])):
+                new_combo += 1
+        new_combo_share = round(new_combo / len(recs), 4) if recs else 0.0
+        late_birth = t["first_year"] >= mid
+        # effective birth: a stray early record should not hide a
+        # topic that effectively starts in the recent window
+        recent_concentration = (round(t["recent_count"] / t["total"], 4)
+                                if t["total"] else 0.0)
+        novelty = bool(late_birth or new_combo_share >= 0.3
+                       or recent_concentration >= 0.7)
+        mean_vel = (round(sum(_velocity_of(r, current_year) for r in recs)
+                          / len(recs), 4) if recs else None)
+        vel_ratio = (round(mean_vel / recent_vel_med, 4)
+                     if mean_vel is not None and recent_vel_med else None)
+        citation = bool(vel_ratio is not None and vel_ratio >= 1.2)
+        if growth and (novelty or citation):
+            verdict = "frontier"
+        elif growth:
+            verdict = "established_growth"
+        elif novelty or citation:
+            verdict = "watch"
+        else:
+            verdict = "not_frontier"
+        rows.append({
+            "term": term, "stage": t["stage"],
+            "signal_grade": t["signal_grade"],
+            "growth_signal": growth,
+            "growth_evidence": {"burst": t["burst"],
+                                "burst_ci95": ci,
+                                "share_slope_ci95": slope_ci},
+            "novelty_signal": novelty,
+            "novelty_evidence": {"first_year": t["first_year"],
+                                 "late_birth": late_birth,
+                                 "recent_concentration":
+                                     recent_concentration,
+                                 "new_combination_share": new_combo_share,
+                                 "recent_records": len(recs)},
+            "citation_signal": citation,
+            "citation_evidence": {"recent_mean_velocity": mean_vel,
+                                  "corpus_recent_median_velocity":
+                                      recent_vel_med,
+                                  "velocity_ratio": vel_ratio},
+            "verdict": verdict,
+            "anchors_recent": t["anchors_recent"][:5]})
+    rows.sort(key=lambda r: ({"frontier": 0, "established_growth": 1,
+                              "watch": 2, "not_frontier": 3}[r["verdict"]],
+                             -(r["growth_evidence"]["burst"] or 0),
+                             r["term"]))
+    return {"rule": "frontier = growth confirmed (burst CI>0 or "
+                    "share-slope CI>0) AND (novelty: late birth, "
+                    ">=70% of the term's records in the recent "
+                    "window (effective birth), or >=30% recent "
+                    "records with a co-term first seen in the "
+                    "recent window; OR citation: recent mean "
+                    "velocity >=1.2x corpus recent median)",
+            "recent_window_start": recent_start,
+            "rows": rows,
+            "frontiers": [r["term"] for r in rows
+                          if r["verdict"] == "frontier"]}
+
+
+def evolution_chains(records, terms, cfg, rename_cands, method_ev):
+    """Topic evolution chains (v4): merge and split candidates from
+    co-term set movement across the span, plus rename/successor
+    links assembled into chains with a change year. Mechanical
+    candidates with stated evidence — reading confirms."""
+    years = sorted({r["year"] for r in records})
+    if len(years) < 4 or not terms:
+        return {"chains": [], "merge_candidates": [],
+                "split_candidates": [],
+                "note": "span too short for merge/split detection"}
+    mid_year = years[len(years) // 2]
+    term_set = {t["term"] for t in terms}
+    early_co, late_co = defaultdict(Counter), defaultdict(Counter)
+    early_n, late_n = Counter(), Counter()
+    for r in records:
+        ts = [t for t in set(r["terms"]) if t in term_set]
+        for t in ts:
+            if r["year"] < mid_year:
+                early_n[t] += 1
+                for u in ts:
+                    if u != t:
+                        early_co[t][u] += 1
+            else:
+                late_n[t] += 1
+                for u in ts:
+                    if u != t:
+                        late_co[t][u] += 1
+
+    def jaccard(a, b):
+        a, b = set(a), set(b)
+        if not a and not b:
+            return None
+        return round(len(a & b) / len(a | b), 4) if (a | b) else None
+
+    # direct co-occurrence per half — a merge must also show the
+    # two topics increasingly appearing together, not only sharing
+    # generic context terms
+    cooc_early, cooc_late = Counter(), Counter()
+    for r in records:
+        ts = sorted(t for t in set(r["terms"]) if t in term_set)
+        tgt = cooc_early if r["year"] < mid_year else cooc_late
+        for i2, a2 in enumerate(ts):
+            for b2 in ts[i2 + 1:]:
+                tgt[(a2, b2)] += 1
+    merges = []
+    tlist = sorted(term_set)
+    for i, a in enumerate(tlist):
+        for b in tlist[i + 1:]:
+            # both topics must exist in the early half — a term
+            # born late has an empty early set, which would fake
+            # convergence (birth artifact, not a merge)
+            if early_n[a] < 2 or early_n[b] < 2:
+                continue
+            je = jaccard(early_co[a], early_co[b])
+            jl = jaccard(late_co[a], late_co[b])
+            if je is None or jl is None:
+                continue
+            cooc_growth = (cooc_late[(a, b)] >= 2
+                           and cooc_late[(a, b)] > cooc_early[(a, b)])
+            if jl >= 0.4 and jl - je >= 0.3 and cooc_growth:
+                merges.append({
+                    "terms": [a, b], "kind": "merge_candidate",
+                    "co_term_jaccard_early": je,
+                    "co_term_jaccard_late": jl,
+                    "shared_late_co_terms":
+                        sorted(set(late_co[a]) & set(late_co[b]))[:6],
+                    "cooccurrence_early": cooc_early[(a, b)],
+                    "cooccurrence_late": cooc_late[(a, b)],
+                    "change_year": mid_year, "tier": "candidate",
+                    "reading": "co-term sets converge in the late "
+                               "half — the two topics increasingly "
+                               "share methods/objects; confirm by "
+                               "reading whether they are becoming "
+                               "one line or merely co-cited"})
+    merges.sort(key=lambda m: (-(m["co_term_jaccard_late"]
+                                 - m["co_term_jaccard_early"]),
+                               m["terms"]))
+    splits = []
+    for t in tlist:
+        je_l = jaccard(early_co[t], late_co[t])
+        if je_l is None or early_n[t] < 3 or late_n[t] < 3:
+            continue
+        if je_l <= 0.3 and len(late_co[t]) >= 4:
+            # cluster late co-terms by co-occurrence among themselves
+            late_terms = sorted(late_co[t])
+            parent = {u: u for u in late_terms}
+
+            def find(x):
+                while parent[x] != x:
+                    parent[x] = parent[parent[x]]
+                    x = parent[x]
+                return x
+
+            for r in records:
+                if r["year"] < mid_year or t not in set(r["terms"]):
+                    continue
+                us = [u for u in set(r["terms"]) if u in parent]
+                for u in us[1:]:
+                    parent[find(u)] = find(us[0])
+            clusters = defaultdict(list)
+            for u in late_terms:
+                clusters[find(u)].append(u)
+            big = [sorted(v) for v in clusters.values() if len(v) >= 2]
+            if len(big) >= 2:
+                splits.append({
+                    "term": t, "kind": "split_candidate",
+                    "co_term_jaccard_early_late": je_l,
+                    "late_clusters": big[:4],
+                    "change_year": mid_year, "tier": "candidate",
+                    "reading": "the term's co-term set turned over "
+                               "and its late co-terms form separate "
+                               "clusters — possible fission into "
+                               "sub-lines; confirm by reading"})
+    chains = []
+    for rc in rename_cands or []:
+        chains.append({"kind": "rename_chain",
+                       "from_term": rc["early_term"],
+                       "to_term": rc["late_term"],
+                       "change_year": rc["late_span"][0],
+                       "evidence": rc["similarity_evidence"],
+                       "tier": "candidate"})
+    first_year_of = {t["term"]: t["first_year"] for t in terms}
+    for sc in (method_ev or {}).get("successor_candidates", []):
+        chains.append({"kind": "succession_chain",
+                       "from_term": sc.get("fading"),
+                       "to_term": sc.get("rising"),
+                       "change_year": first_year_of.get(sc.get("rising")),
+                       "evidence": [f"shared co-terms: "
+                                    f"{sc.get('shared_co_terms', [])}"],
+                       "tier": "candidate"})
+    return {"chains": chains, "merge_candidates": merges[:10],
+            "split_candidates": splits[:10],
+            "mid_year": mid_year,
+            "note": "merge = co-term Jaccard late>=0.4 and rises "
+                    ">=0.3 vs early AND direct co-occurrence grows "
+                    "(late>=2 and > early); split = own co-term "
+                    "Jaccard early-vs-late <=0.3 with >=2 late "
+                    "co-term clusters; all candidates require "
+                    "reading"}
+
+
+def driver_candidates(records, terms, cfg):
+    """Evolution driver hypotheses (v4): for each term with a
+    changepoint or claimed inflection, mechanically compare the
+    windows before/after the change year — venues/authors entering,
+    co-term shifts, citation-velocity shift — and state the
+    observable correlates as hypothesized drivers with record
+    anchors. The agent upgrades a hypothesis only with material
+    evidence (overrides drivers); the lazy path still answers
+    'when, and alongside what, did it change'."""
+    out = []
+    by_term = defaultdict(list)
+    for r in records:
+        for t in set(r["terms"]):
+            by_term[t].append(r)
+    years = sorted({r["year"] for r in records})
+    if not years:
+        return out
+    current_year = cfg.get("current_year") or years[-1]
+    for t in terms:
+        cp = t.get("changepoint")
+        change_year = cp["split_year"] if cp else None
+        if change_year is None or cp.get("delta", 0) < 0.02:
+            continue
+        recs = by_term.get(t["term"], [])
+        pre = [r for r in recs if r["year"] < change_year]
+        post = [r for r in recs if r["year"] >= change_year]
+        if len(pre) < 2 or len(post) < 2:
+            continue
+        pre_venues = {r["venue"] for r in pre if r["venue"]}
+        post_venues = {r["venue"] for r in post if r["venue"]}
+        pre_auth = {a for r in pre for a in r["authors"]}
+        post_auth = {a for r in post for a in r["authors"]}
+        pre_co = Counter(u for r in pre for u in set(r["terms"])
+                         if u != t["term"])
+        post_co = Counter(u for r in post for u in set(r["terms"])
+                          if u != t["term"])
+        gained_co = sorted(set(post_co) - set(pre_co))[:5]
+        lost_co = sorted(set(pre_co) - set(post_co))[:5]
+        pre_vel = round(sum(_velocity_of(r, current_year) for r in pre)
+                        / len(pre), 4)
+        post_vel = round(sum(_velocity_of(r, current_year) for r in post)
+                         / len(post), 4)
+        correlates = []
+        new_venues = sorted(post_venues - pre_venues)
+        if new_venues:
+            correlates.append(f"venues entering after the change: "
+                              f"{new_venues[:4]}")
+        new_auth = sorted(post_auth - pre_auth)
+        if new_auth:
+            correlates.append(f"{len(new_auth)} authors first appear "
+                              f"on this topic after the change "
+                              f"(e.g. {new_auth[:3]})")
+        if gained_co:
+            correlates.append(f"co-terms gained: {gained_co}")
+        if lost_co:
+            correlates.append(f"co-terms lost: {lost_co}")
+        if pre_vel and abs(post_vel - pre_vel) / pre_vel >= 0.5:
+            correlates.append(f"mean citation velocity {pre_vel} -> "
+                              f"{post_vel}")
+        out.append({
+            "term": t["term"], "change_year": change_year,
+            "rate_before": cp["rate_before"],
+            "rate_after": cp["rate_after"],
+            "records_before": len(pre), "records_after": len(post),
+            "observable_correlates": correlates,
+            "tier": "hypothesized",
+            "evidence_records": sorted(r["id"] for r in post)[:5],
+            "note": "correlates are mechanical observations around "
+                    "the changepoint, not causal proof; upgrade "
+                    "via overrides drivers only with material "
+                    "evidence (a paper/review stating the driver)"})
+    out.sort(key=lambda d: (d["term"], d["change_year"]))
+    return out
+
+
+def baseline_comparison(records, terms, cfg, frontier):
+    """Verifiable-gain evidence (v4): run the naive baselines a
+    base agent would use — rank by total count, rank by raw count
+    growth without share correction, representatives by total
+    citations — on the SAME corpus, and tabulate where they
+    disagree with the skill's computed judgments, with reason
+    codes. Disagreements are the measurable gain."""
+    years = sorted({r["year"] for r in records})
+    if not years or not terms:
+        return {"disagreements": [], "summary": {}}
+    recent_years = cfg.get("recent_years", 3)
+    recent_start = years[-1] - recent_years + 1
+    n_recent = sum(1 for r in records if r["year"] >= recent_start)
+    n_base = len(records) - n_recent
+    base_years_n = max(len([y for y in years if y < recent_start]), 1)
+    frontier_terms = set(frontier.get("frontiers", []))
+    skill_emerging = {t["term"] for t in terms
+                      if t["stage"] == "emerging"}
+    disagreements = []
+    for t in terms:
+        # naive raw-growth baseline: annualized count ratio >= 2
+        raw_ratio = None
+        if t["baseline_count"] > 0:
+            raw_ratio = round((t["recent_count"] / recent_years) /
+                              (t["baseline_count"] / base_years_n), 3)
+        naive_emerging = bool(raw_ratio is not None and raw_ratio >= 2
+                              and t["recent_count"] >= 3)
+        skill_em = t["term"] in skill_emerging
+        if naive_emerging and not skill_em:
+            reasons = []
+            if "base_effect_suspect" in t["flags"]:
+                reasons.append("base_effect: tiny baseline inflates "
+                               "the raw ratio")
+            ci = t.get("burst_ci95") or [None, None]
+            if ci[0] is not None and ci[0] <= 0:
+                reasons.append("share burst CI includes 0: growth "
+                               "not separable from fluctuation")
+            if t["burst"] <= 0.01:
+                reasons.append("corpus-growth artifact: counts rose "
+                               "with the corpus, share did not")
+            disagreements.append({
+                "term": t["term"], "kind": "baseline_false_emerging",
+                "baseline_verdict": f"emerging (raw count ratio "
+                                    f"{raw_ratio}x)",
+                "skill_verdict": f"{t['stage']} (burst "
+                                 f"{t['burst']:+.4f}, CI {ci})",
+                "reasons": reasons or ["share-based criteria not met"]})
+        if skill_em and not naive_emerging:
+            disagreements.append({
+                "term": t["term"], "kind": "baseline_missed_emerging",
+                "baseline_verdict": f"not emerging (raw count ratio "
+                                    f"{raw_ratio}x)",
+                "skill_verdict": f"emerging (burst {t['burst']:+.4f}, "
+                                 f"CI {t.get('burst_ci95')})",
+                "reasons": ["share rose while raw counts were flat "
+                            "or the corpus shrank — count ranking "
+                            "cannot see it"]})
+    # count-ranking baseline frontier list vs skill frontier set
+    by_count = sorted(terms, key=lambda t: (-t["total"], t["term"]))
+    naive_frontier = [t["term"] for t in by_count[:max(len(frontier_terms), 3)]]
+    # citation-total representatives baseline
+    by_cit = sorted(records, key=lambda r: (-r["citations"], r["id"]))
+    naive_reps = [r["id"] for r in by_cit[:5]]
+    disagreements.sort(key=lambda d: (d["kind"], d["term"]))
+    return {
+        "baselines": {
+            "raw_growth": "annualized recent/baseline count ratio "
+                          ">=2 and recent>=3, no share correction, "
+                          "no CI",
+            "count_ranking": "top terms by total record count",
+            "citation_total": "top records by total citations"},
+        "naive_frontier_by_count": naive_frontier,
+        "skill_frontiers": sorted(frontier_terms),
+        "naive_representatives_by_citations": naive_reps,
+        "disagreements": disagreements,
+        "summary": {
+            "baseline_false_emerging":
+                sum(1 for d in disagreements
+                    if d["kind"] == "baseline_false_emerging"),
+            "baseline_missed_emerging":
+                sum(1 for d in disagreements
+                    if d["kind"] == "baseline_missed_emerging"),
+            "note": "same corpus, same records: every disagreement "
+                    "is a judgment the naive baseline gets wrong "
+                    "that the share/CI-based computation corrects "
+                    "(or vice versa — reasons state which)"}}
+
+
+def forecast_backtest(records, terms, yearly_rows, cfg):
+    """Forecast skill evidence (v4): hold out the last 2 years,
+    fit the same OLS models on the earlier window, and score the
+    held-out predictions (PI coverage + absolute error). A
+    forecast method that cannot backtest is labelled as such."""
+    years = [r["year"] for r in yearly_rows]
+    if len(years) < 7:
+        return {"computable": False,
+                "reason": f"{len(years)} yearly points; backtest "
+                          f"needs >=7 (5 fit + 2 holdout)",
+                "tier": "candidate"}
+    holdout = years[-2:]
+    fit_rows = yearly_rows[:-2]
+    xs = [r["year"] for r in fit_rows]
+    fit = ols_slope(xs, [float(r["count"]) for r in fit_rows])
+    corpus_rows = []
+    if fit:
+        actual = {r["year"]: r["count"] for r in yearly_rows}
+        for y in holdout:
+            p = predict_interval(fit, y)
+            if p:
+                lo = max(p["pi95"][0], 0.0) if p["pi95"] else None
+                hi = p["pi95"][1] if p["pi95"] else None
+                corpus_rows.append({
+                    "year": y, "predicted": round(max(p["point"], 0.0), 2),
+                    "pi95": [lo, hi], "actual": actual[y],
+                    "within_pi": bool(lo is not None
+                                      and lo <= actual[y] <= hi),
+                    "abs_error": round(abs(actual[y] - p["point"]), 2)})
+    year_totals = Counter(r["year"] for r in records)
+    term_rows = []
+    for t in terms:
+        shares_fit = [(t["by_year"].get(str(y), 0) / year_totals[y])
+                      if year_totals.get(y) else 0.0 for y in xs]
+        tfit = ols_slope(xs, shares_fit)
+        if not tfit:
+            continue
+        for y in holdout:
+            p = predict_interval(tfit, y)
+            if not p:
+                continue
+            act = (t["by_year"].get(str(y), 0) / year_totals[y]) \
+                if year_totals.get(y) else 0.0
+            lo = max(p["pi95"][0], 0.0) if p["pi95"] else None
+            hi = min(p["pi95"][1], 1.0) if p["pi95"] else None
+            term_rows.append({
+                "term": t["term"], "year": y,
+                "predicted_share": round(min(max(p["point"], 0.0), 1.0), 4),
+                "pi95": [lo, hi], "actual_share": round(act, 4),
+                "within_pi": bool(lo is not None and lo <= act <= hi)})
+    all_rows = corpus_rows + term_rows
+    covered = sum(1 for r in all_rows if r["within_pi"])
+    return {"computable": True,
+            "fit_window": [xs[0], xs[-1]], "holdout_years": holdout,
+            "corpus": corpus_rows, "terms": term_rows,
+            "pi_coverage": (round(covered / len(all_rows), 4)
+                            if all_rows else None),
+            "predictions_scored": len(all_rows),
+            "reading": "PI coverage near 0.95 supports the interval "
+                       "method on this corpus; low coverage means "
+                       "the forecasts' intervals are overconfident "
+                       "and grades should be read down"}
+
+
+def source_composition(records):
+    """Per-period source composition (v4): which material sources
+    and venues feed each period — a source entering mid-range is
+    a coverage break that can manufacture trends."""
+    years = sorted({r["year"] for r in records})
+    if not years:
+        return {"periods": [], "coverage_break_candidates": []}
+    third = max(len(years) // 3, 1)
+    periods = [("early", years[:third]),
+               ("mid", years[third:2 * third] or years[third:]),
+               ("recent", years[2 * third:] or years[-third:])]
+    out, seen_sources = [], {}
+    breaks = []
+    for name, ys in periods:
+        recs = [r for r in records if r["year"] in set(ys)]
+        src = Counter()
+        for r in recs:
+            a = r.get("anchor", "") or ""
+            src[a.split(":")[0].split("#")[0] or "(no anchor)"] += 1
+        ven = Counter(r["venue"] for r in recs if r["venue"])
+        for s in src:
+            if s not in seen_sources and name != "early":
+                breaks.append({
+                    "source": s, "first_period": name,
+                    "records": src[s],
+                    "reading": "source appears only from this "
+                               "period — absolute growth across "
+                               "this boundary may be a coverage "
+                               "artifact; prefer share trends"})
+            seen_sources[s] = name
+        out.append({"period": name, "years": [ys[0], ys[-1]],
+                    "records": len(recs),
+                    "sources": dict(sorted(src.items())),
+                    "top_venues": dict(ven.most_common(5))})
+    return {"periods": out, "coverage_break_candidates": breaks}
+
+
 # ---------------------------------------------------------------- assembly
 
 def build_claims(result, records=None):
@@ -2372,6 +2940,122 @@ def build_claims(result, records=None):
                 "earliest, most recent (never total citations alone)",
                 "Originator status requires reading verification; "
                 "citation velocity only partly corrects age bias.")
+    # v4: frontier verdicts, evolution chains, drivers, baselines,
+    # forecast backtest — every quantitative statement registered
+    for fr in result.get("frontier_assessment", {}).get("rows", []):
+        if fr["verdict"] not in ("frontier", "established_growth",
+                                 "watch"):
+            continue
+        ge, ne, ce = (fr["growth_evidence"], fr["novelty_evidence"],
+                      fr["citation_evidence"])
+        add("frontier_verdict",
+            "supported" if fr["verdict"] == "frontier" else "candidate",
+            f"Frontier verdict '{fr['term']}': {fr['verdict']} "
+            f"(growth={'yes' if fr['growth_signal'] else 'no'} "
+            f"burst {ge['burst']:+.4f} CI {ge['burst_ci95']}; "
+            f"novelty={'yes' if fr['novelty_signal'] else 'no'} "
+            f"first {ne['first_year']}, recent concentration "
+            f"{ne.get('recent_concentration')}, new-combination "
+            f"share {ne['new_combination_share']}; citation="
+            f"{'yes' if fr['citation_signal'] else 'no'} velocity "
+            f"ratio {ce['velocity_ratio']}).",
+            {"burst": ge["burst"], "burst_ci95": ge["burst_ci95"],
+             "new_combination_share": ne["new_combination_share"],
+             "velocity_ratio": ce["velocity_ratio"]},
+            {"recent": w["recent_window"],
+             "baseline": w["baseline_window"]},
+            fr["anchors_recent"],
+            "explicit frontier rule: growth confirmed AND (novelty "
+            "OR citation signal), each signal a stated computed rule",
+            "Novelty/citation signals are corpus-relative; a "
+            "frontier verdict is bounded by this corpus and window.",
+            extra={"data_anchor": {"table": "frontier_assessment",
+                                   "term": fr["term"]},
+                   "evidence_quotes": quotes_for(fr["anchors_recent"])})
+    ec = result.get("evolution_chains", {})
+    for ch in ec.get("chains", []):
+        add("evolution_chain", "candidate",
+            f"Evolution chain ({ch['kind']}): '{ch['from_term']}' -> "
+            f"'{ch['to_term']}' around {ch['change_year']}; "
+            f"evidence: {'; '.join(ch['evidence'])}.",
+            {"change_year": ch["change_year"]}, span,
+            [], "rename/successor candidates assembled into chains",
+            "Mechanical candidate; confirm succession/rename by "
+            "reading before narrating as fact.",
+            extra={"data_anchor": {"table": "evolution_chains"}})
+    for mc in ec.get("merge_candidates", []):
+        add("evolution_chain", "candidate",
+            f"Merge candidate {mc['terms']}: co-term Jaccard "
+            f"{mc['co_term_jaccard_early']} -> "
+            f"{mc['co_term_jaccard_late']} (shared late co-terms "
+            f"{mc['shared_late_co_terms']}).",
+            {"jaccard_early": mc["co_term_jaccard_early"],
+             "jaccard_late": mc["co_term_jaccard_late"]},
+            span, [], "co-term set convergence across span halves",
+            "Convergence can reflect co-citation fashion, not "
+            "topic fusion; reading required.",
+            extra={"data_anchor": {"table": "evolution_chains"}})
+    for sc_ in ec.get("split_candidates", []):
+        add("evolution_chain", "candidate",
+            f"Split candidate '{sc_['term']}': own co-term Jaccard "
+            f"early-vs-late {sc_['co_term_jaccard_early_late']}, "
+            f"late clusters {sc_['late_clusters']}.",
+            {"jaccard": sc_["co_term_jaccard_early_late"]},
+            span, [], "co-term turnover + late co-term clustering",
+            "Cluster structure is co-occurrence-based; sub-lines "
+            "require reading confirmation.",
+            extra={"data_anchor": {"table": "evolution_chains"}})
+    for dc in result.get("driver_candidates", []):
+        add("evolution_driver", "candidate",
+            f"Driver hypothesis '{dc['term']}' change at "
+            f"{dc['change_year']} (rate {dc['rate_before']} -> "
+            f"{dc['rate_after']}): "
+            + ("; ".join(dc["observable_correlates"])
+               or "no mechanical correlate observed") + ".",
+            {"change_year": dc["change_year"],
+             "rate_before": dc["rate_before"],
+             "rate_after": dc["rate_after"]},
+            span, dc["evidence_records"],
+            "before/after changepoint comparison of venues, "
+            "authors, co-terms, citation velocity",
+            "Correlates are not causal proof; upgrade only with "
+            "material evidence via overrides drivers.",
+            extra={"data_anchor": {"table": "driver_candidates",
+                                   "term": dc["term"]},
+                   "evidence_quotes": quotes_for(
+                       dc["evidence_records"])})
+    bc = result.get("baseline_comparison", {})
+    for d in bc.get("disagreements", []):
+        add("baseline_disagreement", "supported",
+            f"Baseline disagreement '{d['term']}' ({d['kind']}): "
+            f"naive baseline says {d['baseline_verdict']}; skill "
+            f"says {d['skill_verdict']}; reasons: "
+            + "; ".join(d["reasons"]) + ".",
+            {"kind": d["kind"]},
+            {"recent": w["recent_window"],
+             "baseline": w["baseline_window"]},
+            (next((t["anchors_recent"][:3] for t in result["terms"]
+                   if t["term"] == d["term"]), [])),
+            "same-corpus naive baselines (raw count growth, count "
+            "ranking, citation totals) vs share/CI computation",
+            "Baseline definitions are stated conventions; the "
+            "disagreement table is the verifiable-gain evidence.",
+            extra={"data_anchor": {"table": "baseline_comparison",
+                                   "term": d["term"]}})
+    fb = result.get("forecast_backtest", {})
+    if fb.get("computable"):
+        add("forecast_backtest", "supported",
+            f"Forecast backtest: fit {fb['fit_window']}, holdout "
+            f"{fb['holdout_years']}; 95% PI coverage "
+            f"{fb['pi_coverage']} over {fb['predictions_scored']} "
+            f"scored predictions.",
+            {"pi_coverage": fb["pi_coverage"],
+             "predictions_scored": fb["predictions_scored"]},
+            fb["holdout_years"], ["corpus:yearly_table"],
+            "hold-out backtest of the same OLS interval models",
+            "Backtest covers 2 holdout years on this corpus; "
+            "regime change remains unforecastable.",
+            extra={"data_anchor": {"table": "forecast_backtest"}})
     scaffold = result.get("protocol_scaffold") or {}
     scaffold_fields = scaffold.get("fields", {}) if scaffold.get("found") \
         else {}
@@ -2732,6 +3416,18 @@ def compute(records_path, cfg, case, mining=None, overrides=None):
         _mine_open_questions(records)
     result["protocol_adherence"] = build_protocol_adherence(
         case, result["protocol_scaffold"], result)
+    # v4 quality blocks
+    result["frontier_assessment"] = frontier_assessment(
+        records, terms, cfg)
+    result["evolution_chains"] = evolution_chains(
+        records, terms, cfg, result["rename_candidates"],
+        result["method_evolution"])
+    result["driver_candidates"] = driver_candidates(records, terms, cfg)
+    result["baseline_comparison"] = baseline_comparison(
+        records, terms, cfg, result["frontier_assessment"])
+    result["forecast_backtest"] = forecast_backtest(
+        records, terms, yearly, cfg)
+    result["source_composition"] = source_composition(records)
     result["counter_evidence"] = build_counter_evidence(result)
     result["claims"] = build_claims(result, records)
     result["change_records"] = apply_overrides(result, overrides or {})
@@ -2909,6 +3605,12 @@ def make_facts(result, case, report_md):
                     "procedure (SKILL.md Step 2) before upgrading. "
                     "Protocol lines mined from the materials "
                     "prefill part of the evidence scaffold."},
+        "frontier_assessment": result.get("frontier_assessment"),
+        "evolution_chains": result.get("evolution_chains"),
+        "driver_candidates": result.get("driver_candidates"),
+        "baseline_comparison": result.get("baseline_comparison"),
+        "forecast_backtest": result.get("forecast_backtest"),
+        "source_composition": result.get("source_composition"),
         "hotspot_migration": result.get("hotspot_migration"),
         "cooling_signals": result.get("cooling_signals"),
         "method_evolution": result.get("method_evolution"),
@@ -3180,6 +3882,100 @@ def render_md(result):
         for d in pa.get("deviations", []):
             L.append(f"- Deviation: {json.dumps(d, ensure_ascii=False)}")
         L.append("")
+    fa = result.get("frontier_assessment", {})
+    if fa.get("rows"):
+        L.append("## Frontier assessment (explicit three-signal rule)")
+        L.append("")
+        L.append(f"Rule: {fa.get('rule')}.")
+        L.append("")
+        L.append("| term | verdict | growth (burst CI) | novelty "
+                 "(first year, new-combo share) | citation "
+                 "(velocity ratio) |")
+        L.append("|---|---|---|---|---|")
+        for r in fa["rows"]:
+            ge, ne, ce = (r["growth_evidence"], r["novelty_evidence"],
+                          r["citation_evidence"])
+            L.append(f"| {r['term']} | {r['verdict']} | "
+                     f"{'yes' if r['growth_signal'] else 'no'} "
+                     f"({ge['burst']:+.4f}, {ge['burst_ci95']}) | "
+                     f"{'yes' if r['novelty_signal'] else 'no'} "
+                     f"({ne['first_year']}, "
+                     f"{ne['new_combination_share']}) | "
+                     f"{'yes' if r['citation_signal'] else 'no'} "
+                     f"({ce['velocity_ratio']}) |")
+        L.append("")
+    ec = result.get("evolution_chains", {})
+    if ec.get("chains") or ec.get("merge_candidates") \
+            or ec.get("split_candidates"):
+        L.append("## Evolution chains (merge / split / succession)")
+        L.append("")
+        for ch in ec.get("chains", []):
+            L.append(f"- {ch['kind']}: '{ch['from_term']}' -> "
+                     f"'{ch['to_term']}' around {ch['change_year']} "
+                     f"({'; '.join(ch['evidence'])})")
+        for mc in ec.get("merge_candidates", []):
+            L.append(f"- merge candidate {mc['terms']}: co-term "
+                     f"Jaccard {mc['co_term_jaccard_early']} -> "
+                     f"{mc['co_term_jaccard_late']}; shared late "
+                     f"co-terms {mc['shared_late_co_terms']}")
+        for sc_ in ec.get("split_candidates", []):
+            L.append(f"- split candidate '{sc_['term']}': co-term "
+                     f"Jaccard early-vs-late "
+                     f"{sc_['co_term_jaccard_early_late']}; late "
+                     f"clusters {sc_['late_clusters']}")
+        L.append("")
+        L.append("All chains are mechanical candidates; confirm by "
+                 "reading before narrating as fact.")
+        L.append("")
+    if result.get("driver_candidates"):
+        L.append("## Evolution driver hypotheses (when + alongside "
+                 "what)")
+        L.append("")
+        for dc in result["driver_candidates"]:
+            L.append(f"- '{dc['term']}' changed at "
+                     f"{dc['change_year']} (rate "
+                     f"{dc['rate_before']} -> {dc['rate_after']}): "
+                     + ("; ".join(dc["observable_correlates"])
+                        or "no mechanical correlate observed")
+                     + " [hypothesized — upgrade only with material "
+                       "evidence]")
+        L.append("")
+    bc = result.get("baseline_comparison", {})
+    if bc.get("disagreements") is not None:
+        L.append("## Baseline comparison (verifiable gain)")
+        L.append("")
+        L.append(f"Naive frontier by raw count: "
+                 f"{bc.get('naive_frontier_by_count')}. Skill "
+                 f"frontiers (three-signal rule): "
+                 f"{bc.get('skill_frontiers')}. Naive "
+                 f"representatives by total citations: "
+                 f"{bc.get('naive_representatives_by_citations')}.")
+        L.append("")
+        if bc["disagreements"]:
+            for d in bc["disagreements"]:
+                L.append(f"- '{d['term']}' ({d['kind']}): baseline "
+                         f"{d['baseline_verdict']} vs skill "
+                         f"{d['skill_verdict']} — "
+                         + "; ".join(d["reasons"]))
+        else:
+            L.append("- No disagreements: naive baselines and the "
+                     "computed judgments agree on this corpus "
+                     "(reported honestly, not manufactured).")
+        L.append("")
+    scp = result.get("source_composition", {})
+    if scp.get("periods"):
+        L.append("## Source composition by period (coverage breaks)")
+        L.append("")
+        for p in scp["periods"]:
+            L.append(f"- {p['period']} {p['years']}: {p['records']} "
+                     f"records; sources {p['sources']}; top venues "
+                     f"{p['top_venues']}")
+        for b in scp.get("coverage_break_candidates", []):
+            L.append(f"- coverage-break candidate: source "
+                     f"'{b['source']}' first appears in "
+                     f"{b['first_period']} ({b['records']} records) "
+                     f"— {b['reading']}")
+        L.append("")
     L.append("## Forecasts (extrapolations, not findings)")
     L.append("")
     fc = result["forecasts"]
@@ -3215,6 +4011,25 @@ def render_md(result):
              "assume unchanged corpus coverage, inclusion rules, "
              "and term definitions; intervals do not cover regime "
              "change.")
+    if corp.get("invalidation_conditions"):
+        L.append("Corpus forecast invalidation conditions: "
+                 + "; ".join(corp["invalidation_conditions"]) + ".")
+    fb = result.get("forecast_backtest", {})
+    if fb.get("computable"):
+        L.append(f"Forecast backtest (fit {fb['fit_window']}, "
+                 f"holdout {fb['holdout_years']}): 95% PI coverage "
+                 f"{fb['pi_coverage']} over "
+                 f"{fb['predictions_scored']} predictions. "
+                 f"{fb['reading']}.")
+        for r in fb.get("corpus", []):
+            L.append(f"- backtest corpus {r['year']}: predicted "
+                     f"{r['predicted']} PI {r['pi95']}, actual "
+                     f"{r['actual']} "
+                     f"({'inside' if r['within_pi'] else 'OUTSIDE'} "
+                     f"PI, abs error {r['abs_error']})")
+    else:
+        L.append(f"Forecast backtest not computable: "
+                 f"{fb.get('reason', 'insufficient yearly points')}.")
     L.append("")
     L.append("## Counter-evidence")
     L.append("")
@@ -3385,14 +4200,23 @@ def _review_checklist(case, result, mining_report):
                      "them, do not just accept.")
     L.append("")
     L.append("## Evolution drivers (when + because of what)")
+    dc_by_term = {d["term"]: d
+                  for d in result.get("driver_candidates", [])}
     for t in result["terms"]:
         if t["stage"] in ("emerging", "declining") or \
                 t.get("saturation_plateau"):
+            dc = dc_by_term.get(t["term"])
+            mech = (f" Mechanical hypothesis at "
+                    f"{dc['change_year']}: "
+                    + ("; ".join(dc["observable_correlates"])
+                       or "no correlate observed")
+                    + " — confirm or refute it from the materials."
+                    if dc else "")
             L.append(f"- '{t['term']}' ({t['stage']}): name the "
                      f"driver visible in the materials (method "
                      f"paper, dataset, rename, venue shift) via "
                      f"overrides.json drivers; label evidenced "
-                     f"(record ids) or hypothesized.")
+                     f"(record ids) or hypothesized.{mech}")
     L.append("")
     L.append("## Protocol adherence")
     for crit in result.get("protocol_adherence", {}).get("criteria", []):
@@ -3727,6 +4551,59 @@ def cmd_verify(args):
                    "counter_records", "rename_candidates",
                    "open_questions", "protocol_adherence")),
               "missing v3 evidence blocks")
+        check("v4_blocks_present",
+              all(k in tables for k in
+                  ("frontier_assessment", "evolution_chains",
+                   "driver_candidates", "baseline_comparison",
+                   "forecast_backtest", "source_composition")),
+              "missing v4 quality blocks")
+        # frontier verdict recompute from stated signals
+        bad_frontier = []
+        for r in tables.get("frontier_assessment", {}).get("rows", []):
+            g, nv, ct = (r["growth_signal"], r["novelty_signal"],
+                         r["citation_signal"])
+            expect = ("frontier" if g and (nv or ct) else
+                      "established_growth" if g else
+                      "watch" if (nv or ct) else "not_frontier")
+            if expect != r["verdict"]:
+                bad_frontier.append(r["term"])
+        check("frontier_verdict_recompute", not bad_frontier,
+              f"mismatched: {bad_frontier[:8]}")
+        # baseline summary counts recompute
+        bc = tables.get("baseline_comparison", {})
+        dis = bc.get("disagreements", [])
+        summ = bc.get("summary", {})
+        check("baseline_summary_recompute",
+              summ.get("baseline_false_emerging") == sum(
+                  1 for d in dis
+                  if d["kind"] == "baseline_false_emerging")
+              and summ.get("baseline_missed_emerging") == sum(
+                  1 for d in dis
+                  if d["kind"] == "baseline_missed_emerging"),
+              "baseline summary counts disagree with table")
+        # backtest coverage recompute
+        fb = tables.get("forecast_backtest", {})
+        if fb.get("computable"):
+            rows_bt = fb.get("corpus", []) + fb.get("terms", [])
+            cov = (round(sum(1 for r in rows_bt if r["within_pi"])
+                         / len(rows_bt), 4) if rows_bt else None)
+            check("backtest_coverage_recompute",
+                  cov == fb.get("pi_coverage")
+                  and len(rows_bt) == fb.get("predictions_scored"),
+                  f"coverage {cov} vs {fb.get('pi_coverage')}")
+        # forecasts carry invalidation conditions when numeric
+        fc = tables.get("forecasts", {})
+        bad_inv = []
+        corp_fc = fc.get("corpus") or {}
+        if corp_fc.get("predictions") and not corp_fc.get(
+                "invalidation_conditions"):
+            bad_inv.append("corpus")
+        for tf in fc.get("terms", []):
+            if tf.get("predictions") and not tf.get(
+                    "invalidation_conditions"):
+                bad_inv.append(tf.get("term"))
+        check("forecasts_carry_invalidation_conditions", not bad_inv,
+              f"missing: {bad_inv[:8]}")
         if tables.get("mode") == "descriptive_small_n":
             check("smalln_timeline_complete",
                   len(tables.get("timeline", []))
