@@ -27,13 +27,24 @@ verified deliverable in `/app/output` even if you stop here:
   normalized text, version chains with supersession edges and
   mechanical version diffs, permissions + provenance), extracts text
   from plain-text formats, HTML/XML, CSV (header=value rows), JSON
-  (recursive records), PDF (ToUnicode-aware, page-ordered), DOCX
+  (recursive records), PDF (operator-aware Tj/TJ parsing with
+  kerning-aware joins, odd-length hex strings padded per spec,
+  Flate/ASCII85/ASCIIHex stream decoding, block-scoped ToUnicode
+  CMaps incl. array-form bfrange, page-ordered), DOCX
   (paragraphs, tables, footnotes, headers/footers), XLSX
-  (sheet/row), PPTX (slide) and ODT, and chunks text with stable
+  (sheet/row, data rows labelled `header=value` so bare numeric
+  rows carry their quantity names), PPTX (slide) and ODT, and
+  chunks text with stable
   anchors (`doc_id#pNNN`) plus locators (page, table/row, sheet/row,
   slide, json_path, line range). Unreadable files are recorded with
-  reasons, never silently skipped. A duplicate copy is excluded from
-  retrieval only while its canonical copy is actually searchable.
+  reasons, never silently skipped. A duplicate copy (exact or
+  normalized-text near-duplicate) is excluded from retrieval only
+  while its canonical copy is actually searchable. Version
+  filenames `protocol_v2`, `protocol_v2_final`, `协议第2版` and
+  `协议v2` all parse into chains; when the newest chain member is
+  unreadable, retrieval falls back to the newest readable version
+  (searchable-latest) and the unreadable latest is named as a
+  coverage limitation instead of producing a false not-in-KB.
 - Auto-applies supplied recovery inputs (`recovered/` texts,
   `*_recovered.txt`) and alias decisions, recording every operation
   (`recovery_attempted`, `text_recovered`, `alias_resolved`,
@@ -42,15 +53,35 @@ verified deliverable in `/app/output` even if you stop here:
   facts (same quantity, different values; planned-vs-actual stage
   contrasts kept separate; duplicate copies never count as
   independent sources; each conflict carries sides and adjudication
-  hints).
+  hints). Facts cluster by quantity qualifier — the concepts
+  modifying the value, minus unit/stage/subject concepts — so
+  storage temperature 4 °C never merges into an incubation
+  temperature conflict, while planned-vs-actual sample sizes still
+  cluster as a stage contrast.
 - For every question: plans it (type, version/stage policy,
   completeness sensitivity, aspects each with a requested slot —
   numeric value, status, entity, date, method, reason, list,
   comparison), then scores **every** sentence of every eligible
   document for each aspect. A sentence **settles** an aspect only
-  with concept coverage ≥ 0.5 (≥ 2 concepts), an answer-bearing
-  value for the slot, a relation cue, affirmed polarity (scoped to
-  the value-bearing clause), and compatible stage/version. Topical
+  with concept coverage ≥ 0.5 (≥ 2 concepts; CJK concept forms of
+  length ≥ 2 match by substring, so 统计显著/样本量 are findable),
+  an answer-bearing value for the slot whose unit fits the asked
+  quantity family (a temperature value never settles a sample-size
+  slot; years, date parts and 表3-style reference numbers are not
+  values), a relation cue, affirmed polarity, and compatible
+  stage/version. Polarity is scoped to the value-bearing
+  comma/semicolon segment with proximity rules: "无菌条件下30°C"
+  and "30 degrees showed no contamination" stay affirmed, "未达到
+  30°C" and "was not 30" are negated; status values match
+  longest-marker-first on word boundaries ("not available" →
+  unavailable, "incomplete" → incomplete). When a sentence carries
+  several values, the one closest to the asked concept is the
+  answer value ("样本量为150例，孵育温度为30°C" answers 30 for
+  temperature). A short value sentence inherits its chunk heading's
+  concepts ("## 样本量 / 150例。"). Multi-quantity questions
+  ("样本量和孵育温度分别是多少？") split into per-quantity
+  aspects; leading context fragments ("根据现行协议") merge into
+  their aspect instead of becoming aspects to settle. Topical
   sentences without the requested value never settle — they are
   cited as nearest evidence with `why_not_settle` reasons. Weak
   aspects trigger alias/co-occurrence reformulations, then an
@@ -80,7 +111,10 @@ verified deliverable in `/app/output` even if you stop here:
   document that would settle it).
 - Writes `/app/work/review_checklist.md` naming every MISSING item,
   then finalizes and verifies: `result.json` carries `case_id` +
-  every `output_contract` field (filled from real artifact content;
+  every `output_contract` field (filled from real artifact content
+  via exact → alias (EN+ZH, incl. 哈希/权限/置信度/召回/定位/
+  知识结构） → separator-insensitive squash (camelCase
+  `directAnswers` hits `direct_answer`) → token-overlap tiers;
   unfillable fields stay `null`, are listed in
   `unfilled_contract_fields`, and force status 部分完成）, plus
   `answers.md`, `answers.json`, `kb-index.json`, `qa-log.json`,
@@ -234,7 +268,14 @@ suite (`sample/selftest_v4.py`) additionally plants a correction
 adjudication, a status conflict, a topical trap, a recovered scan,
 DOCX/XLSX locators and a list downgrade, and asserts the baseline
 comparison shows the naive baseline false-answering where the full
-pipeline refuses.
+pipeline refuses. The v5 suite (`sample/selftest_v5.py`, 44/44)
+plants the defect regressions: PDF TJ/hex/CMap/ASCII85 variants
+(generated in a temp dir at runtime — the package ships no PDF),
+polarity traps （无菌/未达到/was-not), status word order,
+year/table-number false settles, multi-value direct answers, 分别
+aspect splitting, heading-context values, XLSX header labelling,
+storage-vs-incubation conflict separation, searchable-latest
+fallback, and camelCase/Chinese contract fields.
 
 ## Tool reference
 
@@ -298,9 +339,11 @@ gate.
   confirmation, and absence of a candidate is not proof of
   consistency. Adjudication settles only on explicit
   correction/supersession, stage, or single-base version warrants.
-- PDF extraction covers FlateDecode content streams with Tj/TJ
-  operators and ToUnicode CMaps, page-ordered; image-only scans
-  yield recorded coverage gaps, not text. DOCX reads paragraphs,
+- PDF extraction covers FlateDecode/ASCII85/ASCIIHex content
+  streams with operator-aware Tj/TJ parsing and block-scoped
+  ToUnicode CMaps, page-ordered; LZWDecode streams and image-only
+  scans yield recorded coverage gaps, not text. DOCX reads
+  paragraphs,
   tables, footnotes and headers/footers (no tracked changes);
   XLSX/PPTX/ODT extraction is cell/paragraph-level.
 - Version detection from filenames is a heuristic; manifest

@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
-"""kb_qa.py — knowledge-base QA support tool (stdlib only), v4.
+"""kb_qa.py — knowledge-base QA support tool (stdlib only), v5.
+
+v5 is a defect-fix iteration over v4 (same architecture and
+delivery shell): operator-aware PDF parsing with block-scoped
+ToUnicode CMaps and ASCII85/ASCIIHex stream decoding; CJK
+substring concept matching, short-sentence retention and
+heading-context scoring; segment-scoped polarity and
+longest-first status matching; value ordering by concept
+proximity with a unit-family guard and bare-number hygiene;
+searchable-latest version fallback; qualifier-based conflict
+clustering; 分别 aspect splitting; camelCase/squash contract
+filling with a confidence pool. See self-test.md for the
+confirmed defect list and regression evidence.
 
 Subcommands:
 
@@ -95,22 +107,26 @@ VERSION_RE = re.compile(r"^(?P<base>.+?)[._\-\s]v(?P<ver>\d+(?:\.\d+)?)$", re.I)
 COPY_RE = re.compile(r"^(?P<base>.+?)(?:[._\-\s](?:copy|副本)|\s*\(\d+\))$", re.I)
 CJK_RE = re.compile(r"[一-鿿]+")
 WORD_RE = re.compile(r"[a-z0-9][a-z0-9._%+-]*")
-NUMBER_RE = re.compile(r"\d+(?:\.\d+)?%?")
+NUMBER_RE = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\d+(?:\.\d+)?%?")
 DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 SUPERSEDES_RE = re.compile(r"supersedes?\s+(?:version\s+)?v?(\d+(?:\.\d+)?)", re.I)
 SUPERSEDED_BY_RE = re.compile(r"superseded\s+by\s+(?:version\s+)?v?(\d+(?:\.\d+)?)", re.I)
 CURRENT_RE = re.compile(r"\bcurrent\s+version\b|\b现行版|最新版", re.I)
 FACT_RE = re.compile(
-    r"(?P<num>\d+(?:\.\d+)?)\s*(?P<unit>degrees?\s+Celsius|°C|°F|samples?|"
-    r"CNY|RMB|USD|%|hours?|days?|minutes?|mg/L|g/L|mL|L|kg|g|mm|cm|m|"
-    r"例|个|次|天|小时|分钟|元|倍)"
+    r"(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*"
+    r"(?P<unit>degrees?\s+Celsius|°C|°F|samples?|participants?|subjects?|"
+    r"patients?|cells?|replicates?|CNY|RMB|USD|%|percent|hours?|hrs?|"
+    r"days?|minutes?|mins?|months?|weeks?|years?|seconds?|secs?|"
+    r"mg/L|g/L|µL|uL|μL|microlitres?|microliters?|mL|L|kg|g|mg|km|mm|cm|m|"
+    r"例|个|人|份|次|天|小时|分钟|个月|年|周|秒|毫克|克|毫升|升|微升|"
+    r"转/分钟|米|厘米|毫米|公里|元|倍|degrees?|°|fold)(?![A-Za-z])"
     r"(?P<qual>\s+(?:per|each|每)\s+[A-Za-z一-鿿]+)?")
 PVAL_RE = re.compile(r"\bp\s*=\s*(\d+(?:\.\d+)?)", re.I)
 PLANNED_MARKERS = {"planned", "specifies", "specified", "specify",
                    "protocol", "design", "target", "计划", "规定", "拟"}
 ACTUAL_MARKERS = {"performed", "processed", "collected", "actual",
                   "reported", "observed", "measured", "completed",
-                  "实际", "已完成", "测得"}
+                  "实际", "已完成", "测得", "纳入", "入组", "招募"}
 
 # Synonym groups for query expansion (EN + ZH). Each group is a set of
 # surface forms treated as one query concept during retrieval.
@@ -158,8 +174,29 @@ for _g in SYNONYM_GROUPS:
         SYNONYM_OF.setdefault(_w, set()).update(_g)
 
 ABSENCE_MARKERS = ("no ", "not ", "none", "pending", "unavailable",
-                   "not yet", "no p-values", "暂无", "未", "没有",
-                   "尚未", "待", "缺失", "无")
+                   "not yet", "not available", "no p-values",
+                   "暂无", "没有", "尚未", "未见", "未检出", "未报告",
+                   "未提供", "未有", "尚无", "不存在", "缺失", "待定",
+                   "待确认", "待测", "待公布")
+# Negation that denies a stated value wherever it appears in the
+# value clause, and weak markers that count only near the value or
+# a matched concept (so "no contamination at 30 degrees" and
+# "无菌条件下30°C" stay affirmed while "was not 30" / "未达到30"
+# are negated).
+_NEG_STRONG = ("not available", "unavailable", "no longer", "not yet",
+               "did not reach", "not reached", "failed to",
+               "暂无", "尚未", "没有", "未见", "未检出", "未发现",
+               "未达到", "未完成", "未提供", "未报告", "未有", "尚无",
+               "不存在", "不含", "无明显", "无显著", "无差异",
+               "未超过", "未低于", "未高于", "不超过", "不低于",
+               "不高于")
+_NEG_WEAK_EN = ("not", "no", "never", "n't")
+_NEG_WEAK_ZH = ("未", "无", "不")
+_NEG_ZH_COMPOUND_NEXT = {
+    "无": set("菌水毒害关论机色味臭线纸"),
+    "未": set("来知"),
+    "不": set("同断少止仅论但"),
+}
 COMPARATIVE_MARKERS = ("compare", "comparison", "compared", "difference",
                        "versus", " vs ", "对比", "比较", "相比", "差异")
 HISTORY_MARKERS = ("history", "earlier", "previous", "changed", "change",
@@ -187,11 +224,28 @@ RELATION_CUES = {
 STATUS_VALUES = {
     "approved": "approved", "rejected": "rejected", "pending": "pending",
     "completed": "completed", "complete": "completed",
+    "incomplete": "incomplete", "in progress": "in_progress",
     "available": "available", "unavailable": "unavailable",
     "not available": "unavailable", "已批准": "approved",
     "已拒绝": "rejected", "待定": "pending", "已完成": "completed",
+    "未完成": "incomplete", "进行中": "in_progress",
     "可用": "available", "不可用": "unavailable", "暂无": "unavailable",
 }
+
+
+def _status_value(text_low):
+    """Longest-marker-first, boundary-aware status match.
+
+    Plain substring order misread "not available"/"unavailable" as
+    "available" and "incomplete" as "completed". ASCII markers must
+    match on word boundaries; longer markers win."""
+    for marker in sorted(STATUS_VALUES, key=len, reverse=True):
+        if CJK_RE.search(marker):
+            if marker in text_low:
+                return marker, STATUS_VALUES[marker]
+        elif re.search(r"\b" + re.escape(marker) + r"\b", text_low):
+            return marker, STATUS_VALUES[marker]
+    return None, None
 SLOT_PATTERNS = [
     ("numeric_value", ("how many", "how much", "sample size", "count",
                        "number", "value", "temperature", "p-value",
@@ -201,8 +255,8 @@ SLOT_PATTERNS = [
     ("date_time", ("when", "date", "time", "year", "何时", "日期", "时间",
                    "哪一年")),
     ("entity_name", ("which model", "which document", "which site",
-                     "who", "author", "model", "型号", "哪个", "谁",
-                     "作者", "文档")),
+                     "who", "author", "model", "name", "型号", "哪个",
+                     "谁", "作者", "文档", "名称", "名字", "叫什么")),
     ("boolean_status", ("whether", "is there", "was there", "did", "does",
                         "status", "是否", "有没有", "能否", "状态")),
     ("method_procedure", ("how was", "how were", "method", "procedure",
@@ -235,7 +289,20 @@ _CJK_SYNONYM_TERMS = sorted(
     key=len, reverse=True)
 
 
+_QUERY_CONCEPTS_CACHE = {}
+
+
 def query_concepts(query):
+    """Cached wrapper: concept extraction is pure and called often."""
+    key = query or ""
+    hit = _QUERY_CONCEPTS_CACHE.get(key)
+    if hit is None:
+        hit = _query_concepts_impl(key)
+        _QUERY_CONCEPTS_CACHE[key] = hit
+    return [dict(c) for c in hit]
+
+
+def _query_concepts_impl(query):
     """Group query tokens into concepts (token + stem + synonyms).
 
     CJK text is segmented by longest known synonym terms first, so
@@ -293,6 +360,24 @@ def query_concepts(query):
     return concepts
 
 
+def _form_matches(form, stoks, text_low):
+    """Does one concept form occur in a sentence?
+
+    Token intersection covers ASCII words and CJK unigrams/bigrams;
+    CJK forms of length >= 2 (e.g. 统计显著, 样本量) never appear as
+    tokens, so they match by substring instead."""
+    if form in stoks:
+        return True
+    if len(form) >= 2 and CJK_RE.search(form) and form in text_low:
+        return True
+    return False
+
+
+def _concept_matched(concept, stoks, text_low):
+    return any(_form_matches(f, stoks, text_low)
+               for f in concept["forms"])
+
+
 def is_strong_sentence(sent, total_concepts):
     """Strong evidence: coverage >= 0.5 with >= 2 concepts matched
     (a single matched word in a two-word aspect is not an answer)."""
@@ -347,17 +432,29 @@ def norm_ws(text):
     return re.sub(r"\s+", " ", (text or "")).strip()
 
 
+_VERSION_SUFFIX_RE = re.compile(
+    r"^(?P<base>.+?)[._\-\s]v(?P<ver>\d+(?:\.\d+)?)[._\-\s].*$", re.I)
+_VERSION_ZH_RE = re.compile(r"^(?P<base>.+?)第(?P<ver>\d+(?:\.\d+)?)版$")
+_VERSION_CJK_V_RE = re.compile(
+    r"^(?P<base>.*[一-鿿])v(?P<ver>\d+(?:\.\d+)?)$", re.I)
+
+
 def parse_version(stem):
-    """Return (base_name, version_tuple or None, is_copy)."""
+    """Return (base_name, version_tuple or None, is_copy).
+
+    Recognizes protocol_v2, protocol_v2_final (suffix after the
+    version), 协议第2版 and 协议v2 (v glued to a CJK base)."""
     is_copy = False
     m = COPY_RE.match(stem)
     if m:
         stem = m.group("base")
         is_copy = True
-    m = VERSION_RE.match(stem)
-    if m:
-        ver = tuple(int(x) for x in m.group("ver").split("."))
-        return m.group("base"), ver, is_copy
+    for rx in (VERSION_RE, _VERSION_SUFFIX_RE, _VERSION_ZH_RE,
+               _VERSION_CJK_V_RE):
+        m = rx.match(stem)
+        if m:
+            ver = tuple(int(x) for x in m.group("ver").split("."))
+            return m.group("base"), ver, is_copy
     return stem, None, is_copy
 
 
@@ -469,7 +566,11 @@ def split_sentences(text):
     out = []
     for m in SENTENCE_RE.finditer(protected):
         s = norm_ws(m.group(0).replace("\x00", "."))
-        if len(s) >= 8:
+        # Short CJK or value-bearing sentences ("产率提高了。",
+        # "150例。") are real evidence; only drop short fragments
+        # with neither CJK content nor a digit.
+        if len(s) >= 8 or (len(s) >= 3 and (CJK_RE.search(s)
+                                            or re.search(r"\d", s))):
             out.append(s)
     return out
 
@@ -508,6 +609,37 @@ def _pdf_literal(raw):
     return out.decode("latin-1", errors="replace")
 
 
+def _pdf_decode_stream(raw):
+    """Decode a PDF stream body: Flate, ASCII85+Flate, ASCIIHex+Flate."""
+    try:
+        return zlib.decompress(raw)
+    except zlib.error:
+        pass
+    stripped = raw.strip()
+    if stripped.startswith(b"<~") or stripped.endswith(b"~>"):
+        try:
+            import base64
+            inner = base64.a85decode(stripped, adobe=True)
+            try:
+                return zlib.decompress(inner)
+            except zlib.error:
+                return inner
+        except Exception:
+            pass
+    hexs = re.sub(rb"\s+", b"", stripped)
+    if hexs and len(hexs) % 2 == 0 and \
+            re.fullmatch(rb"[0-9A-Fa-f]+", hexs or b""):
+        try:
+            inner = bytes.fromhex(hexs.decode("ascii"))
+            try:
+                return zlib.decompress(inner)
+            except zlib.error:
+                return inner
+        except (ValueError, UnicodeDecodeError):
+            pass
+    return raw
+
+
 def _pdf_streams(data):
     """Yield (object_number, decompressed_stream_bytes)."""
     for m in re.finditer(rb"(\d+)\s+\d+\s+obj(.*?)endobj", data, re.S):
@@ -517,47 +649,67 @@ def _pdf_streams(data):
         if not sm:
             continue
         raw = sm.group(1).rstrip(b"\r\n")
-        try:
-            content = zlib.decompress(raw)
-        except zlib.error:
-            content = raw
-        yield obj_no, content
+        yield obj_no, _pdf_decode_stream(raw)
     if b"obj" not in data:
         for i, m in enumerate(
                 re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S), 1):
             raw = m.group(1).rstrip(b"\r\n")
-            try:
-                yield i, zlib.decompress(raw)
-            except zlib.error:
-                yield i, raw
+            yield i, _pdf_decode_stream(raw)
+
+
+def _cmap_dst(hexs):
+    """Decode a ToUnicode destination hex string to text."""
+    if len(hexs) % 2:
+        hexs += "0"
+    raw = bytes.fromhex(hexs)
+    if len(raw) % 2 == 0 and len(raw) >= 2:
+        return raw.decode("utf-16-be", errors="replace")
+    return raw.decode("latin-1", errors="replace")
 
 
 def _parse_pdf_cmaps(data):
-    """Parse ToUnicode bfchar/bfrange maps: {code_bytes: unicode_str}."""
+    """Parse ToUnicode bfchar/bfrange maps: {code_bytes: unicode_str}.
+
+    Block-scoped: bfchar pairs are read only inside beginbfchar
+    blocks and bfrange entries only inside beginbfrange blocks, so a
+    range line's <lo> <hi> pair is never misread as a bfchar entry.
+    Both bfrange forms are supported (sequential destination and
+    explicit destination array).
+    """
     cmap = {}
     for _obj, content in _pdf_streams(data):
         if b"beginbfchar" not in content and b"beginbfrange" not in content:
             continue
         text = content.decode("latin-1", errors="replace")
-        for src, dst in re.findall(r"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>",
-                                   text):
-            try:
-                cmap[bytes.fromhex(src)] = bytes.fromhex(dst).decode(
-                    "utf-16-be", errors="replace")
-            except (ValueError, UnicodeDecodeError):
-                continue
-        for lo, hi, dst in re.findall(
-                r"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>",
-                text):
-            try:
-                lo_i, hi_i = int(lo, 16), int(hi, 16)
-                dst_i = int(dst, 16)
-                width = len(lo) // 2
-                for code in range(lo_i, min(hi_i, lo_i + 512) + 1):
-                    cmap[code.to_bytes(width, "big")] = chr(
-                        dst_i + (code - lo_i))
-            except (ValueError, OverflowError):
-                continue
+        for block in re.findall(r"beginbfchar(.*?)endbfchar", text, re.S):
+            for src, dst in re.findall(
+                    r"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>", block):
+                try:
+                    cmap[bytes.fromhex(src)] = _cmap_dst(dst)
+                except (ValueError, UnicodeDecodeError):
+                    continue
+        for block in re.findall(r"beginbfrange(.*?)endbfrange", text, re.S):
+            for lo, hi, rest in re.findall(
+                    r"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*"
+                    r"(\[[^\]]*\]|<[0-9A-Fa-f]+>)", block):
+                try:
+                    lo_i, hi_i = int(lo, 16), int(hi, 16)
+                    width = max(1, len(lo) // 2)
+                    if rest.startswith("["):
+                        dsts = re.findall(r"<([0-9A-Fa-f]+)>", rest)
+                        for off, dst in enumerate(dsts):
+                            code = lo_i + off
+                            if code > hi_i:
+                                break
+                            cmap[code.to_bytes(width, "big")] = \
+                                _cmap_dst(dst)
+                    else:
+                        dst_i = int(rest.strip("<>"), 16)
+                        for code in range(lo_i, min(hi_i, lo_i + 4096) + 1):
+                            cmap[code.to_bytes(width, "big")] = chr(
+                                dst_i + (code - lo_i))
+                except (ValueError, OverflowError, UnicodeDecodeError):
+                    continue
     return cmap
 
 
@@ -603,52 +755,148 @@ def _pdf_page_order(data):
     return pages
 
 
+def _pdf_read_literal(content, i):
+    """Read a literal string starting at content[i] == '('.
+
+    Returns (raw_body_bytes, next_index)."""
+    depth, j, buf = 1, i + 1, bytearray()
+    while j < len(content) and depth:
+        ch = content[j]
+        if ch == 0x5C:
+            buf += content[j:j + 2]
+            j += 2
+            continue
+        if ch == 0x28:
+            depth += 1
+        elif ch == 0x29:
+            depth -= 1
+            if depth == 0:
+                break
+        buf.append(ch)
+        j += 1
+    return bytes(buf), j + 1
+
+
+def _pdf_read_hex(content, i):
+    """Read a hex string starting at content[i] == '<'.
+
+    Returns (decoded_text, next_index). Odd nibble counts are padded
+    with a trailing 0 per the PDF specification."""
+    j = content.find(b">", i)
+    if j == -1:
+        return "", len(content)
+    hexs = re.sub(rb"\s+", b"", content[i + 1:j])
+    if len(hexs) % 2:
+        hexs += b"0"
+    try:
+        raw = bytes.fromhex(hexs.decode("ascii")) if hexs else b""
+    except (ValueError, UnicodeDecodeError):
+        return "", j + 1
+    return raw, j + 1
+
+
 def _extract_pdf_content_text(content, cmap):
+    """Operator-aware text extraction from a PDF content stream.
+
+    Strings are collected as operands and emitted only by the text
+    showing operators (Tj, TJ, ', \"), so strings in non-text
+    contexts never leak in and early elements of long TJ arrays are
+    never dropped. TJ kerning adjustments <= -120 (a word-space
+    sized gap) become spaces; smaller adjustments join directly so
+    split words stay whole. Td/TD/T* and ' / \" emit line breaks.
+    """
     pieces = []
+    stack = []  # operands: ("str", text) | ("num", float) | ("arr", list)
     i = 0
-    while i < len(content):
+    n = len(content)
+
+    def emit(text):
+        if text:
+            pieces.append(text)
+
+    def show_array(arr):
+        out = []
+        for kind, val in arr:
+            if kind == "str":
+                out.append(val)
+            elif kind == "num" and val <= -120:
+                out.append(" ")
+        emit("".join(out))
+
+    while i < n:
         c = content[i:i + 1]
         if c == b"(":
-            depth, j, buf = 1, i + 1, bytearray()
-            while j < len(content) and depth:
-                ch = content[j]
-                if ch == 0x5C:
-                    buf += content[j:j + 2]
-                    j += 2
-                    continue
-                if ch == 0x28:
-                    depth += 1
-                elif ch == 0x29:
-                    depth -= 1
-                    if depth == 0:
-                        break
-                buf.append(ch)
-                j += 1
-            tail = content[j + 1:j + 40]
-            if re.match(rb"\s*(Tj|'|\")", tail) or b"TJ" in tail[:20]:
-                pieces.append(_pdf_literal(bytes(buf)))
-            i = j + 1
+            raw, i = _pdf_read_literal(content, i)
+            stack.append(("str", _pdf_literal(raw)))
         elif c == b"<" and content[i:i + 2] != b"<<":
-            j = content.find(b">", i)
-            if j == -1:
-                break
-            hexs = re.sub(rb"\s+", b"", content[i + 1:j])
-            tail = content[j + 1:j + 40]
-            if len(hexs) % 2 == 0 and hexs and \
-                    (re.match(rb"\s*(Tj|'|\")", tail)
-                     or b"TJ" in tail[:20]):
-                try:
-                    pieces.append(_decode_pdf_bytes(
-                        bytes.fromhex(hexs.decode("ascii")), cmap))
-                except (ValueError, UnicodeDecodeError):
-                    pass
-            i = j + 1
-        elif content[i:i + 2] in (b"Td", b"TD", b"T*") or c == b"\n":
-            pieces.append("\n")
-            i += 2 if content[i:i + 2] in (b"Td", b"TD", b"T*") else 1
-        else:
+            raw, i = _pdf_read_hex(content, i)
+            stack.append(("str", _decode_pdf_bytes(raw, cmap)
+                          if isinstance(raw, bytes) else ""))
+        elif c == b"[":
+            arr = []
             i += 1
-    text = " ".join(pieces)
+            while i < n and content[i:i + 1] != b"]":
+                cc = content[i:i + 1]
+                if cc == b"(":
+                    raw, i = _pdf_read_literal(content, i)
+                    arr.append(("str", _pdf_literal(raw)))
+                elif cc == b"<" and content[i:i + 2] != b"<<":
+                    raw, i = _pdf_read_hex(content, i)
+                    arr.append(("str", _decode_pdf_bytes(raw, cmap)
+                                if isinstance(raw, bytes) else ""))
+                else:
+                    m = re.match(rb"[+-]?\d+(?:\.\d+)?", content[i:])
+                    if m:
+                        arr.append(("num", float(m.group(0))))
+                        i += len(m.group(0))
+                    else:
+                        i += 1
+            i += 1  # skip ']'
+            stack.append(("arr", arr))
+        elif c == b"]":
+            i += 1
+        elif c in (b" ", b"\t", b"\r", b"\n", b"\x00", b"\x0c"):
+            i += 1
+        elif c == b"%":
+            j = content.find(b"\n", i)
+            i = n if j == -1 else j + 1
+        else:
+            m = re.match(rb"[+-]?\d+(?:\.\d+)?", content[i:])
+            if m and (i == 0 or content[i - 1:i] in
+                      (b" ", b"\t", b"\r", b"\n", b"[", b"]")):
+                stack.append(("num", float(m.group(0))))
+                i += len(m.group(0))
+                continue
+            m = re.match(rb"[A-Za-z'\"*]{1,3}", content[i:])
+            if not m:
+                i += 1
+                continue
+            op = m.group(0).decode("latin-1")
+            i += len(m.group(0))
+            if op == "Tj":
+                strs = [v for k, v in stack if k == "str"]
+                if strs:
+                    emit(strs[-1])
+            elif op == "TJ":
+                arrs = [v for k, v in stack if k == "arr"]
+                if arrs:
+                    show_array(arrs[-1])
+            elif op in ("'", '"'):
+                emit("\n")
+                strs = [v for k, v in stack if k == "str"]
+                if strs:
+                    emit(strs[-1])
+            elif op in ("Td", "TD", "T*"):
+                emit("\n")
+            stack = []
+    text = ""
+    for p in pieces:
+        if p == "\n":
+            text += "\n"
+        else:
+            if text and not text.endswith(("\n", " ")):
+                text += " "
+            text += p
     text = re.sub(r"[ \t]+", " ", text)
     return re.sub(r"\n\s*\n+", "\n\n", text).strip()
 
@@ -823,6 +1071,7 @@ def extract_xlsx_segments(data):
             root = ET.fromstring(zf.read(part))
         except ET.ParseError:
             continue
+        sheet_rows = []
         for row in root.iter():
             if _xml_local(row.tag) != "row":
                 continue
@@ -843,7 +1092,25 @@ def extract_xlsx_segments(data):
                     except (ValueError, IndexError):
                         pass
                 cells.append(val)
-            text = " | ".join(cells)
+            if any(str(v).strip() for v in cells):
+                sheet_rows.append((row_no, cells))
+        # Header labelling (as for CSV): a bare data row ("150 | 30")
+        # carries no concept words, so render it as header=value
+        # pairs the sentence scorer can settle.
+        header = None
+        if sheet_rows:
+            first = sheet_rows[0][1]
+            if len(first) >= 2 and any(
+                    not re.fullmatch(r"[+-]?\d+(?:\.\d+)?%?",
+                                     str(v).strip()) for v in first):
+                header = first
+        for idx, (row_no, cells) in enumerate(sheet_rows):
+            if header and idx > 0 and len(cells) >= 2:
+                text = " | ".join(
+                    f"{header[j]}={cells[j]}" if j < len(header)
+                    else str(cells[j]) for j in range(len(cells)))
+            else:
+                text = " | ".join(cells)
             if text.strip():
                 segments.append({"text": text, "sheet": sheet,
                                  "row": row_no,
@@ -1296,6 +1563,21 @@ def build_index(corpus, manifest):
     for g in exact_dups:
         for did in g[1:]:
             dup_of[did] = g[0]
+    # Near duplicates (same normalized text, different bytes) are
+    # also one source, not two: mark them so fact independence and
+    # retrieval treat the group as a single document. The canonical
+    # copy prefers an indexed, highest-version member.
+    by_id = {d["doc_id"]: d for d in docs}
+    for g in near_dups:
+        def _canon_key(did):
+            d = by_id[did]
+            ver = d.get("_version_tuple") or (0,)
+            return (0 if d["status"].startswith("indexed") else 1,
+                    tuple(-x for x in ver), did)
+        canonical = sorted(g, key=_canon_key)[0]
+        for did in g:
+            if did != canonical and did not in dup_of:
+                dup_of[did] = canonical
     for d in docs:
         d["duplicate_of"] = dup_of.get(d["doc_id"])
 
@@ -1311,14 +1593,26 @@ def build_index(corpus, manifest):
             latest = members[-1]["doc_id"]
             for d in members:
                 d["is_latest_version"] = d["doc_id"] == latest
+            # Searchable-latest: the newest chain member that can
+            # actually be read. When the true latest is a scan stub,
+            # retrieval falls back to the newest readable version
+            # instead of reporting a false not_in_kb; the unreadable
+            # latest is still named as a coverage limitation.
+            searchable = [d for d in members
+                          if d["status"].startswith("indexed")]
+            sl_id = searchable[-1]["doc_id"] if searchable else None
+            for d in members:
+                d["is_searchable_latest"] = d["doc_id"] == sl_id
             version_chains.append({
                 "base_name": base,
                 "versions": [{"doc_id": d["doc_id"], "version": d["version"]}
                              for d in members],
                 "latest": latest,
+                "searchable_latest": sl_id,
             })
     for d in docs:
         d.setdefault("is_latest_version", None)
+        d.setdefault("is_searchable_latest", True)
 
     # Mechanical version diffs: line-level change counts + numeric
     # facts whose values changed between consecutive versions.
@@ -1565,7 +1859,8 @@ def run_search(index, query, topk, doc_filter, version, include_dups,
             reason = f"not_indexed:{d['status']}"
         elif doc_filter and d["doc_id"] != doc_filter:
             reason = "doc_filter"
-        elif version == "latest" and d.get("is_latest_version") is False:
+        elif version == "latest" and d.get(
+                "is_searchable_latest", d.get("is_latest_version")) is False:
             reason = "superseded_version"
         elif version not in ("latest", "all") and d.get("version") != version:
             reason = "version_filter"
@@ -1700,7 +1995,8 @@ def cmd_search(args):
 # ---------------------------------------------------------------- check
 
 def claim_numbers(text):
-    return set(NUMBER_RE.findall(text or ""))
+    return {n.rstrip("%").replace(",", "")
+            for n in NUMBER_RE.findall(text or "")}
 
 
 def check_claims(index, claims, min_overlap):
@@ -1847,10 +2143,16 @@ def cmd_check(args):
 # ------------------------------------------------------------ conflicts
 
 def sentence_around(text, start, end):
-    lo = max(text.rfind(". ", 0, start), text.rfind("\n", 0, start)) + 1
-    hi_candidates = [i for i in (text.find(". ", end), text.find("\n", end))
-                     if i != -1]
-    hi = min(hi_candidates) + 1 if hi_candidates else len(text)
+    # Sentence boundaries include CJK terminators so a snippet never
+    # bleeds across 。 into the next sentence's values.
+    lo = 0
+    for sep in (". ", "\n", "。", "！", "？", "；"):
+        lo = max(lo, text.rfind(sep, 0, start) + len(sep))
+    hi = len(text)
+    for sep in (". ", "\n", "。", "！", "？", "；"):
+        i = text.find(sep, end)
+        if i != -1:
+            hi = min(hi, i + len(sep))
     return text[lo:hi].strip()[:300]
 
 
@@ -1898,7 +2200,7 @@ def extract_facts(index):
         text = c["text"]
         for m in FACT_RE.finditer(text):
             unit = (m.group("unit") or "").strip().lower()
-            if not unit:
+            if not unit or _is_calendar_year(m.group("num"), unit):
                 continue
             snippet = sentence_around(text, m.start(), m.end())
             qual = re.sub(r"\s+", " ", (m.group("qual") or "").strip().lower())
@@ -1907,7 +2209,7 @@ def extract_facts(index):
                 "fact_type": "numeric",
                 "quantity_key": re.sub(r"\s+", " ", unit)
                 + (f" {qual}" if qual else ""),
-                "value": m.group("num"),
+                "value": m.group("num").replace(",", ""),
             })
             facts.append(fact)
         for m in PVAL_RE.finditer(text):
@@ -1930,22 +2232,21 @@ def extract_facts(index):
             facts.append(fact)
         for sent in split_sentences(text):
             low = sent.lower()
-            for marker, value in STATUS_VALUES.items():
-                if marker in low:
-                    fact = _fact_base(c, sent)
-                    # Subject = concepts before the status value, so
-                    # "assay status is completed" and "assay status
-                    # is pending review" share one quantity key.
-                    pre = low.split(marker)[0]
-                    subject = sorted(
-                        cpt["term"] for cpt in query_concepts(pre)
-                        if cpt["term"] not in STATUS_VALUES)
-                    fact.update({
-                        "fact_type": "status",
-                        "quantity_key": "status:" + ",".join(subject[:4]),
-                        "value": value})
-                    facts.append(fact)
-                    break
+            marker, value = _status_value(low)
+            if value is not None:
+                fact = _fact_base(c, sent)
+                # Subject = concepts before the status value, so
+                # "assay status is completed" and "assay status
+                # is pending review" share one quantity key.
+                pre = low.split(marker)[0]
+                subject = sorted(
+                    cpt["term"] for cpt in query_concepts(pre)
+                    if cpt["term"] not in STATUS_VALUES)
+                fact.update({
+                    "fact_type": "status",
+                    "quantity_key": "status:" + ",".join(subject[:4]),
+                    "value": value})
+                facts.append(fact)
             mm = re.search(
                 r"(?:model|method|procedure|型号|方法|采用)\s*(?:is|was|:|为)?\s*"
                 r"([A-Za-z][A-Za-z0-9._-]{1,30}|[一-鿿]{2,12})",
@@ -1961,6 +2262,107 @@ def extract_facts(index):
                     "value": mm.group(1)})
                 facts.append(fact)
     return facts
+
+
+def _concept_keys(text):
+    keys = set()
+    for c in query_concepts(text):
+        group = SYNONYM_OF.get(c["term"]) or SYNONYM_OF.get(
+            stem_token(c["term"]))
+        if group:
+            keys.add("concept:" + "|".join(sorted(group)[:3]))
+        else:
+            keys.add("term:" + stem(c["term"]))
+    return keys
+
+
+_STAGE_KEYS = None
+
+
+def _fact_qualifier(fact):
+    """Quantity qualifier: concepts near the value, minus unit/stage.
+
+    "storage temperature 4" and "incubation temperature 30" share a
+    unit but are different quantities; the qualifier (storage vs
+    incubation) keeps them in separate conflict clusters, while
+    planned-vs-actual sample sizes (qualifier empty on both sides)
+    still cluster as a stage contrast."""
+    global _STAGE_KEYS
+    if _STAGE_KEYS is None:
+        _STAGE_KEYS = _concept_keys(
+            "planned specified protocol design target 计划 规定 拟 "
+            "actual performed processed collected reported observed "
+            "measured completed 实际 测得 已完成")
+    snippet = fact.get("snippet", "")
+    value = str(fact.get("value", ""))
+    pos = snippet.find(value)
+    if pos == -1 and value.replace(",", "") != value:
+        pos = snippet.find(value.replace(",", ""))
+    low = snippet.lower()
+    # Qualifier concepts: concept occurrences just before the value
+    # (the quantity phrase), excluding the sentence subject — a
+    # leading concept followed by a copula ("Samples are stored
+    # at 4") names the entity, not the quantity modifier.
+    occurrences = []  # (start, end, key)
+    seen_occ = set()
+
+    def _add_occ(form, key):
+        p = low.find(form)
+        while p != -1:
+            occ = (p, p + len(form), key)
+            if occ not in seen_occ:
+                seen_occ.add(occ)
+                occurrences.append(occ)
+            p = low.find(form, p + 1)
+
+    for c in query_concepts(snippet):
+        group = SYNONYM_OF.get(c["term"]) or SYNONYM_OF.get(
+            stem_token(c["term"]))
+        key = ("concept:" + "|".join(sorted(group)[:3])) if group \
+            else "term:" + stem(c["term"])
+        for form in c["forms"]:
+            _add_occ(form, key)
+    # All synonym forms, not only segmented concepts: 孵育温度
+    # segments as one temperature term and would hide 孵育.
+    for form, group in SYNONYM_OF.items():
+        _add_occ(form, "concept:" + "|".join(sorted(group)[:3]))
+    if pos == -1:
+        keys = {k for _s, _e, k in occurrences}
+    else:
+        near = {}
+        for s, _e, k in occurrences:
+            if pos - 32 <= s < pos:
+                near[k] = max(near.get(k, -1), s)
+        keys = {k for k, _s in sorted(
+            near.items(), key=lambda kv: -kv[1])[:4]}
+        if occurrences and len(keys) > 1:
+            first_start = min(o[0] for o in occurrences)
+            first_end, first_key = max(
+                (o[1], o[2]) for o in occurrences if o[0] == first_start)
+            tail = low[first_end:first_end + 8].lstrip()
+            if first_key in keys and (
+                    re.match(r"(is|are|was|were)\b", tail)
+                    or tail[:1] in ("为", "是")):
+                keys.discard(first_key)
+    # Unit concepts: the quantity's own concept group (temperature
+    # for °C facts, sample for 例 facts) must not count as a
+    # qualifier, or every temperature fact would share it.
+    qk = fact.get("quantity_key", "")
+    expansion = ""
+    if re.search(r"°[cf]|celsius|degree|摄氏", qk):
+        expansion = "temperature celsius degrees 温度 摄氏度"
+    elif re.search(r"sample|participant|subject|patient|cell|"
+                   r"replicate|例|个|人|份", qk):
+        expansion = "sample specimen 样本 样本量 例数"
+    elif re.search(r"mg/l|g/l|浓度", qk):
+        expansion = "concentration 浓度"
+    elif re.search(r"hour|hrs|min|day|month|week|year|second|"
+                   r"小时|分钟|天|个月|周|秒|年", qk):
+        expansion = "duration time 时长 时间"
+    unit_keys = _concept_keys(qk + " " + expansion)
+    keys = keys - unit_keys - _STAGE_KEYS
+    return {k for k in keys
+            if not k.split(":", 1)[1].replace(".", "").isdigit()}
 
 
 def find_conflicts(index):
@@ -1987,13 +2389,23 @@ def find_conflicts(index):
                 i = parent[i]
             return i
 
+        quals = [_fact_qualifier(f) for f in facts]
+        # Concepts shared by every fact in the group (e.g. the
+        # subject "samples") cannot discriminate quantities.
+        if quals:
+            common = set.intersection(*quals)
+            quals = [q - common for q in quals]
         for i in range(len(facts)):
             for j in range(i + 1, len(facts)):
-                shared = facts[i]["_sig"] & facts[j]["_sig"]
-                concept_shared = [s for s in shared
-                                  if s.startswith("concept:")]
-                if concept_shared or len(shared) >= 2:
+                qi, qj = quals[i], quals[j]
+                if qi & qj or (not qi and not qj):
                     parent[find(i)] = find(j)
+                elif not qi or not qj:
+                    shared = facts[i]["_sig"] & facts[j]["_sig"]
+                    concept_shared = [s for s in shared
+                                      if s.startswith("concept:")]
+                    if concept_shared or len(shared) >= 2:
+                        parent[find(i)] = find(j)
         clusters = {}
         for i, f in enumerate(facts):
             clusters.setdefault(find(i), []).append(f)
@@ -2074,6 +2486,23 @@ def cmd_conflicts(args):
 
 # --------------------------------------------------------------- repair
 
+def _refresh_searchable_latest(index):
+    """Recompute searchable-latest flags after repair changes status."""
+    docs = {d["doc_id"]: d for d in index["documents"]}
+    for chain in index.get("version_chains", []):
+        members = [docs[v["doc_id"]] for v in chain["versions"]
+                   if v["doc_id"] in docs]
+        members.sort(key=lambda d: ver_tuple(d["version"] or "0"))
+        searchable = [d for d in members
+                      if d["status"].startswith("indexed")]
+        sl_id = searchable[-1]["doc_id"] if searchable else None
+        for d in members:
+            d["is_searchable_latest"] = d["doc_id"] == sl_id
+        chain["searchable_latest"] = sl_id
+    for d in index["documents"]:
+        d.setdefault("is_searchable_latest", True)
+
+
 def apply_repair_operations(index, recovered_map=None,
                             alias_decisions=None,
                             operations_requested=None):
@@ -2145,6 +2574,7 @@ def apply_repair_operations(index, recovered_map=None,
             operations.append({"action": "index_rebuilt",
                                "result": "index rebuilt during run-case",
                                "request": op.get("text", "")})
+    _refresh_searchable_latest(index)
     rebuild_bm25(index)
     index.setdefault("recovery_operations", []).extend(operations)
     return operations
@@ -2211,8 +2641,14 @@ def detect_slot(text):
             "list all" in low or "列出所有" in low:
         return "list_items"
     for slot, markers in SLOT_PATTERNS:
-        if any(m in low for m in markers):
-            return slot
+        for m in markers:
+            if CJK_RE.search(m):
+                if m in low:
+                    return slot
+            elif re.search(r"\b" + re.escape(m.strip()) + r"\b", low):
+                # Word boundaries: "candidate" is not a date and
+                # "sometimes" is not a time.
+                return slot
     if NUMBER_RE.search(text or ""):
         return "numeric_value"
     return "general_fact"
@@ -2232,17 +2668,49 @@ def split_aspects(question):
         p = p.strip(" ?？")
         if len(p) >= 4 and p not in aspects:
             aspects.append(p)
+    # "样本量和孵育温度分别是多少" asks two quantities: split on
+    # 和/与/及 when 分别 is present, or when both sides carry their
+    # own slot marker.
+    expanded = []
+    for a in aspects:
+        subs = [s.strip(" ?？").replace("分别", "")
+                for s in re.split(r"[和与及]", a)]
+        subs = [s for s in subs if len(s) >= 2]
+        if len(subs) > 1 and ("分别" in a or all(
+                detect_slot(s) != "general_fact" for s in subs)):
+            expanded.extend(subs)
+        else:
+            expanded.append(a)
+    aspects = expanded
     if len(aspects) <= 1:
         return [q]
     # Keep a leading shared subject with later fragments when the
     # fragment is a bare slot phrase (e.g. "the p-value").
     out = []
+    # Prefix only a shared-subject fragment (general slot), never a
+    # quantity aspect of its own ("样本量 — 孵育温度" would poison
+    # the second aspect's concept set).
+    shared_subject = aspects[0].split(",")[0] \
+        if detect_slot(aspects[0]) == "general_fact" else None
     for i, a in enumerate(aspects):
-        if i and len(query_concepts(a)) <= 2 and len(a) < 30:
-            out.append(aspects[0].split(",")[0] + " — " + a)
+        if i and shared_subject and len(query_concepts(a)) <= 2 \
+                and len(a) < 30:
+            out.append(shared_subject + " — " + a)
         else:
             out.append(a)
-    return out
+    # A leading context fragment ("根据现行协议") that is already
+    # carried into the next aspect is not itself an aspect to settle.
+    merged = []
+    for i, a in enumerate(out):
+        if i < len(out) - 1 and detect_slot(a) == "general_fact" \
+                and not NUMBER_RE.search(a):
+            a_concepts = {c["term"] for c in query_concepts(a)}
+            next_concepts = {c["term"]
+                             for c in query_concepts(out[i + 1])}
+            if a_concepts and a_concepts <= next_concepts:
+                continue
+        merged.append(a)
+    return merged or out
 
 
 def plan_question(question, index=None):
@@ -2293,6 +2761,141 @@ def plan_question(question, index=None):
     }
 
 
+def _is_calendar_year(num, unit):
+    return (unit or "").strip().lower() in ("年", "year", "years") and \
+        bool(re.fullmatch(r"(?:19|20)\d{2}", (num or "").replace(",", "")))
+
+
+_NON_VALUE_PREFIX_RE = re.compile(
+    r"(表|图|第|页|节|章|编号|table|figure|fig\.?|section|chapter|page|"
+    r"no\.?|§)\s*$", re.I)
+_DATE_LIKE_RE = re.compile(r"\d{4}-\d{1,2}-\d{1,2}")
+
+
+def _bare_number_values(sentence):
+    """Fallback numbers that may carry a numeric slot.
+
+    Years, date components and reference numbers (表3, Table 2,
+    第5页) are not answer values: "2026年样本量统计见表3" must not
+    settle a sample-size slot with 2026 or 3."""
+    out = []
+    date_spans = [m.span() for m in _DATE_LIKE_RE.finditer(sentence)]
+    for m in NUMBER_RE.finditer(sentence):
+        raw = m.group(0)
+        num = raw.rstrip("%").replace(",", "")
+        start, end = m.span()
+        if any(start < de and end > ds for ds, de in date_spans):
+            continue
+        before = sentence[max(0, start - 6):start]
+        after = sentence[end:end + 3]
+        if _NON_VALUE_PREFIX_RE.search(before):
+            continue
+        if re.fullmatch(r"(?:19|20)\d{2}", num) and \
+                (after.startswith("年") or before.rstrip().endswith("年")
+                 or re.search(r"(?:19|20)\d{2}\s*年", sentence)):
+            continue
+        if after.startswith(("年", "月", "日")) and \
+                re.fullmatch(r"\d{1,4}", num):
+            continue
+        out.append({"value": num, "unit": "", "kind": "number",
+                    "_pos": start})
+    return out
+
+
+# Unit families: a numeric slot for one quantity must not settle
+# on another quantity's value ("样本在无菌条件下孵育，孵育温度为
+# 25°C" mentions samples but its value is a temperature).
+_UNIT_FAMILIES = [
+    ({"temperature", "celsius", "degrees", "温度", "孵育温度", "摄氏度"},
+     re.compile(r"°[cf]|celsius|degree|摄氏", re.I)),
+    ({"sample", "samples", "specimen", "specimens", "样本", "样本量",
+      "样本数", "例数", "size", "count", "number", "数量", "数目",
+      "participant", "participants", "subject", "subjects",
+      "patient", "patients", "cell", "cells", "replicate",
+      "replicates"},
+     re.compile(r"sample|participant|subject|patient|cell|replicate|"
+                r"例|个|人|份", re.I)),
+    ({"duration", "时长"},
+     re.compile(r"hour|hrs|min|day|month|week|year|second|sec|"
+                r"小时|分钟|天|个月|周|秒|年", re.I)),
+    ({"concentration", "浓度"},
+     re.compile(r"mg/l|g/l|浓度", re.I)),
+    ({"dose", "dosage", "剂量"},
+     re.compile(r"mg|kg|g|毫克|克", re.I)),
+    ({"percentage", "percent", "rate", "比例", "百分比"},
+     re.compile(r"%|percent|倍|fold", re.I)),
+    ({"length", "长度"},
+     re.compile(r"mm|cm|km|\bm\b|米|厘米|毫米|公里", re.I)),
+    ({"volume", "体积"},
+     re.compile(r"ml|\bl\b|µl|ul|μl|microlitre|microliter|毫升|升|"
+                r"微升", re.I)),
+    ({"mass", "weight", "质量", "重量"},
+     re.compile(r"mg|kg|g|毫克|克", re.I)),
+]
+
+
+def _unit_compatible(values, concepts):
+    """True when some value's unit fits the aspect's quantity family.
+
+    Bare (unitless) numbers stay compatible; when the aspect names
+    no known quantity family the guard is inactive."""
+    families = []
+    forms = {f for c in concepts for f in c["forms"]}
+    for form_set, unit_re in _UNIT_FAMILIES:
+        if forms & form_set:
+            families.append(unit_re)
+    if not families:
+        return True
+    for v in values:
+        unit = (v.get("unit") or "").strip()
+        if not unit:
+            return True
+        if any(rx.search(unit) for rx in families):
+            return True
+    return False
+
+
+def _order_values(sentence, values, concepts, matched_terms):
+    """Order candidate values so the requested quantity comes first.
+
+    A sentence may carry several values ("样本量为150例，孵育温度
+    为30°C"); the direct answer uses values[0], so the value whose
+    occurrence is closest to a matched concept form wins, with
+    unit-bearing values preferred over bare numbers."""
+    if len(values) <= 1:
+        for v in values:
+            v.pop("_pos", None)
+        return values
+    low = sentence.lower()
+    concept_positions = []
+    matched_set = set(matched_terms)
+    for c in concepts:
+        if c["term"] not in matched_set:
+            continue
+        for form in c["forms"]:
+            pos = low.find(form)
+            while pos != -1:
+                concept_positions.append(pos)
+                pos = low.find(form, pos + 1)
+
+    def key(v):
+        pos = v.get("_pos")
+        if pos is None:
+            pos = low.find(str(v["value"]).lower())
+            if pos == -1:
+                pos = len(low)
+        dist = min((abs(pos - cp) for cp in concept_positions),
+                   default=len(low))
+        kind_rank = {"p_value": 0, "numeric": 1, "number": 2}.get(
+            v.get("kind"), 1)
+        return (dist, kind_rank, pos)
+
+    ordered = sorted(values, key=key)
+    for v in ordered:
+        v.pop("_pos", None)
+    return ordered
+
+
 def extract_answer_values(sentence, slot, context=""):
     """Candidate answer values carried by a sentence for a slot."""
     values = []
@@ -2301,35 +2904,33 @@ def extract_answer_values(sentence, slot, context=""):
     if slot in ("numeric_value", "comparison", "general_fact"):
         for m in PVAL_RE.finditer(sentence):
             values.append({"value": m.group(1), "unit": "p-value",
-                           "kind": "p_value"})
+                           "kind": "p_value", "_pos": m.start(1)})
         if pvalue_context:
             # A significance level (alpha = 0.05) is not a p-value;
             # only an explicit p = ... settles a p-value slot.
             return values
         for m in FACT_RE.finditer(sentence):
             unit = re.sub(r"\s+", " ", (m.group("unit") or "").strip())
+            if _is_calendar_year(m.group("num"), unit):
+                continue  # "2026年" is a date, not a duration value
             qual = re.sub(r"\s+", " ", (m.group("qual") or "").strip())
-            values.append({"value": m.group("num"),
+            values.append({"value": m.group("num").replace(",", ""),
                            "unit": (unit + (f" {qual}" if qual else "")).strip(),
-                           "kind": "numeric"})
+                           "kind": "numeric", "_pos": m.start("num")})
         if not values:
-            for n in sorted(claim_numbers(sentence)):
-                values.append({"value": n, "unit": "", "kind": "number"})
+            values = _bare_number_values(sentence)
     if slot == "date_time":
         for d in DATE_RE.findall(sentence):
             values.append({"value": d, "unit": "", "kind": "date"})
-        for y in re.findall(r"\b(19|20)\d{2}\b", sentence):
-            pass
         for y in re.findall(r"\b(?:19|20)\d{2}\b", sentence):
             if not any(v["value"] == y for v in values):
                 values.append({"value": y, "unit": "", "kind": "year"})
     if slot == "boolean_status":
         low = sentence.lower()
-        for marker, value in STATUS_VALUES.items():
-            if marker in low:
-                values.append({"value": value, "unit": "",
-                               "kind": "status"})
-                break
+        _marker, value = _status_value(low)
+        if value is not None:
+            values.append({"value": value, "unit": "",
+                           "kind": "status"})
         if not values and re.search(r"\b(yes|no|not|never)\b|没有|未|无",
                                     low):
             values.append({"value": "negated", "unit": "",
@@ -2358,6 +2959,17 @@ def extract_answer_values(sentence, slot, context=""):
         if mm:
             values.insert(0, {"value": mm.group(1), "unit": "",
                               "kind": "entity"})
+        # CJK entity names after an explicit naming cue ("站点名称为
+        # 北京站", "型号为天行者二型") when the aspect asks for one.
+        if any(m in ctx for m in ("型号", "名称", "站点", "哪个", "谁",
+                                  "model", "name", "site", "who")):
+            mm = re.search(
+                r"(?:站点名称|型号|名称|站点|name|model)\s*"
+                r"(?:为|是|:|：|is|was)\s*"
+                r"([一-鿿][一-鿿A-Za-z0-9._-]{1,15})", sentence, re.I)
+            if mm and not any(v["value"] == mm.group(1) for v in values):
+                values.insert(0, {"value": mm.group(1), "unit": "",
+                                  "kind": "entity"})
     if slot == "method_procedure":
         mm = re.search(r"(?:using|used|method|procedure|采用|使用)\s+"
                        r"([^.;；。]{2,60})", sentence, re.I)
@@ -2380,33 +2992,72 @@ def extract_answer_values(sentence, slot, context=""):
     return out
 
 
-def sentence_polarity(sentence, concepts, values=None):
-    """affirmed / absence / negated, scoped to the value-bearing clause.
+def _scoped_negation(scope, concepts, values):
+    """True when a negation in scope targets the slot value/concepts.
 
-    A negation in a subordinate clause ("148 processed; two could
-    not be replaced") does not negate the affirmed value clause.
+    Strong markers deny when near a value/concept anchor in either
+    direction ("was not reached", "未达到30"); weak markers (not /
+    no / 未 / 无 / 不） count only just before an anchor, so "no
+    contamination at 30 degrees" and "无菌条件下30°C" stay affirmed
+    while "was not 30" is negated."""
+    low = scope.lower()
+    anchors = []
+    for v in values or []:
+        needle = str(v.get("value", "")).lower()
+        pos = low.find(needle)
+        while pos != -1:
+            anchors.append(pos)
+            pos = low.find(needle, pos + 1)
+    for c in concepts or []:
+        for form in c["forms"]:
+            pos = low.find(form)
+            while pos != -1:
+                anchors.append(pos)
+                pos = low.find(form, pos + 1)
+    if not anchors:
+        return False
+    for marker in _NEG_STRONG:
+        pos = low.find(marker)
+        while pos != -1:
+            if any(abs(a - pos) <= 24 for a in anchors):
+                return True
+            pos = low.find(marker, pos + 1)
+    for m in re.finditer(r"\b(not|no|never)\b|n't", low):
+        if any(0 <= a - m.start() <= 24 for a in anchors):
+            return True
+    for i, ch in enumerate(scope):
+        if ch not in _NEG_WEAK_ZH:
+            continue
+        nxt = scope[i + 1] if i + 1 < len(scope) else ""
+        if nxt in _NEG_ZH_COMPOUND_NEXT.get(ch, set()):
+            continue
+        if any(0 <= a - i <= 8 for a in anchors):
+            return True
+    return False
+
+
+def sentence_polarity(sentence, concepts, values=None):
+    """affirmed / absence / negated, scoped to the value-bearing segment.
+
+    Negation is judged inside the comma/semicolon segment carrying
+    the value: "孵育温度为30°C，未见污染" affirms 30 (the negation
+    aims at contamination in another segment), while "温度未达到
+    30°C" and "was not 30" are negated.
     """
-    clauses = re.split(r"[;；]|\bbut\b|\balthough\b|，但|但是", sentence)
+    segments = re.split(r"[;；，,]|\bbut\b|\balthough\b|，但|但是",
+                        sentence)
     scope = sentence
     if values:
-        for clause in clauses:
-            if any(str(v.get("value")) in clause for v in values):
-                scope = clause
+        for seg in segments:
+            if any(str(v.get("value")) in seg for v in values):
+                scope = seg
                 break
-    if is_absence_sentence(scope, concepts):
-        # Absence counts only when the scope carries no affirmed
-        # value for the slot (e.g. "no p-values yet" has none).
-        if not values:
-            return "absence"
-        low_scope = scope.lower()
-        if any(m in low_scope for m in ("no ", "not yet", "暂无",
-                                        "尚未", "没有")):
-            return "absence"
-        return "affirmed"
-    low = scope.lower()
-    if re.search(r"\b(not|no|never|did not|does not|failed to)\b|没有|未|无",
-                 low):
-        return "negated"
+    if values:
+        return "negated" if _scoped_negation(scope, concepts,
+                                             values) else "affirmed"
+    if is_absence_sentence(scope, concepts) or _scoped_negation(
+            scope, concepts, values):
+        return "absence"
     return "affirmed"
 
 
@@ -2415,7 +3066,8 @@ _LIST_BOILERPLATE = {"list", "reported", "report", "knowledge", "base",
                      "all", "every", "kb"}
 
 
-def score_sentence_for_aspect(sent_text, aspect, plan, doc):
+def score_sentence_for_aspect(sent_text, aspect, plan, doc,
+                              context_text=""):
     concepts = query_concepts(aspect["aspect"])
     if not concepts:
         concepts = query_concepts(plan.get("question", ""))
@@ -2427,7 +3079,26 @@ def score_sentence_for_aspect(sent_text, aspect, plan, doc):
             concepts = effective
     stoks = set(tokenize(sent_text))
     stoks |= {stem_token(t) for t in list(stoks)}
-    matched = [c["term"] for c in concepts if stoks & set(c["forms"])]
+    sent_low = sent_text.lower()
+    matched = [c["term"] for c in concepts
+               if _concept_matched(c, stoks, sent_low)]
+    matched_in_sentence = list(matched)
+    # Heading context: a value stated under a heading that names the
+    # quantity ("## 样本量" / "150例。") inherits the heading's
+    # concepts. The sentence itself must still carry the value, and
+    # heading-only matching counts only for short value sentences or
+    # when the sentence also matches a concept itself.
+    if context_text:
+        ctoks = set(tokenize(context_text))
+        ctoks |= {stem_token(t) for t in list(ctoks)}
+        ctx_low = context_text.lower()
+        ctx_matched = [c["term"] for c in concepts
+                       if _concept_matched(c, ctoks, ctx_low)]
+        if ctx_matched and (matched_in_sentence
+                            or len(sent_text) < 24):
+            for term in ctx_matched:
+                if term not in matched:
+                    matched.append(term)
     # Alias questions ("the current protocol"): a sentence in the
     # alias-resolved document matches the alias concepts by
     # provenance, since the document itself is the named entity.
@@ -2444,6 +3115,7 @@ def score_sentence_for_aspect(sent_text, aspect, plan, doc):
     coverage = len(matched) / len(concepts) if concepts else 0.0
     values = extract_answer_values(sent_text, slot,
                                    context=aspect.get("aspect", ""))
+    values = _order_values(sent_text, values, concepts, matched)
     if slot == "general_fact":
         answer_bearing = bool(values) or bool(
             stoks & RELATION_CUES) and coverage >= 0.5
@@ -2451,7 +3123,8 @@ def score_sentence_for_aspect(sent_text, aspect, plan, doc):
         answer_bearing = coverage >= 0.5 and bool(
             stoks & RELATION_CUES or values)
     else:
-        answer_bearing = bool(values)
+        answer_bearing = bool(values) and _unit_compatible(values,
+                                                           concepts)
     relation = bool(stoks & RELATION_CUES) or bool(values)
     polarity = sentence_polarity(sent_text, concepts, values)
     stage = fact_stage(sent_text)
@@ -2460,7 +3133,9 @@ def score_sentence_for_aspect(sent_text, aspect, plan, doc):
         stage_policy, "neutral")
     version_policy = plan.get("version_policy", "latest")
     version_ok = True
-    if version_policy == "latest" and doc.get("is_latest_version") is False:
+    searchable_latest = doc.get("is_searchable_latest",
+                                doc.get("is_latest_version"))
+    if version_policy == "latest" and searchable_latest is False:
         version_ok = False
     if version_policy not in ("latest", "all") and \
             str(doc.get("version")) != str(version_policy):
@@ -2477,7 +3152,11 @@ def score_sentence_for_aspect(sent_text, aspect, plan, doc):
     if not concept_ok:
         reasons.append("concept coverage below settling threshold")
     if not answer_bearing:
-        reasons.append(f"no {slot} answer value in sentence")
+        if values and slot not in ("general_fact", "list_items"):
+            reasons.append("value unit does not match the asked "
+                           "quantity")
+        else:
+            reasons.append(f"no {slot} answer value in sentence")
     if not relation:
         reasons.append("no relation cue linking concepts to a value")
     if not stage_ok:
@@ -2507,7 +3186,8 @@ def _eligible_docs(index, version):
         reason = None
         if not d["status"].startswith("indexed"):
             reason = f"not_indexed:{d['status']}"
-        elif version == "latest" and d.get("is_latest_version") is False:
+        elif version == "latest" and d.get(
+                "is_searchable_latest", d.get("is_latest_version")) is False:
             reason = "superseded_version"
         elif version not in ("latest", "all") and \
                 str(d.get("version")) != str(version):
@@ -2557,7 +3237,9 @@ def sentence_evidence(index, query, version="latest", topk=8,
             if key in seen:
                 continue
             seen.add(key)
-            scored = score_sentence_for_aspect(sent, aspect, plan, d)
+            scored = score_sentence_for_aspect(
+                sent, aspect, plan, d,
+                context_text=c.get("heading", ""))
             if not scored["matched_concepts"]:
                 continue
             locator = c.get("locator") or make_locator(
@@ -2658,7 +3340,8 @@ def is_absence_sentence(sent, concepts):
     if not any(m in low for m in ABSENCE_MARKERS):
         return False
     stoks = set(tokenize(sent))
-    return any(stoks & set(c["forms"]) for c in concepts)
+    stoks |= {stem_token(t) for t in list(stoks)}
+    return any(_concept_matched(c, stoks, low) for c in concepts)
 
 
 def make_claim(qid, n, sent, layer="stated", text=None, aspect_id=None):
@@ -2699,9 +3382,11 @@ def make_claim(qid, n, sent, layer="stated", text=None, aspect_id=None):
 
 def _fact_matches_aspect(fact, aspect):
     concepts = query_concepts(aspect["aspect"])
-    ftoks = set(tokenize(fact.get("snippet", "")))
+    snippet = fact.get("snippet", "")
+    ftoks = set(tokenize(snippet))
     ftoks |= {stem_token(t) for t in list(ftoks)}
-    matched = [c["term"] for c in concepts if ftoks & set(c["forms"])]
+    matched = [c["term"] for c in concepts
+               if _concept_matched(c, ftoks, snippet.lower())]
     return matched, len(matched) >= 2 and len(matched) >= 0.5 * len(concepts)
 
 
@@ -3162,6 +3847,23 @@ def draft_question(index, qid, question, conflicts):
         elif plan.get("completeness_sensitive") and (
                 not dterms or dterms & q_concepts):
             unreadable_relevant.append(doc_id)
+    # Fallback-version evidence: when a settling sentence comes from
+    # the newest *readable* version while the true latest is
+    # unreadable, the answer is provisional — name the unreadable
+    # latest as a coverage limitation (downgrades answered to
+    # partially_answered below).
+    for ar in aspect_results:
+        for s in ar.get("_settling", []):
+            d = docs.get(s.get("doc_id"), {})
+            if d.get("is_latest_version") is False and \
+                    d.get("is_searchable_latest"):
+                latest_id = next(
+                    (x["doc_id"] for x in index["documents"]
+                     if x.get("base_name") == d.get("base_name")
+                     and x.get("is_latest_version")), None)
+                if latest_id and latest_id in unreadable and \
+                        latest_id not in unreadable_relevant:
+                    unreadable_relevant.append(latest_id)
     if unresolved_conflict:
         verdict, uncertainty = "conflicting_evidence", "conflict"
     elif settled_aspects and not unsettled:
@@ -4103,7 +4805,8 @@ def validate_question(question, check_by_id, qa_searches, conflicts, docs):
             ftoks = set(tokenize(f["snippet"]))
             ftoks |= {stem_token(t) for t in list(ftoks)}
             matched = [c["term"] for c in q_concepts
-                       if ftoks & set(c["forms"])]
+                       if _concept_matched(c, ftoks,
+                                           f["snippet"].lower())]
             if (len(matched) >= 2
                     and len(matched) >= 0.5 * len(q_concepts)) \
                     or f["doc_id"] in cited_docs:
@@ -4283,6 +4986,21 @@ FIELD_ALIASES = [
     (("evidence", "provenance", "证据"), "evidence"),
     (("status", "状态"), "status"),
     (("case",), "case_id"),
+    (("哈希", "hash", "校验和", "checksum"), "kb_index"),
+    (("权限", "permission", "access_control"), "kb_index"),
+    (("置信", "confidence"), "confidence"),
+    (("召回", "recall"), "retrieval"),
+    (("定位", "回链", "locator", "backlink", "坐标"), "evidence"),
+    (("文件类型", "file_type", "file type"), "metadata"),
+    (("知识结构", "knowledge_structure", "knowledge structure",
+      "层级", "hierarchy", "结构"), "kb_index"),
+    (("交接", "handoff"), "kb_index"),
+    (("审计", "audit"), "operations"),
+    (("摘要", "summary", "结论", "conclusion"), "direct_answers"),
+    (("完整性", "completeness"), "aspect_coverage"),
+    (("可核验", "verifiab"), "citation_check"),
+    (("资料",), "kb_index"),
+    (("建议", "recommendation"), "follow_up_suggestions"),
 ]
 
 
@@ -4291,12 +5009,20 @@ _GENERIC_FIELD_TOKENS = {"id", "name", "field", "value", "info", "data",
 
 
 def _field_tokens(name):
-    low = name.lower()
+    # Split camelCase ("directAnswers") before tokenizing so token
+    # overlap sees the same words as snake_case keys.
+    spaced = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name)
+    spaced = re.sub(r"(?<=[A-Z])(?=[A-Z][a-z])", " ", spaced)
+    low = spaced.lower()
     toks = set(re.split(r"[^a-z0-9]+", low)) - {""} - _GENERIC_FIELD_TOKENS
     for run in CJK_RE.findall(name):
         toks.update(run[i:i + 2] for i in range(len(run) - 1))
         toks.update(run)
     return toks
+
+
+def _squash_field(name):
+    return re.sub(r"[^a-z0-9一-鿿]", "", (name or "").lower())
 
 
 def fill_contract(fields, values):
@@ -4314,7 +5040,23 @@ def fill_contract(fields, values):
             for n in needles:
                 if n in low and len(n) > best_len:
                     target, best_len = key, len(n)
-        if target is None:
+        if target is None or target not in values:
+            # Squash tier: separator-insensitive match so camelCase
+            # ("directAnswers") and mixed forms hit snake_case
+            # needles ("direct_answer"). Also runs when the alias
+            # tier matched a generic needle ("answer" inside
+            # "directAnswers") whose key is absent from the pool.
+            fsq = _squash_field(field)
+            for needles, key in FIELD_ALIASES:
+                for n in needles:
+                    nsq = _squash_field(n)
+                    if nsq and nsq in fsq and len(nsq) > best_len:
+                        target, best_len = key, len(nsq)
+            for key in values:
+                if _squash_field(key) == fsq and fsq:
+                    target = key
+                    break
+        if target is None or target not in values:
             ftoks = _field_tokens(field)
             best, best_score = None, 0.0
             for key in values:
@@ -4460,7 +5202,8 @@ def _repair_answers(index, answers, qa_log, conflicts, min_overlap):
                             ftoks |= {stem_token(t)
                                       for t in list(ftoks)}
                             _m = [c["term"] for c in q_concepts
-                                  if ftoks & set(c["forms"])]
+                                  if _concept_matched(
+                                      c, ftoks, f["snippet"].lower())]
                             if len(_m) < 2 or len(_m) < 0.5 * len(
                                     q_concepts):
                                 continue
@@ -4711,6 +5454,7 @@ def _finalize_impl(args):
                               "chunk_id": cid, "doc_id": doc_id,
                               "path": d.get("path"),
                               "version": d.get("version"),
+                              "locator": cite.get("locator"),
                               "quote": cite.get("quote", "")})
         evidence_table.append({"question_id": q.get("question_id"),
                                "verdict": q.get("verdict"),
@@ -4812,6 +5556,12 @@ def _finalize_impl(args):
         },
         "uncertainties": uncertainties,
         "status": status,
+        "confidence": [{
+            "question_id": q.get("question_id"),
+            "verdict": q.get("verdict"),
+            "confidence": q.get("confidence"),
+            "confidence_basis": q.get("confidence_basis", []),
+        } for q in answers.get("questions", [])],
     }
     filled, unfilled = fill_contract(case["contract_fields"], values)
     if unfilled and status == "成功":

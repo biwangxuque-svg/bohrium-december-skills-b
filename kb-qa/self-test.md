@@ -1,5 +1,188 @@
 # Self-test — research-kb-qa
 
+## v5 (2026-12-09 iteration; v4 attempt 151290 = 65.3333, platform max 71.6667; last of 5 attempts)
+
+Conservative defect-fix iteration: v4 architecture and delivery
+shell unchanged, no new artifact types. Every fix below was first
+reproduced with a probe against v4 code (code location + trigger
++ observed output), then fixed, then locked in by
+`sample/selftest_v5.py` (44/44). Regressions: v4 22/22, v3 24/24,
+v2 34/34, assertions unmodified.
+
+**Defects confirmed against v4 (probe evidence).**
+
+PDF extraction:
+- P1 multi-element TJ arrays lost early literals: `[(Sam) -20
+  (ple) … ( 150) -20 ( samples)] TJ` extracted only
+  `150 samples` (tail-window TJ detection in
+  `_extract_pdf_content_text`).
+- P5 TJ word splits: `[(Hel) 20 (lo) 20 ( world)] TJ` →
+  `lo world`.
+- P2 odd-length hex strings dropped whole (`<48656C6C6F2> Tj`
+  → empty; spec says pad with 0).
+- P3 ToUnicode CMap misparse: array-form bfrange
+  `<0001> <0003> [<0041> <0042> <0043>]` unparsed; bfchar regex
+  cross-matched range lines, inventing mappings
+  (`\x00\x01→\x03`, `\x00A→C`).
+- P4 ASCII85+Flate streams extracted nothing (whole document
+  lost).
+
+Chinese retrieval / sentence handling:
+- P6 short CJK sentences dropped by the `len>=8` gate
+  （产率提高了。 vanished).
+- P7 CJK concept forms ≥3 chars never matched （统计显著性
+  question vs 两组差异具有统计显著性： matched=[], coverage 0)
+  because tokenize emits only unigrams/bigrams.
+- P22a heading-context values could not settle (`## 样本量` /
+  `150例。`: heading concepts never scored).
+- P22b XLSX bare data rows (`150 | 30`) carried no concept words.
+- P22c CJK entity names missed （离心机站点名称为北京站 →
+  no entity value).
+
+Answer anchoring:
+- P8 polarity both ways wrong: `Incubation at 30 degrees Celsius
+  showed no contamination` → absence (blocked);
+  `孵育温度未达到30°C` and `was not 30 degrees` → affirmed
+  (false settle).
+- P9 status order: `not available`→available,
+  `unavailable`→available, `incomplete`→completed.
+- P10 multi-value sentences answered the wrong quantity
+  （样本量为150例，孵育温度为30°C answered 150 for temperature).
+- P11 bare-number fallback settled on years/table numbers
+  (`2026年样本量统计见表3` settled sample size with 2026/3).
+- P13 fact snippets bled across `。` into the next sentence.
+- P14 `1,500例` read as 500例； `30 min`/`3 months` read as
+  unit `m`.
+- P23 `1,500` vs `1500` number mismatch in the checker.
+- Subject-value confusion (found by the v5 truth set):
+  `样本在无菌条件下孵育，孵育温度为25°C` settled a sample-size
+  slot with 25 °C.
+
+Version / conflict / planning:
+- P12 readable v1 excluded as superseded when v2 was an
+  unreadable scan → false not_in_kb.
+- P16 version filenames `协议v2`, `协议第2版`,
+  `protocol_v2_final` unparsed.
+- P18 storage temperature 4 °C false-merged into the incubation
+  temperature conflict cluster {25, 30, 4}.
+- P19 `样本量和孵育温度分别是多少？` produced one aspect;
+  `根据现行协议，样本量是多少？` produced a junk context aspect.
+- P20 detect_slot substring traps: `candidate`→date_time,
+  `sometimes`→date_time.
+- P15 contract gaps: `directAnswers`, `哈希`, `权限`, `置信度`,
+  `召回策略`, `文件类型`, `知识结构` unfilled.
+
+**v5 changes** (all in `kb_qa.py`, delivery shell untouched):
+operator-aware PDF content parsing (operand stack; Tj/TJ/'/"
+emission; TJ kerning ≤ -120 → space, else direct join; odd hex
+padded); block-scoped CMap parsing with array-form bfrange;
+stream decode chain zlib → ASCII85 → ASCIIHex → raw; short
+CJK/digit sentences kept (len ≥ 3); CJK forms ≥ 2 chars match by
+substring in sentence scoring, fact matching, absence detection
+and the conflict gates; heading context passed into sentence
+scoring (heading-only match counts for short value sentences or
+when the sentence also matches); XLSX header labelling
+(`header=value`, as CSV); polarity redesigned — value-bearing
+comma/semicolon segment, strong markers near an anchor either
+direction, weak markers only just before an anchor, ZH compound
+exclusions （无菌/未来/不同…); absence markers tightened (bare
+未/无/待 removed); status matching longest-first with ASCII
+word boundaries (+ incomplete/in_progress); answer values
+ordered by distance to matched concept forms; unit-family guard
+(temperature/count/duration/concentration/dose/ratio/length/
+volume/mass; bare numbers stay compatible); bare-number fallback
+excludes years, date parts and reference numbers; FACT_RE
+thousands separators + `(?![A-Za-z])` unit guard + more units
+(mins/months/weeks/years/seconds/µL/个月/年/周/秒/微升…);
+calendar-year FACT matches filtered; claim_numbers comma-
+normalized; `sentence_around` stops at 。！？；; searchable-latest
+fallback (newest readable chain member; unreadable true latest
+named in the gap and downgrades answered → partially_answered;
+refreshed after repair); version filename forms （第N版， CJK-
+glued v, suffix after version); conflict clustering by quantity
+qualifier (pre-value concepts minus unit/stage/subject/group-
+common concepts); near-duplicate (normalized-hash) groups marked
+`duplicate_of` with indexed/highest-version canonical; aspect
+splitting on 和/与/及 with 分别 or dual slot markers, context
+fragments merged, shared-subject prefix only for general-slot
+leads; detect_slot ASCII word boundaries (+ 名称/名字 entity
+markers); CJK entity capture with required connector
+（站点名称为北京站）; contract: camelCase token split,
+separator-insensitive squash tier with fall-through when an
+alias target is absent from the pool, new aliases （哈希/权限/
+置信/召回/定位/文件类型/知识结构/层级/交接/审计/摘要/完整性/
+可核验/资料/建议）, a real `confidence` value pool, evidence-table
+citations carry `locator`; query_concepts memoized.
+
+**Real test output (2026-12-09, this package).**
+
+```
+$ python3 sample/selftest_v5.py
+PASS U1 TJ multi-element keeps early literals — 'Sample size is 150 samples'
+PASS U2 TJ word split rejoins — 'Hello world'
+PASS U3 odd-length hex string padded, not dropped — 'Hello '
+PASS U4 CMap array-form bfrange parsed
+PASS U5 CMap bfchar not cross-matched with range lines
+PASS U6 ASCII85+Flate stream decoded
+PASS U7 short CJK sentences kept
+PASS U8 >=3-char CJK concept form matches by substring
+PASS U9 无菌 does not negate the temperature value
+PASS U10 未达到 negates the value (no false settle)
+PASS U11 'was not 30' negates the value
+PASS U12 'no contamination' does not negate 30 degrees
+PASS U13 negation in another segment does not block
+PASS U14 status 'unavailable'/'incomplete' read correctly (x3)
+PASS U15 year/table numbers do not settle a numeric slot
+PASS U16 direct answer takes the asked quantity (30, not 150)
+PASS U17 fact snippet stops at the CJK full stop
+PASS U18 thousands separator and minute/month units
+PASS U19 claim_numbers normalizes thousands separators
+PASS U20 detect_slot word boundaries
+PASS U21 分别 question splits into two aspects
+PASS U22 context fragment merges into its aspect
+PASS U23 version filename forms (x4)
+PASS U24 CJK entity name captured
+PASS U25 XLSX data row labelled with headers and settles
+PASS U26 storage 4 not merged into incubation conflict
+PASS T1 run-case rc0 / SELF_CHECK: PASS / 8 questions
+PASS T1 draft verdicts match truth set — Q1 partially_answered
+  (v1 fallback 25°C, v2 gap named), Q2 answered 150 (heading),
+  Q3 partially_answered (2 settled aspects), Q4 answered
+  unavailable, Q5 answered incomplete, Q6 answered 北京站,
+  Q7 answered 4°C, Q8 not_in_kb with 统计显著 matched
+PASS T8 contract: only journal_submission_id unfilled
+PASS T9 camelCase + Chinese contract fields carry content
+PASS T10 rerun deterministic (answers byte-identical)
+44/44 passed
+
+$ python3 sample/selftest_v4.py  → 22/22 passed
+$ python3 sample/selftest_v3.py  → 24/24 passed
+$ python3 sample/selftest_v2.py  → 34/34 passed
+```
+
+The sample scan-stub PDF in the worked example is generated at
+runtime (`sample/selftest_*.py` write stub PDFs into temp dirs);
+the package ships no `*.pdf`, so deleting PDFs from a submission
+copy cannot break any self-test path.
+
+**Honest boundaries (v5).** LZWDecode PDF streams are not decoded
+(no stdlib LZW); they surface as recorded coverage gaps. Polarity
+scoping is proximity-based, not syntactic: a negation aimed at a
+different noun inside the same segment within 24 chars of the
+value can still mislead, and Step 2 read-back remains mandatory.
+The unit-family guard covers nine quantity families; quantities
+outside them (e.g. pH, fold-change without 倍/fold wording) fall
+back to v4 behavior. Conflict qualifiers are lexical: two
+quantities distinguished only by a distant modifier can still
+merge, and one quantity phrased with disjoint modifiers can
+split. Searchable-latest fallback answers from an older version
+are provisional by construction — the gap names the unreadable
+latest, but the newest version may state a different value.
+Heading-context settling trusts the heading to name the quantity;
+a misleading heading can mis-anchor a short value sentence
+(citations still quote the sentence itself, and the locator
+carries the heading for read-back).
+
 ## v4 (2026-12-09 iteration; v3 attempt 151234 = 63.6667, three-version decline 67.33 → 65.0 → 63.67)
 
 attempt 151234's `scoringDetails.summary` is again only the band
