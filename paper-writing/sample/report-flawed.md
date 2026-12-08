@@ -2,8 +2,8 @@
 
 - Draft: `sample/draft-flawed.md`
 - Manifest: `sample/manifest.json`
-- Errors: 10  Warnings: 20  Placeholders: 1
-- Claims: 6/7 written, 7 anchored; unanchored factual sentences: 3
+- Errors: 10  Warnings: 21  Placeholders: 1
+- Claims: 6/7 written, 6 anchored; unanchored factual sentences: 3
 
 ## Derived-number recomputation
 
@@ -46,6 +46,7 @@
 - (caption_missing) Figure 2 is declared in the manifest but the draft carries no caption line for it
 - (caption_missing) Table 1 is declared in the manifest but the draft carries no caption line for it
 - (caption_number_not_supported) Caption of Figure 1 reports numbers, none of which is a quantity this figure supports [Results, line 19]
+- (claim_anchor_not_in_sentence) Claim 'C5' anchor quantity:relative_improvement resolves in section 'Results' but not in the claim's own sentence; move the anchor into the claim sentence [Results]
 - (claim_not_written) Claim 'C5' is in the ledger but its keywords do not appear in section 'Results' [Results]
 - (duplicate_sentence) Sentence duplicates one at [Conclusion, line 27]: "The composite photocatalyst degrades methylene blue efficiently under visible light, with a degradation efficiency of 87" [Conclusion, line 27]
 - (hedge_stacking) Sentence stacks 4 hedges; one hedge calibrated to the evidence reads stronger: "The composite may possibly suggest a potentially promising direction for dye wastewater treatment." [Discussion, line 23]

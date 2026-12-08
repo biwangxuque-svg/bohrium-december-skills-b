@@ -414,3 +414,189 @@ status=complete with 17/17 claims anchored and 1 warning.
 - Mining remains pattern-based (PDF: FlateDecode text streams
   incl. hex strings; figure-image numbers are not OCR'd);
   misses surface in coverage and the checklist.
+
+## v5 verification (2026-12-09) — defect repairs only, no new deliverable types
+
+v5 is a conservative repair release: same three-step path, same
+deliverable set, same argument pipeline. It fixes defects that
+were confirmed by planted probes against the v4 code (each probe
+reproduced the failure before the fix and passes after), completes
+contract-field coverage, and hardens the existing artifacts. No
+new file types were added.
+
+### Confirmed defects and dispositions
+
+- **D1 Chinese author–year parsing** (`check_manuscript.py`):
+  "本研究于（2023）年启动" was reported as an unresolved citation
+  error, and "研究表明陈等（2021）" captured "表明陈" and missed
+  the real citation. Fixed with surname-anchored parsing
+  (common-surname set; a bare surname needs 等 or a manifest
+  surname match). 陈等（2021） now resolves; year prose is clean.
+- **D2 Citation contradiction undetected**: "stability improved
+  significantly [wang2020]" over bound evidence "no significant
+  difference (p = 0.42)" passed every gate, and the audit even
+  called it supported. New `citation_support_contradicted`
+  warning + audit verdict `contradicted` (polarity patterns over
+  bound evidence, else the reference title; mixed evidence with
+  genuine support is not flagged). Repair replaces the sentence
+  with the bound evidence wording, or strips only the citation
+  when the sentence reports this study's own numbers.
+- **D3 Decorative-citation surface too narrow + number exemption**:
+  only five exact filler phrases were caught, and any number in
+  the sentence exempted a zero-overlap citation. The phrase list
+  grew to 16 (incl. Chinese filler), a structural test catches
+  short generic sentences, and the number exemption now requires
+  the number to appear in the bound evidence or title.
+- **D4 Claim anchors verified per section, not per sentence**: a
+  claim whose keywords sat in one sentence and its value in the
+  next counted as anchored, violating the skill's own
+  one-claim-one-anchor rule. Anchors are now verified inside the
+  claim's sentence (`claim_anchor_not_in_sentence`); the repair
+  appends the missing anchor to that sentence, preferring
+  candidates that already carry part of the anchor so a bare
+  assertion sharing the claim's keywords is not laundered into
+  the claim sentence. Limitation claims no longer force a results
+  quantity anchor.
+- **D5 Sourceless property assertions invisible**: "该复合催化剂
+  具有优异的长期运行稳定性，适合大规模工业应用。" produced no
+  finding, and unanchored sentences had no repair path. Assertion
+  cues （优异/适合/excellent/suitable for/…) now inventory such
+  sentences in assertion-bearing sections (modal/future/meta and
+  bounded-honesty sentences excluded). Disposal anchors a
+  sentence when material evidence covers a substantial share of
+  it (≥35% token coverage), anchors it to a manifest quantity it
+  reports, keeps close paraphrases flagged for human anchoring,
+  and removes unsupported assertions with a change record.
+  Section resolution for the assertion gate goes through the
+  manifest's alias-carrying requirements (a bare canon string
+  never matched a Chinese heading, silently disabling the gate
+  on Chinese drafts), and ledger coverage now requires the
+  sentence to carry the claim (all keywords or ≥60% of the
+  statement) instead of one shared topic word.
+- **D6 Missing-section insertion broke order**: a repaired
+  Methods landed after Conclusion, leaving `section_out_of_order`
+  unfixable. Insertion is now order-aware, with a reorder repair.
+- **D7 Numeric repair corrupted text**: two wrong values on one
+  line produced "across1202 independent runs" (stale offsets).
+  Repairs now re-read the line per quantity and splice
+  right-to-left; quantities without a pattern get a synthesized
+  one. Digits inside bracket citation tokens ([chen2021]) are
+  never captured as quantities, generic p-value patterns require
+  a label keyword in the same sentence (other comparisons' p
+  values are no longer "repaired" into this quantity's value),
+  and `P_VALUE_RE` now matches Chinese-adjacent forms
+  ("显示p = 0.42", "p为0.42") that a `\b` boundary silently
+  missed.
+- **D8 Caption repair replaced the wrong number**: "Degradation
+  at 180 °C reached 83.7%" became "at 87.3 °C reached 83.7%".
+  The repair now replaces only the token the finding names.
+- **D9 Language warnings had no repair path** (causal wording,
+  absence overclaims, hedge stacking, duplicates, long sentences,
+  term variants): all now repaired in `build` (transitive causal
+  verbs get an associational frame; absence claims rewrite to
+  non-significance only with a grounding p ≥ 0.05, choosing the
+  best-overlapping p quantity). Repairs locate sentences by the
+  quoted text in the finding, not by line number, so earlier
+  insertions cannot shift them onto the wrong text. Research
+  questions and disclaimer uses ("rather than causal effects")
+  no longer trigger the causal gate, and citations are never
+  bound onto question sentences.
+- **D10 Contract alias gaps**: 9 of 13 plausible topic-spec
+  Chinese fields （目标产物/来源定位/证据定位/材料缺口/版本与边界/
+  待核清单/人工确认项/可编辑稿件/修改差异） went unfilled. Aliases
+  completed; `版本与边界` fills with a composite (change records
+  + manual-confirmation items + material gaps) and `待核清单`
+  with the review checklist, assembled to a fixpoint so the
+  embedded checklist and the unfilled list agree.
+- **D11 Evidence-empty sections could still read `complete`**:
+  the empty-section list came from the mined draft, so an
+  agent edit that emptied a section was invisible. Assembly now
+  re-derives evidence-empty sections from the delivered draft
+  (bounded statement, empty/stub body, result-bearing section
+  with no anchor, or short anchorless section) and blocks
+  `complete`; `verify` enforces the same.
+- **D12 Sentence classification order** misrouted number-bearing
+  gap/conclusion sentences to Results; reordered.
+- **D13 Negative results were dropped**: "两组间无差异
+  （p = 0.42）。" was skipped as an absence claim. With a p-value
+  it is now retained, reworded as non-significance, and the
+  rewrite is recorded; short numeric sentences are no longer
+  dropped by the fragment length guard.
+- **D14 Declaration mining over-claimed**: any cue sentence
+  ("伦理问题备受关注") counted as a provided ethics declaration.
+  Strong patterns (approval + committee/number, funding +
+  grant/number, data availability + access route) are required
+  for `provided`; weak cues become checklist candidates.
+- **D15 Abbreviation expansion guard** accepted almost any
+  preceding words; now requires the expansion's last word to end
+  with the abbreviation's last letter plus subsequence initials.
+- **D16 Evidence quantity linking** used substring matching
+  ("efficiency" inside "inefficiency"); now word-boundary based.
+- **D17 Undeclared figures/tables were registered as if real**
+  with a fabricated caption ("Chart provided in the
+  materials."). They are now registered as unconfirmed with an
+  honest caption and a checklist MISSING item.
+- **D18** Chinese descriptive 从X到Y changes were flagged causal
+  (the exemption was English-only); **D19** the significance
+  repair could produce double negatives; **D20** digit-to-word
+  evidence rescue left no change record. All fixed.
+
+### Real runs
+
+`python3 sample/selftest_v5.py` — **42 passed, 0 failed**:
+
+- Case F (planted ground truth): contradicted citation flagged
+  and repaired to the evidence wording; ZH author–year traps
+  clean; sourceless assertion inventoried and removed with a
+  record; claim anchor moved into its sentence; caption token
+  repaired precisely (180 kept, 83.7 → 87.3); decorative filler
+  and the number-exemption trap both flagged; two wrong numbers
+  on one line repaired intact; missing Methods inserted in
+  declared order; causal wording softened transitively; absence
+  claim rewritten with its p-value; duplicate removed; 13
+  topic-spec contract fields all filled; negative result
+  retained as 未见显著差异； ethics accepted only from the
+  approval sentence, weak cue surfaced as candidate.
+- Case G (Chinese end-to-end): 0 errors, no phantom ZH
+  citations, contract fields 目标产物/事实与来源映射/版本与边界/
+  待核清单/输入标识/来源定位 all filled (checklist embedded),
+  ethics stays an honest placeholder with a CONFIRM candidate
+  item, claims fully anchored, unanchored 0, verify PASS.
+- Case H (agent-edit build): planted sourceless assertion and
+  causal wording in a hand-edited manuscript are removed/
+  softened by `build` with change records; verify PASS.
+- Case I: evidence-empty sections block `complete`
+  (status partial, sections named); verify PASS on the honest
+  partial.
+- Platform layout + determinism: skill at `skills/weekly-skill`,
+  fresh shells, cwd `/`; two runs byte-identical.
+
+Regressions with unchanged assertions: `sample/selftest_v2.py`
+63/63, `sample/selftest_v3.py` 61/61, `sample/selftest_v4.py`
+44/44. Sample reports regenerated: the flawed draft now shows
+10 errors / **21 warnings** (the new `claim_anchor_not_in_sentence`
+gate catches claim C5's misplaced anchor), claims 6/7 written,
+6 anchored, 3 unanchored; the corrected draft is unchanged at
+0 errors / 1 warning / 1 placeholder, claims 7/7 anchored.
+`sample/result.json` regenerated via finalize + verify PASS
+(status partial, `journal_submission_id` unfilled as before).
+
+### Honest boundaries (v5)
+
+- Contradiction detection is polarity-pattern based over bound
+  evidence or the reference title; paraphrased contradictions
+  and cross-language support remain reading judgments.
+- `material` claim anchors are ledger assertions the checker
+  cannot verify mechanically; quantity/reference/figure anchors
+  are verified in-sentence.
+- Assertion disposal deletes only sentences with no substantial
+  evidence coverage and no reported manifest quantity; close
+  paraphrases stay flagged for human anchoring. Every removal
+  is recorded with the sentence text.
+- Evidence-empty detection is structural (bounded statement,
+  stub length, anchor presence), not a quality judgment: a long
+  anchorless Methods section can still pass it, and the
+  checklist remains the place where thin sections are judged.
+- All v4 boundaries stand: mining is pattern-based, semantic
+  citation support is a reading judgment, and the mechanical
+  draft is a scaffold for Step 2 rewriting.

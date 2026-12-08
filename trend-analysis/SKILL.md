@@ -151,7 +151,10 @@ inferences, and indeterminable points stay distinguished.
 - **Term × year matrix** (`term_year_matrix`): per-term counts,
   shares, YoY growth, CAGR, and per-term inflection scans. Every
   topic-stage claim carries this row as its `data_anchor`, plus
-  verbatim `evidence_quotes` and named `counter_records`.
+  verbatim `evidence_quotes` (a sentence from the record's own
+  text mentioning the term when one exists, marked
+  `quote_source: record_text_sentence`; otherwise the record's
+  stored quote) and named `counter_records`.
 - **Inflections**: only `claimed` tier (magnitude gate + ≥2-point
   persistence) may be narrated as turning points. `candidate` tier
   is reported as unresolved fluctuation.
@@ -178,7 +181,13 @@ inferences, and indeterminable points stay distinguished.
   broadest coverage). Verify "earliest" picks actually introduced
   the method/term before calling them firsts; add by reading any
   method-originating long-tail or negative-result works the
-  mechanical picks miss.
+  mechanical picks miss. Stage representatives follow the same
+  combined criteria; the declining stage's most-recent pick is
+  the latest work of the declining line itself (preferring
+  records that carry no rising-stage term), never narrated as a
+  frontier marker, and when the materials carry no citation
+  counts the velocity criterion is declared non-discriminating
+  instead of being claimed.
 - **Sensitivity**: if `caliber_sensitivity.stage_flips` is
   non-empty, those stagings are caliber-dependent — say so. If
   caliber sensitivity is not computable, state that recent-edge
@@ -266,7 +275,11 @@ inferences, and indeterminable points stay distinguished.
 - **Stage criteria**: emerging = recent ≥ min_recent, burst > 0,
   ratio ≥ 2 or no baseline, no base-effect flag, and (recent ≥ 5
   or burst CI excludes 0); growing = burst > 0.01; declining =
-  burst < −0.01; else mature/stable. **Signal grade**: strong =
+  burst < −0.01; else mature/stable. When the corpus has no
+  baseline window at all (every record inside the recent window),
+  the stage is `indeterminate_no_baseline` — recent presence is
+  reported, direction is not asserted without a comparison
+  window. **Signal grade**: strong =
   burst CI excludes 0 + recent ≥ 5 + ≥2 venues/authors; moderate =
   burst CI excludes 0 or slope CI confirms direction; weak =
   otherwise. **Saturation**: tail-4y share slope ≤ 25% of overall
@@ -279,8 +292,13 @@ inferences, and indeterminable points stay distinguished.
   burst with slope CI including 0, or share/absolute divergence.
 - **Rename candidate**: complementary lifetimes (early term has
   ≤1 record after the late term's first appearance), combined
-  span ≥ 60% of corpus span, plus similarity evidence (shared
-  co-terms, authors, venues, or term-text similarity ≥ 0.5).
+  span ≥ 60% of corpus span, ≥2 records each side, and evidence
+  from ≥2 independent channels, one of which is co-term overlap
+  (Jaccard ≥ 0.25) or distinctive-token text similarity ≥ 0.6
+  (tokens carried by >50% of the corpus's terms — generic head
+  nouns like "electrolyte" — are excluded before comparing).
+  Shared authors/venues alone never suffice: the same community
+  working a successor topic is succession, not a rename.
 - **Citation velocity** = citations / max(current_year − year + 1, 1).
   **HHI** = Σ share² over categories.
 - **Gap surprise** = expected co-occurrence under independence
@@ -292,13 +310,16 @@ inferences, and indeterminable points stay distinguished.
   small-n mode (bounded scenarios instead where signal permits).
   Each numeric forecast carries invalidation conditions.
 - **Frontier rule**: growth = burst CI > 0 or share-slope CI > 0;
-  novelty = first year in the later half of the span, recent
-  concentration (recent/total) ≥ 0.7, or new-combination share
-  ≥ 0.3 (recent records carrying a co-term first seen in the
-  recent window); citation = recent mean velocity ≥ 1.2 × corpus
+  novelty = first year in the later half of the span (spans of
+  ≥4 years only), recent concentration (recent/total) ≥ 0.7 with
+  a non-empty baseline window, or new-combination share ≥ 0.3
+  (recent records carrying a co-term first seen in the recent
+  window); citation = recent mean velocity ≥ 1.2 × corpus
   recent median velocity. frontier = growth ∧ (novelty ∨
   citation); established_growth = growth only; watch = novelty
-  or citation only; else not_frontier.
+  or citation only; else not_frontier. On a corpus whose recent
+  window is the whole span, concentration is 1.0 for every term
+  and novelty would be vacuous — hence the gating.
 - **Merge candidate**: both terms present early (≥2 records);
   co-term Jaccard late ≥ 0.4 and rises ≥ 0.3 vs early; direct
   co-occurrence late ≥ 2 and > early. **Split candidate**: own
@@ -327,7 +348,13 @@ inferences, and indeterminable points stay distinguished.
   in the mining report with an exact repair action (transcribe
   into records.json, or convert format). Mining is pattern-based:
   unconventional layouts may be missed or misread — verify mined
-  years/terms against the verbatim quotes.
+  years/terms against the verbatim quotes. PDF text layers with
+  literal or hex-encoded strings are decoded; a PDF paper's year
+  is cue-anchored (copyright / published / accepted lines, then
+  the title line) rather than the first year-shaped number in
+  the text, and the basis is recorded in the mining note.
+  Scanned PDFs and object-stream encodings still yield no text —
+  the repair action names the manual route.
 - **Missing years / bad dates**: problem-listed with conservation
   accounting; trend claims use the dated subset and state the
   exclusion count. Clustered exclusions bias the trend — say how.

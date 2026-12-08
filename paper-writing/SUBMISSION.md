@@ -124,3 +124,58 @@ v2 (63/63) and v3 (61/61) suites still passing. Boundaries:
 mining remains pattern-based; semantic citation support beyond
 binding/overlap remains a reading judgment; the mechanical draft
 is a scaffold whose prose the agent is briefed to rewrite.
+
+## v5 update (2026-12-09) — verified defect repairs, same deliverable shell
+
+v5 changes no deliverable types and no pipeline structure. Every
+change repairs a defect that was first reproduced with a planted
+probe against the v4 code:
+
+- **Citation–claim alignment is now mechanical**: a citation whose
+  bound evidence contradicts its sentence ("improved
+  significantly" over a null result, p = 0.42) is flagged
+  `citation_support_contradicted` and repaired to the evidence
+  wording; a stray number no longer exempts an unrelated citation
+  from the support check; decorative-filler detection covers
+  Chinese filler and short generic sentences. Chinese author–year
+  citations resolve by surname （陈等（2021）), and year prose
+  （本研究于（2023）年启动） is no longer a phantom citation error.
+- **Anchors are verified in the claim's own sentence**, not merely
+  in its section; misplaced anchors are moved into the claim
+  sentence. Sourceless property assertions ("具有优异的长期运行
+  稳定性，适合大规模工业应用") are inventoried and disposed of —
+  anchored when material evidence genuinely covers them, removed
+  with a change record when nothing supports them — and one
+  shared topic word no longer launders an assertion into an
+  anchored sentence.
+- **Repair integrity**: missing sections insert in declared order
+  (v4 appended Methods after Conclusion); two wrong numbers on
+  one line no longer corrupt the text ("across1202 runs" in v4);
+  caption repair replaces only the wrong token; citation-key
+  digits and other comparisons' p-values are never captured as
+  quantities; language warnings (causal wording, absence
+  overclaims, hedges, duplicates, long sentences) now have
+  repairs that locate sentences by content, immune to line shifts.
+- **Mining honesty**: negative results are retained as
+  non-significance instead of dropped; declarations count as
+  provided only from strong patterns (approval + committee/number),
+  weak cues become checklist candidates; undeclared figures are
+  registered as unconfirmed rather than captioned as if real.
+- **Contract coverage**: topic-spec Chinese fields （目标产物/
+  来源定位/证据定位/材料缺口/版本与边界/待核清单/人工确认项/
+  可编辑稿件/修改差异） now fill, with 版本与边界 carrying change
+  records + confirmation items + material gaps and 待核清单 the
+  review checklist. Evidence-empty sections are re-derived from
+  the delivered draft and block `complete` even after agent edits.
+
+Self-test: `sample/selftest_v5.py` 42/42 (planted contradicted
+and decorative citations, wrong-sentence anchor, sourceless
+assertion, ZH author–year traps, missing-section order, caption
+and dual-number repair integrity, contract fields, negative-
+result retention, declaration patterns, evidence-empty gating,
+platform layout, determinism), with v2 (63/63), v3 (61/61), and
+v4 (44/44) regressions passing on unchanged assertions.
+Boundaries: contradiction detection is polarity-pattern based;
+`material` anchors remain ledger assertions; assertion disposal
+keeps close paraphrases flagged for human anchoring rather than
+deleting them.

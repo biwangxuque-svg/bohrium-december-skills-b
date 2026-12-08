@@ -250,7 +250,8 @@
             "type": "reference",
             "ref": "chen2021",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       },
@@ -264,13 +265,15 @@
             "type": "quantity",
             "ref": "degradation_efficiency",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           },
           {
             "type": "table",
             "ref": "Table 1",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       },
@@ -284,13 +287,15 @@
             "type": "quantity",
             "ref": "rate_constant",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           },
           {
             "type": "figure",
             "ref": "Figure 1",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       },
@@ -304,7 +309,8 @@
             "type": "quantity",
             "ref": "p_value",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       },
@@ -318,13 +324,15 @@
             "type": "quantity",
             "ref": "relative_improvement",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           },
           {
             "type": "quantity",
             "ref": "baseline_efficiency",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       },
@@ -338,13 +346,15 @@
             "type": "reference",
             "ref": "chen2021",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           },
           {
             "type": "quantity",
             "ref": "degradation_efficiency",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       },
@@ -358,7 +368,8 @@
             "type": "quantity",
             "ref": "degradation_efficiency",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       }
@@ -475,7 +486,8 @@
       }
     ],
     "word_count_excl_references": 348,
-    "word_limit": 6000
+    "word_limit": 6000,
+    "evidence_empty_sections": []
   },
   "placeholders": [
     {
@@ -494,6 +506,7 @@
   "unfilled_contract_fields": [
     "journal_submission_id"
   ],
+  "evidence_empty_sections": [],
   "consistency_summary": "Consistency check on the delivered manuscript: 0 error(s), 1 warning(s), 1 placeholder(s); claims 7/7 written and 7 anchored; 0 unanchored factual sentence(s).",
   "journal_submission_id": null
 }

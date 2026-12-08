@@ -59,8 +59,13 @@ It then generates `/app/work/manuscript.md` from the ledger —
 every factual sentence anchored to a quantity, citation, or
 material location — runs the consistency checker with a mechanical
 repair loop (numeric mismatches corrected to manifest values,
-missing sections/declarations/captions inserted, conflicts
-surfaced, unreported quantities and unwritten claims completed),
+missing sections/declarations/captions inserted in declared
+order, conflicts surfaced, unreported quantities and unwritten
+claims completed, contradicted citations replaced by their bound
+evidence wording, claim anchors moved into their sentences,
+sourceless assertions anchored from evidence or removed with a
+record, causal/absence/hedge/duplicate/long-sentence wording
+repaired),
 and assembles the full deliverable set in `/app/output`:
 `result.json` (every `output_contract` field filled from the
 checked artifacts; fields with no honest source stay `null` and
@@ -71,7 +76,8 @@ sections reconciliation), `materials_index.json`,
 `argument_map.json/.md` (research question → design → primary
 outcome chain → discussion claims, each node anchored),
 `citation_audit.json` (every citation's support verdict:
-evidence-bound, title-overlap, weak, or unverified), and
+evidence-bound, title-overlap, weak, contradicted, or
+unverified), and
 `review_checklist.md` (the MISSING items that still need you).
 `/app/work/section_briefs.md` carries the per-section rewrite
 briefs for Step 2.
@@ -255,16 +261,18 @@ table covers what remains for Step 2.
 | `missing_section` / `section_out_of_order` | The repair loop inserts the section; supply real content via `draft_edits` if the inserted text is only the bounded statement. |
 | `declaration_missing` / `declaration_placeholder_but_provided` | Write the declaration from the materials; if the author must supply it, keep `[AUTHOR: ...]` and status partial. |
 | `abstract_no_quantities` / `abstract_no_conclusion` | The repair loop adds the primary result; confirm the abstract still reads as one paragraph. |
-| `word_limit_exceeded` / `section_word_limit` | Cut to the limit; cut interpretation before results, never numbers. |
+| `word_limit` / `section_word_limit` | Cut to the limit; cut interpretation before results, never numbers. |
 | `claim_not_written` | Ledger claim absent from its section. The repair loop writes it; or remove it via `claims_patch` with a reason. |
 | `claim_anchor_not_in_section` | Claim's anchor does not resolve in its section. Add the quantity/citation/figure reference to the claim's sentence, or re-anchor via `claims_patch`. |
 | `claim_strength_exceeds_design` | Causal claim, non-experimental design. The repair loop downgrades the claim; also soften the sentence. |
 | `discussion_claim_without_results_anchor` | Discussion interprets a quantity Results never reports. Add the result to Results first, or cut the interpretation. |
 | `rq_not_stated` / `rq_not_answered` | Research-question keywords missing in Introduction/Conclusion. The repair loop states and answers it; confirm the wording matches the study's real question. |
-| `unanchored_claims` | Factual sentences with no anchor (listed in the report). Anchor each to a quantity, citation, or figure/table, or delete it. |
+| `unanchored_claims` | Factual sentences with no anchor (listed in the report), including plain property assertions ("excellent stability", "适合工业应用"). The repair loop anchors a sentence when material evidence genuinely covers it, and removes assertions with no evidence support (recorded in `change_records`); restore a removed sentence only with a real anchor. |
 | `placeholder` | Author input needed. Keep only genuine author-only items; everything else gets written from the materials. |
 | `decorative_citation` | Citation sits in a generic filler sentence ("related work provides background"). The repair loop deletes the filler; write a content-bearing claim the reference actually supports, or leave the reference uncited and record why. |
 | `citation_support_weak` | Citation sentence shares no content term with the reference title and is not evidence-bound in the materials. Read the source: keep, move, or remove the citation. Cross-language citations are judged by reading, not token overlap. |
+| `citation_support_contradicted` | The sentence asserts the opposite of its bound evidence (draft claims a significant improvement; the cited material reports a null result). The repair loop replaces the sentence with the bound evidence wording, or strips the citation when the sentence reports this study's own numbers. Read the source before restoring any stronger claim. |
+| `claim_anchor_not_in_sentence` | A ledger claim's anchor resolves somewhere in its section but not in the claim's own sentence. The repair loop appends the anchor to the claim sentence; when rewriting, keep the anchor inside the sentence that makes the claim. |
 | `abstract_missing_element` | Abstract lacks a methods/design element or a conclusion element. The repair loop adds one from the manifest; confirm it reads as one paragraph. |
 | `discussion_no_interpretation` | Discussion has no comparison, interpretation, or limitation content. Interpret the principal finding against prior work and state fact-based limitations (design, sample size, validation gaps). |
 | `results_no_comparison` | Derived change values exist but no Results sentence compares the primary outcome with its comparator. The repair loop adds the comparison sentence; check the direction wording. |
@@ -281,11 +289,21 @@ table covers what remains for Step 2.
   provided cited or noted), three citation styles, reference-entry
   year/DOI/title agreement with the materials (DOIs stripped
   before year parsing so `example.chen2021` cannot masquerade as a
-  year), DOI format, over-citation flag.
+  year), DOI format, over-citation flag. Support is audited per
+  citation: a citation whose bound evidence contradicts its
+  sentence (significant claim over a null result) is flagged
+  `citation_support_contradicted`, and a number in the sentence
+  does not exempt an unrelated citation from the support check.
+  Chinese author–year citations resolve by surname (陈等（2021）),
+  and year prose ("本研究于（2023）年启动") is not a citation.
 - **Claims**: ledger coverage (every planned claim written),
-  anchor resolution in-section, strength-vs-design gating,
+  anchors verified inside the claim's own sentence (not merely
+  somewhere in its section), strength-vs-design gating,
   discussion-anchored-in-results, research question stated and
-  answered, explicit unanchored-sentence inventory.
+  answered, explicit unanchored-sentence inventory that includes
+  plain property assertions. A sentence is covered by a ledger
+  claim only when it carries that claim (every keyword, or most
+  of the statement) — one shared topic word does not anchor it.
 - **Language**: causal-verb gating by design, absence overclaims,
   significance wording vs reported p, hedge stacking, duplicate
   sentences, over-long sentences, vague openers, terminology
@@ -311,13 +329,14 @@ root:
 python3 scripts/check_manuscript.py sample/draft-flawed.md \
   sample/manifest.json --claims sample/claims.json \
   --out sample/report-flawed.json --md sample/report-flawed.md
-# exit 1 — 10 errors, 20 warnings: abstract 83.7 vs manifest 87.3,
+# exit 1 — 10 errors, 21 warnings: abstract 83.7 vs manifest 87.3,
 # 102 vs 120 runs, derived 48.2 vs recomputed 43.11, Figure 1
 # caption 83.7, phantom [wang2022] citation + entry, undeclared
 # Table 3, missing Data availability section + declaration,
 # "no effect on solution pH", hedge stacking, duplicate sentence,
-# MB never defined, claim C5 not written, RQ not stated,
-# 3 unanchored factual sentences.
+# MB never defined, claim C5 not written and its anchor outside
+# the claim sentence, RQ not stated, 3 unanchored factual
+# sentences.
 
 python3 scripts/check_manuscript.py sample/draft-corrected.md \
   sample/manifest.json --claims sample/claims.json \
@@ -357,6 +376,23 @@ python3 sample/selftest_v4.py
 # targeting, checker gates on planted decorative/mismatched
 # citations, primary-outcome selection beating alphabetical
 # order, platform layout.
+
+python3 sample/selftest_v5.py
+# 42 passed, 0 failed — planted ground truth for the v5 defect
+# repairs: a citation contradicted by its bound evidence (flagged
+# and replaced by the evidence wording), decorative citations
+# that a stray number no longer exempts, a claim anchor sitting
+# in the wrong sentence (moved into the claim sentence), a
+# sourceless property assertion (inventoried, then removed with
+# a change record), Chinese author–year traps (陈等（2021）
+# resolves; 于（2023）年 prose is not a citation), a missing
+# Methods section inserted in declared order, caption repair
+# replacing only the wrong token, two wrong numbers on one line
+# repaired without text corruption, topic-spec contract fields
+# （目标产物/来源定位/版本与边界/待核清单） all filled, a negative
+# result retained as non-significance, declaration text accepted
+# only from strong patterns, evidence-empty sections blocking
+# `complete`, platform layout, determinism.
 ```
 
 `sample/result.json` is the finalized sample output for inspection.
@@ -395,9 +431,21 @@ main path above is the supported route.
   title overlap, and every citation gets a verdict in
   `citation_audit.json`; semantic support beyond binding/overlap
   (and all cross-language support) remains a reading judgment for
-  Step 2. References that cannot be bound to any content-bearing
-  sentence stay uncited and are named in the checklist rather
-  than decoratively cited.
+  Step 2. Contradiction detection is polarity-pattern based
+  (significant/positive vs null/negative wording in the bound
+  evidence, else the reference title): it catches the common
+  shapes, not paraphrased contradictions. References that cannot
+  be bound to any content-bearing sentence stay uncited and are
+  named in the checklist rather than decoratively cited.
+- `material` claim anchors (limitations anchored to the design
+  declaration or materials coverage) are ledger assertions, not
+  machine-verifiable anchors; the checker verifies quantity,
+  reference, and figure/table anchors mechanically and leaves
+  material anchors to Step 2 reading. Unanchored-assertion
+  disposal anchors a sentence only when material evidence covers
+  a substantial share of it; close paraphrases without a machine
+  anchor stay flagged for human anchoring instead of being
+  silently deleted.
 - Language scans are mechanical (verb lists, sentence length,
   hedge counts). They catch the common overclaim shapes in English
   and Chinese; they do not judge argument quality beyond the

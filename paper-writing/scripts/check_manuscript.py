@@ -73,11 +73,11 @@ CAPTION_RE = re.compile(
     r"^\s*(?:\*\*)?\s*(Figure|Fig\.|Table|图|表)\s*(\d+)\s*(?:\*\*)?\s*[:.：、．]"
 )
 DOI_RE = re.compile(r"10\.\d{4,9}/[^\s\]\)]+")
-P_VALUE_RE = re.compile(r"\bp\s*[=<≤]\s*(\d*\.\d+)")
+P_VALUE_RE = re.compile(r"(?<![A-Za-z])p\s*[=<≤为]\s*(\d*\.\d+)")
 SIGNIFICANT_RE = re.compile(r"\bsignificant(ly)?\b|显著", re.IGNORECASE)
 NEGATED_SIGNIFICANT_RE = re.compile(
     r"not\s+significant|non-?significant|no\s+significant|insignificant"
-    r"|不显著|无显著|未达显著",
+    r"|不显著|无显著|未达显著|未见显著",
     re.IGNORECASE,
 )
 CAUSAL_RES = [
@@ -110,6 +110,24 @@ HEDGE_RES = [
 SUPERLATIVE_RE = re.compile(
     r"\b(first|novel|best|highest|largest|unprecedented|state-of-the-art)\b"
     r"|首次|最优|最高|最大|首创",
+    re.IGNORECASE,
+)
+ASSERTION_CUES_RE = re.compile(
+    r"\b(excellent|outstanding|remarkable|superior|outperform\w*|"
+    r"exhibit\w*|possess\w*|achiev\w*|suitable for)\b"
+    r"|优异|卓越|出色|优越|适合|适用于|优于|胜过|达到|实现了|突破|前景广阔|潜力巨大",
+    re.IGNORECASE,
+)
+COMPARATIVE_RE = re.compile(
+    r"\b(higher|lower|better|worse|greater|superior|inferior)\b"
+    r"|高于|低于|优于|劣于|胜过",
+    re.IGNORECASE,
+)
+ASSERTION_EXCLUDE_RE = re.compile(
+    r"\b(future work|should|will|would|planned|proposed)\b"
+    r"|后续研究|未来|拟开展|拟进行|计划|结论仅基于|材料未提供|材料未报告"
+    r"|以现有证据为限|以本研究材料为限|rest only on|do not provide"
+    r"|bounded by|not reported in the materials|remains to be",
     re.IGNORECASE,
 )
 REPORTING_RE = re.compile(
@@ -420,6 +438,18 @@ def effective_quantities(manifest):
     return qs
 
 
+def _sentence_spans(text):
+    """(start, end) spans per sentence; decimals do not split."""
+    spans = []
+    start = 0
+    for m in re.finditer(r"[。！？]|[.!?](?=\s|$)", text):
+        spans.append((start, m.end()))
+        start = m.end()
+    if start < len(text):
+        spans.append((start, len(text)))
+    return spans or [(0, len(text))]
+
+
 def find_quantity_occurrences(lines_with_section, quantity):
     """Yield (value, section, lineno, matched_text, bridge_len).
 
@@ -434,11 +464,45 @@ def find_quantity_occurrences(lines_with_section, quantity):
             rx = re.compile(pattern, re.IGNORECASE)
         except re.error:
             return
+        # A generic p-value pattern (p\s*=\s*...) matches every
+        # p-value in the draft, including legitimate ones for other
+        # comparisons; without a context guard those get flagged as
+        # mismatches and "repaired" into this quantity's value.
+        # Require a label keyword in the same sentence when the
+        # pattern itself carries none.
+        guard_kws = []
+        if quantity.get("form") == "pvalue":
+            label = quantity.get("label", "")
+            kws = {w for w in re.findall(r"[a-z]{4,}", label.lower())
+                   if w not in ("value", "values", "pvalue")}
+            for run in re.findall(r"[\u4e00-\u9fff]{2,}", label):
+                for i in range(len(run) - 1):
+                    bg = run[i:i + 2]
+                    if bg not in ("显著", "差异", "检验", "统计"):
+                        kws.add(bg)
+            pat_low = pattern.lower()
+            guard_kws = sorted(k for k in kws if k not in pat_low)
         for lineno, text, section in lines_with_section:
             for m in rx.finditer(text):
                 val = norm_number(m.group(1))
-                if val is not None:
-                    yield val, section, lineno, m.group(0), m.start(1) - m.start(0)
+                if val is None:
+                    continue
+                # digits inside a bracket citation token ([chen2021])
+                # are a reference key, never a reported quantity
+                _b = text.rfind("[", 0, m.start(1))
+                _a = text.find("]", m.end(1))
+                if (_b >= 0 and _a >= 0 and _a - _b < 40
+                        and " " not in text[_b:_a]):
+                    continue
+                if guard_kws:
+                    spans = _sentence_spans(text)
+                    span = next((s for s in spans
+                                 if s[0] <= m.start(1) < s[1]), None)
+                    sent_text = text[span[0]:span[1]] if span else text
+                    low = sent_text.lower()
+                    if not any(k in low for k in guard_kws):
+                        continue
+                yield val, section, lineno, m.group(0), m.start(1) - m.start(0)
         return
     aliases = [quantity.get("label", "")] + quantity.get("aliases", [])
     aliases = [a for a in aliases if a]
@@ -664,6 +728,55 @@ def check_untraceable_numbers(lines_with_section, manifest, derived_values, find
 
 # ---------------------------------------------------------------- citations
 
+ZH_SURNAMES = set(
+    "王李张刘陈杨黄赵周吴徐孙胡朱林何郭马罗梁宋郑谢韩唐冯董萧程曹袁邓许傅沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎余潘杜戴夏钟汪田任姜范方石姚谭廖邹熊金陆郝孔白崔康毛邱秦江史顾侯邵孟龙万段钱汤尹黎易常武莫贺赖龚文庞樊兰殷施陶洪翟安颜倪严牛温芦季俞章鲁葛伍韦申尤毕聂丛焦向柳邢路岳齐梅庄辛管祝左涂谷祁时舒耿牟詹关苗凌费纪靳盛童欧甄项曲成游阳裴席卫查屈鲍位覃霍翁隋甘景薄单包司柏宁柯阮桂闵"
+)
+
+
+def _zh_ref_surnames(ref_list):
+    surnames = set()
+    for ref in ref_list:
+        for tok in re.split(r"[,;，；、\s]+", str(ref.get("authors", ""))):
+            if tok and CJK_RE.match(tok):
+                surnames.add(tok[0])
+    return surnames
+
+
+def zh_author_year_matches(text, refs):
+    """Surname-anchored Chinese author-year citations.
+
+    Returns [(label, key_or_None, name, year)]. A bare 2-4 CJK run
+    before a parenthesized year is usually prose ("本研究于（2023）年"),
+    not a citation: matches must start with a surname character, and
+    a single surname character needs the 等 marker or a matching
+    reference surname, so prepositions and common nouns do not
+    become phantom citations while "研究表明陈等（2021）" still
+    resolves to 陈.
+    """
+    ref_list = list(refs.values()) if isinstance(refs, dict) else list(refs)
+    ref_surnames = _zh_ref_surnames(ref_list)
+    surname_class = "".join(sorted(ZH_SURNAMES | ref_surnames))
+    rx = re.compile(
+        r"([" + surname_class + r"][\u4e00-\u9fff]{0,2})(等)?\s*[（(](\d{4})[)）]"
+    )
+    out = []
+    for m in rx.finditer(text):
+        name, deng, year = m.group(1), m.group(2), int(m.group(3))
+        if name.endswith("等") and len(name) > 1:
+            # the greedy name group can swallow the 等 marker
+            deng = deng or "等"
+            name = name[:-1]
+        if len(name) < 2 and not deng and name not in ref_surnames:
+            continue
+        key = None
+        for ref in ref_list:
+            if name in str(ref.get("authors", "")) and int(ref.get("year") or 0) == year:
+                key = ref.get("key")
+                break
+        out.append((m.group(0), key, name, year))
+    return out
+
+
 def ref_surname(ref):
     authors = str(ref.get("authors", "")).strip()
     if not authors:
@@ -745,18 +858,12 @@ def extract_citations(lines_with_section, manifest):
                     add(key, section, lineno)
                 else:
                     unresolved_ay.append((m.group(0), section, lineno))
-        # Chinese author-year: 姓名（YYYY）/ 姓名等（YYYY）
-        for m in re.finditer(r"([\u4e00-\u9fff]{2,4})(?:等)?\s*[（(](\d{4})[)）]", text):
-            name, year = m.group(1), int(m.group(2))
-            hit = None
-            for key, ref in refs.items():
-                if name in str(ref.get("authors", "")) and int(ref.get("year") or 0) == year:
-                    hit = key
-                    break
-            if hit:
-                add(hit, section, lineno)
+        # Chinese author-year: 姓名（YYYY）/ 姓名等（YYYY）, surname-anchored
+        for label, key, _name, _year in zh_author_year_matches(text, refs):
+            if key:
+                add(key, section, lineno)
             else:
-                unresolved_ay.append((m.group(0), section, lineno))
+                unresolved_ay.append((label, section, lineno))
     return cited, unresolved_ay
 
 
@@ -1121,11 +1228,25 @@ def causal_allowed(manifest):
 
 
 def causal_hits(sentence):
+    if sentence.rstrip().endswith(("?", "？")):
+        return []  # a research question asserts nothing
     if re.search(r"from\s+[\d.]", sentence) and re.search(r"to\s+[\d.]", sentence):
         return []  # descriptive from-to change report
+    if re.search(r"从\s*[\d.]", sentence) and re.search(r"到\s*[\d.]", sentence):
+        return []  # Chinese descriptive from-to change report （从X到Y）
     hits = []
     for rx in CAUSAL_RES:
-        hits.extend(m.group(0) for m in rx.finditer(sentence))
+        for m in rx.finditer(sentence):
+            hit = m.group(0)
+            if hit.lower() == "causal":
+                # disclaimer uses ("interpreted as associations
+                # rather than causal effects") name causality to
+                # disclaim it; they are not causal claims
+                prefix = sentence[max(0, m.start() - 24):m.start()]
+                if re.search(r"(rather than|not|no|non-?|without|avoid\w*)\s+(a\s+)?$",
+                             prefix, re.IGNORECASE):
+                    continue
+            hits.append(hit)
     return hits
 
 
@@ -1577,6 +1698,71 @@ def sentence_is_anchored(sent, section, claims_by_section, cited_keys_here,
     return False
 
 
+LIMITATION_STATEMENT_RE = re.compile(
+    r"limitation|not reported|bounded|generalization|局限|未报告|限制|外推|混杂|confounding",
+    re.IGNORECASE,
+)
+
+
+def _claim_candidate_sentences(keywords, statement, sec_sentences):
+    """Sentences that carry the claim: sentences holding every claim
+    keyword; failing that, the sentence(s) with the widest keyword
+    coverage; failing that, the best statement-word coverage."""
+    if keywords:
+        full = [
+            s for s, _l in sec_sentences
+            if all(k.lower() in s.lower() for k in keywords)
+        ]
+        if full:
+            return full
+        scored = [
+            (sum(1 for k in keywords if k.lower() in s.lower()), s)
+            for s, _l in sec_sentences
+        ]
+        scored = [(c, s) for c, s in scored if c > 0]
+        if scored:
+            top = max(c for c, _s in scored)
+            return [s for c, s in scored if c == top]
+    words = [
+        w for w in re.split(r"\W+", str(statement).lower()) if len(w) > 3
+    ]
+    best, best_cov = None, 0.0
+    for s, _l in sec_sentences:
+        if not words:
+            break
+        cov = sum(1 for w in words if w in s.lower()) / len(words)
+        if cov > best_cov:
+            best, best_cov = s, cov
+    return [best] if best and best_cov >= 0.6 else []
+
+
+def _anchor_in_sentence(anchor, sent, manifest, quantities, derived_values):
+    atype, ref = anchor.get("type"), anchor.get("ref")
+    if atype == "quantity":
+        q = quantities.get(ref)
+        if not q:
+            return False
+        accepted = accepted_values(q, derived_values)
+        for val, _s, _l, _m, _b in find_quantity_occurrences([(0, sent, "")], q):
+            if any(numbers_equal(val, av, atol) for av, _f, atol in accepted):
+                return True
+        return False
+    if atype == "reference":
+        return ref in _sentence_citation_keys(sent, manifest)
+    if atype in ("figure", "table"):
+        m = re.search(r"(\d+)", str(ref))
+        return bool(m) and bool(
+            re.search(
+                (r"Figure|Fig\.|图" if atype == "figure" else r"Table|表")
+                + r"\s*" + m.group(1) + r"\b",
+                sent,
+            )
+        )
+    if atype == "material":
+        return True  # declared provenance anchor; not machine-verified
+    return False
+
+
 def check_claims(lines_with_section, manifest, claims_data, cited,
                  derived_values, findings):
     audit = {
@@ -1688,7 +1874,7 @@ def check_claims(lines_with_section, manifest, claims_data, cited,
                 m = re.search(r"(\d+)", str(ref))
                 ok = bool(m) and bool(
                     re.search(
-                        (r"Figure|Fig\." if atype == "figure" else r"Table")
+                        (r"Figure|Fig\.|图" if atype == "figure" else r"Table|表")
                         + r"\s*" + m.group(1) + r"\b",
                         sec_text,
                     )
@@ -1714,7 +1900,37 @@ def check_claims(lines_with_section, manifest, claims_data, cited,
                         sec,
                     )
                 )
-        record["anchored"] = anchors_ok and bool(claim.get("anchors"))
+        # Sentence-level anchor verification: the anchor must sit in
+        # the claim's own sentence, not merely somewhere in the
+        # section ("one claim, one anchor, same sentence").
+        sec_sentences = [
+            (s, l) for s, ssec, l in iter_sentences(lines_with_section)
+            if ssec == sec
+        ]
+        candidates = _claim_candidate_sentences(
+            keywords, claim.get("statement", ""), sec_sentences)
+        sentence_ok = True
+        for entry, anchor in zip(record["anchors"], claim.get("anchors", [])):
+            in_sent = any(
+                _anchor_in_sentence(anchor, s, manifest, quantities,
+                                    derived_values)
+                for s in candidates
+            )
+            entry["in_sentence"] = in_sent
+            if entry["ok"] and not in_sent:
+                sentence_ok = False
+                findings.append(
+                    Finding(
+                        "warning",
+                        "claim_anchor_not_in_sentence",
+                        f"Claim '{cid}' anchor {anchor.get('type')}:"
+                        f"{anchor.get('ref')} resolves in section '{sec}' "
+                        f"but not in the claim's own sentence; move the "
+                        f"anchor into the claim sentence",
+                        sec,
+                    )
+                )
+        record["anchored"] = anchors_ok and sentence_ok and bool(claim.get("anchors"))
         if record["anchored"]:
             audit["claims_anchored"] += 1
         if claim.get("strength") == "causal" and allowed_causal is False:
@@ -1730,7 +1946,15 @@ def check_claims(lines_with_section, manifest, claims_data, cited,
         sec_low_name = sec.lower()
         if ("discussion" in sec_low_name or "conclusion" in sec_low_name
                 or "讨论" in sec or "结论" in sec):
-            if results_name and not results_anchor:
+            # Coverage/limitation statements anchor to the materials,
+            # not to a result quantity; they are exempt from the
+            # results-anchor requirement.
+            material_only = bool(claim.get("anchors")) and all(
+                a.get("type") == "material" for a in claim.get("anchors", []))
+            limitation_stmt = bool(LIMITATION_STATEMENT_RE.search(
+                str(claim.get("statement", ""))))
+            if results_name and not results_anchor and not (
+                    material_only and limitation_stmt):
                 findings.append(
                     Finding(
                         "warning",
@@ -1808,6 +2032,23 @@ def check_claims(lines_with_section, manifest, claims_data, cited,
         return False
 
     unanchored = []
+    assertion_sections = set()
+    canon_zh = {"Abstract": "摘要", "Introduction": "引言", "Results": "结果",
+                "Discussion": "讨论", "Conclusion": "结论"}
+    req_by_name = {}
+    for req in manifest.get("required_sections", []):
+        if isinstance(req, dict):
+            req_by_name[req.get("name")] = req
+    for canon, zh in canon_zh.items():
+        # resolve through the manifest's alias-carrying requirement
+        # first: a bare canon string never matches a Chinese heading
+        found = None
+        if canon in req_by_name:
+            found = find_section(req_by_name[canon], section_names)
+        found = found or find_section(canon, section_names) \
+            or find_section(zh, section_names)
+        if found:
+            assertion_sections.add(found)
     for sent, section, lineno in iter_sentences(lines_with_section):
         cleaned = CITATION_RE.sub(" ", FIGURE_MENTION_RE.sub(" ", sent))
         nums = [
@@ -1821,6 +2062,19 @@ def check_claims(lines_with_section, manifest, claims_data, cited,
             and not any(numbers_equal(v, av, atol) for av, _, atol in allowed)
             for tok, v in nums
         )
+        # Plain property assertions ("excellent stability", "适合工业应用")
+        # are factual claims too: in assertion-bearing sections they
+        # need an anchor unless they are modal/future plans, meta
+        # statements about the paper, or bounded honesty statements.
+        assertion_trigger = (
+            section in assertion_sections
+            and not sent.rstrip().endswith(("?", "？"))
+            and not ASSERTION_EXCLUDE_RE.search(sent)
+            and (
+                bool(ASSERTION_CUES_RE.search(sent))
+                or (bool(COMPARATIVE_RE.search(sent)) and not has_number)
+            )
+        )
         trigger = (
             bool(causal_hits(sent))
             or bool(SIGNIFICANT_RE.search(sent))
@@ -1828,17 +2082,29 @@ def check_claims(lines_with_section, manifest, claims_data, cited,
             or any(rx.search(sent) for rx in ABSENCE_RES)
             or has_untraceable
             or (has_number and bool(REPORTING_RE.search(sent)))
+            or assertion_trigger
         )
         if not trigger:
             continue
         if CITATION_RE.search(sent):
             continue
         low = sent.lower()
-        claim_hit = any(
-            kw and kw.lower() in low
-            for claim in claims_by_section.get(section, [])
-            for kw in claim.get("keywords", [])
-        )
+        # a sentence is covered by a ledger claim only when it
+        # actually carries that claim (every keyword, or most of
+        # the statement); one shared topic word must not launder
+        # an unrelated assertion into an anchored sentence
+        claim_hit = False
+        for claim in claims_by_section.get(section, []):
+            kws = [k for k in claim.get("keywords", []) if k]
+            if kws and all(k.lower() in low for k in kws):
+                claim_hit = True
+                break
+            words = [w for w in re.split(
+                r"\W+", str(claim.get("statement", "")).lower())
+                if len(w) > 3]
+            if words and sum(1 for w in words if w in low) / len(words) >= 0.6:
+                claim_hit = True
+                break
         if claim_hit:
             continue
         if sentence_quantity_anchored(sent, section):
@@ -1874,6 +2140,16 @@ DECORATIVE_CITATION_RES = [
     re.compile(r"Related work provides background for this study", re.IGNORECASE),
     re.compile(r"provides (useful )?background for this (study|work)", re.IGNORECASE),
     re.compile(r"为本(研究|课题)提供了(背景|理论)依据"),
+    re.compile(r"has been (widely|extensively) (studied|explored|investigated)", re.IGNORECASE),
+    re.compile(r"(previous|prior) (studies|work|research) (have|has) (explored|investigated|examined|addressed) this (area|topic|field|problem)", re.IGNORECASE),
+    re.compile(r"is an (active|important) area of research", re.IGNORECASE),
+    re.compile(r"many (researchers|studies) have (focused|worked) on", re.IGNORECASE),
+    re.compile(r"已有大量研究"),
+    re.compile(r"受到广泛关注"),
+    re.compile(r"是(当前)?研究热点"),
+    re.compile(r"前人已(做过|开展)"),
+    re.compile(r"相关领域已有(诸多|许多)探索"),
+    re.compile(r"国内外学者(已|对[^，。]{0,12})进行了(大量|广泛)研究"),
 ]
 
 ABSTRACT_METHOD_CUES = [
@@ -1958,15 +2234,112 @@ def _sentence_citation_keys(sentence, manifest):
             k = ay_index.get((m.group(1).lower(), int(m.group(2))))
             if k and k not in keys:
                 keys.append(k)
-    for m in re.finditer(r"([\u4e00-\u9fff]{2,4})(?:等)?\s*[（(](\d{4})[)）]",
-                         sentence):
-        name, year = m.group(1), int(m.group(2))
-        for key, ref in refs.items():
-            if name in str(ref.get("authors", "")) and int(ref.get("year") or 0) == year:
-                if key not in keys:
-                    keys.append(key)
-                break
+    for _label, key, _name, _year in zh_author_year_matches(sentence, refs):
+        if key and key not in keys:
+            keys.append(key)
     return keys
+
+
+POLARITY_NULL_RES = [
+    re.compile(r"\bno\s+(significant\s+)?(difference|effect|improvement|change)\b", re.I),
+    re.compile(r"\b(not|non-?)\s*significant\b", re.I),
+    re.compile(r"\bdid not (differ|improve|change)\b", re.I),
+    re.compile(r"\bfailed to\b", re.I),
+    re.compile(r"无显著|未见显著|不显著|未达显著|无差异|没有差异|无明显差异|未见改善|没有改善|无提高|无效"),
+]
+POLARITY_POSITIVE_RES = [
+    re.compile(r"\b(improv\w+|increas\w+|enhanc\w+|outperform\w+|superior|higher|greater|better)\b", re.I),
+    re.compile(r"提高|改善|优于|高于|提升|增强|胜过"),
+]
+POLARITY_NEGATIVE_RES = [
+    re.compile(r"\b(decreas\w+|reduc\w+|lower|worse|inferior|declin\w+)\b", re.I),
+    re.compile(r"降低|下降|劣于|低于|变差|减少"),
+]
+
+
+def sentence_polarity(text):
+    """Direction of a result claim: subset of {positive, negative,
+    null}. A significance assertion without negation counts as a
+    positive-direction claim; null cues are read first so "no
+    significant improvement" is null, not positive."""
+    pol = set()
+    null = any(rx.search(text) for rx in POLARITY_NULL_RES)
+    if null:
+        pol.add("null")
+    if any(rx.search(text) for rx in POLARITY_POSITIVE_RES):
+        pol.add("positive")
+    if any(rx.search(text) for rx in POLARITY_NEGATIVE_RES):
+        pol.add("negative")
+    sig = bool(SIGNIFICANT_RE.search(text)) and not NEGATED_SIGNIFICANT_RE.search(text)
+    if sig and not null:
+        pol.add("positive")
+    return pol
+
+
+def polarity_contradiction(draft_pol, evidence_pol):
+    """'' when the two polarities can coexist, else a reason."""
+    if not draft_pol or not evidence_pol:
+        return ""
+    if "null" in evidence_pol and "positive" in draft_pol and "null" not in draft_pol:
+        return ("draft asserts a positive/significant effect but the "
+                "bound evidence reports a null result")
+    if "null" in draft_pol and "positive" in evidence_pol and "null" not in evidence_pol:
+        return ("draft asserts a null result but the bound evidence "
+                "reports a positive/significant effect")
+    if "positive" in draft_pol and "negative" in evidence_pol and "positive" not in evidence_pol:
+        return "draft asserts improvement but the bound evidence reports a decrease"
+    if "negative" in draft_pol and "positive" in evidence_pol and "negative" not in evidence_pol:
+        return "draft asserts a decrease but the bound evidence reports improvement"
+    return ""
+
+
+def citation_contradiction(sent, key, manifest):
+    """Contradiction between a citing sentence and the evidence
+    bound to its reference (material sentences first, title second).
+    Returns '' or a reason. Mixed bound evidence that also supports
+    the sentence's direction is not a contradiction."""
+    refs = {r.get("key"): r for r in manifest.get("references", [])}
+    ref = refs.get(key, {})
+    draft_pol = sentence_polarity(sent)
+    if not draft_pol:
+        return ""
+    bound_texts = manifest.get("citation_bindings", {}).get(key, [])
+    if bound_texts:
+        pols = [sentence_polarity(bt) for bt in bound_texts]
+        if any(draft_pol & p for p in pols):
+            return ""
+        for p in pols:
+            reason = polarity_contradiction(draft_pol, p)
+            if reason:
+                return reason
+        return ""
+    title = str(ref.get("title", "")).strip()
+    if title:
+        reason = polarity_contradiction(draft_pol, sentence_polarity(title))
+        if reason:
+            return reason + " (reference title)"
+    return ""
+
+
+GENERIC_CITATION_CUES = [
+    "widely studied", "extensively studied", "active area of research",
+    "much research", "extensive research", "well studied",
+    "research area", "research topic",
+    "研究热点", "广泛关注", "大量研究", "相关研究", "已有研究",
+    "前人研究", "研究领域", "备受关注", "诸多探索", "许多探索",
+]
+
+
+def _is_decorative_sentence(sent):
+    if any(rx.search(sent) for rx in DECORATIVE_CITATION_RES):
+        return True
+    cleaned = CITATION_RE.sub(" ", NUMBERED_CITATION_RE.sub(" ", sent))
+    if NUMBER_RE.search(cleaned) or FIGURE_MENTION_RE.search(cleaned):
+        return False
+    low = cleaned.lower()
+    if not any(c in low or c in cleaned for c in GENERIC_CITATION_CUES):
+        return False
+    return len(_content_token_set(cleaned)) <= 8
 
 
 def check_argument_quality(lines_with_section, manifest, findings):
@@ -1991,7 +2364,7 @@ def check_argument_quality(lines_with_section, manifest, findings):
         keys = _sentence_citation_keys(sent, manifest)
         if not keys:
             continue
-        decorative = any(rx.search(sent) for rx in DECORATIVE_CITATION_RES)
+        decorative = _is_decorative_sentence(sent)
         for key in keys:
             if decorative:
                 findings.append(Finding(
@@ -1999,6 +2372,15 @@ def check_argument_quality(lines_with_section, manifest, findings):
                     f"Citation [{key}] sits in a generic filler sentence that "
                     f"states nothing the reference could support; replace it "
                     f"with a content-bearing claim or remove the citation",
+                    section, lineno))
+                continue
+            contra = citation_contradiction(sent, key, manifest)
+            if contra:
+                findings.append(Finding(
+                    "warning", "citation_support_contradicted",
+                    f"Citation [{key}] contradicts its sentence: {contra}; "
+                    f"rewrite the claim to match the cited evidence or "
+                    f"remove the citation",
                     section, lineno))
                 continue
             ref = refs.get(key, {})
@@ -2013,10 +2395,25 @@ def check_argument_quality(lines_with_section, manifest, findings):
             if bool(CJK_RE.search(sent)) != bool(CJK_RE.search(title)):
                 continue  # cross-language: token overlap cannot judge support
             overlap = len(sent_tokens & _content_token_set(title))
-            has_number = any(not YEAR_RE.match(m.group(0))
-                             for m in NUMBER_RE.finditer(
-                                 CITATION_RE.sub(" ", sent)))
-            if overlap == 0 and not has_number:
+            # A number exempts a zero-overlap citation only when the
+            # number plausibly comes from the cited work (it appears
+            # in a bound evidence sentence or the title); the study's
+            # own result number does not support an unrelated citation.
+            sent_numbers = {
+                norm_number(m.group(0))
+                for m in NUMBER_RE.finditer(CITATION_RE.sub(" ", sent))
+                if not YEAR_RE.match(m.group(0))
+            }
+            sent_numbers.discard(None)
+            ref_numbers = {
+                norm_number(m.group(0))
+                for bt in bound_texts + [title]
+                for m in NUMBER_RE.finditer(bt)
+                if not YEAR_RE.match(m.group(0))
+            }
+            ref_numbers.discard(None)
+            number_exempt = bool(sent_numbers & ref_numbers)
+            if overlap == 0 and not number_exempt:
                 findings.append(Finding(
                     "warning", "citation_support_weak",
                     f"Citation [{key}] shares no content term with the "

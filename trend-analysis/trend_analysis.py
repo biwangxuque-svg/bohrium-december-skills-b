@@ -1,5 +1,22 @@
 #!/usr/bin/env python3
-"""Research frontier & trend analysis — driver (v3).
+"""Research frontier & trend analysis — driver (v5).
+
+v5 is a defect-repair release on the v4 judgment layer (no new
+artifact types): hex-encoded PDF text is decoded instead of
+silently losing source papers; PDF publication years are
+cue-anchored instead of first-year-in-text; corpora with no
+baseline window stage as indeterminate instead of emerging;
+verify recomputes stages against the effective config the
+computation actually used; representative picks fix a reversed
+velocity tie-break, stop calling a declining line's latest work
+a frontier marker, and stop claiming a velocity criterion when
+citation counts are absent; rename candidates require two
+independent evidence channels with distinctive-token similarity
+(generic head nouns no longer fake renames); abandoned-topic
+detection uses the small-n support rule; open-question clusters
+form on content tokens, not limitation boilerplate; frontier
+novelty is gated on a comparison basis; trend claims quote
+verbatim sentences mentioning the term, not just titles.
 
 v3 adds a mechanical mining layer: init extracts analyzable
 records from the case materials (JSON/CSV/BibTeX/RIS/Markdown/PDF
@@ -251,13 +268,20 @@ FACT_ALIASES = {
     "topicstages": "stages", "stages": "stages",
     "maturitystages": "stages",
     "emergingtopics": "emerging_topics", "emerging": "emerging_topics",
-    "frontiers": "emerging_topics", "frontier": "emerging_topics",
-    "decliningtopics": "declining_topics",
+    "frontiers": "frontier_assessment", "frontier": "frontier_assessment",
+    "frontiertopics": "frontier_assessment",
+    "researchfrontiers": "frontier_assessment",
+    "decliningtopics": "declining_topics", "decline": "declining_topics",
     "representatives": "representative_works",
+    "representative": "representative_works",
     "representativeworks": "representative_works",
     "representativepapers": "representative_works",
     "keypapers": "representative_works",
-    "gaps": "research_gaps", "researchgaps": "research_gaps",
+    "keyfindings": "conclusions", "mainfindings": "conclusions",
+    "growthrate": "yearly_trend", "growthrates": "yearly_trend",
+    "growth": "yearly_trend",
+    "gaps": "research_gaps", "gap": "research_gaps",
+    "researchgaps": "research_gaps",
     "gapcandidates": "gap_candidates",
     "evidencematrix": "evidence_matrix", "evidence": "evidence_matrix",
     "uncertainty": "uncertainties", "uncertainties": "uncertainties",
@@ -319,6 +343,10 @@ FACT_ALIASES = {
     "新兴主题": "emerging_topics", "前沿方向": "frontier_assessment",
     "研究前沿": "frontier_assessment", "前沿判定": "frontier_assessment",
     "前沿评估": "frontier_assessment", "前沿识别": "frontier_assessment",
+    "前沿主题": "frontier_assessment", "新兴方向": "emerging_topics",
+    "增长率": "yearly_trend", "增速": "yearly_trend",
+    "主要发现": "conclusions", "核心发现": "conclusions",
+    "关键发现": "conclusions",
     "演化链": "evolution_chains", "主题演化链": "evolution_chains",
     "合并分裂": "evolution_chains", "主题合并": "evolution_chains",
     "主题分裂": "evolution_chains",
@@ -582,7 +610,8 @@ _FIELD_ALIASES = {
     "venue": ("venue", "journal", "source", "jo", "期刊", "会议",
               "来源", "出版物"),
     "doi": ("doi", "do"),
-    "abstract": ("abstract", "ab", "摘要"),
+    "abstract": ("abstract", "ab", "摘要", "text", "full_text",
+                 "body"),
     "date_type": ("date_type", "datetype", "日期类型"),
     "id": ("id", "record_id", "key", "编号"),
 }
@@ -618,13 +647,72 @@ def _read_text(path):
     return data.decode("utf-8", errors="replace")
 
 
+def _pdf_unescape(inner):
+    """Unescape a PDF literal-string body (bytes): standard escapes
+    and octal \\ddd. v4 only handled \\\\( \\\\) \\\\\\\\ — octal escapes
+    (common for non-ASCII glyphs) leaked through as literal digits."""
+    out = bytearray()
+    i = 0
+    while i < len(inner):
+        c = inner[i:i + 1]
+        if c == b"\\" and i + 1 < len(inner):
+            nxt = inner[i + 1:i + 2]
+            if nxt in b"01234567":
+                j = i + 1
+                digits = b""
+                while j < len(inner) and len(digits) < 3 \
+                        and inner[j:j + 1] in b"01234567":
+                    digits += inner[j:j + 1]
+                    j += 1
+                out.append(int(digits, 8) & 0xFF)
+                i = j
+                continue
+            out += {b"n": b"\n", b"r": b"\r", b"t": b"\t",
+                    b"b": b"\b", b"f": b"\f"}.get(nxt, nxt)
+            i += 2
+            continue
+        out += c
+        i += 1
+    return bytes(out)
+
+
+def _pdf_decode_bytes(raw):
+    """Decode extracted string bytes: UTF-16 (BOM or NUL-patterned)
+    for hex-encoded CJK text, else UTF-8 with latin-1 fallback."""
+    if raw.startswith(b"\xfe\xff") or raw.startswith(b"\xff\xfe"):
+        try:
+            return raw.decode("utf-16")
+        except Exception:
+            pass
+    if len(raw) >= 4 and len(raw) % 2 == 0:
+        zeros_odd = sum(1 for k in range(1, len(raw), 2)
+                        if raw[k] == 0)
+        zeros_even = sum(1 for k in range(0, len(raw), 2)
+                         if raw[k] == 0)
+        try:
+            if zeros_odd >= len(raw) // 4 and zeros_even == 0:
+                return raw.decode("utf-16-le")
+            if zeros_even >= len(raw) // 4 and zeros_odd == 0:
+                return raw.decode("utf-16-be")
+        except Exception:
+            pass
+    try:
+        return raw.decode("utf-8")
+    except Exception:
+        return raw.decode("latin-1", errors="replace")
+
+
 def _pdf_text(data):
-    """Minimal PDF text extraction: FlateDecode streams + Tj/TJ
-    operators. Returns (text, note). Honest about failure."""
+    """Minimal PDF text extraction: FlateDecode streams with literal
+    and hex string operands of Tj/TJ operators. Returns (text, note).
+    Honest about failure. v5: hex strings (<...>) are decoded too —
+    v4 silently extracted nothing from hex-encoded PDFs (common in
+    publisher and CJK PDFs), losing whole source papers."""
     import zlib
     texts = []
     pos = 0
     streams = 0
+    hex_ops = 0
     while True:
         i = data.find(b"stream", pos)
         if i < 0:
@@ -639,29 +727,92 @@ def _pdf_text(data):
             dec = zlib.decompress(raw)
         except Exception:
             continue
-        # text-showing operators
+        # text-showing operators: literal Tj, hex Tj, TJ arrays
         for m in re.finditer(rb"\((?:\\.|[^\\()])*\)\s*Tj", dec):
             texts.append(m.group(0))
+        for m in re.finditer(rb"<([0-9A-Fa-f][0-9A-Fa-f\s]*)>\s*Tj",
+                             dec):
+            hex_ops += 1
+            texts.append(b"<" + m.group(1) + b">")
         for m in re.finditer(rb"\[(.*?)\]\s*TJ", dec, re.S):
             texts.append(m.group(1))
     out = []
     for t in texts:
-        parts = re.findall(rb"\((?:\\.|[^\\()])*\)", t)
         buf = b""
-        for p in parts:
-            inner = p[1:-1]
-            inner = inner.replace(b"\\(", b"(").replace(b"\\)", b")") \
-                         .replace(b"\\\\", b"\\")
-            buf += inner
-        try:
-            out.append(buf.decode("utf-8"))
-        except Exception:
-            out.append(buf.decode("latin-1", errors="replace"))
+        for m in re.finditer(
+                rb"\((?:\\.|[^\\()])*\)|<([0-9A-Fa-f][0-9A-Fa-f\s]*)>",
+                t):
+            if m.group(1) is not None:
+                h = re.sub(rb"\s+", b"", m.group(1))
+                if len(h) % 2:
+                    h += b"0"
+                try:
+                    buf += bytes.fromhex(h.decode("ascii"))
+                except Exception:
+                    continue
+            else:
+                buf += _pdf_unescape(m.group(0)[1:-1])
+        if buf.strip():
+            out.append(_pdf_decode_bytes(buf))
     text = "\n".join(out)
-    note = f"pdf streams={streams} text_ops={len(out)}"
+    note = f"pdf streams={streams} text_ops={len(out)} hex_ops={hex_ops}"
     if not text.strip():
         note += "; no extractable text layer (scanned or encoded)"
     return text, note
+
+
+_PDF_YEAR_CUES = (
+    (re.compile(r"(?:©|copyright)\s*(?:©\s*)?(19[5-9]\d|20[0-4]\d)",
+                re.I), "copyright line"),
+    (re.compile(r"(?:published|accepted|received|available online|"
+                r"发表|刊出)[^\d]{0,24}(19[5-9]\d|20[0-4]\d)", re.I),
+     "publication cue"),
+)
+
+
+def _pdf_year(text):
+    """Publication year of a mined PDF paper. v4 took the first
+    year-shaped number in the text — often a cited year or a
+    reference entry, silently corrupting every trend. Prefer
+    cue-anchored years (copyright / published / accepted), then a
+    year on the title line, then the first year (basis recorded)."""
+    head = text[:4000]
+    for pat, basis in _PDF_YEAR_CUES:
+        m = pat.search(head)
+        if m:
+            return int(m.group(1)), basis
+    for ln in text.splitlines()[:12]:
+        if len(ln.strip()) > 15:
+            m = _YEAR_RE.search(ln)
+            if m:
+                return int(m.group(1)), "title line"
+            break
+    m = _YEAR_RE.search(text)
+    if m:
+        return int(m.group(1)), "first year in text (verify)"
+    return None, "no year found"
+
+
+def _pdf_title(text):
+    """Title line of a mined PDF paper: first substantial line that
+    is not a banner/header (copyright, URL, DOI, received/published
+    stamp, or an all-caps journal banner carrying a year)."""
+    for ln in text.splitlines()[:15]:
+        s = ln.strip()
+        if len(s) <= 15:
+            continue
+        low = s.lower()
+        if low.startswith(("©", "copyright", "http", "doi",
+                           "received", "accepted", "published",
+                           "available online")):
+            continue
+        letters = [c for c in s if c.isalpha()]
+        if letters and _YEAR_RE.search(s) and \
+                sum(1 for c in letters if c.isupper()) \
+                / len(letters) > 0.8:
+            continue  # journal banner line, not the title
+        return s[:200]
+    return ""
 
 
 def _mine_json_obj(obj, source, depth=0):
@@ -994,10 +1145,35 @@ def _mine_open_questions(records):
                 items.append({"record_id": r["id"], "year": r["year"],
                               "quote": s[:300],
                               "anchor": r.get("anchor", "")})
-    # cluster by shared token overlap
+    # cluster by shared CONTENT-token overlap. v5: cue words
+    # ("remains", "unclear", "limitation", ...) are stripped first —
+    # v4 clustered on them, so two different open questions phrased
+    # with the same limitation boilerplate merged into one falsely
+    # "repeatedly raised" cluster, inflating the strongest gap
+    # signal.
+    cue_toks = set()
+    for cue in _OPENQ_CUES:
+        cue_toks |= _tokens(cue)
+    cue_toks |= _STOP_EN | {
+        "remains", "remain", "unclear", "unknown", "limitation",
+        "limitations", "future", "work", "research", "further",
+        "investigation", "needed", "needs", "poorly", "understood",
+        "little", "known", "unresolved", "gap", "yet", "not",
+        "question", "questions", "open", "current", "currently",
+        # function words: two questions sharing only "a/that/under"
+        # are not the same question
+        "that", "this", "these", "those", "whether", "what", "how",
+        "why", "when", "which", "can", "could", "does", "are",
+        "was", "were", "been", "being", "has", "have", "had",
+        "will", "would", "may", "might", "should", "under",
+        "over", "between", "within", "without", "across", "during",
+        "through", "against", "per", "via", "its", "their", "our",
+        "than", "then", "also", "such", "into", "onto", "upon",
+        "about", "after", "before", "while", "because", "due"}
     clusters = []
     for it in items:
-        toks = _tokens(it["quote"])
+        toks = {t for t in _tokens(it["quote"]) - cue_toks
+                if len(t) >= 3 or "\u4e00" <= t[:1] <= "\u9fff"}
         placed = False
         for cl in clusters:
             if len(toks & cl["_toks"]) >= 2:
@@ -1100,25 +1276,33 @@ def mine_inputs(input_dir, case_path=None):
                 n_found = 0
                 # the PDF itself is a source paper: one record
                 # carrying the full text (open-question mining and
-                # evidence quotes depend on it)
-                ym = _YEAR_RE.search(text)
-                first = next((ln.strip() for ln in
-                              text.splitlines() if len(ln.strip()) > 15),
-                             "")
-                if ym and first:
-                    add_records([({"year": int(ym.group(1)),
-                                   "title": first[:200],
-                                   "abstract": text[:6000],
+                # evidence quotes depend on it). Year/title come
+                # from cue-anchored extraction (v5): the first
+                # year-shaped number in a paper is often a cited
+                # year, not the publication year.
+                year, year_basis = _pdf_year(text)
+                first = _pdf_title(text)
+                # reference-list entries only after a references
+                # heading (body lines with years are not records);
+                # numbered headings ("7. References") count too.
+                # The paper record's text stops at the heading
+                # (v5): cited titles in its own reference list
+                # otherwise leak into its mined terms and quotes.
+                refm = re.search(
+                    r"(?im)^\s*(?:\d+\.?\s*)?"
+                    r"(references|bibliography|参考文献)\s*:?\s*$",
+                    text)
+                paper_text = text[:refm.start()] if refm else text
+                if year and first:
+                    add_records([({"year": year,
+                                   "title": first,
+                                   "abstract": paper_text[:6000],
                                    "quote": first[:400],
                                    "anchor": rel}, rel)], rel)
                     n_found += 1
                     report["notes"].append(
-                        "paper record with full text attached")
-                # reference-list entries only after a references
-                # heading (body lines with years are not records)
-                refm = re.search(
-                    r"(?im)^\s*(references|bibliography|参考文献)\s*$",
-                    text)
+                        f"paper record with full text attached "
+                        f"(year {year} via {year_basis})")
                 if refm:
                     pairs, rnote = _mine_ref_lines(
                         text[refm.end():], rel)
@@ -1264,13 +1448,24 @@ def yearly_series(records):
     return rows, summary
 
 
-def _stage_for(recent, baseline, burst, ratio, cfg, burst_ci=None):
+def _stage_for(recent, baseline, burst, ratio, cfg, burst_ci=None,
+               baseline_records=None):
     """Maturity staging with base-effect guard. Emerging additionally
     requires either solid recent support (>=5) or a burst CI excluding
     zero, so a 1->3 record wobble cannot read as emergence.
-    Returns (stage, flags)."""
+    Returns (stage, flags).
+
+    v5: when the corpus has NO baseline window at all (every record
+    falls in the recent window, span <= recent_years), burst is just
+    the recent rate minus an absent comparison — v4 still staged
+    such terms emerging/growing. The honest stage is
+    indeterminate_no_baseline: the term's recent presence is
+    reported, its direction is not asserted."""
     min_recent = cfg.get("min_recent_support", 3)
     flags = []
+    if baseline_records is not None and baseline_records <= 0:
+        flags.append("no_baseline_window")
+        return "indeterminate_no_baseline", flags
     low_baseline = 0 < baseline <= 3
     if low_baseline:
         flags.append("low_baseline")
@@ -1366,7 +1561,8 @@ def term_stats(records, cfg, small_n=False):
         ratio = (round(recent_rate / baseline_rate, 3)
                  if baseline_rate > 0 else None)
         stage, flags = _stage_for(s["recent"], s["baseline"], burst,
-                                  ratio, cfg, burst_ci=burst_ci)
+                                  ratio, cfg, burst_ci=burst_ci,
+                                  baseline_records=n_baseline)
         # yearly share slope
         shares = [(s["by_year"].get(y, 0) / year_totals[y])
                   if year_totals.get(y) else 0.0 for y in span_years]
@@ -1407,10 +1603,14 @@ def term_stats(records, cfg, small_n=False):
                               slope=slope, burst=burst)
         if small_n and grade == "strong":
             grade = "moderate"
-        # share-vs-absolute divergence
+        # share-vs-absolute divergence. Denominators are window
+        # SPAN years on both sides (v5: v4 divided the baseline by
+        # years-present, inflating baseline_abs when the baseline
+        # span had empty years and misjudging divergence).
         divergence = None
         recent_abs = s["recent"] / max(recent_years, 1)
-        baseline_abs = s["baseline"] / max(len(baseline_years_list), 1)
+        baseline_span_years = max(recent_start - years[0], 1)
+        baseline_abs = s["baseline"] / baseline_span_years
         if burst < -0.01 and recent_abs > baseline_abs:
             divergence = "share_declining_absolute_rising"
         elif burst > 0.01 and recent_abs < baseline_abs:
@@ -1514,18 +1714,48 @@ def stage_representatives(records, terms, cfg):
                           "rationale": why})
 
         by_velocity = sorted(pool, key=lambda r: (-r["_velocity"], r["id"]))
-        if by_velocity:
-            add(by_velocity[0], "highest citation velocity in stage")
         by_coverage = sorted(pool, key=lambda r: (-r["_coverage"],
                                                   -r["_velocity"], r["id"]))
+        # v5: when the materials carry no citation counts at all,
+        # every velocity is 0 and the velocity pick degenerates to
+        # id order while its rationale still claims "highest
+        # citation velocity" — a criterion that did not
+        # discriminate. Say so and let coverage carry the pick.
+        citations_present = any(r["citations"] > 0 for r in pool)
+        if by_velocity and citations_present:
+            add(by_velocity[0], "highest citation velocity in stage")
         if by_coverage:
-            add(by_coverage[0], "broadest coverage of stage terms")
+            add(by_coverage[0],
+                "broadest coverage of stage terms"
+                if citations_present else
+                "broadest coverage of stage terms (citation counts "
+                "absent from materials; velocity criterion cannot "
+                "discriminate)")
         earliest = min(pool, key=lambda r: (r["year"], r["id"]))
         add(earliest, "earliest work in stage (originator candidate — "
                       "verify it introduced the method/term before "
                       "calling it a first)")
-        latest = max(pool, key=lambda r: (r["year"], -r["_velocity"]))
-        add(latest, "most recent work in stage (current frontier marker)")
+        # v5: latest-year tie-break was (year, -velocity) under max(),
+        # i.e. the LOWEST-velocity record of the latest year — the
+        # opposite of a frontier marker. For the declining stage,
+        # prefer the latest work that does not also carry an
+        # emerging/growing term, and do not call it a frontier
+        # marker: it is the declining line's latest activity.
+        latest_pool = pool
+        if stage == "declining":
+            rising = stage_terms.get("emerging", set()) | \
+                stage_terms.get("growing", set())
+            pure = [r for r in pool
+                    if not (set(r["terms"]) & rising)]
+            if pure:
+                latest_pool = pure
+        latest = max(latest_pool, key=lambda r: (r["year"],
+                                                 r["_velocity"]))
+        add(latest,
+            "most recent work carrying a declining-stage term "
+            "(latest activity of the declining line)"
+            if stage == "declining" else
+            "most recent work in stage (current frontier marker)")
         out[stage] = {"terms": sorted(tset), "pool_size": len(pool),
                       "representatives": picks}
     for r in records:
@@ -1575,8 +1805,13 @@ def gap_candidates(records, terms, cfg):
     abandoned = []
     years = sorted({r["year"] for r in records})
     last = years[-1] if years else 0
+    # v5: same support rule as term_stats (2 in small-n mode) — v4
+    # always required cfg min_term_support (5), so in the ~10-record
+    # real cases no topic could ever read as abandoned.
+    min_support = 2 if len(records) < cfg.get("small_n_threshold", 30) \
+        else cfg.get("min_term_support", 5)
     for t in terms:
-        if (t["total"] >= cfg.get("min_term_support", 5)
+        if (t["total"] >= min_support
                 and t["last_year"] <= last - 3):
             abandoned.append({
                 "term": t["term"], "last_year": t["last_year"],
@@ -1615,7 +1850,12 @@ def caliber_sensitivity(records, cfg, base_terms):
     for r in shifted:
         if r.get("date_type") in shifted_types:
             r["year"] += 1
-    alt_terms, _, _ = term_stats(shifted, cfg)
+    # v5: pass the same small-n support rule the base staging used —
+    # v4 recomputed with min_support=5, so in small-n corpora terms
+    # vanished from the alt staging instead of flipping, and the
+    # sensitivity silently under-reported caliber dependence.
+    small_n = len(records) < cfg.get("small_n_threshold", 30)
+    alt_terms, _, _ = term_stats(shifted, cfg, small_n=small_n)
     alt_stage = {t["term"]: t["stage"] for t in alt_terms}
     flips = []
     for t in base_terms:
@@ -1633,7 +1873,8 @@ def alias_sensitivity(records_noalias, cfg, aliases, base_terms):
     report both readings where they differ."""
     if not aliases:
         return {"merges_applied": 0, "both_ways": []}
-    alt_terms, _, _ = term_stats(records_noalias, cfg)
+    small_n = len(records_noalias) < cfg.get("small_n_threshold", 30)
+    alt_terms, _, _ = term_stats(records_noalias, cfg, small_n=small_n)
     alt = {t["term"]: t for t in alt_terms}
     base = {t["term"]: t for t in base_terms}
     both = []
@@ -2046,7 +2287,11 @@ def stage_periods(records, yearly_summary, cfg):
 
         add_pick(max(pool, key=lambda r: (velocity.get(r["id"], 0),
                                           r["citations"])),
-                 "highest citation velocity in period")
+                 "highest citation velocity in period"
+                 if any(r["citations"] > 0 for r in pool) else
+                 "velocity pick (citation counts absent from "
+                 "materials; criterion cannot discriminate — read "
+                 "with the coverage pick)")
         add_pick(min(pool, key=lambda r: (r["year"], r["id"])),
                  "earliest record of the period")
         add_pick(max(pool, key=lambda r: (len(set(r["terms"])),
@@ -2161,6 +2406,13 @@ def rename_candidates(records, cfg):
             co[t] |= (set(r["terms"]) - {t})
     out = []
     terms = sorted(stats)
+    # token document frequency across terms, for distinctive-token
+    # similarity (generic head nouns shared by most terms carry no
+    # rename evidence)
+    token_df = Counter()
+    for t in terms:
+        for tok in set(t.split()):
+            token_df[tok] += 1
     for i, a in enumerate(terms):
         for b in terms[i + 1:]:
             sa, sb = stats[a], stats[b]
@@ -2183,18 +2435,46 @@ def rename_candidates(records, cfg):
             shared_co = sorted(co[early] & co[late])
             shared_auth = sorted(se["authors"] & sl["authors"])
             shared_ven = sorted(se["venues"] & sl["venues"])
-            sim = round(_edit_ratio(early, late), 3)
+            # v5: evidence must come from >=2 independent channels,
+            # one of which is co-term overlap (Jaccard >= 0.25) or
+            # distinctive-token text similarity. v4 fired on ANY
+            # single channel: shared authors/venues alone (the same
+            # community working a successor topic) and raw edit
+            # similarity inflated by a generic head noun ("garnet
+            # electrolyte" vs "sulfide electrolyte" = 0.63 from the
+            # shared word "electrolyte") produced rename chains for
+            # every declining->rising pair. Distinctive similarity
+            # drops tokens carried by >50% of the corpus's terms
+            # before comparing.
+            union_co = co[early] | co[late]
+            co_jaccard = round(len(shared_co) / len(union_co), 4) \
+                if union_co else 0.0
+            generic = {tok for tok, df in token_df.items()
+                       if df > 0.5 * len(terms)}
+            de = " ".join(t for t in early.split()
+                          if t not in generic) or early
+            dl = " ".join(t for t in late.split()
+                          if t not in generic) or late
+            sim = round(_edit_ratio(de, dl), 3)
+            ch_co = bool(shared_co) and co_jaccard >= 0.25
+            ch_sim = sim >= 0.5
+            ch_auth = bool(shared_auth)
+            ch_ven = bool(shared_ven)
+            n_channels = sum((ch_co, ch_sim, ch_auth, ch_ven))
+            if not ((ch_co or sim >= 0.6) and n_channels >= 2):
+                continue
             evidence = []
             if shared_co:
-                evidence.append(f"shared co-terms: {shared_co[:4]}")
+                evidence.append(
+                    f"shared co-terms: {shared_co[:4]} "
+                    f"(Jaccard {co_jaccard})")
             if shared_auth:
                 evidence.append(f"shared authors: {shared_auth[:3]}")
             if shared_ven:
                 evidence.append(f"shared venues: {shared_ven[:3]}")
             if sim >= 0.5:
-                evidence.append(f"term text similarity {sim}")
-            if not evidence:
-                continue
+                evidence.append(
+                    f"distinctive-token text similarity {sim}")
             out.append({
                 "early_term": early, "late_term": late,
                 "early_span": [min(se["years"]), max(se["years"])],
@@ -2277,13 +2557,25 @@ def frontier_assessment(records, terms, cfg):
                    for u in set(r["terms"])):
                 new_combo += 1
         new_combo_share = round(new_combo / len(recs), 4) if recs else 0.0
-        late_birth = t["first_year"] >= mid
+        # v5: novelty sub-signals are gated on a comparison basis.
+        # When the recent window IS the whole span, recent
+        # concentration is 1.0 for every term and "later half"
+        # birth is meaningless — v4 fired novelty for all terms on
+        # short-span corpora. Concentration novelty requires a
+        # non-empty baseline window; late-birth requires >=4 span
+        # years.
+        span_years_n = years[-1] - years[0] + 1
+        n_baseline_recs = sum(1 for r in records
+                              if r["year"] < recent_start)
+        late_birth = t["first_year"] >= mid and span_years_n >= 4
         # effective birth: a stray early record should not hide a
         # topic that effectively starts in the recent window
         recent_concentration = (round(t["recent_count"] / t["total"], 4)
                                 if t["total"] else 0.0)
+        concentration_novel = (recent_concentration >= 0.7
+                               and n_baseline_recs > 0)
         novelty = bool(late_birth or new_combo_share >= 0.3
-                       or recent_concentration >= 0.7)
+                       or concentration_novel)
         mean_vel = (round(sum(_velocity_of(r, current_year) for r in recs)
                           / len(recs), 4) if recs else None)
         vel_ratio = (round(mean_vel / recent_vel_med, 4)
@@ -2323,8 +2615,9 @@ def frontier_assessment(records, terms, cfg):
                              -(r["growth_evidence"]["burst"] or 0),
                              r["term"]))
     return {"rule": "frontier = growth confirmed (burst CI>0 or "
-                    "share-slope CI>0) AND (novelty: late birth, "
-                    ">=70% of the term's records in the recent "
+                    "share-slope CI>0) AND (novelty: late birth on a "
+                    ">=4-year span, >=70% of the term's records in "
+                    "the recent window with a non-empty baseline "
                     "window (effective birth), or >=30% recent "
                     "records with a co-term first seen in the "
                     "recent window; OR citation: recent mean "
@@ -2565,7 +2858,9 @@ def baseline_comparison(records, terms, cfg, frontier):
     recent_start = years[-1] - recent_years + 1
     n_recent = sum(1 for r in records if r["year"] >= recent_start)
     n_base = len(records) - n_recent
-    base_years_n = max(len([y for y in years if y < recent_start]), 1)
+    # span years, symmetric with the recent denominator (v5: v4
+    # counted only years present in the baseline)
+    base_years_n = max(recent_start - years[0], 1)
     frontier_terms = set(frontier.get("frontiers", []))
     skill_emerging = {t["term"] for t in terms
                       if t["stage"] == "emerging"}
@@ -2751,13 +3046,53 @@ def build_claims(result, records=None):
     scaffold mined from the materials may prefill part of it)."""
     by_id = {r["id"]: r for r in (records or [])}
 
-    def quotes_for(ids, cap=3):
+    def _term_sentence(r, term):
+        """Verbatim sentence from the record's text that mentions
+        the term (full phrase, or >=2 of its tokens). v5: v4's
+        evidence quotes were the record's stored quote, which for
+        mined records is usually just "Title (year)" — it proves
+        the record exists, not what it says about the topic. A
+        sentence-level quote is the 段落-level evidence link."""
+        text = r.get("text", "") or ""
+        if not text or not term:
+            return None
+        toks = [w for w in term.lower().split() if len(w) >= 3]
+
+        def matches(s):
+            low = s.lower()
+            return term.lower() in low or (
+                toks and sum(1 for w in toks if w in low) >= 2)
+
+        # prefer a clean body line (PDF text joins title/author
+        # lines into pseudo-sentences); fall back to sentences
+        for ln in text.splitlines():
+            s = " ".join(ln.split())
+            if 25 <= len(s) <= 240 and matches(s) \
+                    and s.lower() != (r.get("title", "") or "").lower():
+                return s
+        for sent in re.split(r"(?<=[.!?。！？])\s+",
+                             " ".join(text.split())):
+            s = sent.strip()
+            if len(s) >= 20 and matches(s):
+                return s[:240]
+        return None
+
+    def quotes_for(ids, cap=3, term=None):
         out = []
         for rid in ids:
             r = by_id.get(rid)
-            if r and r.get("quote"):
+            if not r:
+                continue
+            sent = _term_sentence(r, term) if term else None
+            if sent:
+                out.append({"record_id": rid, "year": r["year"],
+                            "quote": sent,
+                            "quote_source": "record_text_sentence",
+                            "anchor": r.get("anchor", "")})
+            elif r.get("quote"):
                 out.append({"record_id": rid, "year": r["year"],
                             "quote": r["quote"][:240],
+                            "quote_source": "record_quote",
                             "anchor": r.get("anchor", "")})
             if len(out) >= cap:
                 break
@@ -2831,18 +3166,29 @@ def build_claims(result, records=None):
                 "shares": mr.get("shares"),
                 "cagr": mr.get("cagr"),
                 "inflections": mr.get("inflections")},
-            "evidence_quotes": quotes_for(anchors),
+            "evidence_quotes": quotes_for(anchors, term=t["term"]),
             "counter_records": result.get("counter_records", {})
             .get(t["term"], {}).get("records", []),
         }
+        if t["stage"] == "indeterminate_no_baseline":
+            statement = (
+                f"Topic '{t['term']}' cannot be staged: the corpus "
+                f"has no baseline window (all records fall in the "
+                f"recent window {w['recent_window']}), so no "
+                f"direction is asserted; recent rate "
+                f"{t['recent_rate']} on {t['recent_count']} of "
+                f"{t['total']} records, signal {t['signal_grade']}.")
+        else:
+            statement = (
+                f"Topic '{t['term']}' staged {t['stage']} "
+                f"(burst {t['burst']:+.4f}, 95% CI {t['burst_ci95']}, "
+                f"ratio {t['rate_ratio']}, signal {t['signal_grade']}"
+                f"{', flags: ' + ', '.join(t['flags']) if t['flags'] else ''}"
+                f"{', saturation plateau' if t['saturation_plateau'] else ''}).")
         add("topic_stage",
             "supported" if t["signal_grade"] in ("strong", "moderate")
             else "candidate",
-            f"Topic '{t['term']}' staged {t['stage']} "
-            f"(burst {t['burst']:+.4f}, 95% CI {t['burst_ci95']}, "
-            f"ratio {t['rate_ratio']}, signal {t['signal_grade']}"
-            f"{', flags: ' + ', '.join(t['flags']) if t['flags'] else ''}"
-            f"{', saturation plateau' if t['saturation_plateau'] else ''}).",
+            statement,
             {"burst": t["burst"], "burst_ci95": t["burst_ci95"],
              "rate_ratio": t["rate_ratio"],
              "recent_count": t["recent_count"],
@@ -2880,7 +3226,8 @@ def build_claims(result, records=None):
                 "drops can reflect indexing lag at the recent edge.",
                 extra={"data_anchor": {"table": "hotspot_migration",
                                        "term": t["term"]},
-                       "evidence_quotes": quotes_for(anchors)})
+                       "evidence_quotes": quotes_for(
+                           anchors, term=t["term"])})
         if t.get("divergence"):
             add("counter_evidence", "supported",
                 f"Topic '{t['term']}' diverges: {t['divergence']} "
@@ -2927,7 +3274,8 @@ def build_claims(result, records=None):
             "material evidence of the rename (see action).",
             extra={"action": rc["action"],
                    "evidence_quotes": quotes_for(
-                       rc["early_records"][:2] + rc["late_records"][:2])})
+                       rc["early_records"][:2] + rc["late_records"][:2],
+                       term=rc["late_term"])})
     for stage, info in result["representatives"].items():
         for p in info["representatives"]:
             add("representative", "supported",
@@ -2971,7 +3319,8 @@ def build_claims(result, records=None):
             "frontier verdict is bounded by this corpus and window.",
             extra={"data_anchor": {"table": "frontier_assessment",
                                    "term": fr["term"]},
-                   "evidence_quotes": quotes_for(fr["anchors_recent"])})
+                   "evidence_quotes": quotes_for(
+                       fr["anchors_recent"], term=fr["term"])})
     ec = result.get("evolution_chains", {})
     for ch in ec.get("chains", []):
         add("evolution_chain", "candidate",
@@ -3023,7 +3372,7 @@ def build_claims(result, records=None):
             extra={"data_anchor": {"table": "driver_candidates",
                                    "term": dc["term"]},
                    "evidence_quotes": quotes_for(
-                       dc["evidence_records"])})
+                       dc["evidence_records"], term=dc["term"])})
     bc = result.get("baseline_comparison", {})
     for d in bc.get("disagreements", []):
         add("baseline_disagreement", "supported",
@@ -3368,7 +3717,7 @@ def compute(records_path, cfg, case, mining=None, overrides=None):
                                                terms),
         "forecasts": forecasts(records, terms, yearly, cfg,
                                small_n=small_n),
-        "config_used": cfg,
+        "config_used": eff_cfg,
         "effective_thresholds": {
             "min_term_support": 2 if small_n
             else cfg.get("min_term_support", 5),
@@ -3379,7 +3728,11 @@ def compute(records_path, cfg, case, mining=None, overrides=None):
                               "base-effect-suspect, and (recent>=5 or "
                               "burst CI excludes 0); growing: "
                               "burst>0.01; declining: burst<-0.01; "
-                              "else mature/stable",
+                              "else mature/stable; "
+                              "indeterminate_no_baseline when the "
+                              "corpus has no baseline window at all "
+                              "(direction not asserted without a "
+                              "comparison window)",
             "signal_grades": "strong: burst CI excludes 0, recent>=5, "
                              ">=2 venues/authors; moderate: burst CI "
                              "excludes 0 or share-slope CI confirms the "
@@ -3720,7 +4073,10 @@ def render_md(result):
              "and rate ratio >= 2 (or no baseline presence) with "
              "positive burst, no base-effect flag, and (recent >= 5 "
              "or burst CI excludes 0); growing = burst > 0.01; "
-             "declining = burst < -0.01; otherwise mature/stable. "
+             "declining = burst < -0.01; otherwise mature/stable; "
+             "indeterminate_no_baseline when the corpus has no "
+             "baseline window at all (no direction asserted without "
+             "a comparison window). "
              "Rates are per-record shares within each "
              "window, so corpus growth alone cannot create a burst. "
              "Signal grades combine burst-CI exclusion of 0, recent "
@@ -4474,14 +4830,17 @@ def cmd_verify(args):
                          if tc.get(t["term"], 0) != t["total"]]
         check("term_totals_recompute", not term_mismatch,
               f"mismatched terms: {term_mismatch}")
-        # stage criteria recompute
+        # stage criteria recompute (baseline_records from the
+        # delivered windows, so the no-baseline indeterminate stage
+        # recomputes identically)
         cfg = tables.get("config_used", {})
         stage_bad = []
         for t in tables.get("terms", []):
-            expect, _ = _stage_for(t["recent_count"],
-                                   t["baseline_count"], t["burst"],
-                                   t["rate_ratio"], cfg,
-                                   burst_ci=t.get("burst_ci95"))
+            expect, _ = _stage_for(
+                t["recent_count"], t["baseline_count"], t["burst"],
+                t["rate_ratio"], cfg, burst_ci=t.get("burst_ci95"),
+                baseline_records=tables.get("windows", {})
+                .get("records_baseline"))
             if expect != t["stage"]:
                 stage_bad.append(t["term"])
         check("stage_criteria_recompute", not stage_bad,

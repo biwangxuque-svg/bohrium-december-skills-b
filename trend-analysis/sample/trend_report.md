@@ -40,7 +40,7 @@ Candidate inflections (not claimed): none.
 | neural architecture search | 22 | 0 | 22 | -0.0777 [-0.1149, -0.0437] | 0.0x | -0.010203 | moderate | declining |
 | expert systems | 59 | 5 | 54 | -0.1614 [-0.2140, -0.1054] | 0.154x | -0.042546 | strong | declining |
 
-Stage criteria: emerging = recent support >= min_recent and rate ratio >= 2 (or no baseline presence) with positive burst, no base-effect flag, and (recent >= 5 or burst CI excludes 0); growing = burst > 0.01; declining = burst < -0.01; otherwise mature/stable. Rates are per-record shares within each window, so corpus growth alone cannot create a burst. Signal grades combine burst-CI exclusion of 0, recent support, and source diversity. Share-based stages are always paired with absolute counts above.
+Stage criteria: emerging = recent support >= min_recent and rate ratio >= 2 (or no baseline presence) with positive burst, no base-effect flag, and (recent >= 5 or burst CI excludes 0); growing = burst > 0.01; declining = burst < -0.01; otherwise mature/stable; indeterminate_no_baseline when the corpus has no baseline window at all (no direction asserted without a comparison window). Rates are per-record shares within each window, so corpus growth alone cannot create a burst. Signal grades combine burst-CI exclusion of 0, recent support, and source diversity. Share-based stages are always paired with absolute counts above.
 
 ## Citation-velocity leaders (citations / age in years)
 
@@ -80,24 +80,24 @@ Velocity corrects the raw-citation age bias only partly; very recent papers have
 ### emerging (pool 54 papers; terms: automl, quantum machine learning)
 - P308 (2022, 372 cit, velocity 93.0) — highest citation velocity in stage
 - P121 (2018, 127 cit, velocity 15.875) — earliest work in stage (originator candidate — verify it introduced the method/term before calling it a first)
-- P148 (2025, 3 cit, velocity 3.0) — most recent work in stage (current frontier marker)
+- P326 (2025, 44 cit, velocity 44.0) — most recent work in stage (current frontier marker)
 
 ### growing (pool 212 papers; terms: federated learning, graph neural networks, privacy, theory)
 - P009 (2017, 872 cit, velocity 96.889) — highest citation velocity in stage
 - P250 (2022, 77 cit, velocity 19.25) — broadest coverage of stage terms
 - P001 (2016, 407 cit, velocity 40.7) — earliest work in stage (originator candidate — verify it introduced the method/term before calling it a first)
-- P106 (2025, 1 cit, velocity 1.0) — most recent work in stage (current frontier marker)
+- P120 (2025, 52 cit, velocity 52.0) — most recent work in stage (current frontier marker)
 
 ### mature/stable (pool 64 papers; terms: benchmark, robustness)
 - P356 (2017, 889 cit, velocity 98.778) — highest citation velocity in stage
 - P155 (2016, 606 cit, velocity 60.6) — earliest work in stage (originator candidate — verify it introduced the method/term before calling it a first)
-- P106 (2025, 1 cit, velocity 1.0) — most recent work in stage (current frontier marker)
+- P273 (2025, 44 cit, velocity 44.0) — most recent work in stage (current frontier marker)
 
 ### declining (pool 278 papers; terms: case-based reasoning, deep learning, expert systems, neural architecture search, optimization, survey)
 - P347 (2016, 1121 cit, velocity 112.1) — highest citation velocity in stage
 - P297 (2020, 398 cit, velocity 66.333) — broadest coverage of stage terms
 - P003 (2016, 291 cit, velocity 29.1) — earliest work in stage (originator candidate — verify it introduced the method/term before calling it a first)
-- P112 (2025, 2 cit, velocity 2.0) — most recent work in stage (current frontier marker)
+- P449 (2025, 46 cit, velocity 46.0) — most recent work carrying a declining-stage term (latest activity of the declining line)
 
 ## Hotspot migration (early / mid / recent rates)
 
@@ -168,8 +168,8 @@ Top terms: deep learning (68, 31%), graph neural networks (66, 31%), federated l
 
 ## Rename candidates (unmerged; confirm first)
 
-- 'case-based reasoning' [2016, 2019] -> 'automl' [2021, 2025]: shared co-terms: ['optimization', 'robustness', 'theory']; shared authors: ['Author01', 'Author02', 'Author04']; shared venues: ['AAAI', 'Expert Syst. Appl.', 'ICML']
-- 'neural architecture search' [2017, 2021] -> 'automl' [2021, 2025]: shared co-terms: ['robustness', 'survey', 'theory']; shared authors: ['Author01', 'Author02', 'Author04']; shared venues: ['AAAI', 'Expert Syst. Appl.', 'ICML']
+- 'case-based reasoning' [2016, 2019] -> 'automl' [2021, 2025]: shared co-terms: ['optimization', 'robustness', 'theory'] (Jaccard 0.75); shared authors: ['Author01', 'Author02', 'Author04']; shared venues: ['AAAI', 'Expert Syst. Appl.', 'ICML']
+- 'neural architecture search' [2017, 2021] -> 'automl' [2021, 2025]: shared co-terms: ['robustness', 'survey', 'theory'] (Jaccard 0.75); shared authors: ['Author01', 'Author02', 'Author04']; shared venues: ['AAAI', 'Expert Syst. Appl.', 'ICML']
 
 ## Material mining
 
@@ -188,7 +188,7 @@ Mined 453 records from 3 files. Field coverage: {'year': 453, 'title': 453, 'ter
 
 ## Frontier assessment (explicit three-signal rule)
 
-Rule: frontier = growth confirmed (burst CI>0 or share-slope CI>0) AND (novelty: late birth, >=70% of the term's records in the recent window (effective birth), or >=30% recent records with a co-term first seen in the recent window; OR citation: recent mean velocity >=1.2x corpus recent median).
+Rule: frontier = growth confirmed (burst CI>0 or share-slope CI>0) AND (novelty: late birth on a >=4-year span, >=70% of the term's records in the recent window with a non-empty baseline window (effective birth), or >=30% recent records with a co-term first seen in the recent window; OR citation: recent mean velocity >=1.2x corpus recent median).
 
 | term | verdict | growth (burst CI) | novelty (first year, new-combo share) | citation (velocity ratio) |
 |---|---|---|---|---|
@@ -209,8 +209,8 @@ Rule: frontier = growth confirmed (burst CI>0 or share-slope CI>0) AND (novelty:
 
 ## Evolution chains (merge / split / succession)
 
-- rename_chain: 'case-based reasoning' -> 'automl' around 2021 (shared co-terms: ['optimization', 'robustness', 'theory']; shared authors: ['Author01', 'Author02', 'Author04']; shared venues: ['AAAI', 'Expert Syst. Appl.', 'ICML'])
-- rename_chain: 'neural architecture search' -> 'automl' around 2021 (shared co-terms: ['robustness', 'survey', 'theory']; shared authors: ['Author01', 'Author02', 'Author04']; shared venues: ['AAAI', 'Expert Syst. Appl.', 'ICML'])
+- rename_chain: 'case-based reasoning' -> 'automl' around 2021 (shared co-terms: ['optimization', 'robustness', 'theory'] (Jaccard 0.75); shared authors: ['Author01', 'Author02', 'Author04']; shared venues: ['AAAI', 'Expert Syst. Appl.', 'ICML'])
+- rename_chain: 'neural architecture search' -> 'automl' around 2021 (shared co-terms: ['robustness', 'survey', 'theory'] (Jaccard 0.75); shared authors: ['Author01', 'Author02', 'Author04']; shared venues: ['AAAI', 'Expert Syst. Appl.', 'ICML'])
 - succession_chain: 'deep learning' -> 'graph neural networks' around 2016 (shared co-terms: ['benchmark', 'optimization', 'robustness', 'survey', 'theory'])
 - succession_chain: 'deep learning' -> 'federated learning' around 2017 (shared co-terms: ['benchmark', 'optimization', 'robustness', 'survey', 'theory'])
 - succession_chain: 'deep learning' -> 'quantum machine learning' around 2018 (shared co-terms: ['benchmark', 'robustness', 'survey', 'theory'])
@@ -303,8 +303,8 @@ Forecast backtest (fit [2016, 2023], holdout [2024, 2025]): 95% PI coverage 0.8 
 - counter_records: {"kind": "counter_records", "term": "optimization", "counter_kind": "recent_records_against_the_decline", "record_ids": ["P081", "P102", "P120", "P317", "P433"]}
 - counter_records: {"kind": "counter_records", "term": "deep learning", "counter_kind": "recent_records_against_the_decline", "record_ids": ["P072", "P082", "P083", "P088", "P090"]}
 - counter_records: {"kind": "counter_records", "term": "expert systems", "counter_kind": "recent_records_against_the_decline", "record_ids": ["P207", "P208", "P209", "P210", "P211"]}
-- rename_candidate_unmerged: {"kind": "rename_candidate_unmerged", "early_term": "case-based reasoning", "late_term": "automl", "similarity_evidence": ["shared co-terms: ['optimization', 'robustness', 'theory']", "shared authors: ['Author01', 'Author02', 'Author04']", "shared venues: ['AAAI', 'Expert Syst. Appl.', 'ICML']"]}
-- rename_candidate_unmerged: {"kind": "rename_candidate_unmerged", "early_term": "neural architecture search", "late_term": "automl", "similarity_evidence": ["shared co-terms: ['robustness', 'survey', 'theory']", "shared authors: ['Author01', 'Author02', 'Author04']", "shared venues: ['AAAI', 'Expert Syst. Appl.', 'ICML']"]}
+- rename_candidate_unmerged: {"kind": "rename_candidate_unmerged", "early_term": "case-based reasoning", "late_term": "automl", "similarity_evidence": ["shared co-terms: ['optimization', 'robustness', 'theory'] (Jaccard 0.75)", "shared authors: ['Author01', 'Author02', 'Author04']", "shared venues: ['AAAI', 'Expert Syst. Appl.', 'ICML']"]}
+- rename_candidate_unmerged: {"kind": "rename_candidate_unmerged", "early_term": "neural architecture search", "late_term": "automl", "similarity_evidence": ["shared co-terms: ['robustness', 'survey', 'theory'] (Jaccard 0.75)", "shared authors: ['Author01', 'Author02', 'Author04']", "shared venues: ['AAAI', 'Expert Syst. Appl.', 'ICML']"]}
 
 ## Gap candidates (not gap claims)
 

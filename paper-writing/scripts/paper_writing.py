@@ -474,9 +474,15 @@ def contract_pool(payload):
     sections_text = payload.get("sections_text") or {}
     kw_text = sections_text.get("Keywords", "")
     keywords = [k.strip() for k in re.split(r"[;；,，]", kw_text) if k.strip()]
+    boundaries = {
+        "change_records": payload.get("change_records"),
+        "manual_confirmation_items": payload.get("placeholders"),
+        "material_gaps": payload.get("uncertainties"),
+    }
     return [
         ("case_id", payload.get("case_id"),
-         ["case id", "caseid", "案例编号", "案例id"]),
+         ["case id", "caseid", "案例编号", "案例id", "输入标识", "案例标识",
+          "identifier"]),
         ("status", payload.get("status"),
          ["status", "run status", "state", "状态", "运行状态"]),
         ("title", payload.get("title"),
@@ -485,13 +491,15 @@ def contract_pool(payload):
          ["abstract", "摘要"]),
         ("manuscript_text", payload.get("manuscript_text"),
          ["manuscript", "draft", "paper", "full text", "article", "body",
-          "稿件", "论文", "正文", "全文", "成稿"]),
+          "稿件", "论文", "正文", "全文", "成稿", "可编辑稿件", "可编辑文本",
+          "editable manuscript", "稿件文本"]),
         ("manuscript_file", "manuscript.md",
          ["file", "path", "artifact", "filename", "文件", "路径"]),
         ("fact_source_mapping", mapping,
          ["fact source mapping", "source mapping", "mapping", "provenance",
           "traceability", "evidence mapping", "事实来源映射", "来源映射",
-          "事实与来源映射", "证据映射", "来源", "溯源"]),
+          "事实与来源映射", "证据映射", "来源", "溯源", "来源定位",
+          "证据定位", "证据来源", "事实来源", "来源与证据"]),
         ("references", mapping.get("references"),
          ["references", "citations", "bibliography", "参考文献", "引用",
           "文献条目"]),
@@ -510,13 +518,22 @@ def contract_pool(payload):
          ["section texts", "section contents", "章节内容", "分节内容"]),
         ("placeholders", payload.get("placeholders"),
          ["placeholders", "author input", "pending", "manual confirmation",
-          "占位", "待确认", "人工确认", "作者确认"]),
+          "占位", "待确认", "人工确认", "作者确认", "人工确认项", "确认项",
+          "待人工确认"]),
         ("uncertainties", payload.get("uncertainties"),
          ["uncertainties", "limitations", "gaps", "caveats", "不确定性",
-          "缺口", "局限", "风险", "未确认"]),
+          "缺口", "局限", "风险", "未确认", "材料缺口", "异常", "材料不足",
+          "待确认事项"]),
         ("change_records", payload.get("change_records"),
          ["change records", "changes", "revisions", "version", "diff",
-          "history", "修改记录", "变更", "版本", "修改差异"]),
+          "history", "修改记录", "变更", "版本", "修改差异", "change log",
+          "修改日志", "版本记录"]),
+        ("boundaries", boundaries,
+         ["boundaries", "version and boundaries", "版本与边界", "边界",
+          "版本边界"]),
+        ("review_checklist", payload.get("review_checklist"),
+         ["review checklist", "checklist", "待核清单", "复核清单",
+          "人工复核点", "待核查清单", "核查清单"]),
         ("word_count", payload.get("word_count"),
          ["word count", "length", "字数", "篇幅"]),
         ("coverage", payload.get("coverage"),
@@ -542,7 +559,8 @@ def contract_pool(payload):
         ("summary", payload.get("abstract") or payload.get("consistency_text"),
          ["summary", "overview", "总结", "概述"]),
         ("result", payload.get("manuscript_text"),
-         ["result", "output", "产物", "结果产物"]),
+         ["result", "output", "产物", "结果产物", "目标产物", "主结果",
+          "主要结果", "目标稿件"]),
         ("argument_map", payload.get("argument_map"),
          ["argument map", "argument structure", "logic chain",
           "论证结构", "论证图", "逻辑链", "论证链"]),
@@ -705,6 +723,47 @@ def assemble(case, draft_text, manifest, claims_data, change_log_text,
                         canon = cname
                         break
                 sections_text[canon] = "\n".join(body).strip()
+    # Evidence-empty sections in the delivered draft itself (the
+    # mined empty_sections list cannot see agent edits that emptied
+    # a section): a bounded honesty statement, an empty body, a
+    # stub, or — for result-bearing sections — no anchor at all.
+    evidence_empty_sections = []
+    if isinstance(manifest, dict):
+        decl_fields = {d.get("field") for d in manifest.get("declarations", [])}
+        section_names = [s["name"] for s in section_list]
+        for req in manifest.get("required_sections", []):
+            rname = req.get("name") if isinstance(req, dict) else req
+            found = cm.find_section(req, section_names)
+            if not found or rname in decl_fields or rname in ("References", "Keywords"):
+                continue
+            body = "\n".join(
+                t for _i, t in dict(sections).get(found, [])
+                if not t.lstrip().startswith("#")).strip()
+            bounded = any(mk in body for mk in (
+                "材料未提供本节所需内容", "do not provide content for this section",
+                "材料未报告专门的局限性分析", "report no dedicated limitations analysis"))
+            words = cm.count_words(body)
+            anchored = bool(
+                cm.CITATION_RE.search(body)
+                or cm.FIGURE_MENTION_RE.search(body)
+                or any(
+                    sec == found
+                    for q in cm.effective_quantities(manifest)
+                    for _v, sec, _l, _m, _b in cm.find_quantity_occurrences(
+                        [(ln, t, s) for s, sl in sections for ln, t in sl], q)))
+            result_bearing = rname in ("Abstract", "Results", "Discussion",
+                                       "Conclusion")
+            # a short section carrying no anchor at all (e.g. a lone
+            # design boilerplate sentence) is evidence-empty too
+            if (bounded or not body or words < 8
+                    or (result_bearing and not anchored)
+                    or (not anchored and words < 40)):
+                evidence_empty_sections.append(rname)
+    for name in evidence_empty_sections:
+        uncertainties.append(
+            f"section '{name}' is evidence-empty in the delivered draft; "
+            f"supply material or accept the bounded statement")
+    structure["evidence_empty_sections"] = evidence_empty_sections
     payload = {
         "case_id": case_id_of(case),
         "status": "partial",
@@ -726,6 +785,7 @@ def assemble(case, draft_text, manifest, claims_data, change_log_text,
                          if isinstance(manifest, dict) else []),
         "argument_map": extra.get("argument_map"),
         "citation_audit": extra.get("citation_audit"),
+        "review_checklist": extra.get("review_checklist"),
     }
     fields = contract_fields(case)
     filled, unfilled = fill_contract(fields, payload)
@@ -738,6 +798,7 @@ def assemble(case, draft_text, manifest, claims_data, change_log_text,
         and not placeholder_texts
         and not is_skeleton
         and not extra.get("empty_sections")
+        and not evidence_empty_sections
         and case_problem is None
     )
     status = "complete" if complete else "partial"
@@ -772,6 +833,9 @@ def assemble(case, draft_text, manifest, claims_data, change_log_text,
         result["argument_map"] = extra["argument_map"]
     if extra.get("citation_audit") is not None:
         result["citation_audit"] = extra["citation_audit"]
+    result["evidence_empty_sections"] = evidence_empty_sections
+    if extra.get("review_checklist") is not None:
+        result["review_checklist"] = extra["review_checklist"]
     for f, v in filled.items():
         if f not in result:
             result[f] = v
@@ -844,6 +908,64 @@ def _insert_before_references(draft_text, block):
     return draft_text.rstrip() + "\n\n" + block + "\n"
 
 
+def _section_order_index(name, manifest):
+    """Position of a section in the declared order: required
+    sections first (declared order), then remaining canon sections
+    in canon order. None for non-canon headings."""
+    required = [r.get("name") if isinstance(r, dict) else r
+                for r in manifest.get("required_sections", [])]
+    for i, rn in enumerate(required):
+        if cm.find_section(rn, [name]):
+            return i
+    canon = dict(mine.SECTION_CANON)
+    for i, cn in enumerate(canon):
+        if cm.find_section({"name": cn, "aliases": canon[cn]}, [name]):
+            return len(required) + i
+    return None
+
+
+def _insert_section_ordered(draft_text, heading, body, manifest):
+    """Insert a section at its declared-order position instead of
+    dumping it before References (which manufactures an
+    out-of-order draft)."""
+    block = [f"## {heading}", "", body, ""]
+    target_idx = _section_order_index(heading, manifest)
+    if target_idx is None:
+        return _insert_before_references(draft_text, "\n".join(block))
+    lines = draft_text.splitlines()
+    for i, line in enumerate(lines):
+        m = re.match(r"^#{1,6}\s+(.*)$", line)
+        if m:
+            idx = _section_order_index(m.group(1).strip(), manifest)
+            if idx is not None and idx > target_idx:
+                return "\n".join(lines[:i] + block + lines[i:])
+    return draft_text.rstrip() + "\n\n" + "\n".join(block) + "\n"
+
+
+def _reorder_sections(draft_text, manifest):
+    """Stable reorder: required-section blocks are sorted into
+    their declared order within the slots they already occupy;
+    non-required blocks keep their positions."""
+    lines = draft_text.splitlines()
+    head_idx = [i for i, l in enumerate(lines) if re.match(r"^##\s+", l)]
+    if not head_idx:
+        return draft_text
+    preamble = lines[:head_idx[0]]
+    blocks = []
+    for k, i in enumerate(head_idx):
+        j = head_idx[k + 1] if k + 1 < len(head_idx) else len(lines)
+        name = re.match(r"^##\s+(.*)$", lines[i]).group(1).strip()
+        blocks.append([name, lines[i:j]])
+    required = manifest.get("required_sections", [])
+    slots = [k for k, (name, _b) in enumerate(blocks)
+             if any(cm.find_section(r, [name]) for r in required)]
+    ordered = sorted((blocks[k] for k in slots),
+                     key=lambda nb: _section_order_index(nb[0], manifest))
+    for slot, nb in zip(slots, ordered):
+        blocks[slot] = nb
+    return "\n".join(preamble + [l for _n, b in blocks for l in b])
+
+
 def _append_to_section(draft_text, canon_name, sentence):
     lines = draft_text.splitlines()
     sections = cm.split_sections(lines)
@@ -856,8 +978,12 @@ def _append_to_section(draft_text, canon_name, sentence):
     if target is None:
         target = cm.find_section(canon_name, names)
     if target is None:
-        return _insert_before_references(
-            draft_text, f"## {canon_name}\n\n{sentence}")
+        lang_zh = bool(cm.CJK_RE.search(draft_text))
+        heading = mine.section_name(canon_name, lang_zh)
+        return _insert_section_ordered(
+            draft_text, heading, sentence,
+            {"required_sections": [
+                {"name": c, "aliases": a} for c, a in mine.SECTION_CANON]})
     # find last line index of target section
     last_idx = None
     in_target = False
@@ -876,8 +1002,157 @@ def _append_to_section(draft_text, canon_name, sentence):
     return "\n".join(lines)
 
 
+def _map_flagged_sentences(draft_text, findings, ftype, fn):
+    """Apply fn(sentence) -> [sentences] to sentences flagged
+    with ftype. Returns (draft_text, changed).
+
+    Sentences are located by the quoted text in the finding
+    message, not by line number: earlier repairs (section
+    insertion, sentence removal) shift line numbers, and a stale
+    line would silently repair the wrong text. Findings without
+    a quoted sentence fall back to their section's lines, where
+    fn's own guard decides."""
+    changed = False
+    for f in findings:
+        if f.type != ftype:
+            continue
+        lines = draft_text.splitlines()
+        msg = f.message or ""
+        quoted = msg.rsplit('"', 2)[1] if '"' in msg else ""
+        key = quoted[:60]
+        done = False
+        if key:
+            for idx, line in enumerate(lines):
+                sents = cm.split_sentences(line)
+                hit = next((s for s in sents
+                            if s[:60] == key or key in s), None)
+                if hit is None:
+                    continue
+                new_sents = []
+                for s in sents:
+                    new_sents.extend(fn(s) if s == hit else [s])
+                new_line = " ".join(new_sents)
+                if new_line != line:
+                    lines[idx] = new_line
+                    draft_text = "\n".join(lines)
+                    changed = True
+                done = True
+                break
+        if done:
+            continue
+        # fallback: section-scoped scan (fn guards itself)
+        section_lines = set()
+        if f.section:
+            for name, sec_lines in cm.split_sections(lines):
+                if name == f.section:
+                    section_lines = {ln - 1 for ln, _t in sec_lines}
+                    break
+        if not section_lines and f.line:
+            section_lines = {f.line - 1}
+        for idx in sorted(section_lines):
+            if idx >= len(lines):
+                continue
+            sents = cm.split_sentences(lines[idx])
+            new_sents = []
+            for s in sents:
+                new_sents.extend(fn(s))
+            new_line = " ".join(new_sents)
+            if new_line != lines[idx]:
+                lines[idx] = new_line
+                changed = True
+        draft_text = "\n".join(lines)
+    return draft_text, changed
+
+
+def _causal_repair_sentence(sent, has_p):
+    """Associational rewrite of causal wording. Transitive English
+    verbs get an explicit associational frame so grammar survives
+    ("improved efficiency" -> "was associated with higher
+    efficiency"); intransitive ones take the plain softening."""
+    if sent.rstrip().endswith(("?", "？")):
+        return [sent]  # never rewrite a research question
+    if not cm.causal_hits(sent):
+        return [sent]
+    s = sent
+    subs = [
+        (r"\bimproved\s+(?=(?:by|from|to|significantly|markedly)\b|[.,;])", "was higher "),
+        (r"\bincreased\s+(?=(?:by|from|to|significantly|markedly)\b|[.,;])", "was higher "),
+        (r"\bdecreased\s+(?=(?:by|from|to|significantly|markedly)\b|[.,;])", "was lower "),
+        (r"\breduced\s+(?=(?:by|from|to|significantly|markedly)\b|[.,;])", "was lower "),
+        (r"\bimproved\s+", "was associated with higher "),
+        (r"\bincreased\s+", "was associated with higher "),
+        (r"\bdecreased\s+", "was associated with lower "),
+        (r"\breduced\s+", "was associated with lower "),
+        (r"\benhanced\s+", "was associated with higher "),
+        (r"\bboosted\s+", "was associated with higher "),
+        (r"\bcaused\b", "was associated with"),
+        (r"\bcauses\b", "is associated with"),
+        (r"\bled to\b", "was associated with"),
+        (r"\bleads to\b", "is associated with"),
+        (r"\bresulted in\b", "was associated with"),
+        (r"\bresults in\b", "is associated with"),
+        (r"\bprevented\b", "was associated with fewer"),
+        (r"\bproved\b", "indicated"),
+        (r"\bproves\b", "indicates"),
+        (r"\bdrives\b", "is associated with"),
+        (r"\bdriven\b", "associated"),
+    ]
+    for pat, rep in subs:
+        s = re.sub(pat, rep, s, flags=re.IGNORECASE)
+    for pat, rep in (("导致", "伴随"), ("引起", "伴随"), ("提高", "升高"),
+                     ("降低", "下降"), ("改善", "好转"), ("促进", "伴随"),
+                     ("抑制", "伴随"), ("证明", "表明"), ("证实", "表明"),
+                     ("增强", "升高"), ("减弱", "下降")):
+        s = s.replace(pat, rep)
+    if cm.causal_hits(s):
+        s = mine.soften_sentence(s, False, has_p)[0]
+    return [s]
+
+
+def _quantity_parenthetical(q, lang_zh):
+    if q.get("form") == "pvalue":
+        txt = f"p = {q.get('value_text') or mine.fmt_value(q['value'])}"
+    else:
+        txt = (f"{q['label']} {q.get('value_text') or mine.fmt_value(q['value'])}"
+               f"{q.get('unit', '')}")
+    return f"（{txt}）" if lang_zh else f" ({txt})"
+
+
+def _append_anchor_to_sentence(sent, anchor, manifest, lang_zh):
+    """Insert an anchor into a sentence: citation bind, quantity
+    parenthetical, or figure/table mention, before the final
+    punctuation."""
+    atype, ref = anchor.get("type"), anchor.get("ref")
+    refs = manifest.get("references", [])
+    style = manifest.get("citation_style", "bracket_key")
+    if atype == "reference":
+        ref_obj = next((r for r in refs if r.get("key") == ref), None)
+        if ref_obj:
+            return mine.bind_citation_to_sentence(sent, ref_obj, style, refs, lang_zh)
+        return sent
+    if atype == "quantity":
+        q = next((x for x in cm.effective_quantities(manifest)
+                  if x.get("id") == ref), None)
+        if not q:
+            return sent
+        paren = _quantity_parenthetical(q, lang_zh)
+    elif atype in ("figure", "table"):
+        m = re.search(r"(\d+)", str(ref))
+        if not m:
+            return sent
+        if lang_zh:
+            paren = f"（{'图' if atype == 'figure' else '表'} {m.group(1)}）"
+        else:
+            paren = f" ({'Figure' if atype == 'figure' else 'Table'} {m.group(1)})"
+    else:
+        return sent
+    if sent.endswith(("。", ".")):
+        return sent[:-1] + paren + sent[-1]
+    return sent + paren
+
+
 def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
-                  sections_text):
+                  sections_text, report=None):
     """Mechanical repairs for checker findings. Returns
     (draft, manifest, claims_data, applied_list)."""
     applied = []
@@ -897,16 +1172,19 @@ def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
                         d["value"] = round(chk["recomputed"], 2)
                         applied.append(f"derived '{chk['id']}' set to recomputed value")
 
-    # numeric mismatch: replace captured number with manifest value
+    # numeric mismatch: replace captured number with manifest value.
+    # Replacements are collected per line and applied right-to-left
+    # on freshly read lines: splicing with offsets from a stale copy
+    # corrupts text when two quantities mismatch on one line.
     if "numeric_mismatch" in types:
-        lines, lws = _lines_with_section(draft_text)
         _df = []
         _checks, derived_values = cm.compute_derived(manifest, _df)
         all_accepted = []
         for q in cm.effective_quantities(manifest):
             all_accepted.extend(cm.accepted_values(q, derived_values))
         for q in cm.effective_quantities(manifest):
-            pattern = q.get("pattern")
+            pattern = q.get("pattern") or mine.make_pattern(
+                q.get("label", ""), q.get("form", "value"))
             if not pattern:
                 continue
             accepted = cm.accepted_values(q, derived_values)
@@ -916,8 +1194,12 @@ def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
                 rx = re.compile(pattern, re.IGNORECASE)
             except re.error:
                 continue
-            for lineno, text, _sec in lws:
-                for m in rx.finditer(text):
+            lines = draft_text.splitlines()
+            good = str(q.get("value_text") or mine.fmt_value(accepted[0][0]))
+            fixed = 0
+            for idx, line in enumerate(lines):
+                repls = []
+                for m in rx.finditer(line):
                     val = cm.norm_number(m.group(1))
                     if val is None:
                         continue
@@ -925,15 +1207,15 @@ def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
                         continue
                     if any(cm.numbers_equal(val, av, atol) for av, _f, atol in all_accepted):
                         continue
-                    good = q.get("value_text") or mine.fmt_value(accepted[0][0])
-                    line = lines[lineno - 1]
-                    new_line = line[:m.start(1)] + str(good) + line[m.end(1):]
-                    if new_line != line:
-                        lines[lineno - 1] = new_line
-                        applied.append(
-                            f"numeric mismatch for '{q.get('id')}' corrected to {good}")
-                        break
-        draft_text = "\n".join(lines)
+                    repls.append((m.start(1), m.end(1)))
+                for start, end in sorted(repls, reverse=True):
+                    line = line[:start] + good + line[end:]
+                    fixed += 1
+                lines[idx] = line
+            if fixed:
+                draft_text = "\n".join(lines)
+                applied.append(
+                    f"numeric mismatch for '{q.get('id')}' corrected to {good}")
 
     # significance misreported
     if "significance_misreported" in types:
@@ -941,9 +1223,10 @@ def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
         for f in findings:
             if f.type == "significance_misreported" and f.line:
                 line = lines[f.line - 1]
-                new = re.sub(r"\bsignificant\b", "not significant", line,
-                             flags=re.IGNORECASE)
-                new = new.replace("显著", "不显著")
+                # never double-negate an already negated wording
+                new = re.sub(r"(?<!not )(?<!not\s)\bsignificant\b",
+                             "not significant", line, flags=re.IGNORECASE)
+                new = re.sub(r"(?<!不)显著", "不显著", new)
                 if new != line:
                     lines[f.line - 1] = new
                     applied.append("significance wording corrected")
@@ -970,8 +1253,8 @@ def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
                         "The materials do not provide content for this section, "
                         "and the conclusions are bounded by the available evidence.")
             heading = mine.section_name(name, lang_zh)
-            draft_text = _insert_before_references(
-                draft_text, f"## {heading}\n\n{body}")
+            draft_text = _insert_section_ordered(
+                draft_text, heading, body, manifest)
             applied.append(f"missing section '{name}' inserted")
         elif f.type == "declaration_missing":
             m = re.search(r"'([^']+)'", f.message)
@@ -981,9 +1264,14 @@ def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
             body = decl.get("text") or (f"[AUTHOR: 请补充{field}信息]" if lang_zh
                                         else f"[AUTHOR: provide {field} information]")
             heading = mine.section_name(field, lang_zh)
-            draft_text = _insert_before_references(
-                draft_text, f"## {heading}\n\n{body}")
+            draft_text = _insert_section_ordered(
+                draft_text, heading, body, manifest)
             applied.append(f"declaration '{field}' inserted")
+    if "section_out_of_order" in types:
+        reordered = _reorder_sections(draft_text, manifest)
+        if reordered != draft_text:
+            draft_text = reordered
+            applied.append("sections reordered to declared order")
 
     # citations missing from list: append entries
     if "citation_missing_from_list" in types:
@@ -1017,16 +1305,26 @@ def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
                 if (kind, num) not in declared:
                     declared.add((kind, num))
                     fid = f"{'Table' if kind == 'table' else 'Figure'} {num}"
+                    # Register the mention so structure checks can
+                    # proceed, but never assert the item exists in
+                    # the materials: it may be a hallucinated mention.
                     manifest.setdefault("tables" if kind == "table" else "figures", []).append(
                         {"id": fid, "supports": [],
                          "caption_source": "registered during repair",
-                         "caption_text": ""})
-                    cap = "材料中提供的图表。" if lang_zh else "Chart provided in the materials."
+                         "caption_text": "", "unconfirmed": True})
+                    cap = ("材料未确认该图表的存在，需作者核对原始材料后补充图注。"
+                           if lang_zh else
+                           "Not confirmed in the provided materials; the "
+                           "author should verify this item against the "
+                           "source files.")
                     draft_text = _append_to_section(
                         draft_text, "Results", f"{fid}: {cap}")
-                    applied.append(f"undeclared {fid} registered with caption")
+                    applied.append(f"undeclared {fid} registered as unconfirmed")
 
-    # caption number mismatch: replace with supported value or drop number
+    # caption number mismatch: replace the specific mismatched
+    # token named in the finding (replacing the caption's first
+    # number would corrupt a correct leading value such as a
+    # temperature).
     if "caption_number_mismatch" in types:
         lines = draft_text.splitlines()
         quantities = {q.get("id"): q for q in cm.effective_quantities(manifest)}
@@ -1049,10 +1347,23 @@ def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
                 q = quantities.get(item["supports"][0])
                 if q:
                     replacement = str(q.get("value_text") or mine.fmt_value(q["value"]))
+            tm = re.search(r"reports (\S+), which matches no manifest quantity",
+                           f.message)
+            bad_tok = tm.group(1) if tm else None
             rest = line[cmatch.end():]
-            new_rest = cm.NUMBER_RE.sub(replacement, rest, count=1)
-            lines[f.line - 1] = line[:cmatch.end()] + new_rest
-            applied.append("caption number corrected")
+            done = False
+            for nm in cm.NUMBER_RE.finditer(rest):
+                if bad_tok is not None and nm.group(0) != bad_tok:
+                    continue
+                rest = rest[:nm.start()] + replacement + rest[nm.end():]
+                done = True
+                break
+            if not done and bad_tok is None:
+                rest = cm.NUMBER_RE.sub(replacement, rest, count=1)
+                done = True
+            if done:
+                lines[f.line - 1] = line[:cmatch.end()] + rest
+                applied.append("caption number corrected")
         draft_text = "\n".join(lines)
 
     # conflict surfacing
@@ -1167,6 +1478,8 @@ def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
             title = ref.get("title", "")
             best = None
             for sent, _sec, lineno in cm.iter_sentences(lws):
+                if sent.rstrip().endswith(("?", "？")):
+                    continue  # never hang a citation on a question
                 ov = mine.token_overlap(sent, title) if title else 0
                 if best is None or ov > best[0]:
                     best = (ov, sent, lineno)
@@ -1248,6 +1561,317 @@ def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
                         f"evidence sentence in materials)")
             draft_text = "\n".join(lines)
 
+    # contradicted citations: the sentence asserts the opposite of
+    # the bound evidence. When the sentence carries the study's own
+    # result number, the citation is misplaced — strip it and keep
+    # the sentence. Otherwise replace the sentence with the
+    # evidence-bound material sentence (already design-softened),
+    # or strip the citation when no bound sentence exists.
+    if "citation_support_contradicted" in types:
+        ev_list = (sections_text or {}).get("_evidence", []) \
+            if isinstance(sections_text, dict) else []
+        _df = []
+        _checks, derived_values = cm.compute_derived(manifest, _df)
+        for f in findings:
+            if f.type != "citation_support_contradicted" or not f.line:
+                continue
+            m = re.search(r"\[([^\]]+)\]", f.message)
+            key = m.group(1) if m else None
+            ref = next((r for r in refs if r.get("key") == key), None)
+            if not ref:
+                continue
+            lines = draft_text.splitlines()
+            if f.line - 1 >= len(lines):
+                continue
+            line = lines[f.line - 1]
+            sents = cm.split_sentences(line)
+            new_sents = []
+            changed_line = False
+            for s in sents:
+                if key not in cm._sentence_citation_keys(s, manifest):
+                    new_sents.append(s)
+                    continue
+                own_number = False
+                for q in cm.effective_quantities(manifest):
+                    accepted = cm.accepted_values(q, derived_values)
+                    for val, _s, _l, _m, _b in cm.find_quantity_occurrences(
+                            [(0, s, "")], q):
+                        if any(cm.numbers_equal(val, av, atol)
+                               for av, _f, atol in accepted):
+                            own_number = True
+                bound_ev = next(
+                    (ev for ev in ev_list if key in ev.get("refs", [])), None)
+                if own_number or not bound_ev:
+                    ct = mine.citation_text(ref, style, refs)
+                    new_s = s.replace(ct, "", 1) if ct in s else s
+                    new_s = re.sub(r"\s+", " ", new_s).strip()
+                    if new_s != s:
+                        changed_line = True
+                        applied.append(
+                            f"contradicted citation [{key}] removed "
+                            f"(sentence kept; citation did not support it)")
+                    new_sents.append(new_s)
+                else:
+                    replacement = mine.bind_citation_to_sentence(
+                        bound_ev["text"], ref, style, refs, lang_zh)
+                    new_sents.append(replacement)
+                    changed_line = True
+                    applied.append(
+                        f"contradicted citation [{key}] claim replaced "
+                        f"with the evidence-bound sentence")
+            if changed_line:
+                lines[f.line - 1] = " ".join(new_sents)
+                draft_text = "\n".join(lines)
+
+    # unanchored factual sentences: anchor from evidence when the
+    # materials support the sentence; remove assertions with no
+    # evidence support (recorded, never silent).
+    if "unanchored_claims" in types and report:
+        ev_list = (sections_text or {}).get("_evidence", []) \
+            if isinstance(sections_text, dict) else []
+        unanchored = report.get("claim_audit", {}).get("unanchored_sentences", [])
+        for entry in unanchored:
+            sent = entry.get("sentence", "")
+            lineno = entry.get("line")
+            if not sent or not lineno:
+                continue
+            lines = draft_text.splitlines()
+            if lineno - 1 >= len(lines) or sent[:60] not in lines[lineno - 1]:
+                # line numbers may have shifted; find by content
+                lineno = next((i + 1 for i, l in enumerate(lines)
+                               if sent[:60] in l), None)
+                if not lineno:
+                    continue
+            line = lines[lineno - 1]
+            full = next((s for s in cm.split_sentences(line)
+                         if s[:60] == sent[:60] or sent[:60] in s), None)
+            if not full:
+                continue
+            best_ev, best_ov = None, 0
+            for ev in ev_list:
+                ov = mine.token_overlap(full, ev["text"])
+                if ov > best_ov:
+                    best_ev, best_ov = ev, ov
+            # anchoring requires the evidence to cover a substantial
+            # share of the assertion, not merely share its topic
+            # words; topical overlap alone would misattribute support
+            coverage = best_ov / max(1, len(mine.content_tokens(full)))
+            anchored_ok = best_ov >= 3 and coverage >= 0.35
+            new_full = None
+            if best_ev and anchored_ok and best_ev.get("refs"):
+                ref_obj = next((r for r in refs
+                                if r.get("key") == best_ev["refs"][0]), None)
+                if ref_obj:
+                    new_full = mine.bind_citation_to_sentence(
+                        full, ref_obj, style, refs, lang_zh)
+                    applied.append(
+                        "unanchored sentence anchored to its evidence citation")
+            elif best_ev and anchored_ok and best_ev.get("qids"):
+                new_full = _append_anchor_to_sentence(
+                    full, {"type": "quantity", "ref": best_ev["qids"][0]},
+                    manifest, lang_zh)
+                applied.append(
+                    "unanchored sentence anchored to its evidence quantity")
+            if new_full is None and not anchored_ok:
+                # safety net: a sentence reporting a manifest
+                # quantity value is evidence-backed even when its
+                # source sentence was dropped at mining time;
+                # anchor it rather than deleting a real result
+                _df2 = []
+                _chk, dvals = cm.compute_derived(manifest, _df2)
+                nums = [cm.norm_number(tok)
+                        for tok in cm.NUMBER_RE.findall(full)]
+                for q in cm.effective_quantities(manifest):
+                    acc = cm.accepted_values(q, dvals)
+                    if any(v is not None and any(
+                            cm.numbers_equal(v, av, atol)
+                            for av, _f, atol in acc) for v in nums):
+                        new_full = _append_anchor_to_sentence(
+                            full, {"type": "quantity", "ref": q.get("id")},
+                            manifest, lang_zh)
+                        if new_full != full:
+                            applied.append(
+                                "unanchored sentence anchored to the "
+                                "manifest quantity it reports")
+                        break
+            if new_full and new_full != full:
+                lines[lineno - 1] = line.replace(full, new_full, 1)
+                draft_text = "\n".join(lines)
+            elif not anchored_ok:
+                sents = [s for s in cm.split_sentences(line) if s != full]
+                lines[lineno - 1] = " ".join(sents)
+                draft_text = "\n".join(lines)
+                applied.append(
+                    f"unsupported assertion removed (no evidence in "
+                    f"materials): \"{full[:60]}\"")
+            # coverage-anchored but no machine anchor available:
+            # sentence is a close paraphrase of material prose; the
+            # checklist warning stands for human anchoring.
+
+    # claim anchors must sit in the claim's own sentence: append the
+    # missing anchor to the claim's best-matching sentence.
+    if "claim_anchor_not_in_sentence" in types and claims_data:
+        _df = []
+        _checks, derived_values = cm.compute_derived(manifest, _df)
+        quantities = {q.get("id"): q for q in cm.effective_quantities(manifest)}
+        for claim in claims_data.get("claims", []):
+            cid = claim.get("id")
+            if not any(f.type == "claim_anchor_not_in_sentence"
+                       and f"'{cid}'" in f.message for f in findings):
+                continue
+            _lines, lws = _lines_with_section(draft_text)
+            sec = cm.find_section(
+                claim.get("section", ""),
+                list(dict.fromkeys(s for _l, _t, s in lws)))
+            if not sec:
+                continue
+            sec_sentences = [(s, l) for s, ssec, l in cm.iter_sentences(lws)
+                             if ssec == sec]
+            keywords = [k for k in claim.get("keywords", []) if k]
+            candidates = cm._claim_candidate_sentences(
+                keywords, claim.get("statement", ""), sec_sentences)
+            if not candidates:
+                continue
+            # prefer a candidate already carrying part of the anchor
+            # (a bare assertion sharing the claim's keywords must
+            # not be laundered into the claim's sentence)
+            def _anchor_score(s):
+                return sum(
+                    1 for anchor in claim.get("anchors", [])
+                    if cm._anchor_in_sentence(
+                        anchor, s, manifest, quantities, derived_values))
+            target = max(candidates, key=_anchor_score)
+            new_target = target
+            for anchor in claim.get("anchors", []):
+                if not cm._anchor_in_sentence(
+                        anchor, new_target, manifest, quantities, derived_values):
+                    new_target = _append_anchor_to_sentence(
+                        new_target, anchor, manifest, lang_zh)
+            if new_target != target:
+                lines = draft_text.splitlines()
+                for i, line in enumerate(lines):
+                    if target in line:
+                        lines[i] = line.replace(target, new_target, 1)
+                        draft_text = "\n".join(lines)
+                        applied.append(
+                            f"claim '{cid}' anchor moved into its sentence")
+                        break
+
+    # language hygiene repairs (machinery existed at mining time;
+    # agent-edited drafts need the same treatment in build)
+    has_p = any(q.get("form") == "pvalue"
+                for q in manifest.get("quantities", []))
+    causal_flag = cm.causal_allowed(manifest)
+    if "causal_language" in types:
+        draft_text, changed = _map_flagged_sentences(
+            draft_text, findings, "causal_language",
+            lambda s: _causal_repair_sentence(s, has_p))
+        if changed:
+            applied.append("causal wording rewritten associationally")
+    if "caption_causal_language" in types:
+        draft_text, changed = _map_flagged_sentences(
+            draft_text, findings, "caption_causal_language",
+            lambda s: _causal_repair_sentence(s, has_p))
+        if changed:
+            applied.append("caption causal wording rewritten descriptively")
+    if "absence_overclaim" in types:
+        def _absence_fix(s):
+            if not any(rx.search(s) for rx in cm.ABSENCE_RES):
+                return [s]
+            pm = cm.P_VALUE_RE.search(s)
+            p_txt = None
+            if pm and float(pm.group(1)) >= 0.05:
+                p_txt = pm.group(1)
+            if p_txt is None:
+                best_q, best_ov = None, 0
+                for q in manifest.get("quantities", []):
+                    if q.get("form") == "pvalue":
+                        ov = mine.token_overlap(q["label"], s)
+                        if ov > best_ov:
+                            best_q, best_ov = q, ov
+                if best_q is not None and best_ov >= 2:
+                    p_txt = best_q.get("value_text") or mine.fmt_value(
+                        best_q["value"])
+            if p_txt is None:
+                return [s]  # no p-value to ground the rewrite; warning stands
+            new = s
+            for pat, rep in (("无差异", "未见显著差异"), ("没有差异", "未见显著差异"),
+                             ("无影响", "未见显著影响"), ("没有影响", "未见显著影响"),
+                             ("无效", "未见显著效应"), ("不起作用", "未见显著作用")):
+                new = new.replace(pat, rep)
+            new = re.sub(r"\bno (effect|difference|impact)\b",
+                         r"no significant \1", new, flags=re.IGNORECASE)
+            new = re.sub(r"\b(does not|did not) affect\b",
+                         "was not significantly associated with", new,
+                         flags=re.IGNORECASE)
+            if not cm.P_VALUE_RE.search(new):
+                paren = f"（p = {p_txt}）" if lang_zh else f" (p = {p_txt})"
+                new = new[:-1] + paren + new[-1] if new.endswith(("。", ".")) \
+                    else new + paren
+            return [new]
+        draft_text, changed = _map_flagged_sentences(
+            draft_text, findings, "absence_overclaim", _absence_fix)
+        if changed:
+            applied.append("absence claim rewritten as non-significance with p-value")
+    if "hedge_stacking" in types:
+        draft_text, changed = _map_flagged_sentences(
+            draft_text, findings, "hedge_stacking",
+            lambda s: [mine.soften_sentence(s, bool(causal_flag), has_p)[0]])
+        if changed:
+            applied.append("stacked hedges trimmed to one")
+    if "long_sentence" in types:
+        def _split_fix(s):
+            parts = mine.split_long_sentence(s)
+            if len(parts) <= 1:
+                return [s]
+            out = []
+            for p in parts:
+                p = p.strip().rstrip(";；,，")
+                if not p:
+                    continue
+                if not p.endswith((".", "。", "!", "?", "！", "？")):
+                    p += "。" if lang_zh else "."
+                if not lang_zh and p[:1].islower():
+                    p = p[:1].upper() + p[1:]
+                out.append(p)
+            return out or [s]
+        draft_text, changed = _map_flagged_sentences(
+            draft_text, findings, "long_sentence", _split_fix)
+        if changed:
+            applied.append("over-long sentence split")
+    if "duplicate_sentence" in types:
+        lines = draft_text.splitlines()
+        seen_norm = set()
+        removed = 0
+        for idx, line in enumerate(lines):
+            sents = cm.split_sentences(line)
+            kept = []
+            for s in sents:
+                norm = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", " ",
+                              s.lower()).strip()
+                if len(norm) >= 40 and norm in seen_norm:
+                    removed += 1
+                    continue
+                if len(norm) >= 40:
+                    seen_norm.add(norm)
+                kept.append(s)
+            if len(kept) != len(sents):
+                lines[idx] = " ".join(kept)
+        if removed:
+            draft_text = "\n".join(lines)
+            applied.append(f"{removed} duplicate sentence(s) removed")
+    if "term_variant" in types:
+        new_text = draft_text
+        for entry in manifest.get("glossary", []):
+            canonical = entry.get("canonical", "")
+            for variant in entry.get("variants", []):
+                rx = re.compile(r"(?<![\w-])" + re.escape(variant) + r"(?![\w-])",
+                                re.IGNORECASE)
+                new_text = rx.sub(canonical, new_text)
+        if new_text != draft_text:
+            draft_text = new_text
+            applied.append("term variants normalized to glossary forms")
+
     # abstract elements
     if "abstract_missing_element" in types:
         block = mine.select_primary_block(manifest, [])
@@ -1298,7 +1922,8 @@ def repair_loop(draft_text, manifest, claims_data, lang_zh, sections_text,
         report, findings, _ph = cm.run_checks(draft_text, manifest, claims_data)
         errors = [f for f in findings if f.severity == "error"]
         draft_text, manifest, claims_data, applied = apply_repairs(
-            draft_text, manifest, claims_data, findings, lang_zh, sections_text)
+            draft_text, manifest, claims_data, findings, lang_zh, sections_text,
+            report=report)
         log.extend(applied)
         if not applied:
             break
@@ -1415,12 +2040,23 @@ def _finish(case, case_problem, mined, draft_text, manifest, claims_data,
              "empty_sections": mined["empty_sections"],
              "argument_map": argument_map,
              "citation_audit": citation_audit}
-    out_res = assemble(case, draft_text, manifest, claims_data,
-                       change_log_text, extra, out)
-    checklist_text, items = mine.build_checklist(
-        manifest, out_res["report"], coverage, mined["skipped"],
-        mined["dropped_quantities"], out_res["unfilled"], mined["design_meta"],
-        citation_audit=citation_audit)
+    # The review checklist is itself a plausible contract field, and
+    # the checklist names unfilled fields: iterate assemble ->
+    # checklist to a fixpoint so the embedded checklist and the
+    # unfilled list agree.
+    checklist_text, items = "", []
+    out_res = None
+    for _pass in range(3):
+        out_res = assemble(case, draft_text, manifest, claims_data,
+                           change_log_text, extra, out)
+        new_checklist, items = mine.build_checklist(
+            manifest, out_res["report"], coverage, mined["skipped"],
+            mined["dropped_quantities"], out_res["unfilled"],
+            mined["design_meta"], citation_audit=citation_audit)
+        if new_checklist == checklist_text:
+            break
+        checklist_text = new_checklist
+        extra["review_checklist"] = checklist_text
     write_json(os.path.join(out, "argument_map.json"), argument_map)
     with open(os.path.join(out, "argument_map.md"), "w", encoding="utf-8") as fh:
         fh.write(mine.render_argument_map_md(argument_map, lang_zh))
@@ -1630,6 +2266,7 @@ def cmd_verify(args):
                 report["summary"]["errors"] == 0
                 and not unfilled
                 and not result.get("placeholders")
+                and not result.get("evidence_empty_sections")
             )
             record("complete status is earned", honest,
                    "status=complete but errors/unfilled/placeholders remain"

@@ -869,11 +869,9 @@ def citation_keys_in_sentence(text, refs, style):
             k = ay.get((m.group(1).lower(), int(m.group(2))))
             if k:
                 keys.append(k)
-    for m in re.finditer(r"([\u4e00-\u9fff]{2,4})(?:等)?\s*[（(](\d{4})[)）]", text):
-        for r in refs:
-            if m.group(1) in str(r.get("authors", "")) and int(r.get("year") or 0) == int(m.group(2)):
-                keys.append(r["key"])
-                break
+    for _label, key, _name, _year in cm.zh_author_year_matches(text, refs):
+        if key:
+            keys.append(key)
     if style == "numbered":
         for m in cm.NUMBERED_CITATION_RE.finditer(text):
             for part in re.split(r"\s*,\s*", m.group(1)):
@@ -1072,32 +1070,90 @@ def mine_sections(task_text, case, docs, lang_zh):
     return required, limits, style
 
 
+DECLARATION_STRONG = {
+    "Data availability": [
+        r"(data|datasets?).{0,60}available", r"available (at|from|on request)",
+        r"数据(可用|可得|可从|共享)", r"可向(通讯)?作者索取", r"数据可(从|向)"],
+    "Funding": [
+        r"(基金|资助|经费|grant|funded|supported by).{0,40}(编号|No\.|number|项目|\d{4,})",
+        r"本研究(受|获得|得到).{0,24}资助", r"funding (from|by)|funded by"],
+    "Ethics approval": [
+        r"(伦理|ethics|ethical).{0,30}(批准|审查|approval|approved|委员会|编号)",
+        r"institutional review board|\bIRB\b", r"经.{0,16}伦理.{0,8}(批准|审查)"],
+    "Conflicts of interest": [
+        r"(无|没有|不存在).{0,8}利益冲突", r"利益冲突.{0,12}(无|声明|不存在)",
+        r"no (conflicts|competing interests)", r"declare(s|d)? no"],
+    "Author contributions": [
+        r"作者贡献|author contributions", r"contributed to (the|this)",
+        r"负责(数据|实验|分析|撰写|研究)", r"撰写了(初稿|本文|论文)"],
+    "Acknowledgements": [
+        r"致谢|acknowledg", r"感谢.{0,24}(支持|帮助|指导|协助)",
+        r"thank(s|ed)?\b.{0,40}(for|support)"],
+}
+
+
 def mine_declarations(docs, task_text):
+    """A declaration counts as provided only on a strong,
+    declaration-shaped sentence (approval, grant number, explicit
+    no-conflict statement...). A weak cue hit ("伦理问题备受关注",
+    "access was granted") becomes a candidate for author
+    confirmation, never a silently provided declaration."""
     decls = []
     blob_docs = [(d["rel"], d["text"]) for d in docs]
     for field, cues in DECLARATION_FIELDS:
         provided_text = ""
+        candidate = ""
+        strong_res = [re.compile(p, re.IGNORECASE)
+                      for p in DECLARATION_STRONG.get(field, [])]
         for rel, text in blob_docs:
             for sent in cm.split_sentences(text.replace("\n", " ")):
-                low = sent.lower()
-                if any(c.lower() in low or c in sent for c in cues):
-                    if len(sent.strip()) >= 15:
-                        provided_text = re.sub(r"\s+", " ", sent).strip()
-                        break
+                clean = re.sub(r"\s+", " ", sent).strip()
+                if len(clean) < 15:
+                    continue
+                if not provided_text and any(rx.search(clean) for rx in strong_res):
+                    provided_text = clean
+                    break
+                if not candidate:
+                    low = clean.lower()
+                    if any(c.lower() in low or c in clean for c in cues):
+                        candidate = clean
             if provided_text:
                 break
         in_task = any(c.lower() in task_text.lower() or c in task_text
                       for c in cues) or field.lower() in task_text.lower()
         if field in ("Data availability", "Funding", "Ethics approval",
                      "Conflicts of interest") or in_task:
-            decls.append({
+            decl = {
                 "field": field,
                 "aliases": [a for a, al in SECTION_CANON if a == field
                             for a in al],
                 "status": "provided" if provided_text else "placeholder",
                 "text": provided_text,
-            })
+            }
+            if not provided_text and candidate:
+                decl["candidate"] = candidate
+            decls.append(decl)
     return decls
+
+
+def _initialism_ok(expansion, abbr):
+    """True when the abbreviation's letters match word initials of
+    the expansion as a subsequence ending at the last word
+    ("methylene blue" -> MB; "degradation of methylene blue" -> MB
+    after trimming leading words)."""
+    words = [w for w in re.split(r"[\s\-]+", expansion) if w]
+    if not words or not abbr:
+        return False
+    initials = [w[0].upper() for w in words]
+    if initials[-1] != abbr[-1]:
+        return False
+    i = len(abbr) - 2
+    j = len(initials) - 2
+    while i >= 0 and j >= 0:
+        if initials[j] == abbr[i]:
+            i -= 1
+        j -= 1
+    return i < 0
 
 
 def mine_glossary_abbrev(docs):
@@ -1107,11 +1163,13 @@ def mine_glossary_abbrev(docs):
                 r"([A-Za-z][A-Za-z\- ]{3,60}?)\s*[（(]([A-Z][A-Z0-9]{1,9})[)）]",
                 doc["text"]):
             expansion = m.group(1).strip()
-            words = expansion.split()
             abbr = m.group(2)
-            initials = "".join(w[0] for w in words if w).upper()
-            if initials.startswith(abbr[:2]) or len(words) >= 2:
-                abbrevs.setdefault(abbr, expansion.lower())
+            if not _initialism_ok(expansion, abbr):
+                continue
+            words = expansion.split()
+            while len(words) > 1 and _initialism_ok(" ".join(words[1:]), abbr):
+                words = words[1:]
+            abbrevs.setdefault(abbr, " ".join(words).lower())
         for m in re.finditer(r"([\u4e00-\u9fff]{2,12})[（(]([A-Z][A-Z0-9]{1,9})[)）]",
                              doc["text"]):
             abbrevs.setdefault(m.group(2), m.group(1))
@@ -1157,8 +1215,15 @@ def classify_sentence(text, refs_keys):
         return any(c in low or c in text for c in cues)
     if has(LIMITATION_CUES):
         return "limitations"
+    # Gap and conclusion cues outrank the bare-number results rule:
+    # "existing methods reach only 61%, and few studies address
+    # stability" is a gap statement, not a result of this study.
+    if has(GAP_CUES) and not has(RESULT_CUES):
+        return "gap"
     if has(METHOD_CUES) and not has(RESULT_CUES):
         return "methods"
+    if has(CONCLUSION_CUES) and not has(RESULT_CUES):
+        return "conclusion"
     if refs_keys and has(BACKGROUND_CUES):
         return "background"
     if has(RESULT_CUES) or NUMBER_RE.search(text):
@@ -1309,8 +1374,10 @@ def build_evidence(docs, quantities, derived, refs, style, causal_allowed_flag,
         for sent in doc_sentences(doc):
             text = sent["text"]
             norm = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", " ", text.lower()).strip()
-            if norm in seen or len(norm) < 12:
+            if norm in seen:
                 continue
+            if len(norm) < 12 and not NUMBER_RE.search(text):
+                continue  # fragment/header, not an evidence sentence
             seen.add(norm)
             if CAPTION_RE.match(text):
                 continue
@@ -1322,6 +1389,7 @@ def build_evidence(docs, quantities, derived, refs, style, causal_allowed_flag,
                    for _f, cues in DECLARATION_FIELDS for c in cues):
                 continue
             refs_keys = citation_keys_in_sentence(text, refs, style)
+            pre_changes = []
             bad = sentence_numbers_ok(text, quantities, derived, allowed_extra)
             if bad:
                 # try digit-to-word rescue for small integers
@@ -1339,17 +1407,37 @@ def build_evidence(docs, quantities, derived, refs, style, causal_allowed_flag,
                         ok = False
                 if ok and not sentence_numbers_ok(rescued, quantities, derived, allowed_extra):
                     text = rescued
+                    pre_changes.append(
+                        "untraceable small integer rendered as word; "
+                        "source sentence retained")
                 else:
                     skipped.append({"text": text[:160], "source": sent["source"],
                                     "line": sent["line"],
                                     "reason": f"untraceable numbers: {bad}"})
                     continue
             if any(rx.search(text) for rx in cm.ABSENCE_RES):
-                skipped.append({"text": text[:160], "source": sent["source"],
-                                "line": sent["line"],
-                                "reason": "absence claim without equivalence evidence"})
-                continue
+                if cm.P_VALUE_RE.search(text):
+                    # A null result with its p-value is real evidence:
+                    # keep it, worded as non-significance rather than
+                    # absence of effect.
+                    for pat, rep in (
+                            ("无差异", "未见显著差异"), ("没有差异", "未见显著差异"),
+                            ("无影响", "未见显著影响"), ("没有影响", "未见显著影响"),
+                            ("无效", "未见显著效应"), ("不起作用", "未见显著作用")):
+                        if pat in text:
+                            text = text.replace(pat, rep)
+                    text = re.sub(r"\bno (effect|difference|impact)\b",
+                                  r"no significant \1", text, flags=re.IGNORECASE)
+                    pre_changes.append(
+                        "absence wording rewritten as non-significance "
+                        "(p-value reported)")
+                else:
+                    skipped.append({"text": text[:160], "source": sent["source"],
+                                    "line": sent["line"],
+                                    "reason": "absence claim without equivalence evidence"})
+                    continue
             softened, changes = soften_sentence(text, causal_allowed_flag, has_p)
+            changes = pre_changes + changes
             for entry in (glossary or []):
                 for variant in entry.get("variants", []):
                     if variant in softened:
@@ -1371,8 +1459,9 @@ def build_evidence(docs, quantities, derived, refs, style, causal_allowed_flag,
                         qids.append(q["id"])
                     elif cm.CJK_RE.search(lab) and len(lab) >= 4 and lab[-4:] in part:
                         qids.append(q["id"])
-                    elif any(len(w) > 4 and w in part.lower()
-                             for w in lab.split()):
+                    elif any(len(w) > 4 and re.search(
+                            r"\b" + re.escape(w) + r"\b", part.lower())
+                            for w in lab.split()):
                         qids.append(q["id"])
                 evidence.append({
                     "text": part, "source": sent["source"], "line": sent["line"],
@@ -1913,9 +2002,28 @@ def build_citation_audit(draft_text, manifest, evidence):
             ref = refs.get(key, {})
             title = ref.get("title", "")
             ov = token_overlap(sent, title) if title else 0
+            bound_evs = ev_bound.get(key, [])
             bound = any(token_overlap(sent, ev["text"]) >= 3
-                        for ev in ev_bound.get(key, []))
-            if bound:
+                        for ev in bound_evs)
+            # Contradiction outranks overlap: a sentence can share
+            # every content token with the evidence it contradicts.
+            draft_pol = cm.sentence_polarity(sent)
+            contra = ""
+            if draft_pol and bound_evs:
+                pols = [cm.sentence_polarity(ev["text"]) for ev in bound_evs]
+                if not any(draft_pol & p for p in pols):
+                    for p in pols:
+                        contra = cm.polarity_contradiction(draft_pol, p)
+                        if contra:
+                            break
+            elif draft_pol and title:
+                contra = cm.polarity_contradiction(
+                    draft_pol, cm.sentence_polarity(title))
+                if contra:
+                    contra += " (reference title)"
+            if contra:
+                verdict, basis = "contradicted", contra
+            elif bound:
                 verdict, basis = "supported", "evidence-bound material sentence"
             elif ov >= 2:
                 verdict, basis = "supported", f"title overlap {ov} tokens"
@@ -1936,6 +2044,7 @@ def build_citation_audit(draft_text, manifest, evidence):
                "supported": sum(1 for e in entries if e["verdict"] == "supported"),
                "weak": sum(1 for e in entries if e["verdict"] == "weak"),
                "unverified": sum(1 for e in entries if e["verdict"] == "unverified"),
+               "contradicted": sum(1 for e in entries if e["verdict"] == "contradicted"),
                "uncited_references": [r["key"] for r in refs_list
                                       if r["key"] not in cited_keys]}
     return {"summary": summary, "entries": entries}
@@ -2142,7 +2251,10 @@ def build_claims(manifest, evidence, lang_zh):
         anchors = []
         for qid in ev["qids"][:2]:
             q = q_by_id.get(qid)
-            if q and (section_canon == "Results" or pattern_occurs(q, ev["text"])):
+            # A quantity anchor is earned only when the quantity's
+            # value actually occurs in the claim sentence; a loose
+            # label mention does not anchor the claim.
+            if q and pattern_occurs(q, ev["text"]):
                 anchors.append({"type": "quantity", "ref": qid})
         anchors += [{"type": "reference", "ref": k} for k in ev["refs"][:2]]
         if not anchors:
@@ -2209,11 +2321,10 @@ def build_claims(manifest, evidence, lang_zh):
                 [{"type": "reference", "ref": k} for k in ev["refs"][:2]]
             add(sec_discussion, text, keywords_for(text, 2), lit_anchors)
         for text, anchors in limitation_sentences(manifest, evidence, lang_zh):
-            lim_anchors = list(anchors)
-            if sec_limitations == sec_discussion and not any(
-                    a["type"] == "quantity" for a in lim_anchors):
-                lim_anchors.append({"type": "quantity", "ref": p["id"]})
-            add(sec_limitations, text, keywords_for(text, 2), lim_anchors)
+            # Limitation claims anchor to the materials/design facts
+            # they state; attaching the primary quantity would be a
+            # decorative anchor the sentence does not carry.
+            add(sec_limitations, text, keywords_for(text, 2), list(anchors))
         concl = conclusion_element_sentence(block, lang_zh)
         if concl:
             add(section_name("Conclusion", lang_zh), concl,
@@ -2747,6 +2858,19 @@ def build_checklist(manifest, report, coverage, skipped, dropped_quantities,
         if decl.get("status") != "provided":
             items.append(f"MISSING declaration '{decl['field']}' needs author input "
                          f"(placeholder in draft)")
+            if decl.get("candidate"):
+                items.append(
+                    f"CONFIRM declaration '{decl['field']}' candidate sentence "
+                    f"found in the materials but not declaration-shaped; adopt "
+                    f"it via overrides only if it is the real declaration: "
+                    f"\"{decl['candidate'][:120]}\"")
+    for kind in ("figures", "tables"):
+        for item in manifest.get(kind, []):
+            if item.get("unconfirmed"):
+                items.append(
+                    f"MISSING {item.get('id')} is mentioned in the draft but "
+                    f"not confirmed in the materials; verify it against the "
+                    f"source files or remove the mention")
     for name in coverage["sections_empty_of_evidence"]:
         items.append(f"MISSING section '{name}' has no mined evidence; "
                      f"supply material or accept the bounded statement")
@@ -2763,12 +2887,15 @@ def build_checklist(manifest, report, coverage, skipped, dropped_quantities,
         items.append(f"MISSING output_contract field '{f}' has no honest source in the artifacts")
     if citation_audit:
         for e in citation_audit.get("entries", []):
-            if e["verdict"] in ("weak", "unverified"):
+            if e["verdict"] in ("weak", "unverified", "contradicted"):
+                action = ("rewrite the claim to match the cited evidence "
+                          "or remove the citation"
+                          if e["verdict"] == "contradicted"
+                          else "read the source and keep, move, or remove it")
                 items.append(
                     f"MISSING citation [{e['citation']}] at {e['section']} line "
                     f"{e['line']} has {e['verdict']} support ({e['basis']}); "
-                    f"read the source and keep, move, or remove it: "
-                    f"\"{e['sentence'][:90]}\"")
+                    f"{action}: \"{e['sentence'][:90]}\"")
         for key in citation_audit.get("summary", {}).get("uncited_references", []):
             items.append(
                 f"MISSING reference [{key}] is provided but uncited; cite it "

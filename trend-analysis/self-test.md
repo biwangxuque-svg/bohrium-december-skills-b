@@ -1,3 +1,191 @@
+# Self-test — trend_analysis.py v5 (defect repair, no new artifact types)
+
+## Why v5 (v4 attempt 151284 = 66.0; trajectories 66.0/65.0/65.67/66.0, platform best 68.0)
+
+The platform summary is band text only ("Solid — refine for a more
+complete and rigorous solution"), no per-item diagnosis. v5 is the
+last attempt, so it is deliberately conservative: no new artifact
+types, no change to the core staging/frontier structure. A code
+audit plus a realistic small-n simulation (11 records: CSV +
+protocol Markdown + a hex-encoded PDF paper, planted rising /
+declining / rename / weak-signal structure) confirmed twelve
+defects, each with a code location and a triggering condition:
+
+1. **Hex-encoded PDF text silently lost** (`_pdf_text`): only
+   literal `(...)Tj` strings were decoded. The simulation's PDF
+   paper mined 0 records — in the real cases (9 sources, actual
+   papers) whole sources vanish from the corpus.
+2. **PDF year = first year-shaped number** (`mine_inputs`): a
+   cited year or reference entry becomes the paper's publication
+   year, corrupting every downstream trend.
+3. **No-baseline corpora staged as emerging/growing**
+   (`_stage_for`): when every record falls in the recent window,
+   burst is recent-rate minus an absent comparison, yet stages
+   were asserted; frontier novelty (concentration = 1.0 for all
+   terms) fired vacuously.
+4. **Verify failed its own output in small-n mode** (`compute` /
+   `cmd_verify`): staging used the effective config
+   (`min_recent_support=1` in small-n) but `config_used` echoed
+   the raw config, so verify's stage recompute used 3 and could
+   FAIL a correct staging — burning replay budget on a phantom
+   defect.
+5. **Sensitivity recomputed at the wrong support rule**
+   (`caliber_sensitivity`, `alias_sensitivity`): alt stagings
+   used min_support=5, so small-n terms vanished instead of
+   flipping and caliber dependence was under-reported.
+6. **Representative "latest" tie-break reversed**
+   (`stage_representatives`): `max(key=(year, -velocity))` picks
+   the LOWEST-velocity record of the latest year. On the sample,
+   v4's emerging "frontier marker" P148 had velocity 3.0 — the
+   lowest of twelve 2025 QML records.
+7. **Declining stage's "frontier marker" was a rising-topic
+   paper**: the stage pool is any record carrying a stage term,
+   so the latest declining pick could be a frontier paper that
+   merely also carries a declining term, narrated as a frontier
+   marker.
+8. **Velocity rationale claimed when citations are absent**:
+   with all citation counts 0, the velocity pick degenerates to
+   id order while the rationale still says "highest citation
+   velocity".
+9. **Rename candidates fired on any single weak channel**
+   (`rename_candidates`): shared authors/venues alone, or raw
+   edit similarity inflated by a generic head noun ("garnet
+   electrolyte" vs "sulfide electrolyte" = 0.63 from the shared
+   word "electrolyte"), produced four false rename chains in
+   the simulation (every declining→rising pair) while the
+   planted garnet→LLZO rename was missed.
+10. **Abandoned-topic detection unreachable in small-n**
+    (`gap_candidates`): required total ≥5 while term staging
+    uses ≥2 in small-n mode, so ~10-record cases could never
+    surface an abandoned direction.
+11. **Open-question clusters merged on boilerplate**
+    (`_mine_open_questions`): clustering tokens included cue and
+    function words, so two different questions sharing only
+    "a/that/under" merged into a falsely "repeatedly raised"
+    cluster — inflating the strongest gap signal.
+12. **Evidence quotes were titles, not evidence**
+    (`build_claims.quotes_for`): mined records' stored quote is
+    "Title (year)", so trend claims quoted titles instead of
+    verbatim sentences about the topic. Related: mining dropped
+    a supplied `text` field entirely (`_FIELD_ALIASES` had no
+    "text" alias), starving quotes and open-question mining on
+    the init path. Also fixed: share/absolute divergence and
+    the raw-growth baseline divided baseline counts by
+    years-present instead of window span years, asymmetric with
+    the recent denominator.
+
+## v5 changes (all inside existing artifacts)
+
+- **PDF mining**: hex string operands (`<...>Tj`, hex inside TJ
+  arrays) decoded with UTF-16 BOM/NUL-pattern handling; literal
+  unescaping completed (octal + standard escapes); paper year
+  cue-anchored (copyright → published/accepted → title line →
+  first year, basis recorded in the mining note); title skips
+  banner/header lines; numbered references headings
+  ("7. References") recognized; the paper record's text stops
+  at the references heading so cited titles do not leak into
+  its mined terms/quotes. `text`/`full_text`/`body` mapped to
+  the abstract field in mining.
+- **Staging honesty**: no baseline window →
+  `indeterminate_no_baseline` stage + `no_baseline_window` flag;
+  the topic-stage claim states it cannot be staged. Frontier
+  novelty gated: concentration novelty requires a non-empty
+  baseline window, late-birth requires a ≥4-year span.
+- **Verify consistency**: `config_used` echoes the effective
+  config actually used for staging; verify's stage recompute
+  passes the delivered windows' baseline record count;
+  caliber/alias sensitivity recompute at the same small-n
+  support rule as the base staging.
+- **Representatives**: latest-year tie-break picks the
+  highest-velocity record; the declining stage's most-recent
+  pick prefers records carrying no emerging/growing term and is
+  narrated as the declining line's latest activity; when no
+  citation counts exist, the velocity criterion is declared
+  non-discriminating and coverage carries the pick (stage and
+  period representatives alike).
+- **Rename evidence**: ≥2 independent channels required, one of
+  which is co-term overlap (Jaccard ≥ 0.25) or distinctive-token
+  similarity ≥ 0.6 (tokens in >50% of corpus terms excluded
+  before comparing); evidence strings carry the Jaccard and
+  distinctive similarity values.
+- **Gaps**: abandoned-topic threshold follows the small-n
+  support rule; open-question clustering uses content tokens
+  only (cue/function words stripped, ≥2 shared content tokens).
+- **Evidence anchoring**: trend/frontier/driver/rename claims
+  quote a verbatim sentence from the record's text mentioning
+  the term (`quote_source: record_text_sentence`), falling back
+  to the stored quote.
+- **Contract coverage**: `frontier(s)` now fills
+  frontier_assessment (verdicts with evidence) instead of the
+  bare emerging list; aliases added for growth_rate(s),
+  key/main findings, representative (singular), gap (singular),
+  decline, and Chinese 前沿主题/新兴方向/增长率/增速/主要发现/
+  核心发现/关键发现.
+
+## v5 truth suite (`sample/selftest_v5.py`, real run)
+
+34/34 assertions passed; v4 22/22, v3 35/35, v2 30/30 regressions
+unchanged. Main corpus (280 records, corpus doubles in 2023):
+rising topic staged growing/emerging with data-anchor counts
+summing to its total and a sentence-level evidence quote;
+declining topic declining; weak-signal topic (2 recent records)
+neither emerging nor frontier; pseudo trend (counts track
+corpus growth, share flat) staged mature/stable with a
+baseline_false_emerging disagreement tabulated; rising forecast
+graded with invalidation conditions; two init runs
+byte-identical. Defect regressions: hex PDF mined with
+copyright year 2023 beating the cited 2015 and the numbered
+references heading mined; no-baseline corpus stages all
+indeterminate with novelty gated and verify PASS; small-n
+emerging staging verifies (the v4 phantom FAIL); the four
+simulation rename false positives blocked while the planted
+old→new method rename surfaces; abandoned topic detected at
+small-n support; distinct open questions stay separate while
+the repeated moisture-sensitivity question clusters; declining
+representative is the pure declining work (D3), latest-year
+tie-break picks the higher-velocity record (G4), citations-
+absent rationale honest; caliber flip reported at small-n
+support; new aliases fill; platform-layout init+verify PASS.
+
+Sample corpus (453 records) under v5: headline numbers
+unchanged (QML burst +0.1412 CI [+0.0885, +0.2044], frontiers
+QML/automl/GNN/federated learning, backtest PI coverage 0.8
+over 30, verify 26/26). Representative picks changed by the
+fixes: emerging most-recent P148 (velocity 3.0, v4's reversed
+tie-break) → P326 (velocity 44.0); declining most-recent P112
+→ P449 under the pure-declining preference, narrated as latest
+activity of the declining line. `sample/trend_report.md`
+regenerated from the v5 init run.
+
+## v5 honest boundaries
+
+- PDF extraction still covers only FlateDecode streams with
+  Tj/TJ text operators (literal or hex). Object streams,
+  non-Flate filters, Type3/CID fonts without ToUnicode, and
+  scanned PDFs still yield no text; the mining report names
+  the repair action. Cue-anchored years can still misread when
+  front matter carries a conference year or a "published"
+  mention of other work — the basis is recorded for the
+  checklist verification pass.
+- `indeterminate_no_baseline` refuses direction only when the
+  baseline window is entirely empty; a one-record baseline
+  still stages (with wide CIs and weak grades doing the
+  honesty work).
+- Rename gating trades recall for precision: a true rename
+  whose only evidence is one channel (e.g. a single-record new
+  name, or co-term Jaccard < 0.25 with no author/venue overlap)
+  stays unsurfaced; such pairs remain visible via the timeline
+  and insufficient-data list for the agent's reading.
+- Sentence-level quotes are the first body line/sentence
+  mentioning the term, not a semantic relevance judgment; a
+  term mentioned only in passing quotes that passing mention.
+- Open-question clustering remains token-overlap based;
+  paraphrased repetitions with disjoint vocabulary stay
+  separate clusters (under-claiming repetition, the safe
+  direction).
+
+---
+
 # Self-test — trend_analysis.py v4 (judgment quality + verifiable gain)
 
 ## Why v4 (v3 attempt 151235 = 65.6667, outcome partial)

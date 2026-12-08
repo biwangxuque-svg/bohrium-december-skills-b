@@ -3,7 +3,7 @@
   "manifest": "sample/manifest.json",
   "summary": {
     "errors": 10,
-    "warnings": 20,
+    "warnings": 21,
     "placeholders": 1,
     "word_count_excl_references": 335,
     "word_count_method": "English word tokens + CJK characters, excluding references and headings",
@@ -14,6 +14,7 @@
       "caption_missing": 2,
       "caption_number_mismatch": 1,
       "caption_number_not_supported": 1,
+      "claim_anchor_not_in_sentence": 1,
       "claim_not_written": 1,
       "declaration_missing": 1,
       "duplicate_sentence": 1,
@@ -34,7 +35,7 @@
     },
     "claims_total": 7,
     "claims_written": 6,
-    "claims_anchored": 7,
+    "claims_anchored": 6,
     "unanchored_claims": 3
   },
   "quantity_sections": {
@@ -134,7 +135,7 @@
   "claim_audit": {
     "claims_total": 7,
     "claims_written": 6,
-    "claims_anchored": 7,
+    "claims_anchored": 6,
     "claims": [
       {
         "id": "C1",
@@ -146,7 +147,8 @@
             "type": "reference",
             "ref": "chen2021",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       },
@@ -160,13 +162,15 @@
             "type": "quantity",
             "ref": "degradation_efficiency",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           },
           {
             "type": "table",
             "ref": "Table 1",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       },
@@ -180,13 +184,15 @@
             "type": "quantity",
             "ref": "rate_constant",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           },
           {
             "type": "figure",
             "ref": "Figure 1",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       },
@@ -200,7 +206,8 @@
             "type": "quantity",
             "ref": "p_value",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       },
@@ -208,19 +215,21 @@
         "id": "C5",
         "section": "Results",
         "written": false,
-        "anchored": true,
+        "anchored": false,
         "anchors": [
           {
             "type": "quantity",
             "ref": "relative_improvement",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": false
           },
           {
             "type": "quantity",
             "ref": "baseline_efficiency",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       },
@@ -234,13 +243,15 @@
             "type": "reference",
             "ref": "chen2021",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           },
           {
             "type": "quantity",
             "ref": "degradation_efficiency",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       },
@@ -254,7 +265,8 @@
             "type": "quantity",
             "ref": "degradation_efficiency",
             "ok": true,
-            "note": ""
+            "note": "",
+            "in_sentence": true
           }
         ]
       }
@@ -397,6 +409,13 @@
       "message": "Caption of Figure 1 reports numbers, none of which is a quantity this figure supports",
       "section": "Results",
       "line": 19
+    },
+    {
+      "severity": "warning",
+      "type": "claim_anchor_not_in_sentence",
+      "message": "Claim 'C5' anchor quantity:relative_improvement resolves in section 'Results' but not in the claim's own sentence; move the anchor into the claim sentence",
+      "section": "Results",
+      "line": null
     },
     {
       "severity": "warning",
