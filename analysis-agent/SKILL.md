@@ -1,6 +1,6 @@
 ---
 name: checkpointed-analysis-agent
-description: "Run a multi-step research data analysis end to end with one execution-first command — inventory CSV/TSV/TXT/XLSX/SQLite/JSON inputs, read the data dictionary, align fields and units across tables, join on evidenced keys, clean with conservation accounting, precompute decision alternatives (outliers, missing data, grouping, test family, model), check statistical assumptions (normality, variance homogeneity, independence, sample size/MDE), run assumption-checked statistics with Holm/BH multiplicity correction, regression with OLS/ridge cross-validation plus full diagnostics (VIF, Breusch-Pagan, Cook influence, HC3 robust SEs, nonlinearity/log-transform screen), classification with stratified CV, time-trend and read-only SQL checks, generate SVG+PNG charts with recorded selection rationale (histograms, boxplots, mean±CI error bars, residual diagnostics, correlation heatmap, class scatter), verify headline statistics by independent dual-path recomputation, test conclusion robustness under alternative policies, contrast against a naive ablation baseline, and deliver a report whose every conclusion links to a recomputable artifact and its source rows. The first command already produces the complete baseline analysis; agent decisions only override defaults. Use for multi-step tabular/SQLite research-data tasks: import, field alignment, cleaning, statistics, modeling, visualization, and report generation in one chain."
+description: "Run a multi-step research data analysis end to end with one execution-first command — inventory CSV/TSV/TXT/XLSX/SQLite/JSON inputs, read the data dictionary, align fields and units across tables, join on evidenced keys, clean with conservation accounting, precompute decision alternatives (outliers, missing data, grouping, test family, model), check statistical assumptions (normality, variance homogeneity, independence, sample size/MDE), run assumption-checked statistics with Holm/BH multiplicity correction, regression with OLS/ridge cross-validation plus full diagnostics (VIF, Breusch-Pagan, Cook influence, HC3 robust SEs, nonlinearity/log-transform screen), classification with stratified CV, time-trend and read-only SQL checks, generate SVG+PNG charts with recorded selection rationale (histograms, boxplots, mean±CI error bars, residual diagnostics, correlation heatmap, class scatter), verify headline statistics by independent dual-path recomputation, test conclusion robustness under alternative policies, contrast against a naive ablation baseline, and synthesize decision-ready evidence: an explicit analysis plan (steps, dependencies, completion criteria), per-conclusion interpretation (effect magnitude band, practical meaning, direct answer to the task ask), a chart-to-conclusion map (direct support vs distribution context), an uncertainty summary grading every conclusion strong/moderate/weak/not_computable with the evidence that would change the grade, and headline answers that answer each task ask directly with numbers. Deliver a report whose every conclusion links to a recomputable artifact and its source rows. The first command already produces the complete baseline analysis; agent decisions only override defaults. Use for multi-step tabular/SQLite research-data tasks: import, field alignment, cleaning, statistics, modeling, visualization, and report generation in one chain."
 ---
 
 # Checkpointed Analysis Agent — 多步骤数据分析 Agent
@@ -27,9 +27,13 @@ group comparisons and correlations with Holm/BH multiplicity
 correction, regression (OLS/ridge CV + VIF/Breusch-Pagan/Cook/HC3/
 nonlinearity diagnostics), classification (stratified CV) and
 time-trend/SQL steps when the data supports them, writes SVG+PNG
-charts with selection rationale, a full report, task-coverage mapping,
-dual-path verification, conclusion sensitivity, an ablation baseline
-contrast, failure-branch records, and a contract-complete
+charts with selection rationale, synthesizes the decision layer
+(explicit analysis plan with dependencies and completion criteria,
+per-conclusion interpretation with effect-magnitude bands and direct
+answers, chart-to-conclusion map, uncertainty grading), a full report
+that opens with direct answers to each task ask, task-coverage
+mapping, dual-path verification, conclusion sensitivity, an ablation
+baseline contrast, failure-branch records, and a contract-complete
 `result.json`, then self-verifies. **If you run nothing else, the
 deliverable is already a genuine analysis.** Never stop after writing
 an empty provisional result.
@@ -89,6 +93,11 @@ fix the named cause:
 | `dual_path_agreement` | A headline statistic disagrees with its second-path recomputation — inspect `verification.json`, treat the named statistic as suspect, re-run `bootstrap` |
 | `errorbar_chart_recompute` | Chart data diverged from the analysis dataset — re-run `bootstrap` |
 | `traceability_present` | Conclusions were edited — re-run `bootstrap` |
+| `analysis_plan_complete` | Plan artifact missing/stale — re-run `bootstrap` |
+| `conclusions_interpreted` | A statistical conclusion lacks interpretation/grade — re-run `bootstrap` |
+| `chart_conclusion_map_consistent` | Chart map diverged from charts/conclusions — re-run `bootstrap` |
+| `uncertainty_summary_consistent` | Grades diverged between summary and conclusions — re-run `bootstrap` |
+| `headline_answers_present` | Direct answers missing for a task ask — re-run `bootstrap` |
 
 At most 2 repair rounds; after that deliver the honest partial result
 with the failing check disclosed in `limitations`.
@@ -182,24 +191,56 @@ column.
   (source table → intermediate artifact → recompute recipe), and every
   degraded/skipped branch is recorded with reason code, disposition,
   and impact in `failure_branches.json`.
+- **Synthesis (plan → interpret → grade)**: `analysis_plan.json` makes
+  the orchestration explicit — five stages （导入与字段对齐 / 清洗与异常处理 /
+  统计分析与假设校验 / 可视化与图表选型 / 报告生成与数字回填）, every step with
+  purpose, method, dependencies, a completion criterion, status, and
+  measured key results, plus the automation contract (one command, zero
+  required manual interventions). Every conclusion gains an
+  `interpretation`: effect magnitude with a declared band (Cohen's d /
+  eta² / |r| / R² / balanced-accuracy bands), practical meaning in the
+  variable's own units (difference as a multiple of SD and range,
+  standardized predictor importance |β·sd_x/sd_y|, slope as % of level
+  per period), and a direct answer sentence. `chart_conclusion_map.json`
+  links each chart to the conclusions it directly evidences (boxplot/
+  errorbar for its group comparison, scatter/heatmap for its pair,
+  residuals for its regression, class scatter for its classification)
+  and marks same-variable histograms as distribution context, so
+  graphic-to-conclusion consistency is checkable instead of asserted.
+  `uncertainty_summary.json` grades every conclusion
+  strong/moderate/weak/not_computable under declared rules (adjusted
+  significance, sensitivity robustness, dual-path agreement,
+  independence warnings, model strength) and states what evidence would
+  change each grade. `headline_answers.json` answers each task ask
+  directly — best conclusion per evidence step, ordered by where the
+  ask's intent appears — with the numbers inline. All five synthesis
+  artifacts are also top-level keys in `result.json` and fill Chinese
+  contract fields （分析计划/图表结论对应/不确定性汇总/逐条回答/结论解读） via
+  longest-alias matching.
 - **Deliverables** under `/app/output`: `result.json` (`case_id` +
   every `output_contract` field filled with derived content — Chinese
   and English field names both map; a field with no honest source is
   `null` and named in `unfilled_contract_fields`), `report.md`
-  (analysis chain with per-step purpose/method/key results/effect on
-  the next step, task coverage, decision points, conclusions with
-  evidence pointers), `step_ledger.json`, `lineage.json`,
-  `run_log.json`, `self_check.json`, and `artifacts/` (profile,
-  dictionary, field alignment, cleaned tables, analysis dataset,
-  anomalies, describe, assumptions, group comparisons, correlations,
-  regression + diagnostics, classification, time series, SQL queries,
-  conclusions with traceability, sensitivity, ablation, verification,
-  failure branches, charts SVG+PNG with
-  `chart_data.json`/`chart_specs.json` — every chart spec records its
-  selection rationale: histograms for distribution shape, boxplots for
-  group distributions, mean±95% CI error bars for effect precision,
-  residuals-vs-fitted for regression diagnostics, correlation heatmap
-  for collinearity blocks, class scatter for separability).
+  (opens with direct answers to each task ask, then data/caliber,
+  cleaning ledger, descriptives, the analysis plan and executed chain
+  with per-step purpose/method/key results/effect on the next step,
+  task coverage, decision points, conclusions with interpretation,
+  strength grade and supporting charts, chart-conclusion map, method
+  rationale, assumption and diagnostics sections, uncertainty summary,
+  failure branches, limitations, reproduction notes), `step_ledger.json`,
+  `lineage.json`, `run_log.json`, `self_check.json`, and `artifacts/`
+  (profile, dictionary, field alignment, cleaned tables, analysis
+  dataset, anomalies, describe, assumptions, group comparisons,
+  correlations, regression + diagnostics, classification, time series,
+  SQL queries, conclusions with traceability + interpretation + grade,
+  analysis plan, chart-conclusion map, uncertainty summary, headline
+  answers, sensitivity, ablation, verification, failure branches,
+  charts SVG+PNG with `chart_data.json`/`chart_specs.json` — every
+  chart spec records its selection rationale: histograms for
+  distribution shape, boxplots for group distributions, mean±95% CI
+  error bars for effect precision, residuals-vs-fitted for regression
+  diagnostics, correlation heatmap for collinearity blocks, class
+  scatter for separability).
 - **Failure behavior**: a failed step degrades with a reason code and
   the chain continues; exit 2 only when the output directory is not
   writable. Missing case file, empty tables, and unparseable inputs
@@ -233,3 +274,13 @@ Wine pairs to 3 while the true pair survives, and the ablation
 baseline overclaims 10 pairs the pipeline rejects. (The bundled
 `samples/out/` is trimmed to key artifacts to keep the package within
 file limits; charts/PNGs regenerate at runtime.)
+`samples/selftest_v5.py` verifies the synthesis layer on the same
+fixtures: the plan covers all 26 steps with backward dependencies and
+completion criteria; every statistical conclusion carries an
+interpretation and a grade; the Iris petal_length conclusion is
+downgraded strong→moderate by the independence warning while the
+classification conclusion grades strong; Wine raw-only correlations
+grade weak while the true f0~f2 pair grades strong; histograms map as
+context, never direct support; headline answers quote the regression
+R²; synthesis artifacts are byte-identical across reruns; and
+tampering with an uncertainty grade makes verify FAIL.

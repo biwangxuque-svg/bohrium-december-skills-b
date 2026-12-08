@@ -1,0 +1,599 @@
+{
+  "charts": [
+    {
+      "file": "artifacts/charts/histogram_dose.svg",
+      "preview_png": "artifacts/charts/histogram_dose.png",
+      "type": "histogram",
+      "spec": {
+        "type": "histogram",
+        "column": "dose",
+        "bins": 12,
+        "n": 32,
+        "x_range": [
+          0.0,
+          10.0
+        ],
+        "y_starts_at_zero": true,
+        "selection_rationale": "single numeric distribution: shape/skew/outliers before choosing tests"
+      },
+      "supports_conclusions": [],
+      "context_for_conclusions": [
+        "C01",
+        "C06",
+        "C11",
+        "C16",
+        "C21",
+        "C22",
+        "C24",
+        "C25"
+      ],
+      "role": "context",
+      "data_pointer": "artifacts/chart_data.json#/histogram_dose.svg",
+      "consistency": "chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset"
+    },
+    {
+      "file": "artifacts/charts/histogram_response.svg",
+      "preview_png": "artifacts/charts/histogram_response.png",
+      "type": "histogram",
+      "spec": {
+        "type": "histogram",
+        "column": "response",
+        "bins": 12,
+        "n": 30,
+        "x_range": [
+          18.7,
+          300.0
+        ],
+        "y_starts_at_zero": true,
+        "selection_rationale": "single numeric distribution: shape/skew/outliers before choosing tests"
+      },
+      "supports_conclusions": [],
+      "context_for_conclusions": [
+        "C02",
+        "C07",
+        "C12",
+        "C17",
+        "C21",
+        "C23",
+        "C27",
+        "C28"
+      ],
+      "role": "context",
+      "data_pointer": "artifacts/chart_data.json#/histogram_response.svg",
+      "consistency": "chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset"
+    },
+    {
+      "file": "artifacts/charts/histogram_biomarker.svg",
+      "preview_png": "artifacts/charts/histogram_biomarker.png",
+      "type": "histogram",
+      "spec": {
+        "type": "histogram",
+        "column": "biomarker",
+        "bins": 12,
+        "n": 32,
+        "x_range": [
+          0.8,
+          12.4
+        ],
+        "y_starts_at_zero": true,
+        "selection_rationale": "single numeric distribution: shape/skew/outliers before choosing tests"
+      },
+      "supports_conclusions": [],
+      "context_for_conclusions": [
+        "C03",
+        "C08",
+        "C13",
+        "C18",
+        "C22",
+        "C23",
+        "C26",
+        "C29"
+      ],
+      "role": "context",
+      "data_pointer": "artifacts/chart_data.json#/histogram_biomarker.svg",
+      "consistency": "chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset"
+    },
+    {
+      "file": "artifacts/charts/histogram_lab_measurements.dose.svg",
+      "preview_png": "artifacts/charts/histogram_lab_measurements.dose.png",
+      "type": "histogram",
+      "spec": {
+        "type": "histogram",
+        "column": "lab_measurements.dose",
+        "bins": 12,
+        "n": 16,
+        "x_range": [
+          0.0,
+          20.0
+        ],
+        "y_starts_at_zero": true,
+        "selection_rationale": "single numeric distribution: shape/skew/outliers before choosing tests"
+      },
+      "supports_conclusions": [],
+      "context_for_conclusions": [
+        "C04",
+        "C09",
+        "C14",
+        "C19",
+        "C24",
+        "C26",
+        "C27",
+        "C30"
+      ],
+      "role": "context",
+      "data_pointer": "artifacts/chart_data.json#/histogram_lab_measurements.dose.svg",
+      "consistency": "chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset"
+    },
+    {
+      "file": "artifacts/charts/boxplot_dose_by_group.svg",
+      "preview_png": null,
+      "type": "boxplot",
+      "spec": {
+        "type": "boxplot",
+        "group_column": "group",
+        "value_column": "dose",
+        "groups": [
+          "control",
+          "high",
+          "low"
+        ],
+        "y_range": [
+          -0.8,
+          10.8
+        ],
+        "note": "red dots = points beyond 1.5*IQR fences",
+        "selection_rationale": "group comparison distribution view: median/IQR/outliers per group, complements the test statistic"
+      },
+      "supports_conclusions": [
+        "C01"
+      ],
+      "context_for_conclusions": [],
+      "role": "supporting",
+      "data_pointer": "artifacts/chart_data.json#/boxplot_dose_by_group.svg",
+      "consistency": "chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset"
+    },
+    {
+      "file": "artifacts/charts/boxplot_response_by_group.svg",
+      "preview_png": null,
+      "type": "boxplot",
+      "spec": {
+        "type": "boxplot",
+        "group_column": "group",
+        "value_column": "response",
+        "groups": [
+          "control",
+          "high",
+          "low"
+        ],
+        "y_range": [
+          -3.804,
+          322.504
+        ],
+        "note": "red dots = points beyond 1.5*IQR fences",
+        "selection_rationale": "group comparison distribution view: median/IQR/outliers per group, complements the test statistic"
+      },
+      "supports_conclusions": [
+        "C02"
+      ],
+      "context_for_conclusions": [],
+      "role": "supporting",
+      "data_pointer": "artifacts/chart_data.json#/boxplot_response_by_group.svg",
+      "consistency": "chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset"
+    },
+    {
+      "file": "artifacts/charts/boxplot_biomarker_by_group.svg",
+      "preview_png": null,
+      "type": "boxplot",
+      "spec": {
+        "type": "boxplot",
+        "group_column": "group",
+        "value_column": "biomarker",
+        "groups": [
+          "control",
+          "high",
+          "low"
+        ],
+        "y_range": [
+          -0.128,
+          13.328
+        ],
+        "note": "red dots = points beyond 1.5*IQR fences",
+        "selection_rationale": "group comparison distribution view: median/IQR/outliers per group, complements the test statistic"
+      },
+      "supports_conclusions": [
+        "C03"
+      ],
+      "context_for_conclusions": [],
+      "role": "supporting",
+      "data_pointer": "artifacts/chart_data.json#/boxplot_biomarker_by_group.svg",
+      "consistency": "chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset"
+    },
+    {
+      "file": "artifacts/charts/scatter_response_vs_dose.svg",
+      "preview_png": "artifacts/charts/scatter_response_vs_dose.png",
+      "type": "scatter",
+      "spec": {
+        "type": "scatter",
+        "x": "dose",
+        "y": "response",
+        "n": 30,
+        "ols_slope": 5.471,
+        "ols_intercept": 13.015,
+        "x_range": [
+          -0.6,
+          10.6
+        ],
+        "y_range": [
+          1.822,
+          316.878
+        ],
+        "selection_rationale": "strongest correlation pair: linearity and leverage visible before trusting the coefficient"
+      },
+      "supports_conclusions": [
+        "C21",
+        "C31"
+      ],
+      "context_for_conclusions": [],
+      "role": "supporting",
+      "data_pointer": "artifacts/chart_data.json#/scatter_response_vs_dose.svg",
+      "consistency": "chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset"
+    },
+    {
+      "file": "artifacts/charts/errorbar_dose_by_group.svg",
+      "preview_png": null,
+      "type": "errorbar_mean_ci95",
+      "spec": {
+        "type": "errorbar_mean_ci95",
+        "group_column": "group",
+        "value_column": "dose",
+        "selection_rationale": "group comparison headline: means with 95% CI show effect size and precision, complementing the boxplot distribution view"
+      },
+      "supports_conclusions": [
+        "C01"
+      ],
+      "context_for_conclusions": [],
+      "role": "supporting",
+      "data_pointer": "artifacts/chart_data.json#/errorbar_dose_by_group.svg",
+      "consistency": "chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset"
+    },
+    {
+      "file": "artifacts/charts/residuals_response.svg",
+      "preview_png": null,
+      "type": "residuals_vs_fitted",
+      "spec": {
+        "type": "residuals_vs_fitted",
+        "target": "response",
+        "selection_rationale": "regression diagnostic: funnel/curvature in residuals exposes heteroscedasticity and nonlinearity that R² hides"
+      },
+      "supports_conclusions": [
+        "C31"
+      ],
+      "context_for_conclusions": [],
+      "role": "supporting",
+      "data_pointer": "artifacts/chart_data.json#/residuals_response.svg",
+      "consistency": "chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset"
+    },
+    {
+      "file": "artifacts/charts/correlation_heatmap.svg",
+      "preview_png": null,
+      "type": "correlation_heatmap",
+      "spec": {
+        "type": "correlation_heatmap",
+        "columns": [
+          "dose",
+          "response",
+          "biomarker",
+          "lab_measurements.dose",
+          "lab_measurements.response"
+        ],
+        "selection_rationale": ">=3 numeric variables: matrix view exposes collinearity blocks that pairwise tables hide"
+      },
+      "supports_conclusions": [
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30"
+      ],
+      "context_for_conclusions": [
+        "C31"
+      ],
+      "role": "supporting",
+      "data_pointer": "artifacts/chart_data.json#/correlation_heatmap.svg",
+      "consistency": "chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset"
+    }
+  ],
+  "conclusions": [
+    {
+      "id": "C01",
+      "supporting_charts": [
+        "artifacts/charts/boxplot_dose_by_group.svg",
+        "artifacts/charts/errorbar_dose_by_group.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_dose.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C02",
+      "supporting_charts": [
+        "artifacts/charts/boxplot_response_by_group.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_response.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C03",
+      "supporting_charts": [
+        "artifacts/charts/boxplot_biomarker_by_group.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_biomarker.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C04",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_lab_measurements.dose.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C05",
+      "supporting_charts": [],
+      "context_charts": [],
+      "no_chart_reason": "无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C06",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_dose.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C07",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_response.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C08",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_biomarker.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C09",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_lab_measurements.dose.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C10",
+      "supporting_charts": [],
+      "context_charts": [],
+      "no_chart_reason": "无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C11",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_dose.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C12",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_response.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C13",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_biomarker.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C14",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_lab_measurements.dose.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C15",
+      "supporting_charts": [],
+      "context_charts": [],
+      "no_chart_reason": "无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C16",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_dose.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C17",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_response.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C18",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_biomarker.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C19",
+      "supporting_charts": [],
+      "context_charts": [
+        "artifacts/charts/histogram_lab_measurements.dose.svg"
+      ],
+      "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C20",
+      "supporting_charts": [],
+      "context_charts": [],
+      "no_chart_reason": "无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）"
+    },
+    {
+      "id": "C21",
+      "supporting_charts": [
+        "artifacts/charts/scatter_response_vs_dose.svg",
+        "artifacts/charts/correlation_heatmap.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_dose.svg",
+        "artifacts/charts/histogram_response.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C22",
+      "supporting_charts": [
+        "artifacts/charts/correlation_heatmap.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_dose.svg",
+        "artifacts/charts/histogram_biomarker.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C23",
+      "supporting_charts": [
+        "artifacts/charts/correlation_heatmap.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_response.svg",
+        "artifacts/charts/histogram_biomarker.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C24",
+      "supporting_charts": [
+        "artifacts/charts/correlation_heatmap.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_dose.svg",
+        "artifacts/charts/histogram_lab_measurements.dose.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C25",
+      "supporting_charts": [
+        "artifacts/charts/correlation_heatmap.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_dose.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C26",
+      "supporting_charts": [
+        "artifacts/charts/correlation_heatmap.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_biomarker.svg",
+        "artifacts/charts/histogram_lab_measurements.dose.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C27",
+      "supporting_charts": [
+        "artifacts/charts/correlation_heatmap.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_response.svg",
+        "artifacts/charts/histogram_lab_measurements.dose.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C28",
+      "supporting_charts": [
+        "artifacts/charts/correlation_heatmap.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_response.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C29",
+      "supporting_charts": [
+        "artifacts/charts/correlation_heatmap.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_biomarker.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C30",
+      "supporting_charts": [
+        "artifacts/charts/correlation_heatmap.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/histogram_lab_measurements.dose.svg"
+      ],
+      "no_chart_reason": null
+    },
+    {
+      "id": "C31",
+      "supporting_charts": [
+        "artifacts/charts/scatter_response_vs_dose.svg",
+        "artifacts/charts/residuals_response.svg"
+      ],
+      "context_charts": [
+        "artifacts/charts/correlation_heatmap.svg"
+      ],
+      "no_chart_reason": null
+    }
+  ],
+  "coverage": {
+    "charts_total": 11,
+    "charts_supporting": 7,
+    "charts_context": 4,
+    "charts_exploratory": 0,
+    "conclusions_with_charts": 14,
+    "conclusions_total": 31
+  },
+  "rule": "direct support: chart spec variables match the conclusion's statistic (group/value boxplot or errorbar, x/y scatter, heatmap pair, residual target, class scatter, time line); context: same-variable distribution charts (histograms) that ground the statistic without evidencing it directly"
+}

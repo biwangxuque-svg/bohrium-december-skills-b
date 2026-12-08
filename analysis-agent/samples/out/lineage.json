@@ -5,15 +5,8 @@
     "inputs": [
       "case.json",
       "lab_measurements.csv",
-      "null_case.csv",
-      "plan_faulty.json",
-      "plan_recovered.json",
-      "selftest_v3.py",
-      "selftest_v4.py",
       "task.md",
-      "trial.csv",
-      "__pycache__/selftest_v4.cpython-312.pyc",
-      "out/result.json"
+      "trial.csv"
     ]
   },
   "profile": {
@@ -21,7 +14,6 @@
     "step": "profile",
     "inputs": [
       "lab_measurements",
-      "null_case",
       "trial"
     ]
   },
@@ -30,7 +22,6 @@
     "step": "field_alignment",
     "inputs": [
       "lab_measurements",
-      "null_case",
       "trial"
     ]
   },
@@ -39,13 +30,6 @@
     "step": "clean",
     "inputs": [
       "lab_measurements.csv"
-    ]
-  },
-  "cleaned_null_case": {
-    "artifact": "artifacts/cleaned_null_case.csv",
-    "step": "clean",
-    "inputs": [
-      "null_case.csv"
     ]
   },
   "cleaned_trial": {
@@ -60,7 +44,6 @@
     "step": "clean",
     "inputs": [
       "lab_measurements",
-      "null_case",
       "trial"
     ]
   },
@@ -77,7 +60,6 @@
     "inputs": [
       "joined_analysis",
       "lab_measurements",
-      "null_case",
       "trial"
     ]
   },
@@ -87,7 +69,6 @@
     "inputs": [
       "joined_analysis",
       "lab_measurements",
-      "null_case",
       "trial"
     ]
   },
@@ -304,6 +285,39 @@
     "artifact": "artifacts/task_coverage.json",
     "step": "task_coverage",
     "inputs": [
+      "conclusions"
+    ]
+  },
+  "analysis_plan": {
+    "artifact": "artifacts/analysis_plan.json",
+    "step": "synthesis",
+    "inputs": [
+      "conclusions",
+      "task_coverage"
+    ]
+  },
+  "chart_conclusion_map": {
+    "artifact": "artifacts/chart_conclusion_map.json",
+    "step": "synthesis",
+    "inputs": [
+      "charts",
+      "conclusions"
+    ]
+  },
+  "uncertainty_summary": {
+    "artifact": "artifacts/uncertainty_summary.json",
+    "step": "synthesis",
+    "inputs": [
+      "conclusions",
+      "verification",
+      "sensitivity"
+    ]
+  },
+  "headline_answers": {
+    "artifact": "artifacts/headline_answers.json",
+    "step": "synthesis",
+    "inputs": [
+      "task_coverage",
       "conclusions"
     ]
   },

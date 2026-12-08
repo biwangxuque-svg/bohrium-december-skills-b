@@ -2881,8 +2881,12 @@ def dual_path_checks(rows, numeric_cols, groups_res, corr_res, reg_res):
             for c, v in zip(preds_cols, xs):
                 Xcols[c].append(v)
         if len(y) > len(preds_cols) + 3 and preds_cols:
+            # refit with the SELECTED model (ridge lambda included); the
+            # second path differs in the R² computation (corr(y,ŷ)² vs
+            # sums-of-squares), not in the fitted model
+            lam = reg_res.get("selected_lambda") or 0.0
             preds, _ = _linear_fit_predict([Xcols[c] for c in preds_cols], y,
-                                           [Xcols[c] for c in preds_cols], 0.0)
+                                           [Xcols[c] for c in preds_cols], lam)
             if preds is not None:
                 r_yhat = (pearson(list(zip(y, preds))) or {}).get("r")
                 add("regression_r_squared[corr(y,yhat)^2]", reg_res["r_squared"],
@@ -3111,9 +3115,617 @@ def build_conclusions(groups_res, corr_res, reg_res, describe_res,
     return conclusions
 
 
+# ---------------------------------------------------------------- v5 synthesis
+# Turns statistical conclusions into decision-ready evidence: an explicit
+# analysis plan (plan -> execute -> verify chain), per-conclusion
+# interpretation (effect magnitude in practical terms + direct answer),
+# a chart<->conclusion map, and a consolidated uncertainty grading.
+# All rules are declared here and recorded in the artifacts they produce.
+
+PLAN_STAGE = {
+    "inventory": "1-数据导入与字段对齐", "dictionary": "1-数据导入与字段对齐",
+    "profile": "1-数据导入与字段对齐", "field_alignment": "1-数据导入与字段对齐",
+    "join": "1-数据导入与字段对齐",
+    "clean": "2-清洗与异常处理", "decisions": "2-清洗与异常处理",
+    "describe": "3-统计分析与假设校验", "assumptions": "3-统计分析与假设校验",
+    "group_comparisons": "3-统计分析与假设校验", "correlations": "3-统计分析与假设校验",
+    "regression": "3-统计分析与假设校验", "classification": "3-统计分析与假设校验",
+    "time_series": "3-统计分析与假设校验", "sql_queries": "3-统计分析与假设校验",
+    "sensitivity": "3-统计分析与假设校验", "ablation": "3-统计分析与假设校验",
+    "verification": "3-统计分析与假设校验",
+    "charts": "4-可视化与图表选型",
+    "conclusions": "5-报告生成与数字回填", "synthesis": "5-报告生成与数字回填",
+    "task_coverage": "5-报告生成与数字回填", "report": "5-报告生成与数字回填",
+    "finalize": "5-报告生成与数字回填", "self_check": "5-报告生成与数字回填",
+    "failure_branches": "5-报告生成与数字回填",
+}
+
+PLAN_DEPS = {
+    "inventory": [], "dictionary": ["inventory"], "profile": ["inventory", "dictionary"],
+    "field_alignment": ["profile", "dictionary"], "clean": ["profile"],
+    "join": ["clean", "field_alignment"], "describe": ["join"],
+    "decisions": ["describe"], "assumptions": ["describe", "decisions"],
+    "group_comparisons": ["assumptions"], "correlations": ["assumptions"],
+    "regression": ["assumptions"], "classification": ["assumptions"],
+    "time_series": ["join"], "sql_queries": ["inventory"],
+    "charts": ["group_comparisons", "correlations", "regression", "classification", "time_series"],
+    "conclusions": ["group_comparisons", "correlations", "regression", "classification", "time_series", "sql_queries"],
+    "sensitivity": ["conclusions", "decisions"], "ablation": ["group_comparisons", "correlations"],
+    "verification": ["group_comparisons", "correlations", "regression"],
+    "failure_branches": ["conclusions"], "task_coverage": ["conclusions"],
+    "synthesis": ["conclusions", "charts", "task_coverage", "verification", "sensitivity"],
+    "report": ["synthesis"], "finalize": ["report"], "self_check": ["finalize"],
+}
+
+PLAN_CRITERIA = {
+    "inventory": "every input file inventoried with SHA-256; unparseable inputs named with reason",
+    "dictionary": "dictionary entries matched to columns with source lines; unmatched columns get no invented meaning",
+    "profile": "every column typed with missing/distinct counts and a declared role",
+    "field_alignment": "cross-table mappings scored on name/type/unit/value evidence; join keys carry confidence",
+    "clean": "rows_in = rows_cleaned + excluded holds per table; every exclusion carries a reason code",
+    "join": "matched/unmatched/duplicate-key counts reconcile; duplicate dimension keys disclosed",
+    "describe": "numeric summaries recomputable from cleaned tables (verify headline_stats_recompute)",
+    "decisions": "each decision point carries precomputed alternatives with measured headline effects",
+    "assumptions": "normality/variance-homogeneity/independence/MDE measured per comparison, not assumed",
+    "group_comparisons": "every comparison reports effect size + 95% CI + raw and Holm-adjusted significance",
+    "correlations": "Pearson and Spearman both reported; BH q-values over all computed pairs",
+    "regression": "CV-selected model with VIF/Breusch-Pagan/Cook/HC3/nonlinearity diagnostics recorded",
+    "classification": "stratified-CV metrics for all candidate models; outcome columns excluded from features",
+    "time_series": "period aggregation with fitted slope and residual spread; too-few-periods degrades honestly",
+    "sql_queries": "read-only SELECT reconciliation executed verbatim with row counts recorded",
+    "charts": "every chart spec records selection_rationale; chart_data recomputable from analysis_dataset.csv",
+    "conclusions": "every conclusion binds an artifact + JSON pointer and a traceability block",
+    "sensitivity": "headline conclusions recomputed under alternative policies and labeled robust/fragile",
+    "ablation": "naive baseline claims contrasted claim-by-claim against the corrected pipeline",
+    "verification": "headline statistics recomputed by an independent second path; disagreements named",
+    "failure_branches": "every degraded/skipped branch carries code + disposition + impact",
+    "task_coverage": "every extracted task ask mapped to answered/partial/not_computable with evidence",
+    "synthesis": "plan complete, every statistical conclusion interpreted and graded, chart map consistent",
+    "report": "report numbers backfilled from artifacts; every conclusion claim present verbatim",
+    "finalize": "every output_contract field present in result.json (derived content or honest null)",
+    "self_check": "independent recomputation from delivered files passes (VERIFY: PASS)",
+}
+
+
+def _band(value, cuts, labels):
+    if value is None:
+        return None
+    for cut, lab in zip(cuts, labels):
+        if value < cut:
+            return lab
+    return labels[-1]
+
+
+def _d_band(d):
+    return _band(abs(d) if d is not None else None, [0.2, 0.5, 0.8],
+                 ["negligible (|d|<0.2)", "small (0.2≤|d|<0.5)",
+                  "medium (0.5≤|d|<0.8)", "large (|d|≥0.8)"])
+
+
+def _eta_band(e):
+    return _band(e, [0.01, 0.06, 0.14],
+                 ["negligible (<0.01)", "small (0.01–0.06)",
+                  "medium (0.06–0.14)", "large (≥0.14)"])
+
+
+def _r_band(r):
+    return _band(abs(r) if r is not None else None, [0.1, 0.3, 0.5, 0.7],
+                 ["negligible (|r|<0.1)", "weak (0.1≤|r|<0.3)", "moderate (0.3≤|r|<0.5)",
+                  "strong (0.5≤|r|<0.7)", "very strong (|r|≥0.7)"])
+
+
+def _r2_band(r2):
+    return _band(r2, [0.1, 0.3, 0.5, 0.7],
+                 ["weak (R²<0.1)", "modest (0.1≤R²<0.3)", "substantial (0.3≤R²<0.5)",
+                  "strong (0.5≤R²<0.7)", "very strong (R²≥0.7)"])
+
+
+def _acc_band(a):
+    return _band(a, [0.6, 0.75, 0.9],
+                 ["weak (<0.6)", "moderate (0.6–0.75)", "good (0.75–0.9)", "excellent (≥0.9)"])
+
+
+def _pct(x):
+    return f"{x * 100:.1f}%" if x is not None else "n/a"
+
+
+def _interpret_group(c, describe_numeric):
+    t = c.get("statistic") or {}
+    tr = c.get("traceability") or {}
+    vcol, gcol = tr.get("value_column"), tr.get("group_column")
+    d = describe_numeric.get(vcol) or {}
+    sd, rng = d.get("sd"), None
+    if d.get("max") is not None and d.get("min") is not None:
+        rng = d["max"] - d["min"]
+    mag_bits, band = [], None
+    if t.get("cohens_d") is not None:
+        band = _d_band(t["cohens_d"])
+        mag_bits.append(f"Cohen's d={t['cohens_d']} → {band}")
+    if t.get("eta_squared") is not None:
+        band = _eta_band(t["eta_squared"])
+        mag_bits.append(f"eta²={t['eta_squared']}（组间解释约 {_pct(t['eta_squared'])} 的总变异）→ {band}")
+    if t.get("epsilon_squared") is not None:
+        band = _eta_band(t["epsilon_squared"])
+        mag_bits.append(f"epsilon²={t['epsilon_squared']} → {band}")
+    if t.get("rank_biserial_r") is not None:
+        band = _r_band(t["rank_biserial_r"])
+        mag_bits.append(f"rank-biserial r={t['rank_biserial_r']} → {band}")
+    practical = ""
+    if t.get("mean_diff") is not None:
+        practical = f"两组均值差 {t['mean_diff']}"
+        if sd:
+            practical += f"，约为该变量标准差（{sd}）的 {abs(t['mean_diff']) / sd:.2f} 倍"
+        if rng:
+            practical += f"、全距（{r6(rng)}）的 {_pct(abs(t['mean_diff']) / rng)}"
+        practical += "；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。"
+    elif t.get("hl_median_diff") is not None:
+        practical = (f"中位数差（Hodges-Lehmann）{t['hl_median_diff']}；"
+                     "非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。")
+    elif t.get("eta_squared") is not None or t.get("epsilon_squared") is not None:
+        _ev = t.get("eta_squared") if t.get("eta_squared") is not None else t.get("epsilon_squared")
+        _kind = "eta²（均值口径）" if t.get("eta_squared") is not None else "epsilon²（秩口径）"
+        practical = (f"分组因素（{gcol}）按 {_kind} 解释了 {vcol} 约 {_pct(_ev)} "
+                     "的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。")
+    adj = c.get("significant_adjusted")
+    if adj is True:
+        answer = (f"在多重比较校正后，{vcol} 在 {gcol} 各组间存在统计学差异"
+                  f"（量级：{band or '见效应量'}）；该差异的实际大小见效应量与 CI，不等同于因果效应。")
+    elif c.get("significant_at_0.05"):
+        answer = (f"{vcol} 在 {gcol} 各组间的差异原始 p<0.05，但经 Holm 家族校正后不显著——"
+                  "按本管线的校正口径，该差异证据不足，列为待更多样本验证的线索而非结论。")
+    else:
+        answer = (f"未检出 {vcol} 在 {gcol} 各组间的统计学差异；这不证明组间无差异，"
+                  "效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。")
+    return {"effect_magnitude": "; ".join(mag_bits) or "effect size in claim",
+            "magnitude_band": band, "practical_meaning": practical,
+            "direct_answer": answer}
+
+
+def _interpret_corr(c):
+    tr = c.get("traceability") or {}
+    stat = c.get("statistic") or {}
+    coef = stat.get("r") if stat.get("r") is not None else stat.get("rho")
+    band = _r_band(coef)
+    direction = "正" if (coef or 0) > 0 else ("负" if (coef or 0) < 0 else "零")
+    practical = ""
+    if stat.get("r") is not None and coef is not None:
+        practical = (f"标准化口径下，{tr.get('x')} 每升高 1 个标准差，{tr.get('y')} 平均伴随约 "
+                     f"{coef} 个标准差的同向变化（共享变异 r²≈{_pct(coef ** 2)}）；关联不构成因果证据。")
+    elif coef is not None:
+        practical = (f"Spearman 口径下两变量呈{direction}向单调关联（秩相关 {coef}）；"
+                     "该系数对异常值与非线性单调关系稳健，但不给出线性斜率。")
+    adj = c.get("significant_adjusted")
+    if adj is True:
+        answer = f"{tr.get('x')} 与 {tr.get('y')} 存在{direction}向关联（{band}，BH 校正后仍显著）。"
+    elif c.get("significant_at_0.05"):
+        answer = (f"{tr.get('x')} 与 {tr.get('y')} 的关联原始 p<0.05，但 BH 校正后不显著——"
+                  "多对比较下该信号与假阳性不可区分，按未证实处理。")
+    else:
+        answer = f"未检出 {tr.get('x')} 与 {tr.get('y')} 的显著关联（{band}）；CI 见 claim。"
+    return {"effect_magnitude": f"coefficient={coef} → {band}",
+            "magnitude_band": band, "practical_meaning": practical,
+            "direct_answer": answer}
+
+
+def _interpret_regression(c, reg_res, describe_numeric):
+    r2 = (reg_res or {}).get("r_squared")
+    band = _r2_band(r2)
+    target = (reg_res or {}).get("target")
+    sd_y = (describe_numeric.get(target) or {}).get("sd")
+    practical = f"模型在样本内解释了 {target} 约 {_pct(r2)} 的变异"
+    if sd_y and (reg_res or {}).get("rmse") is not None:
+        practical += (f"；模型 RMSE={(reg_res or {}).get('rmse')}，约为 {target} 标准差（{sd_y}）的 "
+                      f"{_pct((reg_res or {}).get('rmse') / sd_y)}，即典型拟合误差约为该比例的自然波动"
+                      "（样本外误差以 regression.json 的 CV RMSE 为准）")
+    practical += "。"
+    # standardized importance: |coef| * sd_x / sd_y
+    importance = []
+    for t in (reg_res or {}).get("terms", []):
+        if t["term"] == "(intercept)" or t.get("coef") is None:
+            continue
+        sd_x = (describe_numeric.get(t["term"]) or {}).get("sd")
+        if sd_x and sd_y:
+            importance.append((abs(t["coef"] * sd_x / sd_y), t["term"], t["coef"],
+                               t.get("p")))
+    importance.sort(reverse=True)
+    top_txt = ""
+    if importance:
+        top_txt = "；标准化重要性排序（|β·sd_x/sd_y|）：" + "、".join(
+            f"{name}（{r6(v)}）" for v, name, _cf, _p in importance[:4])
+    diag = (reg_res or {}).get("diagnostics") or {}
+    caveats = []
+    vif = diag.get("vif") or {}
+    severe = [k for k, v in vif.items() if v is not None and v > 10]
+    if severe:
+        caveats.append(f"{', '.join(severe)} 严重共线（VIF>10），其单独系数不可靠，应看联合效应或岭回归口径")
+    if (diag.get("heteroscedasticity") or {}).get("heteroscedastic_at_0.05"):
+        caveats.append("存在异方差，显著性判断以 HC3 稳健 SE 为准")
+    tc = (diag.get("nonlinearity") or {}).get("transform_candidate") or {}
+    if tc.get("adopted"):
+        caveats.append(f"{tc.get('transformed_predictors')} 的 log1p 变换使 CV RMSE 改善 {tc.get('improvement_pct')}%，线性口径低估了该变量的边际效应形态")
+    answer = (f"{target} 可由 {', '.join((reg_res or {}).get('predictors') or [])} 以 {band} 的强度建模"
+              f"（R²={r2}）{top_txt}。系数为关联性估计，不构成因果结论"
+              + (("；诊断保留：" + "；".join(caveats)) if caveats else "。"))
+    return {"effect_magnitude": f"R²={r2} → {band}", "magnitude_band": band,
+            "practical_meaning": practical, "direct_answer": answer,
+            "predictor_importance_standardized": [
+                {"predictor": name, "standardized_abs": r6(v), "coef": cf, "p": p}
+                for v, name, cf, p in importance]}
+
+
+def _interpret_classification(c, classification_res):
+    m = (classification_res or {}).get("selected_metrics") or {}
+    ba = m.get("balanced_accuracy")
+    band = _acc_band(ba)
+    top = [f["feature"] for f in (classification_res or {}).get("feature_ranking", [])[:3]]
+    practical = (f"分层 5 折 CV 下平衡准确率 {ba}（{band}）；"
+                 f"区分 {(classification_res or {}).get('target')} 的最强特征为 {', '.join(top)}，"
+                 "其余特征的边际区分力见 classification.json 的 ANOVA-F 排序。")
+    answer = (f"{(classification_res or {}).get('target')} 可由所测特征以 {band} 的水平分类"
+              f"（{(classification_res or {}).get('selected_model')}，CV 口径）；"
+              "该性能为同数据分布内的泛化估计，外推到新样本需独立验证。")
+    return {"effect_magnitude": f"balanced_accuracy={ba} → {band}",
+            "magnitude_band": band, "practical_meaning": practical,
+            "direct_answer": answer}
+
+
+def _interpret_time(c, describe_numeric):
+    stat = c.get("statistic") or {}
+    slope = stat.get("slope_per_period")
+    col = (c.get("claim") or "").split(" over ")[0]
+    d = describe_numeric.get(col) or {}
+    practical = f"每周期平均变化 {slope}"
+    if d.get("mean"):
+        practical += f"，约为该变量均值（{d['mean']}）的 {_pct(abs(slope) / abs(d['mean']))}/周期"
+    practical += "；趋势在周期聚合均值上拟合，周期内波动见 time_series.json。"
+    return {"effect_magnitude": f"slope/period={slope}", "magnitude_band": None,
+            "practical_meaning": practical,
+            "direct_answer": f"{col} 呈{(c.get('claim') or '').split(': ')[-1].split(' trend')[0] if ': ' in (c.get('claim') or '') else ''}趋势（斜率 {slope}/周期，聚合口径）。"}
+
+
+def _grade_conclusion(c, verification, assumptions):
+    """Declared grading rules; returns (grade, factors, what_would_change)."""
+    step = c.get("evidence_step")
+    factors = []
+    if c.get("code") or "not computable" in (c.get("claim") or ""):
+        return "not_computable", ["test not computable under declared rules"], \
+            "补齐样本量/变异后重跑即可重新判定（见 failure_branches.json 的处置）"
+    sens = c.get("sensitivity") or {}
+    robust = sens.get("robust")
+    dual_ok = (verification or {}).get("n_disagree", 0) == 0
+    indep_warn = bool(((assumptions or {}).get("independence") or {})
+                      .get("repeated_measure_candidates"))
+    if step in ("group_comparisons", "correlations"):
+        adj, raw = c.get("significant_adjusted"), c.get("significant_at_0.05")
+        factors.append(f"adjusted_significant={adj}")
+        factors.append(f"raw_significant={raw}")
+        if robust is not None:
+            factors.append(f"sensitivity_robust={robust}")
+        factors.append(f"dual_path_agree={dual_ok}")
+        if step == "group_comparisons" and indep_warn:
+            factors.append("independence_warning=repeated_keys_present")
+        if adj is True and robust is not False and dual_ok:
+            grade = "strong"
+            change = "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级"
+        elif adj is True:
+            grade = "moderate"
+            change = "消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong"
+        elif raw is True:
+            grade = "weak"
+            change = "原始显著但校正后不显著；增加样本使校正 p<0.05 时可升 moderate/strong"
+        else:
+            grade = "weak"
+            change = "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定"
+        if grade == "strong" and step == "group_comparisons" and indep_warn:
+            grade = "moderate"
+            change = "存在重复标识（重复测量候选）；按聚类/配对结构重分析且结论不变时可升 strong"
+        return grade, factors, change
+    if step == "regression":
+        r2 = (c.get("statistic") or {}).get("r_squared") or 0
+        factors.append(f"R²={r2}")
+        factors.append(f"dual_path_agree={dual_ok}")
+        grade = "strong" if r2 >= 0.7 else ("moderate" if r2 >= 0.4 else "weak")
+        if not dual_ok and grade == "strong":
+            grade = "moderate"
+        return grade, factors, "外部验证集上 R² 保持同档且诊断无严重共线/异方差翻转时可升档；样本外衰减则降档"
+    if step == "classification":
+        ba = (c.get("statistic") or {}).get("balanced_accuracy") or 0
+        factors.append(f"balanced_accuracy={ba} (stratified CV)")
+        grade = "strong" if ba >= 0.9 else ("moderate" if ba >= 0.75 else "weak")
+        return grade, factors, "独立新样本验证达到同档平衡准确率时可升档；分布漂移下衰减则降档"
+    if step == "time_series":
+        return "moderate", ["trend fitted on period-aggregated means"], \
+            "更长的时间跨度与逐点（非聚合）建模一致时可升档"
+    if step == "sql_queries":
+        return "moderate", ["reconciliation queries executed verbatim"], \
+            "与外部账目对账一致时可升 strong"
+    return "weak", ["no grading rule for this evidence step"], "补充可核查证据后重新分级"
+
+
+def _chart_supports(spec, c):
+    """Return 'direct' (chart evidences the conclusion's statistic),
+    'context' (distribution background for the same variables), or None."""
+    step = c.get("evidence_step")
+    tr = c.get("traceability") or {}
+    t = spec.get("type")
+    if step == "group_comparisons":
+        if spec.get("group_column") == tr.get("group_column") and \
+                spec.get("value_column") == tr.get("value_column"):
+            return "direct"
+        return "context" if (t == "histogram" and spec.get("column") == tr.get("value_column")) else None
+    if step == "correlations":
+        pair = {tr.get("x"), tr.get("y")}
+        if t == "scatter" and {spec.get("x"), spec.get("y")} == pair:
+            return "direct"
+        if t == "correlation_heatmap" and pair <= set(spec.get("columns") or []):
+            return "direct"
+        return "context" if (t == "histogram" and spec.get("column") in pair) else None
+    if step == "regression":
+        if t == "residuals_vs_fitted" and spec.get("target") == tr.get("target"):
+            return "direct"
+        if t == "scatter" and spec.get("y") == tr.get("target"):
+            return "direct"
+        return "context" if t == "correlation_heatmap" else None
+    if step == "classification":
+        if t == "class_scatter":
+            return "direct"
+        if spec.get("group_column") is not None and t in ("boxplot", "errorbar_mean_ci95"):
+            return "context"
+        return None
+    if step == "time_series":
+        col = (c.get("claim") or "").split(" over ")[0]
+        return "direct" if (t == "line" and spec.get("column") == col) else None
+    return None
+
+
+def build_synthesis(case_id, steps, lineage, conclusions, charts, task_coverage,
+                    verification, sensitivity, assumptions, reg_res,
+                    classification_res, describe_primary, accounting,
+                    primary_table, decisions_input):
+    """Enrich conclusions in place; return (plan, chart_map, uncertainty,
+    headline_answers). Deterministic: no timestamps, sorted where order
+    is not semantic."""
+    describe_numeric = (describe_primary or {}).get("numeric", {})
+    # --- interpretation + grading + chart links per conclusion
+    for c in conclusions:
+        step = c.get("evidence_step")
+        if step == "group_comparisons" and not c.get("code"):
+            c["interpretation"] = _interpret_group(c, describe_numeric)
+        elif step == "correlations":
+            c["interpretation"] = _interpret_corr(c)
+        elif step == "regression":
+            c["interpretation"] = _interpret_regression(c, reg_res, describe_numeric)
+        elif step == "classification":
+            c["interpretation"] = _interpret_classification(c, classification_res)
+        elif step == "time_series":
+            c["interpretation"] = _interpret_time(c, describe_numeric)
+        elif step == "sql_queries":
+            c["interpretation"] = {
+                "effect_magnitude": "reconciliation (no effect size)",
+                "magnitude_band": None,
+                "practical_meaning": "只读 SQL 的行数/连接匹配计数与表级账目互证，证明数据库口径与连接结果一致；推断结论来自统计步骤。",
+                "direct_answer": "数据库对账查询已按原文执行，结果逐字记录于 sql_queries.json。"}
+        else:
+            c["interpretation"] = {
+                "effect_magnitude": "not computable", "magnitude_band": None,
+                "practical_meaning": "该比较在声明规则下不可计算（样本量或变异不足）；n 与原因见结论与 failure_branches.json。",
+                "direct_answer": "当前数据不足以判定该比较，已按不可计算如实报告，未作显著性断言。"}
+        grade, factors, change = _grade_conclusion(c, verification, assumptions)
+        c["strength_grade"] = grade
+        c["grade_factors"] = factors
+        c["what_would_change"] = change
+    # --- chart <-> conclusion map
+    chart_entries, concl_charts, concl_context = [], {}, {}
+    for ch in charts:
+        spec = ch.get("spec") or {}
+        supports, context_for = [], []
+        for c in conclusions:
+            kind = _chart_supports(spec, c)
+            if kind == "direct":
+                supports.append(c["id"])
+            elif kind == "context":
+                context_for.append(c["id"])
+        chart_entries.append({
+            "file": ch.get("file"), "preview_png": ch.get("preview_png"),
+            "type": spec.get("type"), "spec": spec,
+            "supports_conclusions": supports,
+            "context_for_conclusions": context_for,
+            "role": "supporting" if supports else ("context" if context_for else "exploratory"),
+            "data_pointer": f"artifacts/chart_data.json#/{os.path.basename(ch.get('file') or '')}",
+            "consistency": "chart_data generated from analysis_dataset.csv in the same run; "
+                           "verify recomputes error-bar means from the delivered dataset",
+        })
+        for cid in supports:
+            concl_charts.setdefault(cid, []).append(ch.get("file"))
+        for cid in context_for:
+            concl_context.setdefault(cid, []).append(ch.get("file"))
+    for c in conclusions:
+        files = concl_charts.get(c["id"], [])
+        c["supporting_charts"] = files
+        c["context_charts"] = concl_context.get(c["id"], [])
+        if not files:
+            c["no_chart_reason"] = ("SQL 对账结论以查询结果表为证据，无图表对应"
+                                    if c.get("evidence_step") == "sql_queries" else
+                                    "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
+                                    if c["context_charts"] else
+                                    "无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）")
+    chart_map = {
+        "charts": chart_entries,
+        "conclusions": [{"id": c["id"], "supporting_charts": c["supporting_charts"],
+                         "context_charts": c.get("context_charts", []),
+                         "no_chart_reason": c.get("no_chart_reason")}
+                        for c in conclusions],
+        "coverage": {
+            "charts_total": len(chart_entries),
+            "charts_supporting": sum(1 for e in chart_entries if e["role"] == "supporting"),
+            "charts_context": sum(1 for e in chart_entries if e["role"] == "context"),
+            "charts_exploratory": sum(1 for e in chart_entries if e["role"] == "exploratory"),
+            "conclusions_with_charts": sum(1 for c in conclusions if c["supporting_charts"]),
+            "conclusions_total": len(conclusions),
+        },
+        "rule": "direct support: chart spec variables match the conclusion's statistic "
+                "(group/value boxplot or errorbar, x/y scatter, heatmap pair, residual target, "
+                "class scatter, time line); context: same-variable distribution charts "
+                "(histograms) that ground the statistic without evidencing it directly",
+    }
+    # --- uncertainty summary
+    grades = ["strong", "moderate", "weak", "not_computable"]
+    counts = {g: sum(1 for c in conclusions if c.get("strength_grade") == g) for g in grades}
+    uncertainty = {
+        "grading_rules": {
+            "strong": "校正后显著（或 R²≥0.7 / 平衡准确率≥0.9）且敏感性稳健、双路径复算一致、无独立性警告",
+            "moderate": "校正后显著但存在脆弱来源，或中等强度模型/描述性趋势/对账结论",
+            "weak": "原始显著但校正后不显著，或未检出，或弱模型——证据不足以支撑断言",
+            "not_computable": "声明规则下不可计算（样本量/变异不足），如实报告而非断言",
+        },
+        "counts": counts,
+        "conclusions": [{"id": c["id"], "grade": c.get("strength_grade"),
+                         "factors": c.get("grade_factors"),
+                         "what_would_change": c.get("what_would_change"),
+                         "claim": c.get("claim")} for c in conclusions],
+        "global_factors": {
+            "dual_path_disagreements": (verification or {}).get("n_disagree"),
+            "fragile_conclusions": (sensitivity or {}).get("fragile_conclusions"),
+            "independence_warnings": ((assumptions or {}).get("independence") or {})
+                                     .get("repeated_measure_candidates"),
+        },
+    }
+    # --- headline answers (direct answer per task ask)
+    by_id = {c["id"]: c for c in conclusions}
+    def _ask_relevance(ask_text, c):
+        """Rank evidence conclusions by ask intent + named variables."""
+        low = (ask_text or "").lower()
+        tr = c.get("traceability") or {}
+        vars_ = [tr.get(k) for k in ("value_column", "group_column", "x", "y", "target")]
+        vars_ += list(tr.get("predictors") or [])
+        score = sum(1 for v in vars_ if v and str(v).lower() in low)
+        intent = {
+            "regression": r"回归|预测|regression|predict|model|模型",
+            "classification": r"分类|classif|label|species|物种",
+            "correlations": r"相关|correlation|关系",
+            "group_comparisons": r"比较|差异|组间|compare|difference|group",
+            "time_series": r"趋势|时间|trend|time",
+        }
+        pat = intent.get(c.get("evidence_step"))
+        if pat and re.search(pat, low):
+            score += 5
+        return score
+    headline = []
+    for item in task_coverage:
+        ev_ids = [e for e in item.get("evidence", []) if e in by_id]
+        # artifact-only evidence (regression/classification) still maps to
+        # its conclusion so the direct answer quotes the real result
+        ev_set = set(item.get("evidence", []))
+        if "artifacts/regression.json" in ev_set:
+            ev_ids += [c["id"] for c in conclusions if c.get("evidence_step") == "regression"]
+        if "artifacts/classification.json" in ev_set:
+            ev_ids += [c["id"] for c in conclusions if c.get("evidence_step") == "classification"]
+        ev_ids = sorted(set(ev_ids),
+                        key=lambda i: (-_ask_relevance(item.get("ask"), by_id[i]), i))
+        if ev_ids:
+            # one best conclusion per evidence step, steps ordered by where
+            # their intent first appears in the ask text
+            low_ask = (item.get("ask") or "").lower()
+            intent_pat = {
+                "regression": r"回归|预测|regression|predict|model|模型",
+                "classification": r"分类|classif|label|species|物种",
+                "correlations": r"相关|correlation|关系",
+                "group_comparisons": r"比较|差异|组间|compare|difference|group",
+                "time_series": r"趋势|时间|trend|time",
+            }
+            def _step_pos(step):
+                m = re.search(intent_pat.get(step, r"$^"), low_ask)
+                return m.start() if m else 10 ** 6
+            best_per_step = {}
+            for i in ev_ids:
+                st = by_id[i].get("evidence_step")
+                if st not in best_per_step:
+                    best_per_step[st] = i
+            chosen = sorted(best_per_step.values(),
+                            key=lambda i: (_step_pos(by_id[i].get("evidence_step")), i))[:3]
+            answer = " ".join(by_id[i]["interpretation"]["direct_answer"] for i in chosen)
+            extra = [by_id[i]["claim"] for i in chosen]
+            answer += "（数值依据：" + "；".join(extra) + "）"
+        elif any("anomalies" in e or "analysis_dataset" in e for e in item.get("evidence", [])):
+            bits = []
+            for tname, acc in sorted((accounting or {}).items()):
+                bits.append(f"表 {tname}：{acc.get('conservation')}，排除 {acc.get('excluded_by_code') or '无'}，"
+                            f"IQR 异常标记 {acc.get('outlier_flags', 0)} 个（保留不删）")
+            answer = "清洗按声明规则执行且守恒对账成立：" + "；".join(bits) + "。逐步账目见 anomalies.json 与报告第 2 节。"
+        elif any(e.startswith("artifacts/charts") for e in item.get("evidence", [])):
+            types = sorted({(ch.get("spec") or {}).get("type") for ch in charts})
+            answer = (f"已生成 {len(charts)} 张与统计产物同源的图表（{', '.join(t for t in types if t)}），"
+                      "每张图的选择理由与所支撑的结论见 chart_conclusion_map.json；图形数值可由 chart_data.json 回算。")
+        elif "report.md" in item.get("evidence", []):
+            answer = "完整报告见 report.md：任务问题逐条回答、分析计划与逐步证据、结论解读与强度分级、图表对应与复现说明均在其中，数字全部由产物回填。"
+        elif item.get("status") == "not_computable":
+            answer = "该问题在当前材料下不可计算，原因与缺口已如实记录（见任务覆盖对账），未作推测性回答。"
+        else:
+            answer = "该问题已部分回答：现有证据见任务覆盖对账所列产物；未覆盖部分的原因（不可计算或证据不足）已在对账中标明。"
+        headline.append({"ask": item.get("ask"), "status": item.get("status"),
+                         "answer": answer, "evidence": item.get("evidence", [])})
+    # --- analysis plan (plan -> execute -> verify)
+    executed = {s["id"]: s for s in steps}
+    planned_ids = list(executed.keys())
+    for extra in ("synthesis", "report", "finalize", "self_check"):
+        if extra not in planned_ids:
+            planned_ids.append(extra)
+    plan_steps = []
+    for i, sid in enumerate(planned_ids, 1):
+        rec = executed.get(sid) or {}
+        purpose, method, effect = STEP_META.get(sid, (sid, "scripted step", "feeds later steps"))
+        plan_steps.append({
+            "order": i, "step": sid, "stage": PLAN_STAGE.get(sid, "5-报告生成与数字回填"),
+            "purpose": purpose, "method": method, "effect_on_next": effect,
+            "depends_on": [d for d in PLAN_DEPS.get(sid, []) if d in planned_ids],
+            "completion_criteria": PLAN_CRITERIA.get(sid, "step completes or degrades with a reason code"),
+            "status": rec.get("status", "planned"),
+            "outputs": rec.get("outputs", []),
+            "key_results": rec.get("key_results", {}),
+        })
+    stages = {}
+    for ps in plan_steps:
+        stages.setdefault(ps["stage"], []).append(ps["step"])
+    plan = {
+        "case_id": case_id,
+        "objective": "把原始科研表格推进为可复核的分析报告：导入与字段对齐 → 清洗 → 统计分析与假设校验 → 可视化 → 报告与验证",
+        "task_asks": [h["ask"] for h in headline],
+        "stages": [{"stage": k, "steps": v} for k, v in sorted(stages.items())],
+        "steps": plan_steps,
+        "completion_standard": "全部步骤 passed（或降级带 reason code 且影响已声明）、verify 独立复算 PASS、"
+                               "每条任务问题有 answered/partial/not_computable 对账、每条结论可回溯到产物与源数据",
+        "automation": {
+            "commands_required": 1,
+            "entry_command": "python3 /skills/weekly-skill/scripts/analysis_agent.py bootstrap "
+                             "--case /input/case.json --input-dir /input --out /app/output --work /app/work",
+            "manual_interventions_required": 0,
+            "optional_overrides": "options/decide 复核五个决策点（备选效果已预计算），不覆盖时按声明默认执行",
+            "steps_total": len(plan_steps),
+            "artifacts_total": len(lineage),
+            "selected_decisions": decisions_input,
+        },
+        "checkpoint_semantics": "每步产物落盘后才进入下一步；失败步以 reason code 降级并继续链条，"
+                                "partial 交付保留已完成步的全部证据，修复后重跑 bootstrap 即可恢复全链",
+        "primary_table": primary_table,
+    }
+    return plan, chart_map, uncertainty, headline
+
+
 def write_report(path, ctx):
     L = []
     L.append(f"# 数据分析报告 — case {ctx['case_id']}")
+    L.append("")
+    L.append("## 0. 任务问题逐条回答（直接答案）")
+    for h in ctx.get("headline_answers", []):
+        L.append(f"- **[{h.get('status')}] {h.get('ask')}**")
+        L.append(f"  - 回答：{h.get('answer')}")
+        L.append(f"  - 证据：{', '.join(h.get('evidence') or []) or '—'}")
+    if not ctx.get("headline_answers"):
+        L.append("- 未抽取到显式任务问题；结论见第 7 节，覆盖对账见第 5 节。")
+    unc0 = ctx.get("uncertainty_summary") or {}
+    if unc0.get("counts"):
+        L.append(f"- 结论强度总览：{json.dumps(unc0['counts'], ensure_ascii=False)}"
+                 "（分级规则与逐条依据见第 11.1 节与 uncertainty_summary.json）。")
     L.append("")
     L.append("## 1. 数据与口径")
     for f in ctx["input_files"]:
@@ -3152,6 +3764,20 @@ def write_report(path, ctx):
                 L.append(f"- `{col}`（分类）：{counts}，缺失={d['missing']}")
     L.append("")
     L.append("## 4. 分析链（逐步证据与对下一步的影响）")
+    plan = ctx.get("analysis_plan") or {}
+    if plan:
+        L.append(f"分析计划（plan → execute → verify）：目标——{plan.get('objective', '')}")
+        auto = plan.get("automation") or {}
+        L.append(f"- 完成标准：{plan.get('completion_standard', '')}")
+        L.append(f"- 自动化：一条命令完成全链（{auto.get('entry_command', '')}），"
+                 f"必需人工干预 {auto.get('manual_interventions_required')} 次；"
+                 f"{auto.get('optional_overrides', '')}。检查点语义：{plan.get('checkpoint_semantics', '')}")
+        for ps in plan.get("steps", []):
+            L.append(f"- 计划步骤 {ps['order']}. **{ps['step']}**（{ps['stage']}，状态 {ps['status']}）："
+                     f"目的：{ps['purpose']}；依赖：{', '.join(ps['depends_on']) or '无'}；"
+                     f"完成判据：{ps['completion_criteria']}；产物：{', '.join(ps.get('outputs') or []) or '—'}")
+        L.append("")
+        L.append("实际执行链（与计划逐步对照，key_results 为实测值）：")
     for s in ctx.get("analysis_chain", []):
         key = json.dumps(s.get("key_results", {}), ensure_ascii=False)
         L.append(f"- **{s['step']}**（{s['status']}）：目的：{s['purpose']}；方法：{s['method']}；"
@@ -3174,6 +3800,22 @@ def write_report(path, ctx):
     for c in ctx["conclusions"]:
         L.append(f"- [{c.get('id', '')}] {c['claim']}（证据：{c.get('artifact', c.get('evidence_step'))} "
                  f"{c.get('evidence_pointer', '')}）")
+        interp = c.get("interpretation") or {}
+        if interp:
+            L.append(f"  - 解读：效应量级 {interp.get('effect_magnitude', '')}；"
+                     f"实际含义：{interp.get('practical_meaning', '')}")
+            L.append(f"  - 直接回答：{interp.get('direct_answer', '')}")
+        L.append(f"  - 结论强度：{c.get('strength_grade', '未分级')}"
+                 f"（依据：{'; '.join(c.get('grade_factors') or [])}）；"
+                 f"何种新证据会改变等级：{c.get('what_would_change', '')}")
+        sup = c.get("supporting_charts") or []
+        if sup:
+            L.append(f"  - 支撑图表：{', '.join(sup)}")
+        elif c.get("no_chart_reason"):
+            L.append(f"  - 支撑图表：无（{c['no_chart_reason']}）")
+        ctx_ch = c.get("context_charts") or []
+        if ctx_ch:
+            L.append(f"  - 分布背景图：{', '.join(ctx_ch)}")
     if not ctx["conclusions"]:
         L.append("- 无可计算的比较/相关结论（见异常说明）。")
     L.append("")
@@ -3183,6 +3825,27 @@ def write_report(path, ctx):
                  f"规格 {json.dumps(ch['spec'], ensure_ascii=False)}")
     if not ctx["charts"]:
         L.append("- 无图表产物。")
+    L.append("")
+    L.append("## 8.1 图表—结论对应（图形与结论同源核查）")
+    cmap = ctx.get("chart_conclusion_map") or {}
+    if cmap:
+        cov = cmap.get("coverage") or {}
+        L.append(f"- 对应规则：{cmap.get('rule', '')}")
+        L.append(f"- 覆盖：图表 {cov.get('charts_total')} 张（直接支撑结论 {cov.get('charts_supporting')} 张、"
+                 f"分布背景 {cov.get('charts_context')} 张、探索性 {cov.get('charts_exploratory')} 张）；"
+                 f"有直接支撑图表的结论 {cov.get('conclusions_with_charts')}/{cov.get('conclusions_total')} 条。")
+        for e in cmap.get("charts", []):
+            sup = ", ".join(e.get("supports_conclusions") or []) or "—"
+            ctx_for = ", ".join(e.get("context_for_conclusions") or []) or "—"
+            L.append(f"- `{e.get('file')}`（{e.get('type')}，{e.get('role')}）：直接支撑结论 {sup}；"
+                     f"分布背景对应 {ctx_for}；"
+                     f"选型理由：{(e.get('spec') or {}).get('selection_rationale', '')}；"
+                     f"数据指针：{e.get('data_pointer')}；一致性：{e.get('consistency', '')}")
+        for ce in cmap.get("conclusions", []):
+            if not ce.get("supporting_charts"):
+                L.append(f"- 结论 {ce.get('id')} 无支撑图表：{ce.get('no_chart_reason')}")
+    else:
+        L.append("- 图表对应产物见 chart_conclusion_map.json。")
     L.append("")
     L.append("## 9. 方法选择依据")
     for d in ctx["decisions"]:
@@ -3232,6 +3895,22 @@ def write_report(path, ctx):
     if abl:
         L.append(f"- 消融对照（朴素基线 vs 完整管线）：基线多报的组间结论 {abl.get('baseline_only_group_claims')}；基线多报的相关结论 {abl.get('baseline_only_corr_claims')}。{abl.get('interpretation', '')}")
     L.append("")
+    L.append("## 11.1 不确定性汇总与结论强度分级")
+    unc = ctx.get("uncertainty_summary") or {}
+    if unc:
+        for g, rule in (unc.get("grading_rules") or {}).items():
+            L.append(f"- 分级规则 {g}：{rule}")
+        L.append(f"- 分级计数：{json.dumps(unc.get('counts') or {}, ensure_ascii=False)}")
+        gf = unc.get("global_factors") or {}
+        L.append(f"- 全局不确定性因子：双路径复算不一致 {gf.get('dual_path_disagreements')} 项；"
+                 f"策略脆弱结论 {gf.get('fragile_conclusions')}；"
+                 f"独立性警告 {json.dumps(gf.get('independence_warnings'), ensure_ascii=False)}。")
+        for ce in unc.get("conclusions", []):
+            L.append(f"- [{ce.get('id')}] 强度 {ce.get('grade')}：依据 {'; '.join(ce.get('factors') or [])}；"
+                     f"改变条件：{ce.get('what_would_change')}")
+    else:
+        L.append("- 不确定性汇总见 uncertainty_summary.json。")
+    L.append("")
     L.append("## 12. 异常分支处置记录")
     for b in ctx.get("failure_branches") or []:
         L.append(f"- [{b.get('code', '')}] {b.get('step', '')} {b.get('comparison') or b.get('pair') or ''}：{b.get('disposition', '')}；影响：{b.get('impact', '')}")
@@ -3243,7 +3922,10 @@ def write_report(path, ctx):
         L.append(f"- {note}")
     L.append("")
     L.append("## 14. 复现说明")
-    L.append("- 每一步的输入/方法/输出/校验见 `step_ledger.json`；产物血缘见 `lineage.json`；"
+    L.append("- 每一步的输入/方法/输出/校验见 `step_ledger.json`；分析计划（依赖与完成判据）见 "
+             "`artifacts/analysis_plan.json`；图表—结论对应见 `artifacts/chart_conclusion_map.json`；"
+             "不确定性分级见 `artifacts/uncertainty_summary.json`；任务问题逐条回答见 "
+             "`artifacts/headline_answers.json`；产物血缘见 `lineage.json`；"
              "运行日志见 `run_log.json`；自检结果见 `self_check.json`（verify 子命令可独立复核）。")
     L.append("- 本报告所有数字均由脚本从产物文件回填，与 `artifacts/` 下 JSON/CSV 同源。")
     with open(path, "w", encoding="utf-8") as f:
@@ -3276,6 +3958,14 @@ ALIASES = {
                   "异常说明", "异常", "异常处理", "问题说明"],
     "methods": ["method", "methodology", "approach", "rules", "cleaning_rules",
                 "方法", "方法说明", "分析方法", "处理规则", "清洗规则"],
+    "analysis_plan": ["plan", "analysis_plan", "execution_plan", "分析计划", "执行计划",
+                      "分析方案", "步骤计划", "多步骤计划"],
+    "chart_conclusion_map": ["chart_mapping", "figure_mapping", "图表对应", "图表结论对应",
+                             "图表与结论对应", "图与结论", "图表证据对应"],
+    "uncertainty_summary": ["uncertainty_summary", "confidence_summary", "不确定性汇总",
+                            "结论强度", "可信度汇总", "不确定性总览"],
+    "headline_answers": ["direct_answers", "task_answers", "问题回答", "任务回答",
+                         "逐条回答", "直接答案", "任务问题回答"],
     "limitations": ["limitation", "uncertainty", "uncertainties", "caveats",
                     "限制", "局限", "不确定性", "限制与不确定性"],
     "evidence": ["sources", "provenance", "lineage", "reproduction", "reproducibility",
@@ -3320,26 +4010,42 @@ def fill_contract(fields, semantic, manual=None, specs=None):
             filled[field] = manual[field]
             how[field] = "manual_mapping"
             continue
-        if field in semantic:
+        if field in semantic and semantic[field] is not None:
             filled[field] = semantic[field]
             how[field] = "exact"
             continue
         matched = None
         field_low = str(field).lower()
         spec_low = str(specs.get(field, "")).lower()
+        # Longest-alias match wins: a specific alias (e.g. 图表结论对应)
+        # must beat a generic substring (e.g. 图) from another key.
+        best_len = -1
         for key, aliases in ALIASES.items():
-            if key not in semantic:
+            if key not in semantic or semantic[key] is None:
                 continue
             alias_lows = [a.lower() for a in aliases] + [key.lower()]
-            if field_low in alias_lows or any(a and a in field_low for a in alias_lows) \
-                    or any(a and a in spec_low for a in alias_lows):
-                matched = key
-                how[field] = f"alias:{key}"
-                break
+            for a in alias_lows:
+                if not a:
+                    continue
+                if field_low == a:
+                    score = 10000 + len(a)
+                elif a in field_low:
+                    score = 1000 + len(a)
+                elif a in spec_low:
+                    score = len(a)
+                else:
+                    continue
+                if score > best_len:
+                    best_len = score
+                    matched = key
+        if matched is not None:
+            how[field] = f"alias:{matched}"
         if matched is None:
             ft = tokens(field) | tokens(spec_low)
             best, best_score = None, 0
             for key in semantic:
+                if semantic[key] is None:
+                    continue
                 key_toks = tokens(key)
                 for alias in ALIASES.get(key, []):
                     key_toks |= tokens(alias)
@@ -3389,6 +4095,7 @@ STEP_META = {
     "charts": ("生成与统计同源的图表", "SVG + PNG（直方图/箱线图/散点图/折线图）", "让结论可视化且可回算"),
     "conclusions": ("把统计结果转成逐条可追溯结论", "结论绑定产物与 JSON 指针", "供报告与任务覆盖对账引用"),
     "task_coverage": ("逐项核对任务问题是否被回答", "任务子问题抽取与证据映射", "暴露未答项与不可计算项"),
+    "synthesis": ("把结论升级为可决策的解读与证据总览", "分析计划显式化、效应量级与实际含义、图表-结论对应、不确定性分级、任务问题逐条直接回答", "供报告与契约直接引用"),
     "report": ("组装可交回报告", "数字全部从产物回填", "形成最终阅读版交付"),
     "finalize": ("填充输出契约并写台账", "语义映射（含中文别名与字段规格）", "形成 result.json"),
     "self_check": ("独立复算交付物", "从交付文件重算守恒/标题统计/证据指针", "决定是否需要修复重跑"),
@@ -3437,6 +4144,10 @@ class Pipeline:
         self.ablation = {}
         self.verification = {}
         self.failure_branches = []
+        self.analysis_plan = {}
+        self.chart_conclusion_map = {}
+        self.uncertainty_summary = {}
+        self.headline_answers = []
 
     def step(self, sid, fn):
         purpose, method, effect = STEP_META.get(sid, (sid, "scripted step", "feeds later steps"))
@@ -3489,6 +4200,10 @@ class Pipeline:
             "steps": [{"id": s["id"], "status": s["status"]} for s in self.steps],
             "analysis_chain": self.analysis_chain,
             "task_coverage": self.task_coverage,
+            "headline_answers": self.headline_answers or self.semantic.get("headline_answers", []),
+            "analysis_plan": self.analysis_plan or self.semantic.get("analysis_plan", {}),
+            "chart_conclusion_map": self.chart_conclusion_map or self.semantic.get("chart_conclusion_map", {}),
+            "uncertainty_summary": self.uncertainty_summary or self.semantic.get("uncertainty_summary", {}),
             "decision_points": self.decision_points,
             "selected_decisions": self.decisions_input,
             "field_alignment": self.alignment,
@@ -4012,6 +4727,12 @@ class Pipeline:
         self.step("sql_queries", s_sql)
 
         def s_charts():
+            # Rebuilds (decide) must not leave stale charts from a previous
+            # policy run: clear the chart directory before generating.
+            if os.path.isdir(self.chart_dir):
+                for _fn in os.listdir(self.chart_dir):
+                    if _fn.endswith((".svg", ".png")):
+                        os.remove(os.path.join(self.chart_dir, _fn))
             chart_data_all = {}
             specs = []
             # histograms for up to 4 numeric columns (prefer skewed / task-mentioned)
@@ -4384,6 +5105,41 @@ class Pipeline:
 
         self.step("task_coverage", s_coverage)
 
+        def s_synthesis():
+            plan, chart_map, uncertainty, headline = build_synthesis(
+                self.case_id, self.steps, self.lineage, self.conclusions,
+                self.charts, self.task_coverage, self.verification,
+                self.sensitivity, self.assumptions, reg_res,
+                self.classification_res, self.describe_all.get(primary, {}),
+                self.accounting, primary, self.decisions_input)
+            self.analysis_plan = plan
+            self.chart_conclusion_map = chart_map
+            self.uncertainty_summary = uncertainty
+            self.headline_answers = headline
+            write_json(os.path.join(self.art_dir, "analysis_plan.json"), plan)
+            self.artifact("analysis_plan", os.path.join(self.art_dir, "analysis_plan.json"),
+                          "synthesis", ["conclusions", "task_coverage"])
+            write_json(os.path.join(self.art_dir, "chart_conclusion_map.json"), chart_map)
+            self.artifact("chart_conclusion_map",
+                          os.path.join(self.art_dir, "chart_conclusion_map.json"),
+                          "synthesis", ["charts", "conclusions"])
+            write_json(os.path.join(self.art_dir, "uncertainty_summary.json"), uncertainty)
+            self.artifact("uncertainty_summary",
+                          os.path.join(self.art_dir, "uncertainty_summary.json"),
+                          "synthesis", ["conclusions", "verification", "sensitivity"])
+            write_json(os.path.join(self.art_dir, "headline_answers.json"), headline)
+            self.artifact("headline_answers",
+                          os.path.join(self.art_dir, "headline_answers.json"),
+                          "synthesis", ["task_coverage", "conclusions"])
+            # conclusions now carry interpretation/grading/chart links
+            write_json(os.path.join(self.art_dir, "conclusions.json"), self.conclusions)
+            return {"plan_steps": len(plan["steps"]),
+                    "grade_counts": uncertainty["counts"],
+                    "charts_supporting": chart_map["coverage"]["charts_supporting"],
+                    "headline_answers": len(headline)}
+
+        self.step("synthesis", s_synthesis)
+
         def s_report():
             ctx = {
                 "case_id": self.case_id, "input_files": self.input_files,
@@ -4393,6 +5149,10 @@ class Pipeline:
                 "analysis_chain": self.analysis_chain,
                 "task_coverage": self.task_coverage,
                 "decision_points": self.decision_points,
+                "analysis_plan": self.analysis_plan,
+                "chart_conclusion_map": self.chart_conclusion_map,
+                "uncertainty_summary": self.uncertainty_summary,
+                "headline_answers": self.headline_answers,
                 "assumptions": self.assumptions,
                 "regression": reg_res,
                 "sensitivity": self.sensitivity,
@@ -4439,6 +5199,7 @@ class Pipeline:
             write_json(os.path.join(self.out_dir, "step_ledger.json"), {
                 "case_id": self.case_id, "plan": [s["id"] for s in self.steps],
                 "steps": self.steps, "decisions": self.decisions,
+                "analysis_plan": self.analysis_plan,
                 "reason_codes": REASON_CODES,
             })
             write_json(os.path.join(self.out_dir, "lineage.json"), self.lineage)
@@ -4481,6 +5242,8 @@ class Pipeline:
                     "conclusions": len(self.conclusions),
                     "charts": len(self.charts),
                     "headline": [c["claim"] for c in self.conclusions[:8]],
+                    "headline_answers": self.headline_answers,
+                    "conclusion_grade_counts": (self.uncertainty_summary or {}).get("counts"),
                     "task_coverage": self.task_coverage,
                 },
                 "results": self.conclusions,
@@ -4529,6 +5292,10 @@ class Pipeline:
                 "analysis_chain": self.analysis_chain,
                 "task_coverage": self.task_coverage,
                 "decision_points": self.decision_points,
+                "analysis_plan": self.analysis_plan,
+                "chart_conclusion_map": self.chart_conclusion_map,
+                "uncertainty_summary": self.uncertainty_summary,
+                "headline_answers": self.headline_answers,
                 "code": {"driver": "scripts/analysis_agent.py",
                          "reproduction": reproduction,
                          "sql_file": "artifacts/queries.sql" if self.sql_queries else None},
@@ -4562,6 +5329,8 @@ class Pipeline:
                 "analysis_chain": self.analysis_chain,
                 "decision_points": self.decision_points,
                 "task_coverage": self.task_coverage,
+                "analysis_plan": self.analysis_plan,
+                "headline_answers": self.headline_answers,
                 "reason_codes": REASON_CODES,
             })
             write_json(os.path.join(self.out_dir, "lineage.json"), self.lineage)
@@ -4768,6 +5537,90 @@ def run_self_checks(out_dir, case_path):
                         detc.append(f"{k}:{s['group']} mean mismatch")
             add("errorbar_chart_recompute", okc,
                 "; ".join(detc[:4]) if detc else "errorbar means recomputed from analysis_dataset.csv match")
+    # v5 checks: plan completeness, interpretation, chart map, uncertainty
+    # consistency, headline answers.
+    plan_path = os.path.join(out_dir, "artifacts", "analysis_plan.json")
+    if os.path.exists(plan_path):
+        plan = read_json(plan_path)
+        plan_steps = plan.get("steps") or []
+        plan_ids = [p.get("step") for p in plan_steps]
+        result_step_ids = [s.get("id") for s in result.get("steps") or []]
+        missing_in_plan = [s for s in result_step_ids if s not in plan_ids]
+        order = {sid: i for i, sid in enumerate(plan_ids)}
+        bad_deps = []
+        for p in plan_steps:
+            for dep in p.get("depends_on") or []:
+                if dep not in order or order[dep] >= order[p["step"]]:
+                    bad_deps.append(f"{p['step']}->{dep}")
+        criteria_ok = all(p.get("completion_criteria") for p in plan_steps)
+        add("analysis_plan_complete",
+            bool(plan_steps) and not missing_in_plan and not bad_deps and criteria_ok,
+            f"{len(plan_steps)} planned steps; missing={missing_in_plan}; bad_deps={bad_deps[:4]}; criteria={'ok' if criteria_ok else 'missing'}")
+    else:
+        add("analysis_plan_complete", False, "artifacts/analysis_plan.json missing")
+    if os.path.exists(concl_path):
+        conclusions = read_json(concl_path)
+        stat_steps = ("group_comparisons", "correlations", "regression",
+                      "classification", "time_series")
+        uninterpreted = [c.get("id") for c in conclusions
+                         if c.get("evidence_step") in stat_steps
+                         and not ((c.get("interpretation") or {}).get("effect_magnitude")
+                                  and (c.get("interpretation") or {}).get("practical_meaning")
+                                  and (c.get("interpretation") or {}).get("direct_answer")
+                                  and c.get("strength_grade"))]
+        add("conclusions_interpreted", not uninterpreted,
+            f"missing interpretation/grade: {uninterpreted}" if uninterpreted
+            else f"all {len(conclusions)} conclusions interpreted and graded")
+        cmap_path = os.path.join(out_dir, "artifacts", "chart_conclusion_map.json")
+        if os.path.exists(cmap_path):
+            cmap = read_json(cmap_path)
+            concl_ids = {c.get("id") for c in conclusions}
+            bad_map = []
+            mapped_files = set()
+            for e in cmap.get("charts", []):
+                mapped_files.add(e.get("file"))
+                for cid in e.get("supports_conclusions") or []:
+                    if cid not in concl_ids:
+                        bad_map.append(f"{e.get('file')}->{cid}")
+                if e.get("role") == "supporting" and not e.get("supports_conclusions"):
+                    bad_map.append(f"{e.get('file')}: supporting without conclusions")
+            specs_path = os.path.join(out_dir, "artifacts", "chart_specs.json")
+            if os.path.exists(specs_path):
+                spec_files = {f"artifacts/charts/{f}" for f in
+                              (os.listdir(charts_dir) if os.path.isdir(charts_dir) else [])
+                              if f.endswith(".svg")}
+                unmapped = sorted(spec_files - mapped_files)
+                if unmapped:
+                    bad_map.append(f"unmapped charts: {unmapped[:4]}")
+            for c in conclusions:
+                for f in c.get("supporting_charts") or []:
+                    if f not in mapped_files:
+                        bad_map.append(f"{c.get('id')}: chart {f} not in map")
+            add("chart_conclusion_map_consistent", not bad_map,
+                "; ".join(bad_map[:4]) if bad_map
+                else f"{len(mapped_files)} charts mapped; conclusion chart links resolve")
+        else:
+            add("chart_conclusion_map_consistent", False,
+                "artifacts/chart_conclusion_map.json missing")
+        unc_path = os.path.join(out_dir, "artifacts", "uncertainty_summary.json")
+        if os.path.exists(unc_path):
+            unc = read_json(unc_path)
+            by_id = {c.get("id"): c.get("strength_grade") for c in conclusions}
+            mism = [ce.get("id") for ce in unc.get("conclusions", [])
+                    if by_id.get(ce.get("id")) != ce.get("grade")]
+            counts = unc.get("counts") or {}
+            counts_ok = sum(counts.values()) == len(conclusions)
+            add("uncertainty_summary_consistent", not mism and counts_ok,
+                f"grade mismatches={mism[:4]}; counts_sum={sum(counts.values())} vs conclusions={len(conclusions)}")
+        else:
+            add("uncertainty_summary_consistent", False,
+                "artifacts/uncertainty_summary.json missing")
+    headline = result.get("headline_answers") or []
+    coverage = result.get("task_coverage") or []
+    add("headline_answers_present",
+        len(headline) == len(coverage) and all((h.get("answer") or "").strip() for h in headline)
+        and (len(headline) >= 1 or not coverage),
+        f"{len(headline)} headline answers for {len(coverage)} task asks")
     passed = all(c["passed"] for c in checks)
     return {"passed": passed, "checks": checks,
             "note": "recomputed from delivered files, not from in-memory state"}
@@ -4857,6 +5710,17 @@ def main():
             pipe.semantic = {k: old[k] for k in old if k in ALIASES or k in pipe.fields}
             pipe.status = old.get("status", "partial")
             pipe.limitations = old.get("limitations", [])
+            # restore synthesis/coverage state so write_result keeps the
+            # top-level evidence keys instead of blanking them
+            pipe.analysis_plan = old.get("analysis_plan") or {}
+            pipe.chart_conclusion_map = old.get("chart_conclusion_map") or {}
+            pipe.uncertainty_summary = old.get("uncertainty_summary") or {}
+            pipe.headline_answers = old.get("headline_answers") or []
+            pipe.task_coverage = old.get("task_coverage") or []
+            pipe.analysis_chain = old.get("analysis_chain") or []
+            pipe.decision_points = old.get("decision_points") or []
+            pipe.steps = [{"id": s.get("id"), "status": s.get("status")}
+                          for s in old.get("steps") or []]
         pipe.write_result()
         print("FILL: contract re-filled")
         return 0

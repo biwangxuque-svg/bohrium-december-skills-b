@@ -1,21 +1,31 @@
 # 数据分析报告 — case sample-trial-case
 
+## 0. 任务问题逐条回答（直接答案）
+- **[answered] 1. 清洗数据：处理缺失、重复与异常，账目可复核。**
+  - 回答：清洗按声明规则执行且守恒对账成立：表 lab_measurements：16 = 16 + 0，排除 无，IQR 异常标记 1 个（保留不删）；表 trial：33 = 32 + 1，排除 {'DUP_EXACT': 1}，IQR 异常标记 2 个（保留不删）。逐步账目见 anomalies.json 与报告第 2 节。
+  - 证据：artifacts/analysis_dataset.csv, artifacts/anomalies.json
+- **[answered] 2. 比较三组 response 是否有差异，给出效应量与不确定度。**
+  - 回答：在多重比较校正后，response 在 group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。（数值依据：response across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.88172）
+  - 证据：C01, C02, C03
+- **[answered] 3. 分析 dose 与 response 的关系。**
+  - 回答：dose 与 response 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。（数值依据：dose vs response: spearman coefficient 0.943333 (95% CI [0.883242, 0.972942], p=<0.001, n=30); BH q=0.0）
+  - 证据：C21, C22, C23
+- **[answered] 4. 建立回归模型预测 response，报告拟合质量。**
+  - 回答：response 可由 dose, biomarker, lab_measurements.dose, lab_measurements.response 以 very strong (R²≥0.7) 的强度建模（R²=0.933453）；标准化重要性排序（|β·sd_x/sd_y|）：biomarker（0.046879）、dose（0.037381）、lab_measurements.dose（0.026799）、lab_measurements.response（0.003657）。系数为关联性估计，不构成因果结论；诊断保留：dose, lab_measurements.dose 严重共线（VIF>10），其单独系数不可靠，应看联合效应或岭回归口径；['lab_measurements.response'] 的 log1p 变换使 CV RMSE 改善 70.622264%，线性口径低估了该变量的边际效应形态（数值依据：OLS regression of response on dose, biomarker, lab_measurements.dose, lab_measurements.response: R²=0.933453 (adj. 0.906734), RMSE=0.772958, n=14; significant predictors at 0.05: none; diagnostics: collinearity: dose VIF=28.123272, biomarker VIF=7.090299, lab_measurements.dose VIF=22.559616; log1p transform of ['lab_measurements.response'] improves CV RMSE by 70.622264% (adopted as sensitivity headline); removing the most influential row (Cook D=111.526691) shifts standardized coefficients by at most 4.180401）
+  - 证据：artifacts/regression.json, report.md
+- **[answered] 5. 出图并写一份可交回的报告，结论逐条可追溯。**
+  - 回答：已生成 11 张与统计产物同源的图表（boxplot, correlation_heatmap, errorbar_mean_ci95, histogram, residuals_vs_fitted, scatter），每张图的选择理由与所支撑的结论见 chart_conclusion_map.json；图形数值可由 chart_data.json 回算。
+  - 证据：artifacts/charts/histogram_biomarker.svg, artifacts/charts/histogram_dose.svg, artifacts/charts/histogram_response.svg, report.md
+- 结论强度总览：{"strong": 18, "moderate": 3, "weak": 10, "not_computable": 0}（分级规则与逐条依据见第 11.1 节与 uncertainty_summary.json）。
+
 ## 1. 数据与口径
 - `case.json`（SHA-256 e6c9b11de92a…, 227 bytes）
 - `lab_measurements.csv`（SHA-256 cb2d4f36b769…, 348 bytes） → 表 `lab_measurements`（16 行）
-- `null_case.csv`（SHA-256 67ecd23c4a81…, 201 bytes） → 表 `null_case`（20 行）
-- `plan_faulty.json`（SHA-256 a39dd0f0b16f…, 1311 bytes）
-- `plan_recovered.json`（SHA-256 e3a411b3f9e6…, 1316 bytes）
-- `selftest_v3.py`（SHA-256 7d8cedd0a07e…, 13200 bytes）
-- `selftest_v4.py`（SHA-256 a4e7dde8430e…, 11963 bytes）
 - `task.md`（SHA-256 c62819b42de3…, 626 bytes）
 - `trial.csv`（SHA-256 2d8448ba5c12…, 799 bytes） → 表 `trial`（33 行）
-- `__pycache__/selftest_v4.cpython-312.pyc`（SHA-256 2f66e620b86b…, 21792 bytes）
-- `out/result.json`（SHA-256 2e23a4fcd8d6…, 2577 bytes）
 
 ## 2. 清洗账目（守恒对账）
 - 表 `lab_measurements`：16 = 16 + 0（rows_in = rows_cleaned + excluded），排除原因 无；异常值以 1.5×IQR 标记保留、不删除，标记数 1。
-- 表 `null_case`：20 = 20 + 0（rows_in = rows_cleaned + excluded），排除原因 无；异常值以 1.5×IQR 标记保留、不删除，标记数 0。
 - 表 `trial`：33 = 32 + 1（rows_in = rows_cleaned + excluded），排除原因 {'DUP_EXACT': 1}；异常值以 1.5×IQR 标记保留、不删除，标记数 2。
 
 ## 3. 描述统计
@@ -24,9 +34,6 @@
 - `response`：n=14，mean=26.342857（95% CI [15.083705, 37.602009]），sd=19.500324，median=18.9，IQR=[14.2, 31.275]，range=[11.8, 87.9]，skew=2.383765，缺失=2
 - `group`（分类）：{'control': 5, 'high': 6, 'low': 5}，缺失=0
 - `batch`（分类）：{'B1': 8, 'B2': 8}，缺失=0
-### 表 null_case
-- `score`：n=20，mean=50.7（95% CI [50.053994, 51.346006]），sd=1.380313，median=51.0，IQR=[50.0, 52.0]，range=[48.0, 53.0]，skew=-0.059135，缺失=0
-- `arm`（分类）：{'A': 10, 'B': 10}，缺失=0
 ### 表 trial
 - `dose`：n=32，mean=5.15625（95% CI [3.67364, 6.63886]），sd=4.112211，median=5.0，IQR=[0.0, 10.0]，range=[0.0, 10.0]，skew=-0.056958，缺失=0
 - `response`：n=30，mean=40.37（95% CI [21.457715, 59.282285]），sd=50.648029，median=26.1，IQR=[20.95, 48.65]，range=[18.7, 300.0]，skew=4.696222，缺失=2
@@ -45,13 +52,44 @@
 - `lab_measurements.batch`（分类）：{'B1': 8, 'B2': 8}，缺失=16
 
 ## 4. 分析链（逐步证据与对下一步的影响）
-- **inventory**（passed）：目的：盘点全部输入并建立可复核的来源清单；方法：递归盘点、SHA-256、SQLite/XLSX/JSON/分隔文本解析；关键结果：{"files": 11, "tables": ["lab_measurements", "null_case", "trial"]}；对下一步的影响：决定哪些表进入后续分析；产物：—
+分析计划（plan → execute → verify）：目标——把原始科研表格推进为可复核的分析报告：导入与字段对齐 → 清洗 → 统计分析与假设校验 → 可视化 → 报告与验证
+- 完成标准：全部步骤 passed（或降级带 reason code 且影响已声明）、verify 独立复算 PASS、每条任务问题有 answered/partial/not_computable 对账、每条结论可回溯到产物与源数据
+- 自动化：一条命令完成全链（python3 /skills/weekly-skill/scripts/analysis_agent.py bootstrap --case /input/case.json --input-dir /input --out /app/output --work /app/work），必需人工干预 0 次；options/decide 复核五个决策点（备选效果已预计算），不覆盖时按声明默认执行。检查点语义：每步产物落盘后才进入下一步；失败步以 reason code 降级并继续链条，partial 交付保留已完成步的全部证据，修复后重跑 bootstrap 即可恢复全链
+- 计划步骤 1. **inventory**（1-数据导入与字段对齐，状态 passed）：目的：盘点全部输入并建立可复核的来源清单；依赖：无；完成判据：every input file inventoried with SHA-256; unparseable inputs named with reason；产物：—
+- 计划步骤 2. **dictionary**（1-数据导入与字段对齐，状态 passed）：目的：读取数据字典与字段语义；依赖：inventory；完成判据：dictionary entries matched to columns with source lines; unmatched columns get no invented meaning；产物：artifacts/data_dictionary.json
+- 计划步骤 3. **profile**（1-数据导入与字段对齐，状态 passed）：目的：画像每张表的类型、缺失、分布与角色；依赖：inventory, dictionary；完成判据：every column typed with missing/distinct counts and a declared role；产物：artifacts/profile.json
+- 计划步骤 4. **field_alignment**（1-数据导入与字段对齐，状态 passed）：目的：对齐多表字段、单位与连接键；依赖：profile, dictionary；完成判据：cross-table mappings scored on name/type/unit/value evidence; join keys carry confidence；产物：artifacts/field_alignment.json
+- 计划步骤 5. **clean**（2-清洗与异常处理，状态 passed）：目的：清洗并保留守恒账目；依赖：profile；完成判据：rows_in = rows_cleaned + excluded holds per table; every exclusion carries a reason code；产物：artifacts/cleaned_lab_measurements.csv, artifacts/cleaned_trial.csv, artifacts/anomalies.json
+- 计划步骤 6. **join**（1-数据导入与字段对齐，状态 passed）：目的：把多表连接成分析数据集；依赖：clean, field_alignment；完成判据：matched/unmatched/duplicate-key counts reconcile; duplicate dimension keys disclosed；产物：artifacts/joined_analysis.csv, artifacts/join_info.json
+- 计划步骤 7. **describe**（3-统计分析与假设校验，状态 passed）：目的：描述分布与中心趋势；依赖：join；完成判据：numeric summaries recomputable from cleaned tables (verify headline_stats_recompute)；产物：artifacts/describe.json
+- 计划步骤 8. **decisions**（2-清洗与异常处理，状态 passed）：目的：预计算关键分支备选；依赖：describe；完成判据：each decision point carries precomputed alternatives with measured headline effects；产物：artifacts/analysis_dataset.csv, artifacts/decision_points.json, artifacts/policy_changes.json
+- 计划步骤 9. **assumptions**（3-统计分析与假设校验，状态 passed）：目的：逐项核查统计前提；依赖：describe, decisions；完成判据：normality/variance-homogeneity/independence/MDE measured per comparison, not assumed；产物：artifacts/assumptions.json
+- 计划步骤 10. **group_comparisons**（3-统计分析与假设校验，状态 passed）：目的：检验组间差异并量化效应；依赖：assumptions；完成判据：every comparison reports effect size + 95% CI + raw and Holm-adjusted significance；产物：artifacts/group_comparisons.json
+- 计划步骤 11. **correlations**（3-统计分析与假设校验，状态 passed）：目的：量化数值变量关联；依赖：assumptions；完成判据：Pearson and Spearman both reported; BH q-values over all computed pairs；产物：artifacts/correlations.json
+- 计划步骤 12. **regression**（3-统计分析与假设校验，状态 passed）：目的：建立可复核的回归模型；依赖：assumptions；完成判据：CV-selected model with VIF/Breusch-Pagan/Cook/HC3/nonlinearity diagnostics recorded；产物：artifacts/regression.json
+- 计划步骤 13. **classification**（3-统计分析与假设校验，状态 passed）：目的：评估分类能力；依赖：assumptions；完成判据：stratified-CV metrics for all candidate models; outcome columns excluded from features；产物：—
+- 计划步骤 14. **time_series**（3-统计分析与假设校验，状态 passed）：目的：分析时间趋势；依赖：join；完成判据：period aggregation with fitted slope and residual spread; too-few-periods degrades honestly；产物：—
+- 计划步骤 15. **sql_queries**（3-统计分析与假设校验，状态 passed）：目的：用只读 SQL 对账数据库；依赖：inventory；完成判据：read-only SELECT reconciliation executed verbatim with row counts recorded；产物：—
+- 计划步骤 16. **charts**（4-可视化与图表选型，状态 passed）：目的：生成与统计同源的图表；依赖：group_comparisons, correlations, regression, classification, time_series；完成判据：every chart spec records selection_rationale; chart_data recomputable from analysis_dataset.csv；产物：artifacts/charts/histogram_dose.svg, artifacts/charts/histogram_dose.png, artifacts/charts/histogram_response.svg, artifacts/charts/histogram_response.png, artifacts/charts/histogram_biomarker.svg, artifacts/charts/histogram_biomarker.png, artifacts/charts/histogram_lab_measurements.dose.svg, artifacts/charts/histogram_lab_measurements.dose.png, artifacts/charts/boxplot_dose_by_group.svg, artifacts/charts/boxplot_response_by_group.svg, artifacts/charts/boxplot_biomarker_by_group.svg, artifacts/charts/scatter_response_vs_dose.svg, artifacts/charts/scatter_response_vs_dose.png, artifacts/charts/errorbar_dose_by_group.svg, artifacts/charts/residuals_response.svg, artifacts/charts/correlation_heatmap.svg, artifacts/chart_data.json
+- 计划步骤 17. **conclusions**（5-报告生成与数字回填，状态 passed）：目的：把统计结果转成逐条可追溯结论；依赖：group_comparisons, correlations, regression, classification, time_series, sql_queries；完成判据：every conclusion binds an artifact + JSON pointer and a traceability block；产物：artifacts/conclusions.json
+- 计划步骤 18. **sensitivity**（3-统计分析与假设校验，状态 passed）：目的：检验结论对分支选择的稳健性；依赖：conclusions, decisions；完成判据：headline conclusions recomputed under alternative policies and labeled robust/fragile；产物：artifacts/sensitivity.json
+- 计划步骤 19. **ablation**（3-统计分析与假设校验，状态 passed）：目的：用朴素基线对照证明增益；依赖：group_comparisons, correlations；完成判据：naive baseline claims contrasted claim-by-claim against the corrected pipeline；产物：artifacts/ablation.json
+- 计划步骤 20. **verification**（3-统计分析与假设校验，状态 passed）：目的：双路径独立复算标题统计量；依赖：group_comparisons, correlations, regression；完成判据：headline statistics recomputed by an independent second path; disagreements named；产物：artifacts/verification.json
+- 计划步骤 21. **failure_branches**（5-报告生成与数字回填，状态 passed）：目的：汇总失败与降级分支；依赖：conclusions；完成判据：every degraded/skipped branch carries code + disposition + impact；产物：artifacts/failure_branches.json
+- 计划步骤 22. **task_coverage**（5-报告生成与数字回填，状态 passed）：目的：逐项核对任务问题是否被回答；依赖：conclusions；完成判据：every extracted task ask mapped to answered/partial/not_computable with evidence；产物：artifacts/task_coverage.json
+- 计划步骤 23. **synthesis**（5-报告生成与数字回填，状态 planned）：目的：把结论升级为可决策的解读与证据总览；依赖：conclusions, charts, task_coverage, verification, sensitivity；完成判据：plan complete, every statistical conclusion interpreted and graded, chart map consistent；产物：—
+- 计划步骤 24. **report**（5-报告生成与数字回填，状态 planned）：目的：组装可交回报告；依赖：synthesis；完成判据：report numbers backfilled from artifacts; every conclusion claim present verbatim；产物：—
+- 计划步骤 25. **finalize**（5-报告生成与数字回填，状态 planned）：目的：填充输出契约并写台账；依赖：report；完成判据：every output_contract field present in result.json (derived content or honest null)；产物：—
+- 计划步骤 26. **self_check**（5-报告生成与数字回填，状态 planned）：目的：独立复算交付物；依赖：finalize；完成判据：independent recomputation from delivered files passes (VERIFY: PASS)；产物：—
+
+实际执行链（与计划逐步对照，key_results 为实测值）：
+- **inventory**（passed）：目的：盘点全部输入并建立可复核的来源清单；方法：递归盘点、SHA-256、SQLite/XLSX/JSON/分隔文本解析；关键结果：{"files": 4, "tables": ["lab_measurements", "trial"]}；对下一步的影响：决定哪些表进入后续分析；产物：—
 - **dictionary**（passed）：目的：读取数据字典与字段语义；方法：字典行匹配、单位/范围/主键抽取；关键结果：{"fields_matched": 6, "sources": [{"path": "task.md", "fields_matched": 6}]}；对下一步的影响：为字段对齐、范围检查与角色判定提供依据；产物：artifacts/data_dictionary.json
-- **profile**（passed）：目的：画像每张表的类型、缺失、分布与角色；方法：逐列类型/缺失/唯一值/日期/角色推断；关键结果：{"tables_profiled": ["lab_measurements", "null_case", "trial"], "roles": {"lab_measurements": {"numeric": ["dose", "response"], "group": ["group", "batch"], "identifier": ["sample_id"], "datetime": [], "target": ["response"], "text": []}, "null_case": {"numeric": ["score"], "group": ["arm"], "identifier": ["subject_id"], "datetime": [], "target": [], "text": []}, "trial": {"numeric": ["dose", "response", "biomarker"], "group": ["group", "batch"], "identifier": ["sample_id"], "datetime": [], "target": ["response"], "text": []}}}；对下一步的影响：决定清洗规则与可用分析变量；产物：artifacts/profile.json
-- **field_alignment**（passed）：目的：对齐多表字段、单位与连接键；方法：规范名/同义词/类型/单位/取值重叠评分；关键结果：{"mappings": 9, "join_candidates": 3, "top_join": {"left_table": "lab_measurements", "left_column": "sample_id", "right_table": "trial", "right_column": "sample_id", "canonical": "sample_id", "name_score": 1.0, "type_match": true, "left_unit": null, "right_unit": null, "unit_dimension": null, "value_overlap": 16, "value_containment": 1.0, "left_distinct": 16, "right_distinct": 32, "join_type": "left", "confidence": 1.0}}；对下一步的影响：决定是否连接以及连接键；产物：artifacts/field_alignment.json
-- **clean**（passed）：目的：清洗并保留守恒账目；方法：精确重复删除、IQR 异常标记、范围与键重复标记；关键结果：{"accounting": {"lab_measurements": {"rows_in": 16, "rows_cleaned": 16, "excluded_by_code": {}, "flagged_by_code": {"OUTLIER_IQR_FLAG": 1}, "key_duplicate_groups": [], "conservation": "16 = 16 + 0", "conservation_holds": true, "outlier_flags": 1}, "null_case": {"rows_in": 20, "rows_cleaned": 20, "excluded_by_code": {}, "flagged_by_code": {}, "key_duplicate_groups": [], "conservation": "20 = 20 + 0", "conservation_holds": true, "outlier_flags": 0}, "trial": {"rows_in": 33, "rows_cleaned": 32, "excluded_by_code": {"DUP_EXACT": 1}, "flagged_by_code": {"OUTLIER_IQR_FLAG": 2}, "key_duplicate_groups": [], "conservation": "33 = 32 + 1", "conservation_holds": true, "outlier_flags": 2}}}；对下一步的影响：形成可复算的清洗表与异常账目；产物：artifacts/cleaned_lab_measurements.csv, artifacts/cleaned_null_case.csv, artifacts/cleaned_trial.csv, artifacts/anomalies.json
+- **profile**（passed）：目的：画像每张表的类型、缺失、分布与角色；方法：逐列类型/缺失/唯一值/日期/角色推断；关键结果：{"tables_profiled": ["lab_measurements", "trial"], "roles": {"lab_measurements": {"numeric": ["dose", "response"], "group": ["group", "batch"], "identifier": ["sample_id"], "datetime": [], "target": ["response"], "text": []}, "trial": {"numeric": ["dose", "response", "biomarker"], "group": ["group", "batch"], "identifier": ["sample_id"], "datetime": [], "target": ["response"], "text": []}}}；对下一步的影响：决定清洗规则与可用分析变量；产物：artifacts/profile.json
+- **field_alignment**（passed）：目的：对齐多表字段、单位与连接键；方法：规范名/同义词/类型/单位/取值重叠评分；关键结果：{"mappings": 5, "join_candidates": 3, "top_join": {"left_table": "lab_measurements", "left_column": "sample_id", "right_table": "trial", "right_column": "sample_id", "canonical": "sample_id", "name_score": 1.0, "type_match": true, "left_unit": null, "right_unit": null, "unit_dimension": null, "value_overlap": 16, "value_containment": 1.0, "left_distinct": 16, "right_distinct": 32, "join_type": "left", "confidence": 1.0}}；对下一步的影响：决定是否连接以及连接键；产物：artifacts/field_alignment.json
+- **clean**（passed）：目的：清洗并保留守恒账目；方法：精确重复删除、IQR 异常标记、范围与键重复标记；关键结果：{"accounting": {"lab_measurements": {"rows_in": 16, "rows_cleaned": 16, "excluded_by_code": {}, "flagged_by_code": {"OUTLIER_IQR_FLAG": 1}, "key_duplicate_groups": [], "conservation": "16 = 16 + 0", "conservation_holds": true, "outlier_flags": 1}, "trial": {"rows_in": 33, "rows_cleaned": 32, "excluded_by_code": {"DUP_EXACT": 1}, "flagged_by_code": {"OUTLIER_IQR_FLAG": 2}, "key_duplicate_groups": [], "conservation": "33 = 32 + 1", "conservation_holds": true, "outlier_flags": 2}}}；对下一步的影响：形成可复算的清洗表与异常账目；产物：artifacts/cleaned_lab_measurements.csv, artifacts/cleaned_trial.csv, artifacts/anomalies.json
 - **join**（passed）：目的：把多表连接成分析数据集；方法：高置信键左连接、匹配/未匹配/重复键对账；关键结果：{"performed": true, "fact_table": "trial", "joined_tables": ["lab_measurements"], "accounting": {"lab_measurements": {"fact_table": "trial", "fact_key": "sample_id", "other_key": "sample_id", "matched": 16, "unmatched": 16, "duplicate_key_rows": 0, "confidence": 1.0}}, "rows": 32, "columns": ["sample_id", "group", "dose", "response", "biomarker", "batch", "lab_measurements.group", "lab_measurements.dose", "lab_measurements.response", "lab_measurements.batch"], "task_wants_join": false}；对下一步的影响：决定主分析表；产物：artifacts/joined_analysis.csv, artifacts/join_info.json
-- **describe**（passed）：目的：描述分布与中心趋势；方法：均值/中位数/IQR/偏度/Jarque-Bera；关键结果：{"tables": ["joined_analysis", "lab_measurements", "null_case", "trial"]}；对下一步的影响：为方法选择与异常决策提供证据；产物：artifacts/describe.json
+- **describe**（passed）：目的：描述分布与中心趋势；方法：均值/中位数/IQR/偏度/Jarque-Bera；关键结果：{"tables": ["joined_analysis", "lab_measurements", "trial"]}；对下一步的影响：为方法选择与异常决策提供证据；产物：artifacts/describe.json
 - **decisions**（passed）：目的：预计算关键分支备选；方法：异常/缺失/分组/检验/模型敏感性复算；关键结果：{"selected": {"outlier_policy": "keep_flagged", "missing_policy": "complete_case", "grouping_dimension": "auto", "test_family": "rule_selected", "model_choice": "cv_selected"}, "analysis_rows": 32, "policy_changes": 0, "headline": {"n_rows": 32, "dose_mean": 5.15625, "dose_median": 5.0, "headline_group_p": 0.0, "headline_group_test": "Kruskal-Wallis H test (tie-corrected)", "headline_spearman_rho": 0.943333}}；对下一步的影响：让 Agent 只需复核或推翻默认选择；产物：artifacts/analysis_dataset.csv, artifacts/decision_points.json, artifacts/policy_changes.json
 - **assumptions**（passed）：目的：逐项核查统计前提；方法：正态性(JB)/方差齐性(Brown-Forsythe)/独立性(重复测量)/样本量与 MDE；关键结果：{"columns_checked": 5, "repeated_measure_candidates": 0}；对下一步的影响：为检验选择提供实测依据而非默认；产物：artifacts/assumptions.json
 - **group_comparisons**（passed）：目的：检验组间差异并量化效应；方法：按假设规则选 Welch/Mann-Whitney/ANOVA/Kruskal-Wallis/卡方；关键结果：{"comparisons": 20, "categorical_pairs": 5}；对下一步的影响：形成可追溯的组间结论；产物：artifacts/group_comparisons.json
@@ -67,6 +105,7 @@
 - **verification**（passed）：目的：双路径独立复算标题统计量；方法：异公式重算均值/相关/t/R² 并比对；关键结果：{"checks": 15, "disagree": 0}；对下一步的影响：不一致点名、一致给证据；产物：artifacts/verification.json
 - **failure_branches**（passed）：目的：汇总失败与降级分支；方法：reason code + 处置 + 对结论影响；关键结果：{"branches": 2}；对下一步的影响：异常不静默、失败可定位；产物：artifacts/failure_branches.json
 - **task_coverage**（passed）：目的：逐项核对任务问题是否被回答；方法：任务子问题抽取与证据映射；关键结果：{"asks": 5, "answered": 5, "partial": 0, "not_computable": 0}；对下一步的影响：暴露未答项与不可计算项；产物：artifacts/task_coverage.json
+- **synthesis**（passed）：目的：把结论升级为可决策的解读与证据总览；方法：分析计划显式化、效应量级与实际含义、图表-结论对应、不确定性分级、任务问题逐条直接回答；关键结果：{"plan_steps": 26, "grade_counts": {"strong": 18, "moderate": 3, "weak": 10, "not_computable": 0}, "charts_supporting": 7, "headline_answers": 5}；对下一步的影响：供报告与契约直接引用；产物：artifacts/analysis_plan.json, artifacts/chart_conclusion_map.json, artifacts/uncertainty_summary.json, artifacts/headline_answers.json
 
 ## 5. 任务覆盖对账
 - [answered] 1. 清洗数据：处理缺失、重复与异常，账目可复核。（证据：artifacts/analysis_dataset.csv, artifacts/anomalies.json）
@@ -84,36 +123,187 @@
 
 ## 7. 组间比较、相关与模型结论
 - [C01] dose across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0（证据：artifacts/group_comparisons.json #/numeric_by_group/0）
+  - 解读：效应量级 epsilon²=1.0 → large (≥0.14)；实际含义：分组因素（group）按 epsilon²（秩口径） 解释了 dose 约 100.0% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。
+  - 直接回答：在多重比较校正后，dose 在 group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：artifacts/charts/boxplot_dose_by_group.svg, artifacts/charts/errorbar_dose_by_group.svg
+  - 分布背景图：artifacts/charts/histogram_dose.svg
 - [C02] response across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.88172（证据：artifacts/group_comparisons.json #/numeric_by_group/1）
+  - 解读：效应量级 epsilon²=0.88172 → large (≥0.14)；实际含义：分组因素（group）按 epsilon²（秩口径） 解释了 response 约 88.2% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。
+  - 直接回答：在多重比较校正后，response 在 group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：artifacts/charts/boxplot_response_by_group.svg
+  - 分布背景图：artifacts/charts/histogram_response.svg
 - [C03] biomarker across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.882163（证据：artifacts/group_comparisons.json #/numeric_by_group/2）
+  - 解读：效应量级 epsilon²=0.882163 → large (≥0.14)；实际含义：分组因素（group）按 epsilon²（秩口径） 解释了 biomarker 约 88.2% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。
+  - 直接回答：在多重比较校正后，biomarker 在 group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：artifacts/charts/boxplot_biomarker_by_group.svg
+  - 分布背景图：artifacts/charts/histogram_biomarker.svg
 - [C04] lab_measurements.dose across group groups (control, low): statistically significant difference (Mann-Whitney U test (normal approx., tie-corrected), p=<0.001); Hodges-Lehmann median difference -17.5 (95% CI [-20.0, -15.0]), rank-biserial r -1.0（证据：artifacts/group_comparisons.json #/numeric_by_group/3）
+  - 解读：效应量级 rank-biserial r=-1.0 → very strong (|r|≥0.7)；实际含义：中位数差（Hodges-Lehmann）-17.5；非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。
+  - 直接回答：在多重比较校正后，lab_measurements.dose 在 group 各组间存在统计学差异（量级：very strong (|r|≥0.7)）；该差异的实际大小见效应量与 CI，不等同于因果效应。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_lab_measurements.dose.svg
 - [C05] lab_measurements.response across group groups (control, low): statistically significant difference (Mann-Whitney U test (normal approx., tie-corrected), p=0.002); Hodges-Lehmann median difference -17.6 (95% CI [-20.8, -13.1]), rank-biserial r -1.0（证据：artifacts/group_comparisons.json #/numeric_by_group/4）
+  - 解读：效应量级 rank-biserial r=-1.0 → very strong (|r|≥0.7)；实际含义：中位数差（Hodges-Lehmann）-17.6；非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。
+  - 直接回答：在多重比较校正后，lab_measurements.response 在 group 各组间存在统计学差异（量级：very strong (|r|≥0.7)）；该差异的实际大小见效应量与 CI，不等同于因果效应。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：无（无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer））
 - [C06] dose across batch groups (A, B): no statistically significant difference detected (Welch two-sample t-test, p=0.051); mean difference -2.8125 (95% CI [-5.642845, 0.017845]), Cohen's d -0.717517（证据：artifacts/group_comparisons.json #/numeric_by_group/5）
+  - 解读：效应量级 Cohen's d=-0.717517 → medium (0.5≤|d|<0.8)；实际含义：两组均值差 -2.8125，约为该变量标准差（4.112211）的 0.68 倍、全距（10.0）的 28.1%；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。
+  - 直接回答：未检出 dose 在 batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。
+  - 结论强度：weak（依据：adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_dose.svg
 - [C07] response across batch groups (A, B): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.067); Hodges-Lehmann median difference -5.45 (95% CI [-25.9, 0.3]), rank-biserial r -0.392857（证据：artifacts/group_comparisons.json #/numeric_by_group/6）
+  - 解读：效应量级 rank-biserial r=-0.392857 → moderate (0.3≤|r|<0.5)；实际含义：中位数差（Hodges-Lehmann）-5.45；非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。
+  - 直接回答：未检出 response 在 batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。
+  - 结论强度：weak（依据：adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_response.svg
 - [C08] biomarker across batch groups (A, B): statistically significant difference (raw p<0.05 but NOT significant after Holm family correction) (Mann-Whitney U test (normal approx., tie-corrected), p=0.013); Hodges-Lehmann median difference -1.5 (95% CI [-3.8, -0.2]), rank-biserial r -0.515625（证据：artifacts/group_comparisons.json #/numeric_by_group/7）
+  - 解读：效应量级 rank-biserial r=-0.515625 → strong (0.5≤|r|<0.7)；实际含义：中位数差（Hodges-Lehmann）-1.5；非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。
+  - 直接回答：biomarker 在 batch 各组间的差异原始 p<0.05，但经 Holm 家族校正后不显著——按本管线的校正口径，该差异证据不足，列为待更多样本验证的线索而非结论。
+  - 结论强度：weak（依据：adjusted_significant=False; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：原始显著但校正后不显著；增加样本使校正 p<0.05 时可升 moderate/strong
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_biomarker.svg
 - [C09] lab_measurements.dose across batch groups (A, B): no statistically significant difference detected (Welch two-sample t-test, p=0.793); mean difference -1.363636 (95% CI [-13.026211, 10.298939]), Cohen's d -0.147011（证据：artifacts/group_comparisons.json #/numeric_by_group/8）
+  - 解读：效应量级 Cohen's d=-0.147011 → negligible (|d|<0.2)；实际含义：两组均值差 -1.363636，约为该变量标准差（8.984941）的 0.15 倍、全距（20.0）的 6.8%；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。
+  - 直接回答：未检出 lab_measurements.dose 在 batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。
+  - 结论强度：weak（依据：adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_lab_measurements.dose.svg
 - [C10] lab_measurements.response across batch groups (A, B): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.697); Hodges-Lehmann median difference -5.3 (95% CI [-17.5, 13.9]), rank-biserial r -0.151515（证据：artifacts/group_comparisons.json #/numeric_by_group/9）
+  - 解读：效应量级 rank-biserial r=-0.151515 → weak (0.1≤|r|<0.3)；实际含义：中位数差（Hodges-Lehmann）-5.3；非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。
+  - 直接回答：未检出 lab_measurements.response 在 batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。
+  - 结论强度：weak（依据：adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+  - 支撑图表：无（无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer））
 - [C11] dose across lab_measurements.group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0（证据：artifacts/group_comparisons.json #/numeric_by_group/10）
+  - 解读：效应量级 epsilon²=1.0 → large (≥0.14)；实际含义：分组因素（lab_measurements.group）按 epsilon²（秩口径） 解释了 dose 约 100.0% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。
+  - 直接回答：在多重比较校正后，dose 在 lab_measurements.group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_dose.svg
 - [C12] response across lab_measurements.group groups (control, high, low): statistically significant difference (One-way ANOVA, p=<0.001); eta-squared 0.918216（证据：artifacts/group_comparisons.json #/numeric_by_group/11）
+  - 解读：效应量级 eta²=0.918216（组间解释约 91.8% 的总变异）→ large (≥0.14)；实际含义：分组因素（lab_measurements.group）按 eta²（均值口径） 解释了 response 约 91.8% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。
+  - 直接回答：在多重比较校正后，response 在 lab_measurements.group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_response.svg
 - [C13] biomarker across lab_measurements.group groups (control, high, low): statistically significant difference (One-way ANOVA, p=<0.001); eta-squared 0.866453（证据：artifacts/group_comparisons.json #/numeric_by_group/12）
+  - 解读：效应量级 eta²=0.866453（组间解释约 86.6% 的总变异）→ large (≥0.14)；实际含义：分组因素（lab_measurements.group）按 eta²（均值口径） 解释了 biomarker 约 86.6% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。
+  - 直接回答：在多重比较校正后，biomarker 在 lab_measurements.group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_biomarker.svg
 - [C14] lab_measurements.dose across lab_measurements.group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0（证据：artifacts/group_comparisons.json #/numeric_by_group/13）
+  - 解读：效应量级 epsilon²=1.0 → large (≥0.14)；实际含义：分组因素（lab_measurements.group）按 epsilon²（秩口径） 解释了 lab_measurements.dose 约 100.0% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。
+  - 直接回答：在多重比较校正后，lab_measurements.dose 在 lab_measurements.group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_lab_measurements.dose.svg
 - [C15] lab_measurements.response across lab_measurements.group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=0.003); epsilon-squared 0.857143（证据：artifacts/group_comparisons.json #/numeric_by_group/14）
+  - 解读：效应量级 epsilon²=0.857143 → large (≥0.14)；实际含义：分组因素（lab_measurements.group）按 epsilon²（秩口径） 解释了 lab_measurements.response 约 85.7% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。
+  - 直接回答：在多重比较校正后，lab_measurements.response 在 lab_measurements.group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：无（无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer））
 - [C16] dose across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=1.000); mean difference 0.0 (95% CI [-2.775081, 2.775081]), Cohen's d 0.0（证据：artifacts/group_comparisons.json #/numeric_by_group/15）
+  - 解读：效应量级 Cohen's d=0.0 → negligible (|d|<0.2)；实际含义：两组均值差 0.0，约为该变量标准差（4.112211）的 0.00 倍、全距（10.0）的 0.0%；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。
+  - 直接回答：未检出 dose 在 lab_measurements.batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。
+  - 结论强度：weak（依据：adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_dose.svg
 - [C17] response across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=0.994); mean difference 0.0125 (95% CI [-3.339184, 3.364184]), Cohen's d 0.003999（证据：artifacts/group_comparisons.json #/numeric_by_group/16）
+  - 解读：效应量级 Cohen's d=0.003999 → negligible (|d|<0.2)；实际含义：两组均值差 0.0125，约为该变量标准差（50.648029）的 0.00 倍、全距（281.3）的 0.0%；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。
+  - 直接回答：未检出 response 在 lab_measurements.batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。
+  - 结论强度：weak（依据：adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_response.svg
 - [C18] biomarker across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=0.972); mean difference -0.0125 (95% CI [-0.752581, 0.727581]), Cohen's d -0.018166（证据：artifacts/group_comparisons.json #/numeric_by_group/17）
+  - 解读：效应量级 Cohen's d=-0.018166 → negligible (|d|<0.2)；实际含义：两组均值差 -0.0125，约为该变量标准差（2.617035）的 0.00 倍、全距（11.6）的 0.1%；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。
+  - 直接回答：未检出 biomarker 在 lab_measurements.batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。
+  - 结论强度：weak（依据：adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_biomarker.svg
 - [C19] lab_measurements.dose across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=0.895); mean difference -0.625 (95% CI [-10.594895, 9.344895]), Cohen's d -0.067246（证据：artifacts/group_comparisons.json #/numeric_by_group/18）
+  - 解读：效应量级 Cohen's d=-0.067246 → negligible (|d|<0.2)；实际含义：两组均值差 -0.625，约为该变量标准差（8.984941）的 0.07 倍、全距（20.0）的 3.1%；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。
+  - 直接回答：未检出 lab_measurements.dose 在 lab_measurements.batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。
+  - 结论强度：weak（依据：adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+  - 支撑图表：无（无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer））
+  - 分布背景图：artifacts/charts/histogram_lab_measurements.dose.svg
 - [C20] lab_measurements.response across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.406); Hodges-Lehmann median difference -1.1 (95% CI [-18.8, 12.5]), rank-biserial r -0.265306（证据：artifacts/group_comparisons.json #/numeric_by_group/19）
+  - 解读：效应量级 rank-biserial r=-0.265306 → weak (0.1≤|r|<0.3)；实际含义：中位数差（Hodges-Lehmann）-1.1；非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。
+  - 直接回答：未检出 lab_measurements.response 在 lab_measurements.batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。
+  - 结论强度：weak（依据：adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+  - 支撑图表：无（无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer））
 - [C21] dose vs response: spearman coefficient 0.943333 (95% CI [0.883242, 0.972942], p=<0.001, n=30); BH q=0.0（证据：artifacts/correlations.json #/top/0）
+  - 解读：效应量级 coefficient=0.943333 → very strong (|r|≥0.7)；实际含义：Spearman 口径下两变量呈正向单调关联（秩相关 0.943333）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。
+  - 直接回答：dose 与 response 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：artifacts/charts/scatter_response_vs_dose.svg, artifacts/charts/correlation_heatmap.svg
+  - 分布背景图：artifacts/charts/histogram_dose.svg, artifacts/charts/histogram_response.svg
 - [C22] dose vs biomarker: spearman coefficient 0.943274 (95% CI [0.886003, 0.972196], p=<0.001, n=32); BH q=0.0（证据：artifacts/correlations.json #/top/1）
+  - 解读：效应量级 coefficient=0.943274 → very strong (|r|≥0.7)；实际含义：Spearman 口径下两变量呈正向单调关联（秩相关 0.943274）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。
+  - 直接回答：dose 与 biomarker 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：artifacts/charts/correlation_heatmap.svg
+  - 分布背景图：artifacts/charts/histogram_dose.svg, artifacts/charts/histogram_biomarker.svg
 - [C23] response vs biomarker: spearman coefficient 0.910426 (95% CI [0.818695, 0.956847], p=<0.001, n=30); BH q=0.0（证据：artifacts/correlations.json #/top/2）
+  - 解读：效应量级 coefficient=0.910426 → very strong (|r|≥0.7)；实际含义：Spearman 口径下两变量呈正向单调关联（秩相关 0.910426）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。
+  - 直接回答：response 与 biomarker 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：artifacts/charts/correlation_heatmap.svg
+  - 分布背景图：artifacts/charts/histogram_response.svg, artifacts/charts/histogram_biomarker.svg
 - [C24] dose vs lab_measurements.dose: pearson coefficient 0.973852 (95% CI [0.924396, 0.991106], p=<0.001, n=16); BH q=0.0（证据：artifacts/correlations.json #/top/3）
+  - 解读：效应量级 coefficient=0.973852 → very strong (|r|≥0.7)；实际含义：标准化口径下，dose 每升高 1 个标准差，lab_measurements.dose 平均伴随约 0.973852 个标准差的同向变化（共享变异 r²≈94.8%）；关联不构成因果证据。
+  - 直接回答：dose 与 lab_measurements.dose 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。
+  - 结论强度：moderate（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=False; dual_path_agree=True）；何种新证据会改变等级：消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong
+  - 支撑图表：artifacts/charts/correlation_heatmap.svg
+  - 分布背景图：artifacts/charts/histogram_dose.svg, artifacts/charts/histogram_lab_measurements.dose.svg
 - [C25] dose vs lab_measurements.response: spearman coefficient 0.859338 (95% CI [0.60431, 0.954644], p=<0.001, n=14); BH q=0.000102（证据：artifacts/correlations.json #/top/4）
+  - 解读：效应量级 coefficient=0.859338 → very strong (|r|≥0.7)；实际含义：Spearman 口径下两变量呈正向单调关联（秩相关 0.859338）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。
+  - 直接回答：dose 与 lab_measurements.response 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。
+  - 结论强度：moderate（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=False; dual_path_agree=True）；何种新证据会改变等级：消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong
+  - 支撑图表：artifacts/charts/correlation_heatmap.svg
+  - 分布背景图：artifacts/charts/histogram_dose.svg
 - [C26] biomarker vs lab_measurements.dose: pearson coefficient 0.914155 (95% CI [0.765223, 0.970206], p=<0.001, n=16); BH q=1e-06（证据：artifacts/correlations.json #/top/5）
+  - 解读：效应量级 coefficient=0.914155 → very strong (|r|≥0.7)；实际含义：标准化口径下，biomarker 每升高 1 个标准差，lab_measurements.dose 平均伴随约 0.914155 个标准差的同向变化（共享变异 r²≈83.6%）；关联不构成因果证据。
+  - 直接回答：biomarker 与 lab_measurements.dose 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。
+  - 结论强度：moderate（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=False; dual_path_agree=True）；何种新证据会改变等级：消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong
+  - 支撑图表：artifacts/charts/correlation_heatmap.svg
+  - 分布背景图：artifacts/charts/histogram_biomarker.svg, artifacts/charts/histogram_lab_measurements.dose.svg
 - [C27] response vs lab_measurements.dose: pearson coefficient 0.940016 (95% CI [0.832013, 0.979364], p=<0.001, n=16); BH q=0.0（证据：artifacts/correlations.json #/top/6）
+  - 解读：效应量级 coefficient=0.940016 → very strong (|r|≥0.7)；实际含义：标准化口径下，response 每升高 1 个标准差，lab_measurements.dose 平均伴随约 0.940016 个标准差的同向变化（共享变异 r²≈88.4%）；关联不构成因果证据。
+  - 直接回答：response 与 lab_measurements.dose 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：artifacts/charts/correlation_heatmap.svg
+  - 分布背景图：artifacts/charts/histogram_response.svg, artifacts/charts/histogram_lab_measurements.dose.svg
 - [C28] response vs lab_measurements.response: spearman coefficient 0.758242 (95% CI [0.380947, 0.919064], p=0.002, n=14); BH q=0.001859（证据：artifacts/correlations.json #/top/7）
+  - 解读：效应量级 coefficient=0.758242 → very strong (|r|≥0.7)；实际含义：Spearman 口径下两变量呈正向单调关联（秩相关 0.758242）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。
+  - 直接回答：response 与 lab_measurements.response 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：artifacts/charts/correlation_heatmap.svg
+  - 分布背景图：artifacts/charts/histogram_response.svg
 - [C29] biomarker vs lab_measurements.response: spearman coefficient 0.678416 (95% CI [0.231027, 0.888986], p=0.008, n=14); BH q=0.007649（证据：artifacts/correlations.json #/top/8）
+  - 解读：效应量级 coefficient=0.678416 → strong (0.5≤|r|<0.7)；实际含义：Spearman 口径下两变量呈正向单调关联（秩相关 0.678416）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。
+  - 直接回答：biomarker 与 lab_measurements.response 存在正向关联（strong (0.5≤|r|<0.7)，BH 校正后仍显著）。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：artifacts/charts/correlation_heatmap.svg
+  - 分布背景图：artifacts/charts/histogram_biomarker.svg
 - [C30] lab_measurements.dose vs lab_measurements.response: spearman coefficient 0.937614 (95% CI [0.810004, 0.980442], p=<0.001, n=14); BH q=1e-06（证据：artifacts/correlations.json #/top/9）
+  - 解读：效应量级 coefficient=0.937614 → very strong (|r|≥0.7)；实际含义：Spearman 口径下两变量呈正向单调关联（秩相关 0.937614）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。
+  - 直接回答：lab_measurements.dose 与 lab_measurements.response 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。
+  - 结论强度：strong（依据：adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True）；何种新证据会改变等级：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+  - 支撑图表：artifacts/charts/correlation_heatmap.svg
+  - 分布背景图：artifacts/charts/histogram_lab_measurements.dose.svg
 - [C31] OLS regression of response on dose, biomarker, lab_measurements.dose, lab_measurements.response: R²=0.933453 (adj. 0.906734), RMSE=0.772958, n=14; significant predictors at 0.05: none; diagnostics: collinearity: dose VIF=28.123272, biomarker VIF=7.090299, lab_measurements.dose VIF=22.559616; log1p transform of ['lab_measurements.response'] improves CV RMSE by 70.622264% (adopted as sensitivity headline); removing the most influential row (Cook D=111.526691) shifts standardized coefficients by at most 4.180401（证据：artifacts/regression.json #）
+  - 解读：效应量级 R²=0.933453 → very strong (R²≥0.7)；实际含义：模型在样本内解释了 response 约 93.3% 的变异；模型 RMSE=0.772958，约为 response 标准差（50.648029）的 1.5%，即典型拟合误差约为该比例的自然波动（样本外误差以 regression.json 的 CV RMSE 为准）。
+  - 直接回答：response 可由 dose, biomarker, lab_measurements.dose, lab_measurements.response 以 very strong (R²≥0.7) 的强度建模（R²=0.933453）；标准化重要性排序（|β·sd_x/sd_y|）：biomarker（0.046879）、dose（0.037381）、lab_measurements.dose（0.026799）、lab_measurements.response（0.003657）。系数为关联性估计，不构成因果结论；诊断保留：dose, lab_measurements.dose 严重共线（VIF>10），其单独系数不可靠，应看联合效应或岭回归口径；['lab_measurements.response'] 的 log1p 变换使 CV RMSE 改善 70.622264%，线性口径低估了该变量的边际效应形态
+  - 结论强度：strong（依据：R²=0.933453; dual_path_agree=True）；何种新证据会改变等级：外部验证集上 R² 保持同档且诊断无严重共线/异方差翻转时可升档；样本外衰减则降档
+  - 支撑图表：artifacts/charts/scatter_response_vs_dose.svg, artifacts/charts/residuals_response.svg
+  - 分布背景图：artifacts/charts/correlation_heatmap.svg
 
 ## 8. 图表清单（与统计产物同源）
 - `artifacts/charts/histogram_dose.svg`：histogram，数据见 chart_data，规格 {"type": "histogram", "column": "dose", "bins": 12, "n": 32, "x_range": [0.0, 10.0], "y_starts_at_zero": true, "selection_rationale": "single numeric distribution: shape/skew/outliers before choosing tests"}
@@ -127,6 +317,38 @@
 - `artifacts/charts/errorbar_dose_by_group.svg`：errorbar_mean_ci95，数据见 chart_data，规格 {"type": "errorbar_mean_ci95", "group_column": "group", "value_column": "dose", "selection_rationale": "group comparison headline: means with 95% CI show effect size and precision, complementing the boxplot distribution view"}
 - `artifacts/charts/residuals_response.svg`：residuals_vs_fitted，数据见 chart_data，规格 {"type": "residuals_vs_fitted", "target": "response", "selection_rationale": "regression diagnostic: funnel/curvature in residuals exposes heteroscedasticity and nonlinearity that R² hides"}
 - `artifacts/charts/correlation_heatmap.svg`：correlation_heatmap，数据见 chart_data，规格 {"type": "correlation_heatmap", "columns": ["dose", "response", "biomarker", "lab_measurements.dose", "lab_measurements.response"], "selection_rationale": ">=3 numeric variables: matrix view exposes collinearity blocks that pairwise tables hide"}
+
+## 8.1 图表—结论对应（图形与结论同源核查）
+- 对应规则：direct support: chart spec variables match the conclusion's statistic (group/value boxplot or errorbar, x/y scatter, heatmap pair, residual target, class scatter, time line); context: same-variable distribution charts (histograms) that ground the statistic without evidencing it directly
+- 覆盖：图表 11 张（直接支撑结论 7 张、分布背景 4 张、探索性 0 张）；有直接支撑图表的结论 14/31 条。
+- `artifacts/charts/histogram_dose.svg`（histogram，context）：直接支撑结论 —；分布背景对应 C01, C06, C11, C16, C21, C22, C24, C25；选型理由：single numeric distribution: shape/skew/outliers before choosing tests；数据指针：artifacts/chart_data.json#/histogram_dose.svg；一致性：chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset
+- `artifacts/charts/histogram_response.svg`（histogram，context）：直接支撑结论 —；分布背景对应 C02, C07, C12, C17, C21, C23, C27, C28；选型理由：single numeric distribution: shape/skew/outliers before choosing tests；数据指针：artifacts/chart_data.json#/histogram_response.svg；一致性：chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset
+- `artifacts/charts/histogram_biomarker.svg`（histogram，context）：直接支撑结论 —；分布背景对应 C03, C08, C13, C18, C22, C23, C26, C29；选型理由：single numeric distribution: shape/skew/outliers before choosing tests；数据指针：artifacts/chart_data.json#/histogram_biomarker.svg；一致性：chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset
+- `artifacts/charts/histogram_lab_measurements.dose.svg`（histogram，context）：直接支撑结论 —；分布背景对应 C04, C09, C14, C19, C24, C26, C27, C30；选型理由：single numeric distribution: shape/skew/outliers before choosing tests；数据指针：artifacts/chart_data.json#/histogram_lab_measurements.dose.svg；一致性：chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset
+- `artifacts/charts/boxplot_dose_by_group.svg`（boxplot，supporting）：直接支撑结论 C01；分布背景对应 —；选型理由：group comparison distribution view: median/IQR/outliers per group, complements the test statistic；数据指针：artifacts/chart_data.json#/boxplot_dose_by_group.svg；一致性：chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset
+- `artifacts/charts/boxplot_response_by_group.svg`（boxplot，supporting）：直接支撑结论 C02；分布背景对应 —；选型理由：group comparison distribution view: median/IQR/outliers per group, complements the test statistic；数据指针：artifacts/chart_data.json#/boxplot_response_by_group.svg；一致性：chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset
+- `artifacts/charts/boxplot_biomarker_by_group.svg`（boxplot，supporting）：直接支撑结论 C03；分布背景对应 —；选型理由：group comparison distribution view: median/IQR/outliers per group, complements the test statistic；数据指针：artifacts/chart_data.json#/boxplot_biomarker_by_group.svg；一致性：chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset
+- `artifacts/charts/scatter_response_vs_dose.svg`（scatter，supporting）：直接支撑结论 C21, C31；分布背景对应 —；选型理由：strongest correlation pair: linearity and leverage visible before trusting the coefficient；数据指针：artifacts/chart_data.json#/scatter_response_vs_dose.svg；一致性：chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset
+- `artifacts/charts/errorbar_dose_by_group.svg`（errorbar_mean_ci95，supporting）：直接支撑结论 C01；分布背景对应 —；选型理由：group comparison headline: means with 95% CI show effect size and precision, complementing the boxplot distribution view；数据指针：artifacts/chart_data.json#/errorbar_dose_by_group.svg；一致性：chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset
+- `artifacts/charts/residuals_response.svg`（residuals_vs_fitted，supporting）：直接支撑结论 C31；分布背景对应 —；选型理由：regression diagnostic: funnel/curvature in residuals exposes heteroscedasticity and nonlinearity that R² hides；数据指针：artifacts/chart_data.json#/residuals_response.svg；一致性：chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset
+- `artifacts/charts/correlation_heatmap.svg`（correlation_heatmap，supporting）：直接支撑结论 C21, C22, C23, C24, C25, C26, C27, C28, C29, C30；分布背景对应 C31；选型理由：>=3 numeric variables: matrix view exposes collinearity blocks that pairwise tables hide；数据指针：artifacts/chart_data.json#/correlation_heatmap.svg；一致性：chart_data generated from analysis_dataset.csv in the same run; verify recomputes error-bar means from the delivered dataset
+- 结论 C04 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C05 无支撑图表：无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C06 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C07 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C08 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C09 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C10 无支撑图表：无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C11 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C12 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C13 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C14 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C15 无支撑图表：无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C16 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C17 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C18 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C19 无支撑图表：无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）
+- 结论 C20 无支撑图表：无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）
 
 ## 9. 方法选择依据
 - dose by group: normality heuristic failed -> Kruskal-Wallis
@@ -166,6 +388,45 @@
 - 双路径复算：15 项标题统计量经异公式独立重算，all second-path recomputations agree（明细见 verification.json）。
 - 消融对照（朴素基线 vs 完整管线）：基线多报的组间结论 ['biomarker by batch']；基线多报的相关结论 []。claims the naive baseline reports but the pipeline's assumption-checked, multiplicity-corrected analysis does not support — these are the false-positive-prone claims the pipeline removes; claims both report are supported under both readings
 
+## 11.1 不确定性汇总与结论强度分级
+- 分级规则 strong：校正后显著（或 R²≥0.7 / 平衡准确率≥0.9）且敏感性稳健、双路径复算一致、无独立性警告
+- 分级规则 moderate：校正后显著但存在脆弱来源，或中等强度模型/描述性趋势/对账结论
+- 分级规则 weak：原始显著但校正后不显著，或未检出，或弱模型——证据不足以支撑断言
+- 分级规则 not_computable：声明规则下不可计算（样本量/变异不足），如实报告而非断言
+- 分级计数：{"strong": 18, "moderate": 3, "weak": 10, "not_computable": 0}
+- 全局不确定性因子：双路径复算不一致 0 项；策略脆弱结论 ['biomarker~lab_measurements.dose', 'dose~lab_measurements.dose', 'dose~lab_measurements.response']；独立性警告 []。
+- [C01] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C02] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C03] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C04] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C05] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C06] 强度 weak：依据 adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True；改变条件：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+- [C07] 强度 weak：依据 adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True；改变条件：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+- [C08] 强度 weak：依据 adjusted_significant=False; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：原始显著但校正后不显著；增加样本使校正 p<0.05 时可升 moderate/strong
+- [C09] 强度 weak：依据 adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True；改变条件：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+- [C10] 强度 weak：依据 adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True；改变条件：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+- [C11] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C12] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C13] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C14] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C15] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C16] 强度 weak：依据 adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True；改变条件：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+- [C17] 强度 weak：依据 adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True；改变条件：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+- [C18] 强度 weak：依据 adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True；改变条件：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+- [C19] 强度 weak：依据 adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True；改变条件：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+- [C20] 强度 weak：依据 adjusted_significant=False; raw_significant=False; sensitivity_robust=True; dual_path_agree=True；改变条件：当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定
+- [C21] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C22] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C23] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C24] 强度 moderate：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=False; dual_path_agree=True；改变条件：消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong
+- [C25] 强度 moderate：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=False; dual_path_agree=True；改变条件：消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong
+- [C26] 强度 moderate：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=False; dual_path_agree=True；改变条件：消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong
+- [C27] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C28] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C29] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C30] 强度 strong：依据 adjusted_significant=True; raw_significant=True; sensitivity_robust=True; dual_path_agree=True；改变条件：在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级
+- [C31] 强度 strong：依据 R²=0.933453; dual_path_agree=True；改变条件：外部验证集上 R² 保持同档且诊断无严重共线/异方差翻转时可升档；样本外衰减则降档
+
 ## 12. 异常分支处置记录
 - [NO_TARGET] classification ：no categorical classification target identified；影响：classification conclusions absent by design, not by failure
 - [NO_TARGET] time_series ：no datetime column identified or too few periods；影响：trend conclusions absent by design, not by failure
@@ -175,5 +436,5 @@
 - 异常与缺失处理按 decision_points.json 的已选策略执行；备选策略的标题指标已预计算，可据此复核敏感性。
 
 ## 14. 复现说明
-- 每一步的输入/方法/输出/校验见 `step_ledger.json`；产物血缘见 `lineage.json`；运行日志见 `run_log.json`；自检结果见 `self_check.json`（verify 子命令可独立复核）。
+- 每一步的输入/方法/输出/校验见 `step_ledger.json`；分析计划（依赖与完成判据）见 `artifacts/analysis_plan.json`；图表—结论对应见 `artifacts/chart_conclusion_map.json`；不确定性分级见 `artifacts/uncertainty_summary.json`；任务问题逐条回答见 `artifacts/headline_answers.json`；产物血缘见 `lineage.json`；运行日志见 `run_log.json`；自检结果见 `self_check.json`（verify 子命令可独立复核）。
 - 本报告所有数字均由脚本从产物文件回填，与 `artifacts/` 下 JSON/CSV 同源。

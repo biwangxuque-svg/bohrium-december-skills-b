@@ -1,0 +1,395 @@
+{
+  "grading_rules": {
+    "strong": "校正后显著（或 R²≥0.7 / 平衡准确率≥0.9）且敏感性稳健、双路径复算一致、无独立性警告",
+    "moderate": "校正后显著但存在脆弱来源，或中等强度模型/描述性趋势/对账结论",
+    "weak": "原始显著但校正后不显著，或未检出，或弱模型——证据不足以支撑断言",
+    "not_computable": "声明规则下不可计算（样本量/变异不足），如实报告而非断言"
+  },
+  "counts": {
+    "strong": 18,
+    "moderate": 3,
+    "weak": 10,
+    "not_computable": 0
+  },
+  "conclusions": [
+    {
+      "id": "C01",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "dose across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0"
+    },
+    {
+      "id": "C02",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "response across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.88172"
+    },
+    {
+      "id": "C03",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "biomarker across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.882163"
+    },
+    {
+      "id": "C04",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "lab_measurements.dose across group groups (control, low): statistically significant difference (Mann-Whitney U test (normal approx., tie-corrected), p=<0.001); Hodges-Lehmann median difference -17.5 (95% CI [-20.0, -15.0]), rank-biserial r -1.0"
+    },
+    {
+      "id": "C05",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "lab_measurements.response across group groups (control, low): statistically significant difference (Mann-Whitney U test (normal approx., tie-corrected), p=0.002); Hodges-Lehmann median difference -17.6 (95% CI [-20.8, -13.1]), rank-biserial r -1.0"
+    },
+    {
+      "id": "C06",
+      "grade": "weak",
+      "factors": [
+        "adjusted_significant=False",
+        "raw_significant=False",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+      "claim": "dose across batch groups (A, B): no statistically significant difference detected (Welch two-sample t-test, p=0.051); mean difference -2.8125 (95% CI [-5.642845, 0.017845]), Cohen's d -0.717517"
+    },
+    {
+      "id": "C07",
+      "grade": "weak",
+      "factors": [
+        "adjusted_significant=False",
+        "raw_significant=False",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+      "claim": "response across batch groups (A, B): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.067); Hodges-Lehmann median difference -5.45 (95% CI [-25.9, 0.3]), rank-biserial r -0.392857"
+    },
+    {
+      "id": "C08",
+      "grade": "weak",
+      "factors": [
+        "adjusted_significant=False",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "原始显著但校正后不显著；增加样本使校正 p<0.05 时可升 moderate/strong",
+      "claim": "biomarker across batch groups (A, B): statistically significant difference (raw p<0.05 but NOT significant after Holm family correction) (Mann-Whitney U test (normal approx., tie-corrected), p=0.013); Hodges-Lehmann median difference -1.5 (95% CI [-3.8, -0.2]), rank-biserial r -0.515625"
+    },
+    {
+      "id": "C09",
+      "grade": "weak",
+      "factors": [
+        "adjusted_significant=False",
+        "raw_significant=False",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+      "claim": "lab_measurements.dose across batch groups (A, B): no statistically significant difference detected (Welch two-sample t-test, p=0.793); mean difference -1.363636 (95% CI [-13.026211, 10.298939]), Cohen's d -0.147011"
+    },
+    {
+      "id": "C10",
+      "grade": "weak",
+      "factors": [
+        "adjusted_significant=False",
+        "raw_significant=False",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+      "claim": "lab_measurements.response across batch groups (A, B): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.697); Hodges-Lehmann median difference -5.3 (95% CI [-17.5, 13.9]), rank-biserial r -0.151515"
+    },
+    {
+      "id": "C11",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "dose across lab_measurements.group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0"
+    },
+    {
+      "id": "C12",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "response across lab_measurements.group groups (control, high, low): statistically significant difference (One-way ANOVA, p=<0.001); eta-squared 0.918216"
+    },
+    {
+      "id": "C13",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "biomarker across lab_measurements.group groups (control, high, low): statistically significant difference (One-way ANOVA, p=<0.001); eta-squared 0.866453"
+    },
+    {
+      "id": "C14",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "lab_measurements.dose across lab_measurements.group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0"
+    },
+    {
+      "id": "C15",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "lab_measurements.response across lab_measurements.group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=0.003); epsilon-squared 0.857143"
+    },
+    {
+      "id": "C16",
+      "grade": "weak",
+      "factors": [
+        "adjusted_significant=False",
+        "raw_significant=False",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+      "claim": "dose across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=1.000); mean difference 0.0 (95% CI [-2.775081, 2.775081]), Cohen's d 0.0"
+    },
+    {
+      "id": "C17",
+      "grade": "weak",
+      "factors": [
+        "adjusted_significant=False",
+        "raw_significant=False",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+      "claim": "response across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=0.994); mean difference 0.0125 (95% CI [-3.339184, 3.364184]), Cohen's d 0.003999"
+    },
+    {
+      "id": "C18",
+      "grade": "weak",
+      "factors": [
+        "adjusted_significant=False",
+        "raw_significant=False",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+      "claim": "biomarker across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=0.972); mean difference -0.0125 (95% CI [-0.752581, 0.727581]), Cohen's d -0.018166"
+    },
+    {
+      "id": "C19",
+      "grade": "weak",
+      "factors": [
+        "adjusted_significant=False",
+        "raw_significant=False",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+      "claim": "lab_measurements.dose across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=0.895); mean difference -0.625 (95% CI [-10.594895, 9.344895]), Cohen's d -0.067246"
+    },
+    {
+      "id": "C20",
+      "grade": "weak",
+      "factors": [
+        "adjusted_significant=False",
+        "raw_significant=False",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+      "claim": "lab_measurements.response across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.406); Hodges-Lehmann median difference -1.1 (95% CI [-18.8, 12.5]), rank-biserial r -0.265306"
+    },
+    {
+      "id": "C21",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "dose vs response: spearman coefficient 0.943333 (95% CI [0.883242, 0.972942], p=<0.001, n=30); BH q=0.0"
+    },
+    {
+      "id": "C22",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "dose vs biomarker: spearman coefficient 0.943274 (95% CI [0.886003, 0.972196], p=<0.001, n=32); BH q=0.0"
+    },
+    {
+      "id": "C23",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "response vs biomarker: spearman coefficient 0.910426 (95% CI [0.818695, 0.956847], p=<0.001, n=30); BH q=0.0"
+    },
+    {
+      "id": "C24",
+      "grade": "moderate",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=False",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong",
+      "claim": "dose vs lab_measurements.dose: pearson coefficient 0.973852 (95% CI [0.924396, 0.991106], p=<0.001, n=16); BH q=0.0"
+    },
+    {
+      "id": "C25",
+      "grade": "moderate",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=False",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong",
+      "claim": "dose vs lab_measurements.response: spearman coefficient 0.859338 (95% CI [0.60431, 0.954644], p=<0.001, n=14); BH q=0.000102"
+    },
+    {
+      "id": "C26",
+      "grade": "moderate",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=False",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong",
+      "claim": "biomarker vs lab_measurements.dose: pearson coefficient 0.914155 (95% CI [0.765223, 0.970206], p=<0.001, n=16); BH q=1e-06"
+    },
+    {
+      "id": "C27",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "response vs lab_measurements.dose: pearson coefficient 0.940016 (95% CI [0.832013, 0.979364], p=<0.001, n=16); BH q=0.0"
+    },
+    {
+      "id": "C28",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "response vs lab_measurements.response: spearman coefficient 0.758242 (95% CI [0.380947, 0.919064], p=0.002, n=14); BH q=0.001859"
+    },
+    {
+      "id": "C29",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "biomarker vs lab_measurements.response: spearman coefficient 0.678416 (95% CI [0.231027, 0.888986], p=0.008, n=14); BH q=0.007649"
+    },
+    {
+      "id": "C30",
+      "grade": "strong",
+      "factors": [
+        "adjusted_significant=True",
+        "raw_significant=True",
+        "sensitivity_robust=True",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+      "claim": "lab_measurements.dose vs lab_measurements.response: spearman coefficient 0.937614 (95% CI [0.810004, 0.980442], p=<0.001, n=14); BH q=1e-06"
+    },
+    {
+      "id": "C31",
+      "grade": "strong",
+      "factors": [
+        "R²=0.933453",
+        "dual_path_agree=True"
+      ],
+      "what_would_change": "外部验证集上 R² 保持同档且诊断无严重共线/异方差翻转时可升档；样本外衰减则降档",
+      "claim": "OLS regression of response on dose, biomarker, lab_measurements.dose, lab_measurements.response: R²=0.933453 (adj. 0.906734), RMSE=0.772958, n=14; significant predictors at 0.05: none; diagnostics: collinearity: dose VIF=28.123272, biomarker VIF=7.090299, lab_measurements.dose VIF=22.559616; log1p transform of ['lab_measurements.response'] improves CV RMSE by 70.622264% (adopted as sensitivity headline); removing the most influential row (Cook D=111.526691) shifts standardized coefficients by at most 4.180401"
+    }
+  ],
+  "global_factors": {
+    "dual_path_disagreements": 0,
+    "fragile_conclusions": [
+      "biomarker~lab_measurements.dose",
+      "dose~lab_measurements.dose",
+      "dose~lab_measurements.response"
+    ],
+    "independence_warnings": []
+  }
+}

@@ -1,0 +1,51 @@
+[
+  {
+    "ask": "1. 清洗数据：处理缺失、重复与异常，账目可复核。",
+    "status": "answered",
+    "answer": "清洗按声明规则执行且守恒对账成立：表 lab_measurements：16 = 16 + 0，排除 无，IQR 异常标记 1 个（保留不删）；表 trial：33 = 32 + 1，排除 {'DUP_EXACT': 1}，IQR 异常标记 2 个（保留不删）。逐步账目见 anomalies.json 与报告第 2 节。",
+    "evidence": [
+      "artifacts/analysis_dataset.csv",
+      "artifacts/anomalies.json"
+    ]
+  },
+  {
+    "ask": "2. 比较三组 response 是否有差异，给出效应量与不确定度。",
+    "status": "answered",
+    "answer": "在多重比较校正后，response 在 group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。（数值依据：response across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.88172）",
+    "evidence": [
+      "C01",
+      "C02",
+      "C03"
+    ]
+  },
+  {
+    "ask": "3. 分析 dose 与 response 的关系。",
+    "status": "answered",
+    "answer": "dose 与 response 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。（数值依据：dose vs response: spearman coefficient 0.943333 (95% CI [0.883242, 0.972942], p=<0.001, n=30); BH q=0.0）",
+    "evidence": [
+      "C21",
+      "C22",
+      "C23"
+    ]
+  },
+  {
+    "ask": "4. 建立回归模型预测 response，报告拟合质量。",
+    "status": "answered",
+    "answer": "response 可由 dose, biomarker, lab_measurements.dose, lab_measurements.response 以 very strong (R²≥0.7) 的强度建模（R²=0.933453）；标准化重要性排序（|β·sd_x/sd_y|）：biomarker（0.046879）、dose（0.037381）、lab_measurements.dose（0.026799）、lab_measurements.response（0.003657）。系数为关联性估计，不构成因果结论；诊断保留：dose, lab_measurements.dose 严重共线（VIF>10），其单独系数不可靠，应看联合效应或岭回归口径；['lab_measurements.response'] 的 log1p 变换使 CV RMSE 改善 70.622264%，线性口径低估了该变量的边际效应形态（数值依据：OLS regression of response on dose, biomarker, lab_measurements.dose, lab_measurements.response: R²=0.933453 (adj. 0.906734), RMSE=0.772958, n=14; significant predictors at 0.05: none; diagnostics: collinearity: dose VIF=28.123272, biomarker VIF=7.090299, lab_measurements.dose VIF=22.559616; log1p transform of ['lab_measurements.response'] improves CV RMSE by 70.622264% (adopted as sensitivity headline); removing the most influential row (Cook D=111.526691) shifts standardized coefficients by at most 4.180401）",
+    "evidence": [
+      "artifacts/regression.json",
+      "report.md"
+    ]
+  },
+  {
+    "ask": "5. 出图并写一份可交回的报告，结论逐条可追溯。",
+    "status": "answered",
+    "answer": "已生成 11 张与统计产物同源的图表（boxplot, correlation_heatmap, errorbar_mean_ci95, histogram, residuals_vs_fitted, scatter），每张图的选择理由与所支撑的结论见 chart_conclusion_map.json；图形数值可由 chart_data.json 回算。",
+    "evidence": [
+      "artifacts/charts/histogram_biomarker.svg",
+      "artifacts/charts/histogram_dose.svg",
+      "artifacts/charts/histogram_response.svg",
+      "report.md"
+    ]
+  }
+]

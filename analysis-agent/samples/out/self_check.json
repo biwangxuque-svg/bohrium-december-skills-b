@@ -14,7 +14,7 @@
     {
       "name": "conservation_accounting",
       "passed": true,
-      "detail": "lab_measurements: holds=True, file_rows=16; null_case: holds=True, file_rows=20; trial: holds=True, file_rows=32"
+      "detail": "lab_measurements: holds=True, file_rows=16; trial: holds=True, file_rows=32"
     },
     {
       "name": "headline_stats_recompute",
@@ -34,7 +34,7 @@
     {
       "name": "analysis_chain_nonempty",
       "passed": true,
-      "detail": "24 chained steps recorded"
+      "detail": "25 chained steps recorded"
     },
     {
       "name": "decision_points_precomputed",
@@ -80,6 +80,31 @@
       "name": "errorbar_chart_recompute",
       "passed": true,
       "detail": "errorbar means recomputed from analysis_dataset.csv match"
+    },
+    {
+      "name": "analysis_plan_complete",
+      "passed": true,
+      "detail": "26 planned steps; missing=[]; bad_deps=[]; criteria=ok"
+    },
+    {
+      "name": "conclusions_interpreted",
+      "passed": true,
+      "detail": "all 31 conclusions interpreted and graded"
+    },
+    {
+      "name": "chart_conclusion_map_consistent",
+      "passed": true,
+      "detail": "11 charts mapped; conclusion chart links resolve"
+    },
+    {
+      "name": "uncertainty_summary_consistent",
+      "passed": true,
+      "detail": "grade mismatches=[]; counts_sum=31 vs conclusions=31"
+    },
+    {
+      "name": "headline_answers_present",
+      "passed": true,
+      "detail": "5 headline answers for 5 task asks"
     }
   ],
   "note": "recomputed from delivered files, not from in-memory state"

@@ -47,7 +47,28 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "epsilon²=1.0 → large (≥0.14)",
+      "magnitude_band": "large (≥0.14)",
+      "practical_meaning": "分组因素（group）按 epsilon²（秩口径） 解释了 dose 约 100.0% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。",
+      "direct_answer": "在多重比较校正后，dose 在 group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [
+      "artifacts/charts/boxplot_dose_by_group.svg",
+      "artifacts/charts/errorbar_dose_by_group.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_dose.svg"
+    ]
   },
   {
     "claim": "response across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.88172",
@@ -97,7 +118,27 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "epsilon²=0.88172 → large (≥0.14)",
+      "magnitude_band": "large (≥0.14)",
+      "practical_meaning": "分组因素（group）按 epsilon²（秩口径） 解释了 response 约 88.2% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。",
+      "direct_answer": "在多重比较校正后，response 在 group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [
+      "artifacts/charts/boxplot_response_by_group.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_response.svg"
+    ]
   },
   {
     "claim": "biomarker across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.882163",
@@ -147,7 +188,27 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "epsilon²=0.882163 → large (≥0.14)",
+      "magnitude_band": "large (≥0.14)",
+      "practical_meaning": "分组因素（group）按 epsilon²（秩口径） 解释了 biomarker 约 88.2% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。",
+      "direct_answer": "在多重比较校正后，biomarker 在 group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [
+      "artifacts/charts/boxplot_biomarker_by_group.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_biomarker.svg"
+    ]
   },
   {
     "claim": "lab_measurements.dose across group groups (control, low): statistically significant difference (Mann-Whitney U test (normal approx., tie-corrected), p=<0.001); Hodges-Lehmann median difference -17.5 (95% CI [-20.0, -15.0]), rank-biserial r -1.0",
@@ -200,7 +261,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "rank-biserial r=-1.0 → very strong (|r|≥0.7)",
+      "magnitude_band": "very strong (|r|≥0.7)",
+      "practical_meaning": "中位数差（Hodges-Lehmann）-17.5；非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。",
+      "direct_answer": "在多重比较校正后，lab_measurements.dose 在 group 各组间存在统计学差异（量级：very strong (|r|≥0.7)）；该差异的实际大小见效应量与 CI，不等同于因果效应。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_lab_measurements.dose.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "lab_measurements.response across group groups (control, low): statistically significant difference (Mann-Whitney U test (normal approx., tie-corrected), p=0.002); Hodges-Lehmann median difference -17.6 (95% CI [-20.8, -13.1]), rank-biserial r -1.0",
@@ -253,7 +333,24 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "rank-biserial r=-1.0 → very strong (|r|≥0.7)",
+      "magnitude_band": "very strong (|r|≥0.7)",
+      "practical_meaning": "中位数差（Hodges-Lehmann）-17.6；非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。",
+      "direct_answer": "在多重比较校正后，lab_measurements.response 在 group 各组间存在统计学差异（量级：very strong (|r|≥0.7)）；该差异的实际大小见效应量与 CI，不等同于因果效应。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [],
+    "context_charts": [],
+    "no_chart_reason": "无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "dose across batch groups (A, B): no statistically significant difference detected (Welch two-sample t-test, p=0.051); mean difference -2.8125 (95% CI [-5.642845, 0.017845]), Cohen's d -0.717517",
@@ -307,7 +404,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "Cohen's d=-0.717517 → medium (0.5≤|d|<0.8)",
+      "magnitude_band": "medium (0.5≤|d|<0.8)",
+      "practical_meaning": "两组均值差 -2.8125，约为该变量标准差（4.112211）的 0.68 倍、全距（10.0）的 28.1%；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。",
+      "direct_answer": "未检出 dose 在 batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。"
+    },
+    "strength_grade": "weak",
+    "grade_factors": [
+      "adjusted_significant=False",
+      "raw_significant=False",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_dose.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "response across batch groups (A, B): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.067); Hodges-Lehmann median difference -5.45 (95% CI [-25.9, 0.3]), rank-biserial r -0.392857",
@@ -360,7 +476,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "rank-biserial r=-0.392857 → moderate (0.3≤|r|<0.5)",
+      "magnitude_band": "moderate (0.3≤|r|<0.5)",
+      "practical_meaning": "中位数差（Hodges-Lehmann）-5.45；非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。",
+      "direct_answer": "未检出 response 在 batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。"
+    },
+    "strength_grade": "weak",
+    "grade_factors": [
+      "adjusted_significant=False",
+      "raw_significant=False",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_response.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "biomarker across batch groups (A, B): statistically significant difference (raw p<0.05 but NOT significant after Holm family correction) (Mann-Whitney U test (normal approx., tie-corrected), p=0.013); Hodges-Lehmann median difference -1.5 (95% CI [-3.8, -0.2]), rank-biserial r -0.515625",
@@ -413,7 +548,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "rank-biserial r=-0.515625 → strong (0.5≤|r|<0.7)",
+      "magnitude_band": "strong (0.5≤|r|<0.7)",
+      "practical_meaning": "中位数差（Hodges-Lehmann）-1.5；非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。",
+      "direct_answer": "biomarker 在 batch 各组间的差异原始 p<0.05，但经 Holm 家族校正后不显著——按本管线的校正口径，该差异证据不足，列为待更多样本验证的线索而非结论。"
+    },
+    "strength_grade": "weak",
+    "grade_factors": [
+      "adjusted_significant=False",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "原始显著但校正后不显著；增加样本使校正 p<0.05 时可升 moderate/strong",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_biomarker.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "lab_measurements.dose across batch groups (A, B): no statistically significant difference detected (Welch two-sample t-test, p=0.793); mean difference -1.363636 (95% CI [-13.026211, 10.298939]), Cohen's d -0.147011",
@@ -467,7 +621,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "Cohen's d=-0.147011 → negligible (|d|<0.2)",
+      "magnitude_band": "negligible (|d|<0.2)",
+      "practical_meaning": "两组均值差 -1.363636，约为该变量标准差（8.984941）的 0.15 倍、全距（20.0）的 6.8%；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。",
+      "direct_answer": "未检出 lab_measurements.dose 在 batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。"
+    },
+    "strength_grade": "weak",
+    "grade_factors": [
+      "adjusted_significant=False",
+      "raw_significant=False",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_lab_measurements.dose.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "lab_measurements.response across batch groups (A, B): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.697); Hodges-Lehmann median difference -5.3 (95% CI [-17.5, 13.9]), rank-biserial r -0.151515",
@@ -520,7 +693,24 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "rank-biserial r=-0.151515 → weak (0.1≤|r|<0.3)",
+      "magnitude_band": "weak (0.1≤|r|<0.3)",
+      "practical_meaning": "中位数差（Hodges-Lehmann）-5.3；非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。",
+      "direct_answer": "未检出 lab_measurements.response 在 batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。"
+    },
+    "strength_grade": "weak",
+    "grade_factors": [
+      "adjusted_significant=False",
+      "raw_significant=False",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+    "supporting_charts": [],
+    "context_charts": [],
+    "no_chart_reason": "无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "dose across lab_measurements.group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0",
@@ -570,7 +760,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "epsilon²=1.0 → large (≥0.14)",
+      "magnitude_band": "large (≥0.14)",
+      "practical_meaning": "分组因素（lab_measurements.group）按 epsilon²（秩口径） 解释了 dose 约 100.0% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。",
+      "direct_answer": "在多重比较校正后，dose 在 lab_measurements.group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_dose.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "response across lab_measurements.group groups (control, high, low): statistically significant difference (One-way ANOVA, p=<0.001); eta-squared 0.918216",
@@ -623,7 +832,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "eta²=0.918216（组间解释约 91.8% 的总变异）→ large (≥0.14)",
+      "magnitude_band": "large (≥0.14)",
+      "practical_meaning": "分组因素（lab_measurements.group）按 eta²（均值口径） 解释了 response 约 91.8% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。",
+      "direct_answer": "在多重比较校正后，response 在 lab_measurements.group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_response.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "biomarker across lab_measurements.group groups (control, high, low): statistically significant difference (One-way ANOVA, p=<0.001); eta-squared 0.866453",
@@ -676,7 +904,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "eta²=0.866453（组间解释约 86.6% 的总变异）→ large (≥0.14)",
+      "magnitude_band": "large (≥0.14)",
+      "practical_meaning": "分组因素（lab_measurements.group）按 eta²（均值口径） 解释了 biomarker 约 86.6% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。",
+      "direct_answer": "在多重比较校正后，biomarker 在 lab_measurements.group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_biomarker.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "lab_measurements.dose across lab_measurements.group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0",
@@ -726,7 +973,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "epsilon²=1.0 → large (≥0.14)",
+      "magnitude_band": "large (≥0.14)",
+      "practical_meaning": "分组因素（lab_measurements.group）按 epsilon²（秩口径） 解释了 lab_measurements.dose 约 100.0% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。",
+      "direct_answer": "在多重比较校正后，lab_measurements.dose 在 lab_measurements.group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_lab_measurements.dose.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "lab_measurements.response across lab_measurements.group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=0.003); epsilon-squared 0.857143",
@@ -776,7 +1042,24 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "epsilon²=0.857143 → large (≥0.14)",
+      "magnitude_band": "large (≥0.14)",
+      "practical_meaning": "分组因素（lab_measurements.group）按 epsilon²（秩口径） 解释了 lab_measurements.response 约 85.7% 的变异；逐对差异见 group_comparisons.json 的 Holm 校正两两比较。",
+      "direct_answer": "在多重比较校正后，lab_measurements.response 在 lab_measurements.group 各组间存在统计学差异（量级：large (≥0.14)）；该差异的实际大小见效应量与 CI，不等同于因果效应。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [],
+    "context_charts": [],
+    "no_chart_reason": "无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "dose across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=1.000); mean difference 0.0 (95% CI [-2.775081, 2.775081]), Cohen's d 0.0",
@@ -830,7 +1113,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "Cohen's d=0.0 → negligible (|d|<0.2)",
+      "magnitude_band": "negligible (|d|<0.2)",
+      "practical_meaning": "两组均值差 0.0，约为该变量标准差（4.112211）的 0.00 倍、全距（10.0）的 0.0%；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。",
+      "direct_answer": "未检出 dose 在 lab_measurements.batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。"
+    },
+    "strength_grade": "weak",
+    "grade_factors": [
+      "adjusted_significant=False",
+      "raw_significant=False",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_dose.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "response across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=0.994); mean difference 0.0125 (95% CI [-3.339184, 3.364184]), Cohen's d 0.003999",
@@ -884,7 +1186,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "Cohen's d=0.003999 → negligible (|d|<0.2)",
+      "magnitude_band": "negligible (|d|<0.2)",
+      "practical_meaning": "两组均值差 0.0125，约为该变量标准差（50.648029）的 0.00 倍、全距（281.3）的 0.0%；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。",
+      "direct_answer": "未检出 response 在 lab_measurements.batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。"
+    },
+    "strength_grade": "weak",
+    "grade_factors": [
+      "adjusted_significant=False",
+      "raw_significant=False",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_response.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "biomarker across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=0.972); mean difference -0.0125 (95% CI [-0.752581, 0.727581]), Cohen's d -0.018166",
@@ -938,7 +1259,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "Cohen's d=-0.018166 → negligible (|d|<0.2)",
+      "magnitude_band": "negligible (|d|<0.2)",
+      "practical_meaning": "两组均值差 -0.0125，约为该变量标准差（2.617035）的 0.00 倍、全距（11.6）的 0.1%；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。",
+      "direct_answer": "未检出 biomarker 在 lab_measurements.batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。"
+    },
+    "strength_grade": "weak",
+    "grade_factors": [
+      "adjusted_significant=False",
+      "raw_significant=False",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_biomarker.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "lab_measurements.dose across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=0.895); mean difference -0.625 (95% CI [-10.594895, 9.344895]), Cohen's d -0.067246",
@@ -992,7 +1332,26 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "Cohen's d=-0.067246 → negligible (|d|<0.2)",
+      "magnitude_band": "negligible (|d|<0.2)",
+      "practical_meaning": "两组均值差 -0.625，约为该变量标准差（8.984941）的 0.07 倍、全距（20.0）的 3.1%；CI 宽度决定该差异估计的精确程度，见 claim 中的 95% CI。",
+      "direct_answer": "未检出 lab_measurements.dose 在 lab_measurements.batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。"
+    },
+    "strength_grade": "weak",
+    "grade_factors": [
+      "adjusted_significant=False",
+      "raw_significant=False",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+    "supporting_charts": [],
+    "context_charts": [
+      "artifacts/charts/histogram_lab_measurements.dose.svg"
+    ],
+    "no_chart_reason": "无直接支撑图表（同变量分布图见 context_charts）；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "lab_measurements.response across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.406); Hodges-Lehmann median difference -1.1 (95% CI [-18.8, 12.5]), rank-biserial r -0.265306",
@@ -1045,7 +1404,24 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "rank-biserial r=-0.265306 → weak (0.1≤|r|<0.3)",
+      "magnitude_band": "weak (0.1≤|r|<0.3)",
+      "practical_meaning": "中位数差（Hodges-Lehmann）-1.1；非参数口径下该差值对异常值不敏感，适合偏态分布的组间对照。",
+      "direct_answer": "未检出 lab_measurements.response 在 lab_measurements.batch 各组间的统计学差异；这不证明组间无差异，效应量 CI 与 MDE（见 assumptions.json）给出当前样本能分辨的最小差异。"
+    },
+    "strength_grade": "weak",
+    "grade_factors": [
+      "adjusted_significant=False",
+      "raw_significant=False",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "当前样本未检出；CI 与 MDE 给出可分辨下限，样本量增大后可重新判定",
+    "supporting_charts": [],
+    "context_charts": [],
+    "no_chart_reason": "无同变量图表产物；结论证据为统计产物 JSON（见 evidence_pointer）"
   },
   {
     "claim": "dose vs response: spearman coefficient 0.943333 (95% CI [0.883242, 0.972942], p=<0.001, n=30); BH q=0.0",
@@ -1088,7 +1464,29 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "coefficient=0.943333 → very strong (|r|≥0.7)",
+      "magnitude_band": "very strong (|r|≥0.7)",
+      "practical_meaning": "Spearman 口径下两变量呈正向单调关联（秩相关 0.943333）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。",
+      "direct_answer": "dose 与 response 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [
+      "artifacts/charts/scatter_response_vs_dose.svg",
+      "artifacts/charts/correlation_heatmap.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_dose.svg",
+      "artifacts/charts/histogram_response.svg"
+    ]
   },
   {
     "claim": "dose vs biomarker: spearman coefficient 0.943274 (95% CI [0.886003, 0.972196], p=<0.001, n=32); BH q=0.0",
@@ -1131,7 +1529,28 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "coefficient=0.943274 → very strong (|r|≥0.7)",
+      "magnitude_band": "very strong (|r|≥0.7)",
+      "practical_meaning": "Spearman 口径下两变量呈正向单调关联（秩相关 0.943274）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。",
+      "direct_answer": "dose 与 biomarker 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [
+      "artifacts/charts/correlation_heatmap.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_dose.svg",
+      "artifacts/charts/histogram_biomarker.svg"
+    ]
   },
   {
     "claim": "response vs biomarker: spearman coefficient 0.910426 (95% CI [0.818695, 0.956847], p=<0.001, n=30); BH q=0.0",
@@ -1174,7 +1593,28 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "coefficient=0.910426 → very strong (|r|≥0.7)",
+      "magnitude_band": "very strong (|r|≥0.7)",
+      "practical_meaning": "Spearman 口径下两变量呈正向单调关联（秩相关 0.910426）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。",
+      "direct_answer": "response 与 biomarker 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [
+      "artifacts/charts/correlation_heatmap.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_response.svg",
+      "artifacts/charts/histogram_biomarker.svg"
+    ]
   },
   {
     "claim": "dose vs lab_measurements.dose: pearson coefficient 0.973852 (95% CI [0.924396, 0.991106], p=<0.001, n=16); BH q=0.0",
@@ -1216,7 +1656,28 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "coefficient=0.973852 → very strong (|r|≥0.7)",
+      "magnitude_band": "very strong (|r|≥0.7)",
+      "practical_meaning": "标准化口径下，dose 每升高 1 个标准差，lab_measurements.dose 平均伴随约 0.973852 个标准差的同向变化（共享变异 r²≈94.8%）；关联不构成因果证据。",
+      "direct_answer": "dose 与 lab_measurements.dose 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。"
+    },
+    "strength_grade": "moderate",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=False",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong",
+    "supporting_charts": [
+      "artifacts/charts/correlation_heatmap.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_dose.svg",
+      "artifacts/charts/histogram_lab_measurements.dose.svg"
+    ]
   },
   {
     "claim": "dose vs lab_measurements.response: spearman coefficient 0.859338 (95% CI [0.60431, 0.954644], p=<0.001, n=14); BH q=0.000102",
@@ -1259,7 +1720,27 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "coefficient=0.859338 → very strong (|r|≥0.7)",
+      "magnitude_band": "very strong (|r|≥0.7)",
+      "practical_meaning": "Spearman 口径下两变量呈正向单调关联（秩相关 0.859338）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。",
+      "direct_answer": "dose 与 lab_measurements.response 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。"
+    },
+    "strength_grade": "moderate",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=False",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong",
+    "supporting_charts": [
+      "artifacts/charts/correlation_heatmap.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_dose.svg"
+    ]
   },
   {
     "claim": "biomarker vs lab_measurements.dose: pearson coefficient 0.914155 (95% CI [0.765223, 0.970206], p=<0.001, n=16); BH q=1e-06",
@@ -1301,7 +1782,28 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "coefficient=0.914155 → very strong (|r|≥0.7)",
+      "magnitude_band": "very strong (|r|≥0.7)",
+      "practical_meaning": "标准化口径下，biomarker 每升高 1 个标准差，lab_measurements.dose 平均伴随约 0.914155 个标准差的同向变化（共享变异 r²≈83.6%）；关联不构成因果证据。",
+      "direct_answer": "biomarker 与 lab_measurements.dose 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。"
+    },
+    "strength_grade": "moderate",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=False",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "消除脆弱来源（策略翻转/复算分歧/独立性问题）后可升 strong",
+    "supporting_charts": [
+      "artifacts/charts/correlation_heatmap.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_biomarker.svg",
+      "artifacts/charts/histogram_lab_measurements.dose.svg"
+    ]
   },
   {
     "claim": "response vs lab_measurements.dose: pearson coefficient 0.940016 (95% CI [0.832013, 0.979364], p=<0.001, n=16); BH q=0.0",
@@ -1343,7 +1845,28 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "coefficient=0.940016 → very strong (|r|≥0.7)",
+      "magnitude_band": "very strong (|r|≥0.7)",
+      "practical_meaning": "标准化口径下，response 每升高 1 个标准差，lab_measurements.dose 平均伴随约 0.940016 个标准差的同向变化（共享变异 r²≈88.4%）；关联不构成因果证据。",
+      "direct_answer": "response 与 lab_measurements.dose 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [
+      "artifacts/charts/correlation_heatmap.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_response.svg",
+      "artifacts/charts/histogram_lab_measurements.dose.svg"
+    ]
   },
   {
     "claim": "response vs lab_measurements.response: spearman coefficient 0.758242 (95% CI [0.380947, 0.919064], p=0.002, n=14); BH q=0.001859",
@@ -1386,7 +1909,27 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "coefficient=0.758242 → very strong (|r|≥0.7)",
+      "magnitude_band": "very strong (|r|≥0.7)",
+      "practical_meaning": "Spearman 口径下两变量呈正向单调关联（秩相关 0.758242）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。",
+      "direct_answer": "response 与 lab_measurements.response 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [
+      "artifacts/charts/correlation_heatmap.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_response.svg"
+    ]
   },
   {
     "claim": "biomarker vs lab_measurements.response: spearman coefficient 0.678416 (95% CI [0.231027, 0.888986], p=0.008, n=14); BH q=0.007649",
@@ -1429,7 +1972,27 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "coefficient=0.678416 → strong (0.5≤|r|<0.7)",
+      "magnitude_band": "strong (0.5≤|r|<0.7)",
+      "practical_meaning": "Spearman 口径下两变量呈正向单调关联（秩相关 0.678416）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。",
+      "direct_answer": "biomarker 与 lab_measurements.response 存在正向关联（strong (0.5≤|r|<0.7)，BH 校正后仍显著）。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [
+      "artifacts/charts/correlation_heatmap.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_biomarker.svg"
+    ]
   },
   {
     "claim": "lab_measurements.dose vs lab_measurements.response: spearman coefficient 0.937614 (95% CI [0.810004, 0.980442], p=<0.001, n=14); BH q=1e-06",
@@ -1472,7 +2035,27 @@
         "median_mode_impute",
         "winsorize_iqr"
       ]
-    }
+    },
+    "interpretation": {
+      "effect_magnitude": "coefficient=0.937614 → very strong (|r|≥0.7)",
+      "magnitude_band": "very strong (|r|≥0.7)",
+      "practical_meaning": "Spearman 口径下两变量呈正向单调关联（秩相关 0.937614）；该系数对异常值与非线性单调关系稳健，但不给出线性斜率。",
+      "direct_answer": "lab_measurements.dose 与 lab_measurements.response 存在正向关联（very strong (|r|≥0.7)，BH 校正后仍显著）。"
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "adjusted_significant=True",
+      "raw_significant=True",
+      "sensitivity_robust=True",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "在备选清洗策略下校正显著性翻转（sensitivity.json）或双路径复算不一致时降级",
+    "supporting_charts": [
+      "artifacts/charts/correlation_heatmap.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/histogram_lab_measurements.dose.svg"
+    ]
   },
   {
     "claim": "OLS regression of response on dose, biomarker, lab_measurements.dose, lab_measurements.response: R²=0.933453 (adj. 0.906734), RMSE=0.772958, n=14; significant predictors at 0.05: none; diagnostics: collinearity: dose VIF=28.123272, biomarker VIF=7.090299, lab_measurements.dose VIF=22.559616; log1p transform of ['lab_measurements.response'] improves CV RMSE by 70.622264% (adopted as sensitivity headline); removing the most influential row (Cook D=111.526691) shifts standardized coefficients by at most 4.180401",
@@ -1499,6 +2082,51 @@
       "recompute": "complete cases from analysis_dataset.csv; CV folds deterministic (i mod 5)"
     },
     "caveat": "coefficients are associational; check residual diagnostics in regression.json",
-    "id": "C31"
+    "id": "C31",
+    "interpretation": {
+      "effect_magnitude": "R²=0.933453 → very strong (R²≥0.7)",
+      "magnitude_band": "very strong (R²≥0.7)",
+      "practical_meaning": "模型在样本内解释了 response 约 93.3% 的变异；模型 RMSE=0.772958，约为 response 标准差（50.648029）的 1.5%，即典型拟合误差约为该比例的自然波动（样本外误差以 regression.json 的 CV RMSE 为准）。",
+      "direct_answer": "response 可由 dose, biomarker, lab_measurements.dose, lab_measurements.response 以 very strong (R²≥0.7) 的强度建模（R²=0.933453）；标准化重要性排序（|β·sd_x/sd_y|）：biomarker（0.046879）、dose（0.037381）、lab_measurements.dose（0.026799）、lab_measurements.response（0.003657）。系数为关联性估计，不构成因果结论；诊断保留：dose, lab_measurements.dose 严重共线（VIF>10），其单独系数不可靠，应看联合效应或岭回归口径；['lab_measurements.response'] 的 log1p 变换使 CV RMSE 改善 70.622264%，线性口径低估了该变量的边际效应形态",
+      "predictor_importance_standardized": [
+        {
+          "predictor": "biomarker",
+          "standardized_abs": 0.046879,
+          "coef": 0.907259,
+          "p": 0.405787
+        },
+        {
+          "predictor": "dose",
+          "standardized_abs": 0.037381,
+          "coef": 0.460398,
+          "p": 0.419261
+        },
+        {
+          "predictor": "lab_measurements.dose",
+          "standardized_abs": 0.026799,
+          "coef": 0.151065,
+          "p": 0.295438
+        },
+        {
+          "predictor": "lab_measurements.response",
+          "standardized_abs": 0.003657,
+          "coef": -0.009498,
+          "p": 0.618025
+        }
+      ]
+    },
+    "strength_grade": "strong",
+    "grade_factors": [
+      "R²=0.933453",
+      "dual_path_agree=True"
+    ],
+    "what_would_change": "外部验证集上 R² 保持同档且诊断无严重共线/异方差翻转时可升档；样本外衰减则降档",
+    "supporting_charts": [
+      "artifacts/charts/scatter_response_vs_dose.svg",
+      "artifacts/charts/residuals_response.svg"
+    ],
+    "context_charts": [
+      "artifacts/charts/correlation_heatmap.svg"
+    ]
   }
 ]

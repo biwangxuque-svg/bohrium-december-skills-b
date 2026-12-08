@@ -1,0 +1,762 @@
+{
+  "case_id": "sample-trial-case",
+  "objective": "把原始科研表格推进为可复核的分析报告：导入与字段对齐 → 清洗 → 统计分析与假设校验 → 可视化 → 报告与验证",
+  "task_asks": [
+    "1. 清洗数据：处理缺失、重复与异常，账目可复核。",
+    "2. 比较三组 response 是否有差异，给出效应量与不确定度。",
+    "3. 分析 dose 与 response 的关系。",
+    "4. 建立回归模型预测 response，报告拟合质量。",
+    "5. 出图并写一份可交回的报告，结论逐条可追溯。"
+  ],
+  "stages": [
+    {
+      "stage": "1-数据导入与字段对齐",
+      "steps": [
+        "inventory",
+        "dictionary",
+        "profile",
+        "field_alignment",
+        "join"
+      ]
+    },
+    {
+      "stage": "2-清洗与异常处理",
+      "steps": [
+        "clean",
+        "decisions"
+      ]
+    },
+    {
+      "stage": "3-统计分析与假设校验",
+      "steps": [
+        "describe",
+        "assumptions",
+        "group_comparisons",
+        "correlations",
+        "regression",
+        "classification",
+        "time_series",
+        "sql_queries",
+        "sensitivity",
+        "ablation",
+        "verification"
+      ]
+    },
+    {
+      "stage": "4-可视化与图表选型",
+      "steps": [
+        "charts"
+      ]
+    },
+    {
+      "stage": "5-报告生成与数字回填",
+      "steps": [
+        "conclusions",
+        "failure_branches",
+        "task_coverage",
+        "synthesis",
+        "report",
+        "finalize",
+        "self_check"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "step": "inventory",
+      "stage": "1-数据导入与字段对齐",
+      "purpose": "盘点全部输入并建立可复核的来源清单",
+      "method": "递归盘点、SHA-256、SQLite/XLSX/JSON/分隔文本解析",
+      "effect_on_next": "决定哪些表进入后续分析",
+      "depends_on": [],
+      "completion_criteria": "every input file inventoried with SHA-256; unparseable inputs named with reason",
+      "status": "passed",
+      "outputs": [],
+      "key_results": {
+        "files": 4,
+        "tables": [
+          "lab_measurements",
+          "trial"
+        ]
+      }
+    },
+    {
+      "order": 2,
+      "step": "dictionary",
+      "stage": "1-数据导入与字段对齐",
+      "purpose": "读取数据字典与字段语义",
+      "method": "字典行匹配、单位/范围/主键抽取",
+      "effect_on_next": "为字段对齐、范围检查与角色判定提供依据",
+      "depends_on": [
+        "inventory"
+      ],
+      "completion_criteria": "dictionary entries matched to columns with source lines; unmatched columns get no invented meaning",
+      "status": "passed",
+      "outputs": [
+        "artifacts/data_dictionary.json"
+      ],
+      "key_results": {
+        "fields_matched": 6,
+        "sources": [
+          {
+            "path": "task.md",
+            "fields_matched": 6
+          }
+        ]
+      }
+    },
+    {
+      "order": 3,
+      "step": "profile",
+      "stage": "1-数据导入与字段对齐",
+      "purpose": "画像每张表的类型、缺失、分布与角色",
+      "method": "逐列类型/缺失/唯一值/日期/角色推断",
+      "effect_on_next": "决定清洗规则与可用分析变量",
+      "depends_on": [
+        "inventory",
+        "dictionary"
+      ],
+      "completion_criteria": "every column typed with missing/distinct counts and a declared role",
+      "status": "passed",
+      "outputs": [
+        "artifacts/profile.json"
+      ],
+      "key_results": {
+        "tables_profiled": [
+          "lab_measurements",
+          "trial"
+        ],
+        "roles": {
+          "lab_measurements": {
+            "numeric": [
+              "dose",
+              "response"
+            ],
+            "group": [
+              "group",
+              "batch"
+            ],
+            "identifier": [
+              "sample_id"
+            ],
+            "datetime": [],
+            "target": [
+              "response"
+            ],
+            "text": []
+          },
+          "trial": {
+            "numeric": [
+              "dose",
+              "response",
+              "biomarker"
+            ],
+            "group": [
+              "group",
+              "batch"
+            ],
+            "identifier": [
+              "sample_id"
+            ],
+            "datetime": [],
+            "target": [
+              "response"
+            ],
+            "text": []
+          }
+        }
+      }
+    },
+    {
+      "order": 4,
+      "step": "field_alignment",
+      "stage": "1-数据导入与字段对齐",
+      "purpose": "对齐多表字段、单位与连接键",
+      "method": "规范名/同义词/类型/单位/取值重叠评分",
+      "effect_on_next": "决定是否连接以及连接键",
+      "depends_on": [
+        "profile",
+        "dictionary"
+      ],
+      "completion_criteria": "cross-table mappings scored on name/type/unit/value evidence; join keys carry confidence",
+      "status": "passed",
+      "outputs": [
+        "artifacts/field_alignment.json"
+      ],
+      "key_results": {
+        "mappings": 5,
+        "join_candidates": 3,
+        "top_join": {
+          "left_table": "lab_measurements",
+          "left_column": "sample_id",
+          "right_table": "trial",
+          "right_column": "sample_id",
+          "canonical": "sample_id",
+          "name_score": 1.0,
+          "type_match": true,
+          "left_unit": null,
+          "right_unit": null,
+          "unit_dimension": null,
+          "value_overlap": 16,
+          "value_containment": 1.0,
+          "left_distinct": 16,
+          "right_distinct": 32,
+          "join_type": "left",
+          "confidence": 1.0
+        }
+      }
+    },
+    {
+      "order": 5,
+      "step": "clean",
+      "stage": "2-清洗与异常处理",
+      "purpose": "清洗并保留守恒账目",
+      "method": "精确重复删除、IQR 异常标记、范围与键重复标记",
+      "effect_on_next": "形成可复算的清洗表与异常账目",
+      "depends_on": [
+        "profile"
+      ],
+      "completion_criteria": "rows_in = rows_cleaned + excluded holds per table; every exclusion carries a reason code",
+      "status": "passed",
+      "outputs": [
+        "artifacts/cleaned_lab_measurements.csv",
+        "artifacts/cleaned_trial.csv",
+        "artifacts/anomalies.json"
+      ],
+      "key_results": {
+        "accounting": {
+          "lab_measurements": {
+            "rows_in": 16,
+            "rows_cleaned": 16,
+            "excluded_by_code": {},
+            "flagged_by_code": {
+              "OUTLIER_IQR_FLAG": 1
+            },
+            "key_duplicate_groups": [],
+            "conservation": "16 = 16 + 0",
+            "conservation_holds": true,
+            "outlier_flags": 1
+          },
+          "trial": {
+            "rows_in": 33,
+            "rows_cleaned": 32,
+            "excluded_by_code": {
+              "DUP_EXACT": 1
+            },
+            "flagged_by_code": {
+              "OUTLIER_IQR_FLAG": 2
+            },
+            "key_duplicate_groups": [],
+            "conservation": "33 = 32 + 1",
+            "conservation_holds": true,
+            "outlier_flags": 2
+          }
+        }
+      }
+    },
+    {
+      "order": 6,
+      "step": "join",
+      "stage": "1-数据导入与字段对齐",
+      "purpose": "把多表连接成分析数据集",
+      "method": "高置信键左连接、匹配/未匹配/重复键对账",
+      "effect_on_next": "决定主分析表",
+      "depends_on": [
+        "clean",
+        "field_alignment"
+      ],
+      "completion_criteria": "matched/unmatched/duplicate-key counts reconcile; duplicate dimension keys disclosed",
+      "status": "passed",
+      "outputs": [
+        "artifacts/joined_analysis.csv",
+        "artifacts/join_info.json"
+      ],
+      "key_results": {
+        "performed": true,
+        "fact_table": "trial",
+        "joined_tables": [
+          "lab_measurements"
+        ],
+        "accounting": {
+          "lab_measurements": {
+            "fact_table": "trial",
+            "fact_key": "sample_id",
+            "other_key": "sample_id",
+            "matched": 16,
+            "unmatched": 16,
+            "duplicate_key_rows": 0,
+            "confidence": 1.0
+          }
+        },
+        "rows": 32,
+        "columns": [
+          "sample_id",
+          "group",
+          "dose",
+          "response",
+          "biomarker",
+          "batch",
+          "lab_measurements.group",
+          "lab_measurements.dose",
+          "lab_measurements.response",
+          "lab_measurements.batch"
+        ],
+        "task_wants_join": false
+      }
+    },
+    {
+      "order": 7,
+      "step": "describe",
+      "stage": "3-统计分析与假设校验",
+      "purpose": "描述分布与中心趋势",
+      "method": "均值/中位数/IQR/偏度/Jarque-Bera",
+      "effect_on_next": "为方法选择与异常决策提供证据",
+      "depends_on": [
+        "join"
+      ],
+      "completion_criteria": "numeric summaries recomputable from cleaned tables (verify headline_stats_recompute)",
+      "status": "passed",
+      "outputs": [
+        "artifacts/describe.json"
+      ],
+      "key_results": {
+        "tables": [
+          "joined_analysis",
+          "lab_measurements",
+          "trial"
+        ]
+      }
+    },
+    {
+      "order": 8,
+      "step": "decisions",
+      "stage": "2-清洗与异常处理",
+      "purpose": "预计算关键分支备选",
+      "method": "异常/缺失/分组/检验/模型敏感性复算",
+      "effect_on_next": "让 Agent 只需复核或推翻默认选择",
+      "depends_on": [
+        "describe"
+      ],
+      "completion_criteria": "each decision point carries precomputed alternatives with measured headline effects",
+      "status": "passed",
+      "outputs": [
+        "artifacts/analysis_dataset.csv",
+        "artifacts/decision_points.json",
+        "artifacts/policy_changes.json"
+      ],
+      "key_results": {
+        "selected": {
+          "outlier_policy": "keep_flagged",
+          "missing_policy": "complete_case",
+          "grouping_dimension": "auto",
+          "test_family": "rule_selected",
+          "model_choice": "cv_selected"
+        },
+        "analysis_rows": 32,
+        "policy_changes": 0,
+        "headline": {
+          "n_rows": 32,
+          "dose_mean": 5.15625,
+          "dose_median": 5.0,
+          "headline_group_p": 0.0,
+          "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+          "headline_spearman_rho": 0.943333
+        }
+      }
+    },
+    {
+      "order": 9,
+      "step": "assumptions",
+      "stage": "3-统计分析与假设校验",
+      "purpose": "逐项核查统计前提",
+      "method": "正态性(JB)/方差齐性(Brown-Forsythe)/独立性(重复测量)/样本量与 MDE",
+      "effect_on_next": "为检验选择提供实测依据而非默认",
+      "depends_on": [
+        "describe",
+        "decisions"
+      ],
+      "completion_criteria": "normality/variance-homogeneity/independence/MDE measured per comparison, not assumed",
+      "status": "passed",
+      "outputs": [
+        "artifacts/assumptions.json"
+      ],
+      "key_results": {
+        "columns_checked": 5,
+        "repeated_measure_candidates": 0
+      }
+    },
+    {
+      "order": 10,
+      "step": "group_comparisons",
+      "stage": "3-统计分析与假设校验",
+      "purpose": "检验组间差异并量化效应",
+      "method": "按假设规则选 Welch/Mann-Whitney/ANOVA/Kruskal-Wallis/卡方",
+      "effect_on_next": "形成可追溯的组间结论",
+      "depends_on": [
+        "assumptions"
+      ],
+      "completion_criteria": "every comparison reports effect size + 95% CI + raw and Holm-adjusted significance",
+      "status": "passed",
+      "outputs": [
+        "artifacts/group_comparisons.json"
+      ],
+      "key_results": {
+        "comparisons": 20,
+        "categorical_pairs": 5
+      }
+    },
+    {
+      "order": 11,
+      "step": "correlations",
+      "stage": "3-统计分析与假设校验",
+      "purpose": "量化数值变量关联",
+      "method": "Pearson/Spearman 双报并按分布定标题系数",
+      "effect_on_next": "形成关联结论与散点图依据",
+      "depends_on": [
+        "assumptions"
+      ],
+      "completion_criteria": "Pearson and Spearman both reported; BH q-values over all computed pairs",
+      "status": "passed",
+      "outputs": [
+        "artifacts/correlations.json"
+      ],
+      "key_results": {
+        "pairs_computed": 10,
+        "reported": 10
+      }
+    },
+    {
+      "order": 12,
+      "step": "regression",
+      "stage": "3-统计分析与假设校验",
+      "purpose": "建立可复核的回归模型",
+      "method": "OLS/岭回归 5 折 CV 比较",
+      "effect_on_next": "形成预测与系数结论",
+      "depends_on": [
+        "assumptions"
+      ],
+      "completion_criteria": "CV-selected model with VIF/Breusch-Pagan/Cook/HC3/nonlinearity diagnostics recorded",
+      "status": "passed",
+      "outputs": [
+        "artifacts/regression.json"
+      ],
+      "key_results": {
+        "target": "response",
+        "r_squared": 0.933453
+      }
+    },
+    {
+      "order": 13,
+      "step": "classification",
+      "stage": "3-统计分析与假设校验",
+      "purpose": "评估分类能力",
+      "method": "分层 5 折 CV 比较质心/kNN/高斯朴素贝叶斯",
+      "effect_on_next": "形成分类性能与特征排序结论",
+      "depends_on": [
+        "assumptions"
+      ],
+      "completion_criteria": "stratified-CV metrics for all candidate models; outcome columns excluded from features",
+      "status": "passed",
+      "outputs": [],
+      "key_results": {
+        "code": "NO_TARGET",
+        "detail": "no categorical classification target identified"
+      }
+    },
+    {
+      "order": 14,
+      "step": "time_series",
+      "stage": "3-统计分析与假设校验",
+      "purpose": "分析时间趋势",
+      "method": "周期聚合与周期均值 OLS 趋势",
+      "effect_on_next": "形成趋势结论与折线图依据",
+      "depends_on": [
+        "join"
+      ],
+      "completion_criteria": "period aggregation with fitted slope and residual spread; too-few-periods degrades honestly",
+      "status": "passed",
+      "outputs": [],
+      "key_results": {
+        "code": "NO_TARGET",
+        "detail": "no datetime column identified"
+      }
+    },
+    {
+      "order": 15,
+      "step": "sql_queries",
+      "stage": "3-统计分析与假设校验",
+      "purpose": "用只读 SQL 对账数据库",
+      "method": "SELECT 行数与连接匹配计数",
+      "effect_on_next": "核验数据库口径与连接结果",
+      "depends_on": [
+        "inventory"
+      ],
+      "completion_criteria": "read-only SELECT reconciliation executed verbatim with row counts recorded",
+      "status": "passed",
+      "outputs": [],
+      "key_results": {
+        "queries": 0,
+        "detail": "no SQLite inputs"
+      }
+    },
+    {
+      "order": 16,
+      "step": "charts",
+      "stage": "4-可视化与图表选型",
+      "purpose": "生成与统计同源的图表",
+      "method": "SVG + PNG（直方图/箱线图/散点图/折线图）",
+      "effect_on_next": "让结论可视化且可回算",
+      "depends_on": [
+        "group_comparisons",
+        "correlations",
+        "regression",
+        "classification",
+        "time_series"
+      ],
+      "completion_criteria": "every chart spec records selection_rationale; chart_data recomputable from analysis_dataset.csv",
+      "status": "passed",
+      "outputs": [
+        "artifacts/charts/histogram_dose.svg",
+        "artifacts/charts/histogram_dose.png",
+        "artifacts/charts/histogram_response.svg",
+        "artifacts/charts/histogram_response.png",
+        "artifacts/charts/histogram_biomarker.svg",
+        "artifacts/charts/histogram_biomarker.png",
+        "artifacts/charts/histogram_lab_measurements.dose.svg",
+        "artifacts/charts/histogram_lab_measurements.dose.png",
+        "artifacts/charts/boxplot_dose_by_group.svg",
+        "artifacts/charts/boxplot_response_by_group.svg",
+        "artifacts/charts/boxplot_biomarker_by_group.svg",
+        "artifacts/charts/scatter_response_vs_dose.svg",
+        "artifacts/charts/scatter_response_vs_dose.png",
+        "artifacts/charts/errorbar_dose_by_group.svg",
+        "artifacts/charts/residuals_response.svg",
+        "artifacts/charts/correlation_heatmap.svg",
+        "artifacts/chart_data.json"
+      ],
+      "key_results": {
+        "charts": 11
+      }
+    },
+    {
+      "order": 17,
+      "step": "conclusions",
+      "stage": "5-报告生成与数字回填",
+      "purpose": "把统计结果转成逐条可追溯结论",
+      "method": "结论绑定产物与 JSON 指针",
+      "effect_on_next": "供报告与任务覆盖对账引用",
+      "depends_on": [
+        "group_comparisons",
+        "correlations",
+        "regression",
+        "classification",
+        "time_series",
+        "sql_queries"
+      ],
+      "completion_criteria": "every conclusion binds an artifact + JSON pointer and a traceability block",
+      "status": "passed",
+      "outputs": [
+        "artifacts/conclusions.json"
+      ],
+      "key_results": {
+        "conclusions": 31
+      }
+    },
+    {
+      "order": 18,
+      "step": "sensitivity",
+      "stage": "3-统计分析与假设校验",
+      "purpose": "检验结论对分支选择的稳健性",
+      "method": "备选异常/缺失/检验策略下复算标题结论",
+      "effect_on_next": "标注 robust/fragile 结论",
+      "depends_on": [
+        "conclusions",
+        "decisions"
+      ],
+      "completion_criteria": "headline conclusions recomputed under alternative policies and labeled robust/fragile",
+      "status": "passed",
+      "outputs": [
+        "artifacts/sensitivity.json"
+      ],
+      "key_results": {
+        "scenarios": [
+          "exclude_iqr",
+          "median_mode_impute",
+          "winsorize_iqr"
+        ],
+        "fragile": [
+          "biomarker~lab_measurements.dose",
+          "dose~lab_measurements.dose",
+          "dose~lab_measurements.response"
+        ]
+      }
+    },
+    {
+      "order": 19,
+      "step": "ablation",
+      "stage": "3-统计分析与假设校验",
+      "purpose": "用朴素基线对照证明增益",
+      "method": "同数据无清洗无校正基线 vs 完整管线",
+      "effect_on_next": "量化假阳性削减与结论翻转",
+      "depends_on": [
+        "group_comparisons",
+        "correlations"
+      ],
+      "completion_criteria": "naive baseline claims contrasted claim-by-claim against the corrected pipeline",
+      "status": "passed",
+      "outputs": [
+        "artifacts/ablation.json"
+      ],
+      "key_results": {
+        "baseline_only_group": 1,
+        "baseline_only_corr": 0
+      }
+    },
+    {
+      "order": 20,
+      "step": "verification",
+      "stage": "3-统计分析与假设校验",
+      "purpose": "双路径独立复算标题统计量",
+      "method": "异公式重算均值/相关/t/R² 并比对",
+      "effect_on_next": "不一致点名、一致给证据",
+      "depends_on": [
+        "group_comparisons",
+        "correlations",
+        "regression"
+      ],
+      "completion_criteria": "headline statistics recomputed by an independent second path; disagreements named",
+      "status": "passed",
+      "outputs": [
+        "artifacts/verification.json"
+      ],
+      "key_results": {
+        "checks": 15,
+        "disagree": 0
+      }
+    },
+    {
+      "order": 21,
+      "step": "failure_branches",
+      "stage": "5-报告生成与数字回填",
+      "purpose": "汇总失败与降级分支",
+      "method": "reason code + 处置 + 对结论影响",
+      "effect_on_next": "异常不静默、失败可定位",
+      "depends_on": [
+        "conclusions"
+      ],
+      "completion_criteria": "every degraded/skipped branch carries code + disposition + impact",
+      "status": "passed",
+      "outputs": [
+        "artifacts/failure_branches.json"
+      ],
+      "key_results": {
+        "branches": 2
+      }
+    },
+    {
+      "order": 22,
+      "step": "task_coverage",
+      "stage": "5-报告生成与数字回填",
+      "purpose": "逐项核对任务问题是否被回答",
+      "method": "任务子问题抽取与证据映射",
+      "effect_on_next": "暴露未答项与不可计算项",
+      "depends_on": [
+        "conclusions"
+      ],
+      "completion_criteria": "every extracted task ask mapped to answered/partial/not_computable with evidence",
+      "status": "passed",
+      "outputs": [
+        "artifacts/task_coverage.json"
+      ],
+      "key_results": {
+        "asks": 5,
+        "answered": 5,
+        "partial": 0,
+        "not_computable": 0
+      }
+    },
+    {
+      "order": 23,
+      "step": "synthesis",
+      "stage": "5-报告生成与数字回填",
+      "purpose": "把结论升级为可决策的解读与证据总览",
+      "method": "分析计划显式化、效应量级与实际含义、图表-结论对应、不确定性分级、任务问题逐条直接回答",
+      "effect_on_next": "供报告与契约直接引用",
+      "depends_on": [
+        "conclusions",
+        "charts",
+        "task_coverage",
+        "verification",
+        "sensitivity"
+      ],
+      "completion_criteria": "plan complete, every statistical conclusion interpreted and graded, chart map consistent",
+      "status": "planned",
+      "outputs": [],
+      "key_results": {}
+    },
+    {
+      "order": 24,
+      "step": "report",
+      "stage": "5-报告生成与数字回填",
+      "purpose": "组装可交回报告",
+      "method": "数字全部从产物回填",
+      "effect_on_next": "形成最终阅读版交付",
+      "depends_on": [
+        "synthesis"
+      ],
+      "completion_criteria": "report numbers backfilled from artifacts; every conclusion claim present verbatim",
+      "status": "planned",
+      "outputs": [],
+      "key_results": {}
+    },
+    {
+      "order": 25,
+      "step": "finalize",
+      "stage": "5-报告生成与数字回填",
+      "purpose": "填充输出契约并写台账",
+      "method": "语义映射（含中文别名与字段规格）",
+      "effect_on_next": "形成 result.json",
+      "depends_on": [
+        "report"
+      ],
+      "completion_criteria": "every output_contract field present in result.json (derived content or honest null)",
+      "status": "planned",
+      "outputs": [],
+      "key_results": {}
+    },
+    {
+      "order": 26,
+      "step": "self_check",
+      "stage": "5-报告生成与数字回填",
+      "purpose": "独立复算交付物",
+      "method": "从交付文件重算守恒/标题统计/证据指针",
+      "effect_on_next": "决定是否需要修复重跑",
+      "depends_on": [
+        "finalize"
+      ],
+      "completion_criteria": "independent recomputation from delivered files passes (VERIFY: PASS)",
+      "status": "planned",
+      "outputs": [],
+      "key_results": {}
+    }
+  ],
+  "completion_standard": "全部步骤 passed（或降级带 reason code 且影响已声明）、verify 独立复算 PASS、每条任务问题有 answered/partial/not_computable 对账、每条结论可回溯到产物与源数据",
+  "automation": {
+    "commands_required": 1,
+    "entry_command": "python3 /skills/weekly-skill/scripts/analysis_agent.py bootstrap --case /input/case.json --input-dir /input --out /app/output --work /app/work",
+    "manual_interventions_required": 0,
+    "optional_overrides": "options/decide 复核五个决策点（备选效果已预计算），不覆盖时按声明默认执行",
+    "steps_total": 26,
+    "artifacts_total": 39,
+    "selected_decisions": {
+      "outlier_policy": "keep_flagged",
+      "missing_policy": "complete_case",
+      "grouping_dimension": "auto",
+      "test_family": "rule_selected",
+      "model_choice": "cv_selected"
+    }
+  },
+  "checkpoint_semantics": "每步产物落盘后才进入下一步；失败步以 reason code 降级并继续链条，partial 交付保留已完成步的全部证据，修复后重跑 bootstrap 即可恢复全链",
+  "primary_table": "joined_analysis"
+}

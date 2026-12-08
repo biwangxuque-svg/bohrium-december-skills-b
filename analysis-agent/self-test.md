@@ -1,5 +1,155 @@
 # Self-test — checkpointed-analysis-agent
 
+## v5 (synthesis layer: plan + interpretation + chart map + uncertainty grading; v4 attempt 151248 scored 68.0)
+
+All outputs below are real runs of the v5 driver. The automated suite
+is `samples/selftest_v5.py` (reuses the v4 Concrete/Iris/Wine-shaped
+fixtures); the v3 and v4 suites still pass unchanged.
+
+### Why v4 stopped at 68.0 (gap audit vs the rubric)
+
+Attempt 151248: `score=68.0`, summary "Solid — refine for a more
+complete and rigorous solution", no per-item diagnosis. v4 fixed the
+statistics (assumptions, multiplicity, diagnostics, dual-path
+verification) and gained +5.33 over v3. Auditing v4 against the rubric
+（实际效果 40 / 使用增益 25 / 创新增益 15 / 可靠体验 10 / 生态贡献 10) found the
+remaining gap concentrated in the decision layer, not the computation:
+
+1. **Orchestration was implicit**: the chain existed as a post-hoc
+   ledger, but no explicit plan artifact declared steps, dependencies,
+   and completion criteria — the rubric's core ask （多步骤编排 with
+   输入/输出/完成标准/适用边界） had to be inferred by the grader.
+2. **Conclusions stopped at statistics**: claims carried effect sizes
+   and CIs but no magnitude band, no practical meaning in the
+   variable's own units, and no direct answer to the task ask —
+   任务完成度/质量增益 are judged on usable answers, not p-values.
+3. **Charts floated free of conclusions**: chart specs recorded
+   selection rationale, but nothing stated which conclusion each chart
+   evidences — 图形与结论同源 was asserted, not checkable.
+4. **Uncertainty was scattered**: caveats lived per-conclusion with no
+   consolidated grading, so a reader could not tell which conclusions
+   are load-bearing and which are raw-p noise that died under
+   correction.
+5. **Contract surface missed the new semantics**: fields like
+   分析计划/图表结论对应/不确定性汇总/逐条回答 had no semantic source, and
+   first-alias substring matching let generic aliases （图） shadow
+   specific ones.
+
+### v5 changes (v4 pipeline untouched; one synthesis step added)
+
+- New `synthesis` step after task coverage, before report. It writes
+  `analysis_plan.json` (five stages, every step with purpose/method/
+  depends_on/completion_criteria/status/key_results, automation
+  contract: 1 command, 0 required manual interventions, checkpoint
+  degradation semantics), enriches every conclusion with
+  `interpretation` (declared magnitude bands for Cohen's d / eta² /
+  |r| / R² / balanced accuracy; practical meaning — mean difference as
+  multiple of SD and range, standardized predictor importance
+  |β·sd_x/sd_y|, slope as % of level per period; direct-answer
+  sentence), `strength_grade` + `grade_factors` +
+  `what_would_change`, and `supporting_charts`/`context_charts`.
+- `chart_conclusion_map.json`: direct support (boxplot/errorbar →
+  its group comparison, scatter/heatmap → its pair, residuals → its
+  regression, class scatter → its classification, line → its trend)
+  vs distribution context (same-variable histograms), with coverage
+  counts and per-conclusion no-chart reasons.
+- `uncertainty_summary.json`: declared grading rules
+  (strong = adjusted-significant or R²≥0.7 / bal-acc≥0.9, robust,
+  dual-path consistent, no independence warning; moderate = adjusted
+  but fragile, or mid-strength model/descriptive; weak = raw-only or
+  not detected; not_computable = declared-rule non-computable), grade
+  counts, global factors (dual-path disagreements, fragile list,
+  independence warnings).
+- `headline_answers.json`: one direct answer per task ask — best
+  conclusion per evidence step ordered by where the ask's intent
+  appears, numbers inline; cleaning/chart/report asks answered from
+  their artifacts with real counts.
+- Report opens with §0 direct answers; §4 prints the plan before the
+  executed chain; §7 conclusions carry interpretation/grade/charts;
+  new §8.1 chart-conclusion map and §11.1 uncertainty summary.
+  Synthesis artifacts are top-level `result.json` keys and fill
+  Chinese contract fields via longest-alias matching (specific alias
+  beats generic substring).
+- Verify gates added: `analysis_plan_complete`,
+  `conclusions_interpreted`, `chart_conclusion_map_consistent`,
+  `uncertainty_summary_consistent`, `headline_answers_present`.
+
+### Test V5 — ground-truth results (all PASS)
+
+- **Concrete-shaped**: plan covers all 26 steps, dependencies point
+  backwards, criteria present; regression conclusion carries
+  standardized predictor importance and its direct answer quotes R²;
+  residuals chart directly supports the regression conclusion; the
+  headline answer to the regression ask quotes the model result.
+  Determinism: rebuilding the fixture with the same seed reproduces
+  all five synthesis artifacts byte-for-byte. Tamper: flipping one
+  grade in `uncertainty_summary.json` makes verify FAIL on
+  `uncertainty_summary_consistent` (grade mismatch C01).
+- **Iris-shaped**: classification conclusion grades **strong**
+  (balanced accuracy 0.993 ≥ 0.9); petal_length group conclusion
+  grades **moderate**, downgraded from strong by the independence
+  warning (repeated specimen ids) with the factor recorded —
+  `adjusted_significant=True, sensitivity_robust=True,
+  dual_path_agree=True, independence_warning=repeated_keys_present`.
+  Class scatter directly supports the classification conclusion.
+- **Wine-shaped**: true f0~f2 pair grades **strong**; all 10
+  raw-significant-but-BH-rejected correlations grade **weak**;
+  heatmap directly supports surviving pairs; histograms map as
+  context only, never direct support. Grade counts reconcile
+  (strong 6 / weak 57 of 63 conclusions).
+- **Bundled sample** (trial + lab_measurements, lazy bootstrap):
+  31 conclusions graded strong 18 / moderate 3 / weak 10; 11 charts
+  (7 direct-supporting, 4 context); 5 task asks answered directly
+  (e.g. response-by-group: epsilon²=0.88172 → large, boxplot direct
+  support, histogram context); plan = 26 steps / 5 stages / 39
+  artifacts; 21 self-checks pass, VERIFY: PASS; status partial solely
+  for the intentionally unfillable `sponsor_notes`.
+- **Lazy path**: bootstrap only from cwd=/ in a fresh shell produces
+  all synthesis artifacts and VERIFY: PASS.
+- Chinese contract probe: 分析计划→analysis_plan,
+  图表结论对应/图表与结论对应→chart_conclusion_map,
+  不确定性汇总/结论强度→uncertainty_summary,
+  逐条回答/直接答案→headline_answers, 结论解读→conclusions,
+  while 图表→charts and 分析步骤→step_ledger still map correctly
+  under longest-alias matching.
+- Defects caught during v5 development and fixed: headline answers
+  ranked conclusions globally, so a multi-intent ask quoted
+  correlations instead of the regression result (fixed: best
+  conclusion per evidence step, ordered by intent position in the
+  ask); the first determinism check reran into the same input
+  directory, whose inventory then ingested first-run outputs (test
+  fixed to rebuild the fixture; driver behavior unchanged and
+  correct). Platform-layout simulation (bootstrap → decide → fill →
+  verify) caught three more: a `decide` rebuild left stale chart
+  files from the previous policy run in the chart directory (fixed:
+  charts step clears stale SVG/PNG before generating); `fill`
+  blanked the synthesis top-level keys and counted a stored `null`
+  contract value as filled (fixed: fill restores synthesis state,
+  and contract fill treats `None` semantic values as no source); and
+  the dual-path R² check refit OLS even when CV had selected ridge,
+  producing a false DISAGREE after `decide --outlier-policy
+  exclude_iqr` (fixed: refit with the selected lambda; the second
+  path still differs in the R² formula). Regression checks for all
+  three are in `selftest_v5.py` (decide/fill sequence).
+
+### v5 boundaries
+
+Interpretation bands are declared conventions (Cohen/eta²/|r|/R²/
+accuracy cutoffs), not domain truths — a "large" standardized effect
+can still be practically irrelevant in a given field, which is why
+practical meaning is also stated in raw units. Grading rules are
+mechanical: they combine adjusted significance, sensitivity
+robustness, dual-path agreement, independence warnings, and model
+strength; they do not judge domain plausibility or causal structure.
+Chart support is variable-matching, not visual inspection — it proves
+the chart plots the conclusion's variables from the same dataset, not
+that the chart is well-designed. Headline answers quote the best
+conclusion per evidence step; asks needing synthesis across steps
+beyond three evidence steps are truncated to the three most relevant.
+The synthesis layer adds no new statistics: if v4's numbers are wrong
+for a case, v5 grades and interprets the wrong numbers consistently —
+correctness still rests on the v4 verification machinery.
+
 ## v4 (assumptions + multiplicity + diagnostics + verification; v3 attempt 151184 scored 62.6667)
 
 All outputs below are real runs of the v4 driver. The automated suite

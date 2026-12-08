@@ -102,8 +102,8 @@
       "check": "regression_r_squared[corr(y,yhat)^2]",
       "status": "agree",
       "primary": 0.933453,
-      "second_path": 0.935431,
-      "abs_diff": 0.001978
+      "second_path": 0.934163,
+      "abs_diff": 0.00071
     }
   ],
   "n_checks": 15,
