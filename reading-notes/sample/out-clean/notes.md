@@ -2,82 +2,64 @@
 
 ## Document: paper-a
 
-### [n001] Catalyst X raises batch yield 41% to 63% under condition C
-- type: claim · origin: paraphrase · confidence: high · verification: verified · tags: #catalysis #yield
-- In batch reactors under condition C (80 degrees, pH 7), catalyst X increases yield from 41% to 63% versus the uncatalyzed baseline; five replicates gave 63.1% (sd 1.8) versus 41.2% (sd 2.4).
+### [n001] yield: 63%
+- type: claim · origin: paraphrase · confidence: high · verification: verified · tags: #annotation #key-claim
+- yield increases from 41% to 63% (anchored: "catalyst X increases the yield from 41% to 63%")
 - Anchor: paper-a Abstract — "catalyst X increases the yield from 41% to 63%"
-- Link: contradicts → [[n002]] (same catalyst and nominal condition (80 degrees, pH 7), opposite yield direction in flow vs batch)
+- Link: contradicts → [[n006]] (same metric 'yield' on catalyst X with different anchored values: 63% vs 38%)
 
-### [n003] Possible fouling after 30 min, not quantified
-- type: critique · origin: paraphrase · confidence: medium · verification: unverified · tags: #stability
-- The mixture darkens after 30 minutes, which the authors say may indicate catalyst surface fouling; fouling was not quantified, so reuse-cycle stability is unknown.
+### [n002] fouling not quantified - ask about reuse cycles
+- type: question · origin: paraphrase · confidence: high · verification: verified · tags: #annotation #to-verify
+- fouling not quantified - ask about reuse cycles — anchored claim: "the reaction mixture darkens after 30 minutes"
 - Anchor: paper-a Results, last paragraph — "the reaction mixture darkens after 30 minutes"
-- Link: about → [[paper-a]] (question raised by the unquantified fouling observation)
 
-### [n004] Scale-up needs reuse-cycle data first
-- type: claim · origin: inference · confidence: low · verification: unverified
-- Scale-up is not yet justified: fouling after 30 minutes is unquantified, so reuse-cycle stability must be measured before scale-up.
-- Anchor: paper-a Results — "this was not quantified"
+### [n003] Catalyst X is prepared by impregnation of the support with the precurs
+- type: method · origin: paraphrase · confidence: high · verification: verified · tags: #method-step
+- Method (2 steps): Catalyst X is prepared by impregnation of the support with the precursor solution (anchored: "Catalyst X is prepared by impregnation of the support with the precursor solution, followed by drying at 120 degrees for 6 hours and")
+  1. Catalyst X is prepared by impregnation of the support with the precursor solution
+  2. drying at 120 degrees for 6 hours and calcination at 450 degrees for 3 hours
+- Applicability: condition C
+- Limitations: The effect disappears above pH 9.
+- Anchor: paper-a §Abstract ¶2 — "Catalyst X is prepared by impregnation of the support with the precursor solution, followed by drying at 120 degrees for 6 hours and calcination at 450 degrees for 3 hours."
 
-### [n005] Catalyst X preparation by impregnation (PLANTED DEFECT: dangling link n999)
-- type: method · origin: paraphrase · confidence: high · verification: verified · tags: #preparation
-- Preparation: impregnate the support with precursor solution, dry at 120 degrees for 6 hours, calcine at 450 degrees for 3 hours.
-  1. Impregnate the support with precursor solution
-  2. Dry at 120 degrees for 6 hours
-  3. Calcine at 450 degrees for 3 hours
-- Applicability: preparing catalyst X as reported in paper-a
-- Limitations: single reported recipe; no parameter variation studied
-- Anchor: paper-a Abstract — "Catalyst X is prepared by impregnation"
-- Link: supports → [[n001]] (preparation used for the catalyst in the yield claim)
+### [n004] mean yield: 63.4%
+- type: claim · origin: paraphrase · confidence: high · verification: verified · tags: #key-claim
+- mean yield is 63.4% (conditions: condition C) (anchored: "Across five replicate batches, the mean yield with catalyst X under condition C was 63.4% (sd 1.7).")
+- Anchor: paper-a §Results ¶3 — "Across five replicate batches, the mean yield with catalyst X under condition C was 63.4% (sd 1.7)."
+- Link: contradicts → [[n005]] (same metric 'mean yield' on mean yield with different anchored values: 63.4% vs 41.2%)
 
-### [n006] Yield figure as reported in the abstract
-- type: claim · origin: paraphrase · confidence: medium · verification: verified · tags: #yield
-- The abstract reports yield increasing from 41% to 63% under condition C.
-- Anchor: paper-a Abstract — "relative to the uncatalyzed baseline"
+### [n005] mean yield: 41.2%
+- type: claim · origin: paraphrase · confidence: high · verification: verified · tags: #key-claim
+- mean yield is 41.2% (anchored: "Without catalyst the mean yield was 41.2% (sd 2.4).")
+- Anchor: paper-a §Results ¶3 — "Without catalyst the mean yield was 41.2% (sd 2.4)."
 
-### [n007] Effect disappears above pH 9
-- type: summary · origin: paraphrase · confidence: medium · verification: verified · tags: #catalysis
-- The yield effect of catalyst X disappears above pH 9.
-- Anchor: paper-a Abstract — "The effect disappears above pH 9"
-
-### [n010] Synthesis: batch helps under condition C, flow needs correction
-- type: synthesis · origin: inference · confidence: medium · verification: verified · tags: #yield
-- Batch evidence supports catalyst X only under condition C (effect gone above pH 9), while flow evidence shows the opposite direction until residence-time effects are corrected.
-- Anchor: paper-a Results — "Across five replicate batches"
-- Anchor: paper-b Results — "Batch and flow results are therefore not directly comparable"
-- Link: contradicts → [[n002]] (synthesis records the batch/flow disagreement it reconciles)
+### [n009] Cross-document position on catalyst X
+- type: synthesis · origin: paraphrase · confidence: medium · verification: verified · tags: #key-claim
+- On catalyst X, paper-a reports: yield increases from 41% to 63% [n001]; paper-b reports: yield decreases to 38% (conditions: pH 7) [n006]. The two sources disagree on yield: 63% vs 38%.
+- Anchor: paper-a Abstract — "catalyst X increases the yield from 41% to 63%"
+- Anchor: paper-b Results — "catalyst X decreases the yield relative to the empty reactor"
 
 ## Document: paper-b
 
-### [n002] Catalyst X lowers flow yield 44% to 38%
-- type: claim · origin: paraphrase · confidence: high · verification: verified · tags: #catalysis #yield
-- In continuous flow at pH 7 and 80 degrees, catalyst X decreases yield versus the empty reactor (38% versus 44%); the authors attribute this to residence-time distribution and warn batch and flow are not directly comparable.
+### [n006] yield: 38%
+- type: claim · origin: paraphrase · confidence: high · verification: verified · tags: #annotation #key-claim
+- yield decreases to 38% (conditions: pH 7) (anchored: "At pH 7 and 80 degrees in flow, catalyst X decreases the yield relative to the empty reactor (38% versus 44%).")
 - Anchor: paper-b Results — "catalyst X decreases the yield relative to the empty reactor"
-- Link: uses_method → [[n008]] (flow interpretation requires the residence-time correction method)
+- Anchor: paper-b §(front matter) ¶2 — "At pH 7 and 80 degrees in flow, catalyst X decreases the yield relative to the empty reactor (38% versus 44%)."
 
-### [n008] Residence-time correction before comparing batch and flow yields
-- type: method · origin: paraphrase · confidence: high · verification: verified · tags: #catalysis
-- Correct flow yields for residence-time distribution before comparing with batch results, because part of the feed bypasses the catalyst bed in flow.
-  1. Measure or model the residence-time distribution of the flow reactor
-  2. Compute the bypass fraction that does not contact the catalyst bed
-  3. Correct the observed flow yield for the bypass fraction
-  4. Compare corrected flow yield with batch yield under matched conditions
-- Applicability: continuous-flow reactors where feed can bypass the catalyst bed
-- Limitations: requires a residence-time measurement; neither sample source reports one
+### [n007] part of the feed bypasses the catalyst bed
+- type: claim · origin: quotation · confidence: high · verification: verified · tags: #annotation #key-claim
+- "part of the feed bypasses the catalyst bed"
 - Anchor: paper-b Results — "part of the feed bypasses the catalyst bed"
 
-### [n009] Concept: residence-time distribution
-- type: summary · origin: paraphrase · confidence: high · verification: verified · tags: #catalysis
-- Residence-time distribution is the spread of times fluid elements spend inside the reactor; in the flow study it explains why part of the feed bypasses the catalyst bed.
-- Concept: Spread of times fluid elements spend inside a reactor; a wide distribution means part of the feed has short catalyst contact.
-- Related: catalyst bed bypass, batch vs flow comparability
-- Applications: correcting flow yields before comparing with batch results
-- Anchor: paper-b Results — "residence-time distribution"
+### [n008] Batch and flow results are therefore not directly comparable without a
+- type: claim · origin: paraphrase · confidence: high · verification: verified · tags: #key-claim
+- Batch and flow results are therefore not directly comparable without a residence-time correction (anchored: "Batch and flow results are therefore not directly comparable without a residence-time correction.")
+- Anchor: paper-b §(front matter) ¶2 — "Batch and flow results are therefore not directly comparable without a residence-time correction."
 
-### [n010] Synthesis: batch helps under condition C, flow needs correction
-- type: synthesis · origin: inference · confidence: medium · verification: verified · tags: #yield
-- Batch evidence supports catalyst X only under condition C (effect gone above pH 9), while flow evidence shows the opposite direction until residence-time effects are corrected.
-- Anchor: paper-a Results — "Across five replicate batches"
-- Anchor: paper-b Results — "Batch and flow results are therefore not directly comparable"
-- Link: contradicts → [[n002]] (synthesis records the batch/flow disagreement it reconciles)
+### [n009] Cross-document position on catalyst X
+- type: synthesis · origin: paraphrase · confidence: medium · verification: verified · tags: #key-claim
+- On catalyst X, paper-a reports: yield increases from 41% to 63% [n001]; paper-b reports: yield decreases to 38% (conditions: pH 7) [n006]. The two sources disagree on yield: 63% vs 38%.
+- Anchor: paper-a Abstract — "catalyst X increases the yield from 41% to 63%"
+- Anchor: paper-b Results — "catalyst X decreases the yield relative to the empty reactor"
 

@@ -67,13 +67,46 @@ checked artifacts; fields with no honest source stay `null` and
 are listed in `unfilled_contract_fields`), `manuscript.md`,
 `manifest.json`, `claims.json`, `consistency_report.json/.md`,
 `change_log.md`, `coverage.json` (materials/quantities/references/
-sections reconciliation), `materials_index.json`, and
+sections reconciliation), `materials_index.json`,
+`argument_map.json/.md` (research question → design → primary
+outcome chain → discussion claims, each node anchored),
+`citation_audit.json` (every citation's support verdict:
+evidence-bound, title-overlap, weak, or unverified), and
 `review_checklist.md` (the MISSING items that still need you).
+`/app/work/section_briefs.md` carries the per-section rewrite
+briefs for Step 2.
 
-**Step 2 — Resolve the checklist:**
+Two task shapes are handled mechanically: if the task asks to
+revise/proofread and the materials contain a prior draft, the
+draft becomes the manuscript base (its numbers are excluded from
+evidence mining so they cannot manufacture conflicts), the claim
+ledger is built from the draft's own sentences, and every repair
+is itemized in the change records. If the task asks for a
+bilingual abstract, both language abstracts are generated from
+the same mined facts. When a word limit is stated, the draft
+spends remaining evidence to reach roughly three quarters of the
+limit instead of delivering a stub.
 
-Read `/app/output/review_checklist.md`. Fix each MISSING item by
-one of two routes, then re-run Step 3:
+**Step 2 — Rewrite the prose, then resolve the checklist:**
+
+The generated manuscript is an evidence-bound scaffold: its
+argument structure (primary-outcome comparison, literature
+comparison, fact-based limitations) is already assembled, but the
+sentences are deliberately plain. Read
+`/app/work/section_briefs.md` and rewrite each section in fluent
+academic prose from its brief — purpose, must-include claims with
+anchors, source-anchored evidence, length target — keeping every
+number verbatim from `manifest.json`, each claim's anchor in its
+sentence, citations only where the cited work supports the
+sentence, and strength matched to the design. Edit
+`/app/work/manuscript.md` directly; `build` preserves your text
+and repairs mechanical defects on top. A run that skips the
+rewrite still delivers the scaffold (it passes the checker), but
+the rewrite is where prose quality is won.
+
+Then read `/app/output/review_checklist.md` and
+`/app/output/citation_audit.json`. Fix each MISSING item by one
+of two routes, then re-run Step 3:
 
 - **Overrides** (preferred for facts): write
   `/app/work/overrides.json` (template:
@@ -230,6 +263,11 @@ table covers what remains for Step 2.
 | `rq_not_stated` / `rq_not_answered` | Research-question keywords missing in Introduction/Conclusion. The repair loop states and answers it; confirm the wording matches the study's real question. |
 | `unanchored_claims` | Factual sentences with no anchor (listed in the report). Anchor each to a quantity, citation, or figure/table, or delete it. |
 | `placeholder` | Author input needed. Keep only genuine author-only items; everything else gets written from the materials. |
+| `decorative_citation` | Citation sits in a generic filler sentence ("related work provides background"). The repair loop deletes the filler; write a content-bearing claim the reference actually supports, or leave the reference uncited and record why. |
+| `citation_support_weak` | Citation sentence shares no content term with the reference title and is not evidence-bound in the materials. Read the source: keep, move, or remove the citation. Cross-language citations are judged by reading, not token overlap. |
+| `abstract_missing_element` | Abstract lacks a methods/design element or a conclusion element. The repair loop adds one from the manifest; confirm it reads as one paragraph. |
+| `discussion_no_interpretation` | Discussion has no comparison, interpretation, or limitation content. Interpret the principal finding against prior work and state fact-based limitations (design, sample size, validation gaps). |
+| `results_no_comparison` | Derived change values exist but no Results sentence compares the primary outcome with its comparator. The repair loop adds the comparison sentence; check the direction wording. |
 
 ## Defect taxonomy (what the checker enforces)
 
@@ -256,6 +294,13 @@ table covers what remains for Step 2.
   carries design + primary quantities, declaration fields present,
   word limits (total and per-section), captions present with
   supported numbers, every figure/table mentioned and declared.
+- **Argument quality**: primary outcome ranked by research-question
+  linkage, derived-change involvement, and p-value pairing (not
+  alphabetically); Results opens with the primary-vs-comparator
+  comparison; Discussion interprets against prior work with
+  fact-based limitations; decorative citations and zero-overlap
+  citation support are flagged per citation; the argument map and
+  citation audit make the chain inspectable.
 
 ## Worked example (package sample, runnable verbatim)
 
@@ -266,7 +311,7 @@ root:
 python3 scripts/check_manuscript.py sample/draft-flawed.md \
   sample/manifest.json --claims sample/claims.json \
   --out sample/report-flawed.json --md sample/report-flawed.md
-# exit 1 — 10 errors, 19 warnings: abstract 83.7 vs manifest 87.3,
+# exit 1 — 10 errors, 20 warnings: abstract 83.7 vs manifest 87.3,
 # 102 vs 120 runs, derived 48.2 vs recomputed 43.11, Figure 1
 # caption 83.7, phantom [wang2022] citation + entry, undeclared
 # Table 3, missing Data availability section + declaration,
@@ -302,6 +347,16 @@ python3 sample/selftest_v3.py
 # author-year citations reaching status=complete), overrides,
 # agent-edit repair, determinism, and a platform-layout run with
 # fresh shells.
+
+python3 sample/selftest_v4.py
+# 44 passed, 0 failed — argument-structure case (comparison
+# narrative, argument map, citation audit, no decorative
+# citations), revision mode (prior draft kept as base, wrong
+# number repaired, phantom citation removed, ledger built from
+# the draft's own sentences), bilingual abstract with length
+# targeting, checker gates on planted decorative/mismatched
+# citations, primary-outcome selection beating alphabetical
+# order, platform layout.
 ```
 
 `sample/result.json` is the finalized sample output for inspection.
@@ -336,16 +391,23 @@ main path above is the supported route.
   truth of the manifest: a quantity mined from a mis-typed source
   value will pass. The checklist names low-confidence quantities
   and conflicts so a human verifies transcription where it matters.
-- Citation *support* (does the cited work actually say this?) is a
-  reading judgment: the checker resolves keys, styles, and details,
-  and flags over-citation, but support is judged by you in Step 2.
+- Citation *support* is machine-audited for evidence binding and
+  title overlap, and every citation gets a verdict in
+  `citation_audit.json`; semantic support beyond binding/overlap
+  (and all cross-language support) remains a reading judgment for
+  Step 2. References that cannot be bound to any content-bearing
+  sentence stay uncited and are named in the checklist rather
+  than decoratively cited.
 - Language scans are mechanical (verb lists, sentence length,
   hedge counts). They catch the common overclaim shapes in English
   and Chinese; they do not judge argument quality beyond the
   ledger's anchor/strength/RQ structure.
-- Generated prose is evidence-bound and deliberately plain:
-  sentences are assembled from mined evidence and quantity
-  statements so that every claim is anchored. Polish for voice in
-  Step 2, keeping the anchors intact.
+- Generated prose is an evidence-bound scaffold: the argument
+  structure is assembled mechanically (comparison narrative,
+  literature comparison, fact-based limitations), but sentence
+  craft is plain. Step 2's rewrite from `section_briefs.md` is
+  where voice and flow are won; the scaffold alone already
+  passes the checker, so budget spent rewriting is quality
+  budget, not correctness budget.
 - Word counting is English word tokens + CJK characters, excluding
   references and headings; venue counters may differ slightly.

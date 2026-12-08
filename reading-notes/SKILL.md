@@ -1,6 +1,6 @@
 ---
 name: reading-annotation-knowledge
-description: Turn scattered reading annotations (PDF highlights/underlines/margin notes, scanned handwritten marks, web clips, document comments) and messy document libraries (duplicate downloads, aliases, versions, administrative version notes, incomplete metadata) into durable, retrievable knowledge. One command mechanically mines the material — a stdlib PDF parser extracts the annotation layer and text runs with covered-text quotes, DOCX comments, HTML marks, JSON/CSV annotation exports and text structure — re-anchors drifted quotes by token-overlap matching, merges annotations across versions by fingerprint, drafts atomic verbatim-anchored notes, concept/method cards, graded questions, basis-gated links, section-level coverage reconciliation and case-question answer drafts, then builds and independently verifies the full artifact set. Use when reading products or a document library must survive leaving the original files and enter later research, writing, or handover.
+description: Turn scattered reading annotations (PDF highlights/underlines/margin notes, scanned handwritten marks, web clips, document comments) and messy document libraries (duplicate downloads, aliases, versions, administrative version notes, incomplete metadata) into durable, retrievable knowledge. One command mechanically mines the material — a stdlib PDF parser extracts the annotation layer and text runs with covered-text quotes, DOCX comments, HTML marks, JSON/CSV annotation exports and text structure — re-anchors drifted quotes by token-overlap matching, merges annotations across versions by fingerprint, consolidates alias documents and recovers missing metadata from the text itself, drafts structured verbatim-anchored notes (metric/value/conditions slots with derived reusable statements, concept-relation triples, numeric conflicts), concept/method cards, graded and mechanically answered questions, basis-gated links, paragraph-level coverage reconciliation and case-question answers computed from the library inventory, then builds and independently verifies the full artifact set. Use when reading products or a document library must survive leaving the original files and enter later research, writing, or handover.
 ---
 
 # Reading Annotation & Knowledge Consolidation — 阅读批注与知识沉淀
@@ -24,12 +24,17 @@ python3 "$(find /skills -name notes_build.py 2>/dev/null | head -1)" run-case --
 `notes.json`, `notes.md`, `index.json`, `digest.md`,
 `operation-log.json`, `case-questions.json`, `structure.json`) and a
 review checklist at `/app/work/review_checklist.md`. Drafted notes
-carry verbatim anchored quotes and already pass build checks; the
-output is deliverable as-is.
+carry verbatim anchored quotes plus mechanically derived
+structured statements and already pass build checks; the output
+is deliverable as-is, but Step 2 verification is where the
+judgment the machine cannot make gets applied.
 
-**Step 2 — refine from the checklist.** Read
-`/app/work/review_checklist.md`. It names every item needing your
-judgment with the exact file to edit:
+**Step 2 — verify and refine from the checklist (mandatory).**
+Read `/app/work/review_checklist.md`. Synthesis interpretations,
+case answers and alias consolidations MUST be verified against
+the material before shipping — a `"draft": true` flag left in
+place means unverified. The checklist names every item needing
+your judgment with the exact file to edit:
 
 - `MISSING` — scanned annotations needing OCR, unverified quotes,
   weak case answers. Fix them or accept the recorded skip/reason.
@@ -64,7 +69,10 @@ exact-duplicate notes) with `change_log` records.
 1. **Inventory** — hashes every input file; detects exact
    duplicates, version groups, alias candidates; parses metadata
    sidecars and administrative version notes (including `alias:`
-   lines); logs unreadable files as failures.
+   lines and Chinese alias statements); records the directory
+   hierarchy, file-type counts and per-file permissions
+   (mode/readable/writable); pure annotation exports are
+   materials, not documents; logs unreadable files as failures.
 2. **Extract** — mines each document by carrier:
    - **PDF** (stdlib parser, no external tools): annotation layer
      (Highlight/Underline/Text/FreeText/Ink/Square/… with page,
@@ -87,36 +95,88 @@ exact-duplicate notes) with `change_log` records.
      with the reason — never attached to a neighboring paragraph.
    - **Cross-version merge**: annotations with the same quote
      fingerprint across versions merge into one record with
-     per-version locators; near-duplicate sentences whose numbers
+     per-version locators; near-duplicate quotes (token overlap
+     ≥ 0.80) merge fuzzily, and when the numbers changed the
+     annotation itself carries a `version_conflict` with both
+     wordings kept; near-duplicate sentences whose numbers
      changed across versions become `version_conflicts`.
-3. **Draft** — key sentences (numeric/polarity/conclusion/
-   definition/method/limitation/question cues) become atomic
-   quotation notes with verbatim anchors; definition sentences
-   become concept cards (term incl. acronym expansion, definition,
-   related concepts, applications); method sentence clusters
-   become method cards (steps, applicability and limitations from
-   condition/limitation cues or an honest "not stated");
-   annotations become notes by construction (coverage), reader
-   doubts become graded questions with lookup paths; links are
-   drafted only with a stated basis (polarity pairs →
-   `contradicts`/`supports`, cross-document quote overlap →
-   `same_claim_as`, method-term mentions → `uses_method`); every
-   section gets notes or a named `section_skip`; case questions
-   get answer drafts composed from executed search hits with
+   - **Metadata recovery**: missing DOI/year/title/authors are
+     recovered from values stated in the document text itself,
+     each with provenance (locator + quote) — never invented;
+     every recovery is logged in `recovery_operations`.
+   - **Alias consolidation (executed, not just declared)**:
+     administrative alias statements (EN + ZH) merge the alias
+     document into its canonical document — annotations and
+     sentences re-point with `original_doc_id` provenance,
+     metadata unions, the merged record stays visible with
+     `merged_into`; equal titles merge only when the texts
+     actually overlap (≥ 0.5), otherwise the alias stays a
+     declared candidate for your Step-2 decision. Numeric
+     conflicts across the alias boundary are detected after the
+     merge.
+   - **Export association fallback**: an annotation-export
+     record whose document hint matches nothing is associated by
+     quote containment/overlap (≥ 0.6) with `association_basis`
+     recorded, instead of being dropped.
+3. **Draft** — every paragraph's strongest claim sentence (plus
+   every globally strong sentence) becomes an atomic note whose
+   body is a *derived reusable statement* — assertion slots
+   (metric, value, unit, direction, condition clauses, role)
+   extracted mechanically and composed into e.g. "yield
+   increases from 41% to 63% (conditions: condition C)" — followed
+   by its verbatim anchor; notes never degenerate into bare
+   excerpts (a body that is only its quote is flagged
+   `note_body_bare_quote`). Concept-relation triples
+   (subject–relation–object: inhibits/promotes/causes/depends_on/
+   used_for/affects, EN + ZH patterns) are extracted with
+   sentence anchors into `concept_relations`; definition
+   sentences become concept cards (definition clause, relations,
+   evidence sentences, to-verify items, applications); method
+   sentence clusters become method cards (steps, applicability
+   from condition *clauses*, limitations or an honest "not
+   stated"); annotations become notes by construction
+   (coverage), and reader doubts are answered mechanically when
+   the material answers them (status `answered` with the
+   answering note cited), else graded `needs_lookup` with a
+   concrete path or `open`. Links are drafted only with a stated
+   basis — same metric with different anchored values →
+   `contradicts` plus a `numeric_conflicts` record carrying both
+   values and quotes; polarity pairs → `contradicts`/`supports`;
+   cross-paragraph condition additions → `extends`;
+   cross-document quote overlap → `same_claim_as`; method-term
+   mentions → `uses_method`. Every paragraph gets an anchored
+   note or a `paragraph_skip` with a mechanical reason
+   (references/administrative/connective text), and every
+   section notes or a `section_skip`; cross-document synthesis
+   notes compose the derived statements of both sides and state
+   agreement/disagreement on the shared metric. Case questions
+   are answered two ways: library-fact questions (duplicates,
+   aliases, versions, metadata completeness, permissions,
+   inventory, coverage, conflicts, failures) are *computed* from
+   the inventory and extraction records; content questions are
+   composed from the top notes' derived statements with
    citations (weak hits → `partial`, none → `unanswerable`, both
    with reasons). Agent-authored content is never overwritten —
-   drafts merge by anchor fingerprint.
+   drafts merge by anchor fingerprint, and a richer draft merges
+   its content into a poorer twin instead of duplicating it.
 4. **Build** — validates anchors/cards/tags/question grades,
-   reconciles annotation + section coverage, builds the
-   topic/entity/document/tag/type/date index, executes
+   reconciles annotation + section + paragraph coverage, builds
+   the topic/entity/document/tag/type/date index, executes
    case-question, concept-lookup and entity-lookup searches
    (hits carry anchors; misses record cause + nearest vocabulary;
    corpus-generic-only matches flagged as false-positive
-   suspects), computes same-input gain evidence, and fills every
+   suspects), computes same-input gain evidence (including a
+   retrieval comparison: raw-text grep baseline vs the notes
+   index, per case question), and fills every
    `output_contract` field in two levels (exact/alias, then
-   token-overlap incl. CJK bigrams). Fields without an honest
-   source stay `null`, are named in `unfilled_contract_fields`,
-   and downgrade status — never fabricated.
+   token-overlap incl. CJK bigrams) from a pool that includes
+   metadata completeness, permissions, directory hierarchy,
+   file types, recovery operations, concept relations, numeric
+   conflicts and paragraph coverage; notes embedded in
+   `result.json` carry their bodies and structured slots, not
+   hollow shells. Fields without an honest source stay `null`,
+   are named in `unfilled_contract_fields`, and downgrade
+   status — never fabricated.
 5. **Verify** — independently recomputes contract completeness,
    counts, coverage, index consistency and output hashes from the
    delivered artifacts.
@@ -136,7 +196,10 @@ exact-duplicate notes) with `change_log` records.
 3. **Cards are structured.** Method notes carry a method card
    {steps, applicability, limitations}; concept notes carry a
    concept card {term, definition, source_anchor matching a note
-   anchor, related_concepts, applications}.
+   anchor, related_concepts, relations, evidence, to_verify,
+   applications}. Claim notes carry `structured` slots; a body
+   that merely restates its anchor quote is a defect
+   (`note_body_bare_quote`).
 4. **Tags are controlled.** Every tag exists in `tag_registry`
    with a definition. Topics/entities stay free-form.
 5. **Questions are graded.** `grade` ∈ {self_answerable,
@@ -144,8 +207,10 @@ exact-duplicate notes) with `change_log` records.
    `lookup_path`; answered questions cite `answer_note_refs`.
 6. **Coverage is explicit.** Every annotation is referenced by a
    note anchor or listed in `annotation_skips` with a reason;
-   every section has notes or a `section_skips` entry; documents
-   without notes get `document_skips`. Silence is a defect.
+   every section has notes or a `section_skips` entry; every
+   paragraph of a structured document has an anchored note or a
+   `paragraph_skips` entry with a reason; documents without
+   notes get `document_skips`. Silence is a defect.
 7. **Links need basis.** Relation ∈ {supports, contradicts,
    extends, uses_method, same_claim_as, answers, derived_from,
    about}. Keyword overlap alone never creates a link.
@@ -161,6 +226,9 @@ exact-duplicate notes) with `change_log` records.
 | `quote_not_found` | re-read the source passage; correct the quote/locator or mark the note unverified with reason |
 | `uncovered_annotation` | write the missing note, or add an `annotation_skips` entry with a real reason |
 | `section_uncovered` | add a note anchored in that section, or a `section_skips` entry with a real reason |
+| `paragraph_uncovered` | add a note anchored in that paragraph, or a `paragraph_skips` entry with a real reason |
+| `note_body_bare_quote` (warning) | the body only restates its quote — write the reusable point (what the passage claims and under what conditions), keep the anchor |
+| `alias_not_consolidated` (warning) | the alias is declared but not merged — merge it, or record a keep-separate decision in `change_log` |
 | `alias_unreconciled` | merge the documents or declare `aliases`/`version_group` both ways |
 | `method_without_card` / `*_card_incomplete` | fill the card fields from the anchored passage |
 | `question_ungraded` / `question_no_lookup_path` | grade the question; state where it can be verified |
@@ -174,20 +242,22 @@ exact-duplicate notes) with `change_log` records.
 ```bash
 mkdir -p /app/work && cp /skills/weekly-skill/sample/annotations.json /app/work/annotations.json
 python3 /skills/weekly-skill/notes_build.py run-case --input-dir /skills/weekly-skill/sample/input --work /app/work --out-dir /app/output --case /skills/weekly-skill/sample/case-clean.json
-# EXTRACT documents=2 annotations=4 notes_drafted=13 failures=0
-# BUILD status=成功 errors=0 warnings=1 unfilled=0 notes=13 coverage=1.0
-# SELF_CHECK: PASS notes=13 warnings=1 coverage=1.0
+# EXTRACT documents=2 annotations=4 notes_drafted=9 failures=0
+# BUILD status=成功 errors=0 warnings=2 unfilled=0 notes=9 coverage=1.0
+# SELF_CHECK: PASS notes=9 warnings=2 coverage=1.0
 ```
 
 The sample library (duplicate download, v2 file with a corrected
 number, alias sidecar, version notes) exercises inventory repair,
-alias declaration from the version note, the v1→v2 numeric version
-conflict, annotation coverage 4/4, a batch-vs-flow `contradicts`
-link, and case questions answered/answered/unanswerable with
-citations. The defect sample (`sample/notes.json` +
-`sample/case.json`, manual v2 flow) builds to 部分完成 with 13
-named errors and `mystery_field` honestly unfilled; see
-`self-test.md`.
+the v1→v2 numeric version conflict, structured derived
+statements ("yield increases from 41% to 63%"), concept-relation
+triples (catalyst X promotes/inhibits yield), numeric conflicts
+(63% vs 38%; mean yield 63.4% vs 41.2%), annotation coverage 4/4,
+a batch-vs-flow `contradicts` link, cross-document synthesis, and
+case questions answered/answered/unanswerable with citations.
+The defect sample (`sample/notes.json` + `sample/case.json`,
+manual v2 flow) builds to 部分完成 with 12 named errors and
+`mystery_field` honestly unfilled; see `self-test.md`.
 
 ## Schemas
 
@@ -216,16 +286,22 @@ only when the material states one.
 
 `notes.json` (see `templates/notes.template.json`): `documents[]`
 (doc_id, title, source_file, files, sha256, versions, aliases,
-metadata, metadata_missing, version_notes), `notes[]` (note_id,
+metadata incl. `_provenance` for recovered fields,
+metadata_missing, version_notes, merged_into), `notes[]` (note_id,
 type, title, body, origin, confidence, verification_status,
-anchors[{doc_id, page, locator, section, quote, annotation_id}],
-topics, entities, tags, card_kind + card, links, status,
-drafted_by), `questions[]`, `tag_registry`, `section_skips`,
-`annotation_skips`, `document_skips`, `change_log`. Anchors use
-whatever locator the material provides — PDF page, heading path,
-paragraph index; never convert one scheme into another. Quotes
-are short and verbatim; normalization happens only inside the
-checker.
+anchors[{doc_id, page, locator, section, paragraph, quote,
+annotation_id}], topics, entities, tags, structured{metric,
+value, unit, from_value, direction, conditions, role,
+reusable_point}, card_kind + card, links, status, drafted_by),
+`questions[]` (qid, text, grade, status, answer,
+answer_note_refs, lookup_path), `concept_relations[]` (subject,
+relation, object, anchor, basis), `numeric_conflicts[]` (entity,
+metric, values, notes, quotes), `tag_registry`, `section_skips`,
+`paragraph_skips`, `annotation_skips`, `document_skips`,
+`change_log`. Anchors use whatever locator the material
+provides — PDF page, heading path, paragraph index; never
+convert one scheme into another. Quotes are short and verbatim;
+normalization happens only inside the checker.
 
 `case-questions.json`: `{"questions": [{qid, text, status:
 answered|partial|unanswerable, answer, citations, reason, draft}]}`.
@@ -284,7 +360,12 @@ rule, coverage reconciliation, or the verify gate.
   library (`sample/input/` with duplicate, version, alias
   sidecars, version notes), defect and clean note sets, case
   files, real build outputs (`sample/out-defect/`,
-  `sample/out-clean/`), `sample/selftest_v2.py` (28 assertions)
-  and `sample/selftest_v3.py` (25 assertions: synthetic PDF/DOCX/
+  `sample/out-clean/`), `sample/selftest_v2.py` (28 assertions),
+  `sample/selftest_v3.py` (25 assertions: synthetic PDF/DOCX/
   HTML library, anchor correction, cards, coverage, contract
-  filling, determinism); see `self-test.md`.
+  filling, determinism) and `sample/selftest_v4.py` (30
+  assertions: library-repair ground truth — exact duplicate,
+  Chinese administrative alias consolidation, metadata recovery,
+  relation triples, numeric conflicts, paragraph coverage,
+  reader-question answering, computed library-fact answers);
+  see `self-test.md`.

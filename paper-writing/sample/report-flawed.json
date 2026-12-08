@@ -3,13 +3,14 @@
   "manifest": "sample/manifest.json",
   "summary": {
     "errors": 10,
-    "warnings": 19,
+    "warnings": 20,
     "placeholders": 1,
     "word_count_excl_references": 335,
     "word_count_method": "English word tokens + CJK characters, excluding references and headings",
     "findings_by_type": {
       "abbreviation_not_defined": 1,
       "absence_overclaim": 1,
+      "abstract_missing_element": 1,
       "caption_missing": 2,
       "caption_number_mismatch": 1,
       "caption_number_not_supported": 1,
@@ -368,6 +369,13 @@
       "message": "Absence claim without a declared equivalence margin; non-significance is not evidence of no effect: \"The composite had no effect on solution pH.\"",
       "section": "Discussion",
       "line": 23
+    },
+    {
+      "severity": "warning",
+      "type": "abstract_missing_element",
+      "message": "Abstract states no method/design element (design, sample, or measurement); add one sentence from the Methods facts",
+      "section": "Abstract",
+      "line": null
     },
     {
       "severity": "warning",

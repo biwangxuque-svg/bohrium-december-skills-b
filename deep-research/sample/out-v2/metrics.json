@@ -16,6 +16,18 @@
   "duplicate_retrieval_steps": 0,
   "failed_tool_steps": 0,
   "validation_problems_blocked": 0,
+  "shared_evidence_rate": 0.0,
+  "adjudication_resolutions": {
+    "condition_scoped": 0,
+    "quality_leaning": 0,
+    "unresolved": 0
+  },
+  "main_answer_status": null,
+  "value_agreement": {
+    "SQ1": "consistent",
+    "SQ2": "divergent",
+    "SQ3": null
+  },
   "baseline_comparison": {
     "naive_single_passage": {
       "sub_questions_answered": 3,

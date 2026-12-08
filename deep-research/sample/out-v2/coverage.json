@@ -39,7 +39,8 @@
           "conditions_b": [
             "合成磷酸盐溶液，pH 7"
           ],
-          "relation": "consistent"
+          "relation": "consistent",
+          "value_agreement": "no_comparable_values"
         },
         {
           "source_a": "S1",
@@ -56,7 +57,8 @@
           "conditions_b": [
             "跨研究汇总，条件不一"
           ],
-          "relation": "consistent"
+          "relation": "consistent",
+          "value_agreement": "consistent_values"
         },
         {
           "source_a": "S2",
@@ -73,7 +75,77 @@
           "conditions_b": [
             "跨研究汇总，条件不一"
           ],
-          "relation": "consistent"
+          "relation": "consistent",
+          "value_agreement": "no_comparable_values"
+        }
+      ],
+      "value_synthesis": [
+        {
+          "metric": "容量",
+          "unit": "mg",
+          "per_source": {
+            "S1": 28.4,
+            "S3": 35.0
+          },
+          "n_sources": 2,
+          "min": 28.4,
+          "max": 35.0,
+          "median": 31.7,
+          "spread_ratio": 0.208,
+          "agreement": "consistent"
+        },
+        {
+          "metric": "报告值",
+          "unit": "mg",
+          "per_source": {
+            "S1": 28.4,
+            "S3": 35.0
+          },
+          "n_sources": 2,
+          "min": 28.4,
+          "max": 35.0,
+          "median": 31.7,
+          "spread_ratio": 0.208,
+          "agreement": "consistent"
+        },
+        {
+          "metric": "去除率",
+          "unit": "%",
+          "per_source": {
+            "S2": 92.0
+          },
+          "n_sources": 1,
+          "min": 92.0,
+          "max": 92.0,
+          "median": 92.0,
+          "spread_ratio": 0.0,
+          "agreement": "consistent"
+        },
+        {
+          "metric": "报告值",
+          "unit": "%",
+          "per_source": {
+            "S2": 92.0
+          },
+          "n_sources": 1,
+          "min": 92.0,
+          "max": 92.0,
+          "median": 92.0,
+          "spread_ratio": 0.0,
+          "agreement": "consistent"
+        },
+        {
+          "metric": "报告值",
+          "unit": "g/L",
+          "per_source": {
+            "S2": 1.0
+          },
+          "n_sources": 1,
+          "min": 1.0,
+          "max": 1.0,
+          "median": 1.0,
+          "spread_ratio": 0.0,
+          "agreement": "consistent"
         }
       ],
       "evidence_ids": [
@@ -106,6 +178,7 @@
       },
       "search": {
         "executed": true,
+        "order": null,
         "sources": [
           "provided corpus: batch adsorption studies"
         ],
@@ -153,7 +226,63 @@
           "conditions_b": [
             "湖水，pH 7.1"
           ],
-          "relation": "conflicting_condition_differing"
+          "relation": "conflicting_condition_differing",
+          "value_agreement": "divergent_values"
+        }
+      ],
+      "value_synthesis": [
+        {
+          "metric": "报告值",
+          "unit": "%",
+          "per_source": {
+            "S4": 91.0,
+            "S5": 8.0
+          },
+          "n_sources": 2,
+          "min": 8.0,
+          "max": 91.0,
+          "median": 49.5,
+          "spread_ratio": 1.677,
+          "agreement": "divergent"
+        },
+        {
+          "metric": "去除率",
+          "unit": "%",
+          "per_source": {
+            "S4": 91.0
+          },
+          "n_sources": 1,
+          "min": 91.0,
+          "max": 91.0,
+          "median": 91.0,
+          "spread_ratio": 0.0,
+          "agreement": "consistent"
+        },
+        {
+          "metric": "容量",
+          "unit": "%",
+          "per_source": {
+            "S5": 8.0
+          },
+          "n_sources": 1,
+          "min": 8.0,
+          "max": 8.0,
+          "median": 8.0,
+          "spread_ratio": 0.0,
+          "agreement": "consistent"
+        },
+        {
+          "metric": "报告值",
+          "unit": "mg/L",
+          "per_source": {
+            "S5": 200.0
+          },
+          "n_sources": 1,
+          "min": 200.0,
+          "max": 200.0,
+          "median": 200.0,
+          "spread_ratio": 0.0,
+          "agreement": "consistent"
         }
       ],
       "evidence_ids": [
@@ -183,6 +312,7 @@
       },
       "search": {
         "executed": true,
+        "order": null,
         "sources": [
           "provided corpus: real-water and pilot studies"
         ],
@@ -216,6 +346,7 @@
       "evidence_requirement": "≥3 个再生循环的容量保持率数据：每循环容量数值与再生方法说明",
       "state": "thin_weak_only",
       "cross_source_pairs": [],
+      "value_synthesis": [],
       "evidence_ids": [
         "E6"
       ],
@@ -238,6 +369,7 @@
       },
       "search": {
         "executed": true,
+        "order": null,
         "sources": [
           "provided corpus: regeneration sections and vendor notes"
         ],
@@ -443,6 +575,9 @@
         "S2",
         "S3"
       ],
+      "evidence_strength_total": 2.191,
+      "premise_claims": [],
+      "parent_claim": "",
       "scope": "去离子水/合成溶液、pH 6–7 受控条件",
       "scope_bounded": true,
       "uncertainty": "容量随 pH 与初始浓度变化，跨研究条件不完全一致",
@@ -463,6 +598,9 @@
         "S4",
         "S5"
       ],
+      "evidence_strength_total": 1.633,
+      "premise_claims": [],
+      "parent_claim": "",
       "scope": "",
       "scope_bounded": false,
       "uncertainty": "基质复杂度与 pH 的相对贡献未被现有研究分离",
@@ -479,6 +617,9 @@
         "E6"
       ],
       "distinct_usable_sources": [],
+      "evidence_strength_total": 0,
+      "premise_claims": [],
+      "parent_claim": "",
       "scope": "",
       "scope_bounded": false,
       "uncertainty": "",
@@ -501,7 +642,11 @@
       "comparability": "去除率口径一致（同为 %），但初始浓度与投加量不同，数值不可直接合并平均。",
       "adjudication": "两条证据不矛盾于同一条件：单碳酸氢盐影响有限（E5）与复杂真实出水大幅下降（E4）可同时成立，下降更可能来自多组分叠加或 pH 差异；现有证据不能区分二者贡献。",
       "residual_uncertainty": "有机物与多离子叠加的相对贡献未被分离；pH 7.4–7.8 区间的独立效应未知。",
-      "settling_evidence": "同批吸附剂在合成水、市政出水、及逐项添加共存组分的梯度基质中的平行实验，固定 pH 与投加量。"
+      "settling_evidence": "同批吸附剂在合成水、市政出水、及逐项添加共存组分的梯度基质中的平行实验，固定 pH 与投加量。",
+      "resolution": null,
+      "effect_comparison": null,
+      "leaning": null,
+      "condition_params": null
     }
   },
   "gaps": [
@@ -509,13 +654,20 @@
       "sub_question": "SQ2",
       "kind": "unresolved_conflict",
       "basis": "usable evidence on both sides; see adjudication",
-      "needed_evidence": "同批吸附剂在合成水、市政出水、及逐项添加共存组分的梯度基质中的平行实验，固定 pH 与投加量。"
+      "needed_evidence": "同批吸附剂在合成水、市政出水、及逐项添加共存组分的梯度基质中的平行实验，固定 pH 与投加量。",
+      "next_actions": [
+        "定论证据：同批吸附剂在合成水、市政出水、及逐项添加共存组分的梯度基质中的平行实验，固定 pH 与投加量。"
+      ]
     },
     {
       "sub_question": "SQ3",
       "kind": "weak_evidence_only",
       "basis": "only low-credibility or low-quality evidence; treat as open",
-      "needed_evidence": "≥3 个再生循环的容量保持率数据：每循环容量数值与再生方法说明"
+      "needed_evidence": "≥3 个再生循环的容量保持率数据：每循环容量数值与再生方法说明",
+      "next_actions": [
+        "以检索式「magnetic phosphate adsorbent regeneration cycles capacity retention」补充检索并按同一纳排规则筛选",
+        "优先寻求 A/B 级来源：≥3 个再生循环的容量保持率数据：每循环容量数值与再生方法说明"
+      ]
     }
   ],
   "unanchored_assertions": [],
@@ -574,6 +726,18 @@
     "duplicate_retrieval_steps": 0,
     "failed_tool_steps": 0,
     "validation_problems_blocked": 0,
+    "shared_evidence_rate": 0.0,
+    "adjudication_resolutions": {
+      "condition_scoped": 0,
+      "quality_leaning": 0,
+      "unresolved": 0
+    },
+    "main_answer_status": null,
+    "value_agreement": {
+      "SQ1": "consistent",
+      "SQ2": "divergent",
+      "SQ3": null
+    },
     "baseline_comparison": {
       "naive_single_passage": {
         "sub_questions_answered": 3,

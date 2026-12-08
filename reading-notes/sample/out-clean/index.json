@@ -3,107 +3,108 @@
   "by_document": {
     "paper-a": [
       "n001",
+      "n002",
       "n003",
       "n004",
       "n005",
-      "n006",
-      "n007",
-      "n010"
+      "n009"
     ],
     "paper-b": [
-      "n002",
+      "n006",
+      "n007",
       "n008",
-      "n009",
-      "n010"
+      "n009"
     ]
   },
   "by_entity": {
     "catalyst X": [
       "n001",
+      "n004",
+      "n006",
+      "n009"
+    ],
+    "condition C": [
+      "n004"
+    ],
+    "mean yield": [
+      "n004",
+      "n005"
+    ],
+    "yield": [
+      "n001"
+    ]
+  },
+  "by_tag": {
+    "annotation": [
+      "n001",
       "n002",
-      "n003",
+      "n006",
+      "n007"
+    ],
+    "key-claim": [
+      "n001",
       "n004",
       "n005",
       "n006",
       "n007",
       "n008",
-      "n010"
-    ],
-    "residence-time distribution": [
-      "n009"
-    ]
-  },
-  "by_tag": {
-    "catalysis": [
-      "n001",
-      "n002",
-      "n007",
-      "n008",
       "n009"
     ],
-    "preparation": [
-      "n005"
-    ],
-    "stability": [
+    "method-step": [
       "n003"
     ],
-    "yield": [
-      "n001",
-      "n002",
-      "n006",
-      "n010"
+    "to-verify": [
+      "n002"
     ]
   },
   "by_topic": {
-    "catalysis": [
-      "n001",
-      "n002",
-      "n003",
-      "n005",
+    "(front matter)": [
+      "n006",
       "n007",
-      "n008",
-      "n010"
+      "n008"
     ],
-    "flow": [
-      "n008",
-      "n009"
-    ],
-    "preparation": [
-      "n005"
-    ],
-    "scale-up": [
-      "n004"
-    ],
-    "stability": [
+    "Abstract": [
+      "n001",
       "n003"
     ],
-    "yield": [
-      "n001",
+    "Results": [
       "n002",
+      "n004",
+      "n005"
+    ],
+    "catalyst X": [
+      "n001",
+      "n004",
       "n006",
-      "n010"
+      "n009"
+    ],
+    "condition C": [
+      "n004"
+    ],
+    "mean yield": [
+      "n005"
+    ],
+    "yield": [
+      "n001"
     ]
   },
   "by_type": {
     "claim": [
       "n001",
-      "n002",
       "n004",
-      "n006"
-    ],
-    "critique": [
-      "n003"
-    ],
-    "method": [
       "n005",
+      "n006",
+      "n007",
       "n008"
     ],
-    "summary": [
-      "n007",
-      "n009"
+    "method": [
+      "n003"
+    ],
+    "question": [
+      "n002"
     ],
     "synthesis": [
-      "n010"
+      "n009"
     ]
   },
   "test_searches": [
@@ -114,7 +115,7 @@
             {
               "doc_id": "paper-a",
               "locator": "Abstract",
-              "quote": "The effect disappears above pH 9"
+              "quote": "catalyst X increases the yield from 41% to 63%"
             }
           ],
           "false_positive_suspect": true,
@@ -122,7 +123,7 @@
             "catalyst",
             "yield"
           ],
-          "note_id": "n007",
+          "note_id": "n001",
           "reason": "matched only corpus-generic tokens: catalyst, yield",
           "score": 0.2857
         },
@@ -130,8 +131,25 @@
           "anchors": [
             {
               "doc_id": "paper-a",
-              "locator": "Results, last paragraph",
-              "quote": "the reaction mixture darkens after 30 minutes"
+              "locator": "§Results ¶3",
+              "quote": "Without catalyst the mean yield was 41.2% (sd 2.4)."
+            }
+          ],
+          "false_positive_suspect": true,
+          "matched_tokens": [
+            "catalyst",
+            "yield"
+          ],
+          "note_id": "n005",
+          "reason": "matched only corpus-generic tokens: catalyst, yield",
+          "score": 0.2857
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "§Abstract ¶2",
+              "quote": "Catalyst X is prepared by impregnation of the support with the precursor solutio"
             }
           ],
           "false_positive_suspect": true,
@@ -145,32 +163,16 @@
         {
           "anchors": [
             {
-              "doc_id": "paper-a",
+              "doc_id": "paper-b",
               "locator": "Results",
-              "quote": "this was not quantified"
+              "quote": "part of the feed bypasses the catalyst bed"
             }
           ],
           "false_positive_suspect": true,
           "matched_tokens": [
             "catalyst"
           ],
-          "note_id": "n004",
-          "reason": "matched only corpus-generic tokens: catalyst",
-          "score": 0.1429
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-a",
-              "locator": "Abstract",
-              "quote": "Catalyst X is prepared by impregnation"
-            }
-          ],
-          "false_positive_suspect": true,
-          "matched_tokens": [
-            "catalyst"
-          ],
-          "note_id": "n005",
+          "note_id": "n007",
           "reason": "matched only corpus-generic tokens: catalyst",
           "score": 0.1429
         }
@@ -180,8 +182,8 @@
           "anchors": [
             {
               "doc_id": "paper-a",
-              "locator": "Abstract",
-              "quote": "catalyst X increases the yield from 41% to 63%"
+              "locator": "§Results ¶3",
+              "quote": "Across five replicate batches, the mean yield with catalyst X under condition C "
             }
           ],
           "false_positive_suspect": false,
@@ -189,59 +191,42 @@
             "catalyst",
             "yield",
             "batch",
-            "reactors",
             "under",
             "conditions"
           ],
-          "note_id": "n001",
-          "score": 0.8571
+          "note_id": "n004",
+          "score": 0.7143
         },
         {
           "anchors": [
             {
               "doc_id": "paper-b",
               "locator": "Results",
-              "quote": "part of the feed bypasses the catalyst bed"
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            },
+            {
+              "doc_id": "paper-b",
+              "locator": "§(front matter) ¶2",
+              "quote": "At pH 7 and 80 degrees in flow, catalyst X decreases the yield relative to the e"
             }
           ],
           "false_positive_suspect": false,
           "matched_tokens": [
             "catalyst",
             "yield",
-            "batch",
             "reactors",
-            "under",
             "conditions"
           ],
-          "note_id": "n008",
-          "score": 0.8571
+          "note_id": "n006",
+          "score": 0.5714
         },
         {
           "anchors": [
             {
               "doc_id": "paper-a",
-              "locator": "Results",
-              "quote": "Across five replicate batches"
+              "locator": "Abstract",
+              "quote": "catalyst X increases the yield from 41% to 63%"
             },
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "Batch and flow results are therefore not directly comparable"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "catalyst",
-            "yield",
-            "batch",
-            "under",
-            "conditions"
-          ],
-          "note_id": "n010",
-          "score": 0.7143
-        },
-        {
-          "anchors": [
             {
               "doc_id": "paper-b",
               "locator": "Results",
@@ -252,47 +237,25 @@
           "matched_tokens": [
             "catalyst",
             "yield",
-            "batch",
-            "reactors"
-          ],
-          "note_id": "n002",
-          "score": 0.5714
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-a",
-              "locator": "Abstract",
-              "quote": "relative to the uncatalyzed baseline"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "catalyst",
-            "yield",
-            "under",
             "conditions"
           ],
-          "note_id": "n006",
-          "score": 0.5714
+          "note_id": "n009",
+          "score": 0.4286
         },
         {
           "anchors": [
             {
               "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "residence-time distribution"
+              "locator": "§(front matter) ¶2",
+              "quote": "Batch and flow results are therefore not directly comparable without a residence"
             }
           ],
           "false_positive_suspect": false,
           "matched_tokens": [
-            "catalyst",
-            "yield",
-            "batch",
-            "reactors"
+            "batch"
           ],
-          "note_id": "n009",
-          "score": 0.5714
+          "note_id": "n008",
+          "score": 0.1429
         }
       ],
       "probe": "case_question",
@@ -306,8 +269,8 @@
           "anchors": [
             {
               "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "part of the feed bypasses the catalyst bed"
+              "locator": "§(front matter) ¶2",
+              "quote": "Batch and flow results are therefore not directly comparable without a residence"
             }
           ],
           "false_positive_suspect": false,
@@ -325,80 +288,6 @@
         {
           "anchors": [
             {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "catalyst X decreases the yield relative to the empty reactor"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "batch",
-            "flow",
-            "agree",
-            "residence-time"
-          ],
-          "note_id": "n002",
-          "score": 0.5714
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "residence-time distribution"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "batch",
-            "flow",
-            "results",
-            "residence-time"
-          ],
-          "note_id": "n009",
-          "score": 0.5714
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-a",
-              "locator": "Results",
-              "quote": "Across five replicate batches"
-            },
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "Batch and flow results are therefore not directly comparable"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "batch",
-            "flow",
-            "residence-time",
-            "correction"
-          ],
-          "note_id": "n010",
-          "score": 0.5714
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-a",
-              "locator": "Abstract",
-              "quote": "catalyst X increases the yield from 41% to 63%"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "batch"
-          ],
-          "note_id": "n001",
-          "score": 0.1429
-        },
-        {
-          "anchors": [
-            {
               "doc_id": "paper-a",
               "locator": "Results, last paragraph",
               "quote": "the reaction mixture darkens after 30 minutes"
@@ -406,24 +295,61 @@
           ],
           "false_positive_suspect": false,
           "matched_tokens": [
+            "results",
             "after"
           ],
-          "note_id": "n003",
-          "score": 0.1429
+          "note_id": "n002",
+          "score": 0.2857
         },
         {
           "anchors": [
             {
               "doc_id": "paper-a",
-              "locator": "Results",
-              "quote": "this was not quantified"
+              "locator": "§Results ¶3",
+              "quote": "Across five replicate batches, the mean yield with catalyst X under condition C "
             }
           ],
           "false_positive_suspect": false,
           "matched_tokens": [
-            "after"
+            "batch",
+            "results"
           ],
           "note_id": "n004",
+          "score": 0.2857
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "§Results ¶3",
+              "quote": "Without catalyst the mean yield was 41.2% (sd 2.4)."
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "results"
+          ],
+          "note_id": "n005",
+          "score": 0.1429
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            },
+            {
+              "doc_id": "paper-b",
+              "locator": "§(front matter) ¶2",
+              "quote": "At pH 7 and 80 degrees in flow, catalyst X decreases the yield relative to the e"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "flow"
+          ],
+          "note_id": "n006",
           "score": 0.1429
         }
       ],
@@ -452,25 +378,9 @@
         {
           "anchors": [
             {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "catalyst X decreases the yield relative to the empty reactor"
-            }
-          ],
-          "false_positive_suspect": true,
-          "matched_tokens": [
-            "catalyst"
-          ],
-          "note_id": "n002",
-          "reason": "matched only corpus-generic tokens: catalyst",
-          "score": 0.25
-        },
-        {
-          "anchors": [
-            {
               "doc_id": "paper-a",
-              "locator": "Results, last paragraph",
-              "quote": "the reaction mixture darkens after 30 minutes"
+              "locator": "§Abstract ¶2",
+              "quote": "Catalyst X is prepared by impregnation of the support with the precursor solutio"
             }
           ],
           "false_positive_suspect": true,
@@ -485,8 +395,8 @@
           "anchors": [
             {
               "doc_id": "paper-a",
-              "locator": "Results",
-              "quote": "this was not quantified"
+              "locator": "§Results ¶3",
+              "quote": "Across five replicate batches, the mean yield with catalyst X under condition C "
             }
           ],
           "false_positive_suspect": true,
@@ -501,8 +411,8 @@
           "anchors": [
             {
               "doc_id": "paper-a",
-              "locator": "Abstract",
-              "quote": "Catalyst X is prepared by impregnation"
+              "locator": "§Results ¶3",
+              "quote": "Without catalyst the mean yield was 41.2% (sd 2.4)."
             }
           ],
           "false_positive_suspect": true,
@@ -516,9 +426,14 @@
         {
           "anchors": [
             {
-              "doc_id": "paper-a",
-              "locator": "Abstract",
-              "quote": "relative to the uncatalyzed baseline"
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            },
+            {
+              "doc_id": "paper-b",
+              "locator": "§(front matter) ¶2",
+              "quote": "At pH 7 and 80 degrees in flow, catalyst X decreases the yield relative to the e"
             }
           ],
           "false_positive_suspect": true,
@@ -526,22 +441,6 @@
             "catalyst"
           ],
           "note_id": "n006",
-          "reason": "matched only corpus-generic tokens: catalyst",
-          "score": 0.25
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-a",
-              "locator": "Abstract",
-              "quote": "The effect disappears above pH 9"
-            }
-          ],
-          "false_positive_suspect": true,
-          "matched_tokens": [
-            "catalyst"
-          ],
-          "note_id": "n007",
           "reason": "matched only corpus-generic tokens: catalyst",
           "score": 0.25
         },
@@ -557,23 +456,7 @@
           "matched_tokens": [
             "catalyst"
           ],
-          "note_id": "n008",
-          "reason": "matched only corpus-generic tokens: catalyst",
-          "score": 0.25
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "residence-time distribution"
-            }
-          ],
-          "false_positive_suspect": true,
-          "matched_tokens": [
-            "catalyst"
-          ],
-          "note_id": "n009",
+          "note_id": "n007",
           "reason": "matched only corpus-generic tokens: catalyst",
           "score": 0.25
         },
@@ -581,20 +464,20 @@
           "anchors": [
             {
               "doc_id": "paper-a",
-              "locator": "Results",
-              "quote": "Across five replicate batches"
+              "locator": "Abstract",
+              "quote": "catalyst X increases the yield from 41% to 63%"
             },
             {
               "doc_id": "paper-b",
               "locator": "Results",
-              "quote": "Batch and flow results are therefore not directly comparable"
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
             }
           ],
           "false_positive_suspect": true,
           "matched_tokens": [
             "catalyst"
           ],
-          "note_id": "n010",
+          "note_id": "n009",
           "reason": "matched only corpus-generic tokens: catalyst",
           "score": 0.25
         }
@@ -608,7 +491,6 @@
           "constant"
         ],
         "nearest_vocabulary_terms": [
-          "catalysis",
           "catalyst",
           "catalyst x"
         ]
@@ -619,58 +501,42 @@
     },
     {
       "false_positives": [],
-      "hits": [],
-      "miss": {
-        "cause": "query terms absent from index vocabulary",
-        "missing_terms": [
-          "method",
-          "procedure",
-          "protocol"
-        ],
-        "nearest_vocabulary_terms": []
-      },
+      "hits": [
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "§Abstract ¶2",
+              "quote": "Catalyst X is prepared by impregnation of the support with the precursor solutio"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "method",
+            "procedure",
+            "protocol"
+          ],
+          "note_id": "n003",
+          "score": 1.0
+        }
+      ],
       "probe": "all_method_notes",
       "query": "method procedure protocol"
     },
     {
       "false_positives": [],
-      "hits": [
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "catalyst X decreases the yield relative to the empty reactor"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "decrease"
-          ],
-          "note_id": "n002",
-          "score": 0.3333
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-a",
-              "locator": "Results",
-              "quote": "Across five replicate batches"
-            },
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "Batch and flow results are therefore not directly comparable"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "opposite"
-          ],
-          "note_id": "n010",
-          "score": 0.3333
-        }
-      ],
+      "hits": [],
+      "miss": {
+        "cause": "query terms absent from index vocabulary",
+        "missing_terms": [
+          "contradicts",
+          "opposite",
+          "decrease"
+        ],
+        "nearest_vocabulary_terms": [
+          "decreases"
+        ]
+      },
       "probe": "contradictions",
       "query": "contradicts opposite decrease"
     },
@@ -687,90 +553,14 @@
           ],
           "false_positive_suspect": false,
           "matched_tokens": [
-            "unknown"
+            "verify"
           ],
-          "note_id": "n003",
+          "note_id": "n002",
           "score": 0.3333
         }
       ],
       "probe": "open_questions",
       "query": "question unknown verify"
-    },
-    {
-      "false_positives": [],
-      "hits": [
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "residence-time distribution"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "concept",
-            "residence-time",
-            "distribution"
-          ],
-          "note_id": "n009",
-          "score": 1.0
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "catalyst X decreases the yield relative to the empty reactor"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "residence-time",
-            "distribution"
-          ],
-          "note_id": "n002",
-          "score": 0.6667
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "part of the feed bypasses the catalyst bed"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "residence-time",
-            "distribution"
-          ],
-          "note_id": "n008",
-          "score": 0.6667
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-a",
-              "locator": "Results",
-              "quote": "Across five replicate batches"
-            },
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "Batch and flow results are therefore not directly comparable"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "residence-time"
-          ],
-          "note_id": "n010",
-          "score": 0.3333
-        }
-      ],
-      "probe": "concept_lookup",
-      "query": "Concept: residence-time distribution"
     },
     {
       "false_positives": [],
@@ -793,24 +583,9 @@
         {
           "anchors": [
             {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "catalyst X decreases the yield relative to the empty reactor"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "catalyst"
-          ],
-          "note_id": "n002",
-          "score": 1.0
-        },
-        {
-          "anchors": [
-            {
               "doc_id": "paper-a",
-              "locator": "Results, last paragraph",
-              "quote": "the reaction mixture darkens after 30 minutes"
+              "locator": "§Abstract ¶2",
+              "quote": "Catalyst X is prepared by impregnation of the support with the precursor solutio"
             }
           ],
           "false_positive_suspect": false,
@@ -824,8 +599,8 @@
           "anchors": [
             {
               "doc_id": "paper-a",
-              "locator": "Results",
-              "quote": "this was not quantified"
+              "locator": "§Results ¶3",
+              "quote": "Across five replicate batches, the mean yield with catalyst X under condition C "
             }
           ],
           "false_positive_suspect": false,
@@ -839,8 +614,8 @@
           "anchors": [
             {
               "doc_id": "paper-a",
-              "locator": "Abstract",
-              "quote": "Catalyst X is prepared by impregnation"
+              "locator": "§Results ¶3",
+              "quote": "Without catalyst the mean yield was 41.2% (sd 2.4)."
             }
           ],
           "false_positive_suspect": false,
@@ -853,9 +628,14 @@
         {
           "anchors": [
             {
-              "doc_id": "paper-a",
-              "locator": "Abstract",
-              "quote": "relative to the uncatalyzed baseline"
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            },
+            {
+              "doc_id": "paper-b",
+              "locator": "§(front matter) ¶2",
+              "quote": "At pH 7 and 80 degrees in flow, catalyst X decreases the yield relative to the e"
             }
           ],
           "false_positive_suspect": false,
@@ -868,9 +648,9 @@
         {
           "anchors": [
             {
-              "doc_id": "paper-a",
-              "locator": "Abstract",
-              "quote": "The effect disappears above pH 9"
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "part of the feed bypasses the catalyst bed"
             }
           ],
           "false_positive_suspect": false,
@@ -883,24 +663,14 @@
         {
           "anchors": [
             {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "part of the feed bypasses the catalyst bed"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "catalyst"
-          ],
-          "note_id": "n008",
-          "score": 1.0
-        },
-        {
-          "anchors": [
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "catalyst X increases the yield from 41% to 63%"
+            },
             {
               "doc_id": "paper-b",
               "locator": "Results",
-              "quote": "residence-time distribution"
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
             }
           ],
           "false_positive_suspect": false,
@@ -908,26 +678,6 @@
             "catalyst"
           ],
           "note_id": "n009",
-          "score": 1.0
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-a",
-              "locator": "Results",
-              "quote": "Across five replicate batches"
-            },
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "Batch and flow results are therefore not directly comparable"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "catalyst"
-          ],
-          "note_id": "n010",
           "score": 1.0
         }
       ],
@@ -940,6 +690,78 @@
         {
           "anchors": [
             {
+              "doc_id": "paper-a",
+              "locator": "§Results ¶3",
+              "quote": "Across five replicate batches, the mean yield with catalyst X under condition C "
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "mean",
+            "yield"
+          ],
+          "note_id": "n004",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "§Results ¶3",
+              "quote": "Without catalyst the mean yield was 41.2% (sd 2.4)."
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "mean",
+            "yield"
+          ],
+          "note_id": "n005",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "catalyst X increases the yield from 41% to 63%"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "yield"
+          ],
+          "note_id": "n001",
+          "score": 0.5
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            },
+            {
+              "doc_id": "paper-b",
+              "locator": "§(front matter) ¶2",
+              "quote": "At pH 7 and 80 degrees in flow, catalyst X decreases the yield relative to the e"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "yield"
+          ],
+          "note_id": "n006",
+          "score": 0.5
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "catalyst X increases the yield from 41% to 63%"
+            },
+            {
               "doc_id": "paper-b",
               "locator": "Results",
               "quote": "catalyst X decreases the yield relative to the empty reactor"
@@ -947,197 +769,163 @@
           ],
           "false_positive_suspect": false,
           "matched_tokens": [
-            "residence-time",
-            "distribution"
-          ],
-          "note_id": "n002",
-          "score": 1.0
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "part of the feed bypasses the catalyst bed"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "residence-time",
-            "distribution"
-          ],
-          "note_id": "n008",
-          "score": 1.0
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "residence-time distribution"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "residence-time",
-            "distribution"
+            "yield"
           ],
           "note_id": "n009",
+          "score": 0.5
+        }
+      ],
+      "probe": "entity_lookup",
+      "query": "mean yield"
+    },
+    {
+      "false_positives": [],
+      "hits": [
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "§Results ¶3",
+              "quote": "Across five replicate batches, the mean yield with catalyst X under condition C "
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "condition"
+          ],
+          "note_id": "n004",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            },
+            {
+              "doc_id": "paper-b",
+              "locator": "§(front matter) ¶2",
+              "quote": "At pH 7 and 80 degrees in flow, catalyst X decreases the yield relative to the e"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "condition"
+          ],
+          "note_id": "n006",
           "score": 1.0
         },
         {
           "anchors": [
             {
               "doc_id": "paper-a",
-              "locator": "Results",
-              "quote": "Across five replicate batches"
+              "locator": "Abstract",
+              "quote": "catalyst X increases the yield from 41% to 63%"
             },
             {
               "doc_id": "paper-b",
               "locator": "Results",
-              "quote": "Batch and flow results are therefore not directly comparable"
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
             }
           ],
           "false_positive_suspect": false,
           "matched_tokens": [
-            "residence-time"
+            "condition"
           ],
-          "note_id": "n010",
-          "score": 0.5
+          "note_id": "n009",
+          "score": 1.0
         }
       ],
       "probe": "entity_lookup",
-      "query": "residence-time distribution"
+      "query": "condition C"
     }
   ],
   "vocabulary": [
+    "(front matter)",
     "120",
     "30",
     "38",
     "41",
     "44",
-    "450",
     "63",
     "80",
-    "above",
+    "about",
     "abstract",
+    "across",
     "after",
-    "as",
+    "anchored",
+    "annotation",
+    "ask",
     "at",
-    "attribute",
-    "authors",
-    "baseline",
     "batch",
-    "be",
-    "because",
+    "batches",
     "bed",
-    "before",
     "bypasses",
-    "calcine",
-    "catalysis",
     "catalyst",
     "catalyst x",
+    "claim",
     "comparable",
-    "comparing",
-    "concept",
     "condition",
-    "continuous",
-    "correct",
-    "corrected",
+    "condition c",
+    "conditions",
     "correction",
-    "dangling",
+    "cross-document",
+    "cycles",
     "darkens",
-    "data",
     "decreases",
-    "defect",
     "degrees",
-    "direction",
     "directly",
-    "disappears",
-    "distribution",
-    "dry",
-    "effect",
-    "effects",
-    "elements",
+    "disagree",
+    "drying",
     "empty",
-    "evidence",
-    "explains",
     "feed",
-    "figure",
-    "first",
     "five",
     "flow",
-    "fluid",
+    "followed",
     "fouling",
-    "gave",
-    "gone",
-    "helps",
     "hours",
-    "impregnate",
     "impregnation",
     "increases",
-    "increasing",
-    "indicate",
-    "inside",
-    "it",
-    "justified",
-    "link",
-    "lowers",
-    "may",
-    "measured",
-    "min",
+    "key-claim",
+    "mean",
+    "mean yield",
+    "method",
+    "method-step",
     "minutes",
     "mixture",
-    "must",
-    "n999",
-    "needs",
+    "n001",
+    "n006",
     "not",
-    "only",
-    "opposite",
+    "paper-a",
+    "paper-b",
     "part",
     "ph",
-    "planted",
-    "possible",
+    "position",
+    "precurs",
     "precursor",
-    "preparation",
+    "prepared",
     "quantified",
-    "raises",
+    "reaction",
     "reactor",
-    "reactors",
-    "replicates",
-    "reported",
+    "relative",
+    "replicate",
     "reports",
     "residence-time",
-    "residence-time distribution",
     "results",
-    "reuse-cycle",
-    "say",
-    "scale-up",
+    "reuse",
     "sd",
-    "shows",
-    "so",
     "solution",
-    "spend",
-    "spread",
-    "stability",
-    "study",
+    "sources",
+    "steps",
     "support",
-    "supports",
-    "surface",
-    "synthesis",
-    "this",
-    "times",
-    "uncatalyzed",
+    "therefore",
+    "to-verify",
+    "two",
     "under",
-    "unknown",
-    "unquantified",
-    "until",
     "versus",
-    "warn",
-    "while",
-    "why",
-    "yet",
-    "yield",
-    "yields"
+    "vs",
+    "without",
+    "yield"
   ]
 }

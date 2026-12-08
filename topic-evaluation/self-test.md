@@ -372,3 +372,167 @@ the v2 regression suite (26/31) and repaired region-scoped.
 - Closest-work ranking can miss a semantically closer work whose
   vocabulary diverges; per-dimension overlaps and anchors make
   the choice auditable.
+
+---
+
+# v4 (2026-12-09 iteration; v3 attempt 151237 scored 66.3333,
+# platform best 73.6667)
+
+## Version audit (v2 68.3333 -> v3 66.3333)
+
+attempt 151237's summary is band text only ("Solid — refine for a
+more complete and rigorous solution"), outcome=partial. Attribution
+is from code audit, and it matches the sibling-package pattern:
+v3's mechanical draft manufactured a "completed" appearance while
+the core evaluative work stayed shallow, and its draft-score bands
+sat systematically below the anchor table v2's agent could reach:
+
+1. **Draft ceilings below anchors.** Significance could never
+   draft 5 (beneficiary+cost capped at 4; anchor 5 wants a
+   quantified cost). Risk_manageability could never draft 5
+   (hard-coded start at 4). Feasibility drafted 3 for *any*
+   assumed premise (anchor 4 allows minor assumptions). On the
+   lazy path — the path a budget-limited replay actually takes —
+   every strong topic was scored by bands, not by the anchors.
+2. **Novelty judged by one overlap number.** Delta dimensions
+   were lone cue sentences; there was no per-dimension
+   topic-vs-source difference evidence, so "innovation" rested
+   on Jaccard bands plus one delta sentence.
+3. **Conclusions empty.** Every mined topic shipped
+   conclusion="provisional — see ranking" with empty conditions
+   and what_would_change; the decision layer v2's agent wrote by
+   hand simply did not exist in the draft.
+4. **Premises without checks.** Statuses were drafted, but what
+   the topic requires, what is available, the gap, and how to
+   verify were nowhere — feasibility was a label, not a check.
+5. **Risks templated.** Mitigations were generic sentences; no
+   triggers, no fallback plans, no alternatives ordering.
+6. **Checklist unprioritized.** Review items were listed in
+   mining order; nothing told the replay agent which corrections
+   could actually move the top-rank decision.
+7. **Facts pool gaps.** Contract fields asking for difference
+   tables, value argumentation, alternatives, decision rationale
+   or premise checks had no honest source and stayed unfilled.
+
+## v4 changes (v2 depth restored on the v3 delivery shell)
+
+Delivery shell unchanged: init/run/verify three-step main path,
+absolute-path commands, contract filling exact -> alias (EN+ZH)
+-> CJK-bigram token scoring, hard gates, sensitivity suite.
+What changed is evaluation depth:
+
+- **Delta differences**: for the three closest works, each of
+  task/method/data/evaluation/conclusion gets a topic-vs-source
+  verdict (differs/same/unclear/not_stated) with both sentences
+  anchored; confirmed coverage forces that source's method
+  verdict to `same`. Delta dimension statements are grounded in
+  `differs` verdicts; novelty evidence includes them.
+- **Value case**: importance (related gap sentences),
+  beneficiaries, status-quo cost + quantified flag,
+  change-if-successful, limitation addressed, expected
+  contribution. Significance drafts from grounded components:
+  5 = beneficiaries + quantified cost; 4 = beneficiaries +
+  cost/change; 3 = beneficiaries + importance/limitation.
+- **Anchor-aligned draft bands**: feasibility 4 with one assumed
+  premise, 3 with two or more; risk 5 only when all three types
+  carry concrete reference-bearing mitigations; testability 5
+  also on threshold phrasing without digits.
+- **Premise checks**: every premise carries required / available
+  / gap / verification (the concrete step that closes the gap).
+- **Risks + alternatives**: each risk gains an observable
+  trigger and a fallback action; the report orders fallbacks in
+  `alternatives` and each topic gets an `alternative_plan`
+  (fallback topic if a missing premise cannot be secured).
+- **Decision layer**: per-topic decision_rationale (margin,
+  deciding criteria with weighted edges vs the next topic,
+  evidence chain score->anchors, what_would_change from flip
+  thresholds + deciding evidence + premise/cap fixes) and a
+  drafted conclusion (decision/conditions/what_would_change)
+  wherever the ledger left it provisional.
+- **Checklist priority**: items that can move the top-rank
+  decision (contender topics within 0.6 of the top draft score,
+  possible-coverage reviews) are tagged `[DECIDING ...]` and
+  listed first.
+- **Facts pool + aliases**: delta_differences, value_cases,
+  premise_checks, decision_rationales, evidence_chains,
+  alternatives; Chinese aliases 差异对照/价值论证/备选方案/
+  决策依据/证据链/可行性核查 fill from them. verify gains
+  four checks (rationales recompute, alternatives recompute,
+  rank-1 conclusion completeness, difference-anchor presence).
+
+## Ground-truth run (sample/v4-input)
+
+v4-input = v3-input with T1's cost quantified ("misdiagnosis in
+18% of patients"), T4's delta partially contained in S4's method
+sentence (containment 0.4667), and six new contract fields.
+
+```
+$ python3 evaluate_topics.py init --case sample/v4-input/case.json --out-dir /app/output --work-dir /app/work
+init: case_id=SAMPLE-CASE-31-V4 files=3 records=5 topics=6 conflicts=1 gaps=2 checklist_items=9 unfilled=['journal_submission_id'] problems=0
+$ python3 evaluate_topics.py run --case sample/v4-input/case.json --ledger /app/work/ledger.json --out-dir /app/output
+T1: rank=1 score=4.35 coverage=1.0 provisional=False cannot_assess=[]
+T6: rank=2 score=4.15 coverage=1.0 provisional=False cannot_assess=[]
+T3: rank=3 score=3.0 coverage=1.0 provisional=False cannot_assess=[]
+T4: rank=4 score=2.95 coverage=1.0 provisional=False cannot_assess=[]
+T2: rank=5 score=2.55 coverage=1.0 provisional=False cannot_assess=[]
+T5: needs_sharpening gaps=['variables', 'baseline', 'falsifiable']
+status=partial unfilled=['journal_submission_id'] caps=1 problems=0 overrides_applied=0
+```
+
+Hand verification (weights .15/.30/.20/.20/.15):
+
+- T1: testability 5, novelty 4, significance 5 (beneficiaries +
+  quantified 18% cost), feasibility 4 (one assumed premise),
+  risk 4 -> .75 + 1.20 + 1.00 + .80 + .60 = 4.35 ✓
+- T6: same but significance 4 (cost unquantified) -> 4.15 ✓
+- T3: feasibility 0 (registry contradicted), risk 5 (all
+  mitigations concrete) -> .75 + .90 + .60 + 0 + .75 = 3.00 ✓
+- T4: novelty 2 (possible coverage), feasibility 3 (two assumed)
+  -> .75 + .60 + .40 + .60 + .60 = 2.95 ✓
+- T2: novelty capped 0, feasibility 4 -> .75 + 0 + .40 + .80
+  + .60 = 2.55 ✓
+
+Mechanism hits, all asserted: T1 vs S1 method verdict `differs`
+(containment 0.0667, both anchors); T2 vs S2 method verdict
+`same` (containment 0.90, coverage construction); T4 vs S4
+method `unclear` at 0.4667 and its possible-coverage checklist
+item is DECIDING-tagged and listed first; T1's deciding
+criterion vs T6 is significance (weighted edge 0.2); T3's
+alternative_plan falls back to T1 on data_access; the six new
+contract fields all fill; only the planted unfillable field
+stays null.
+
+## Assertion suite
+
+`python3 sample/selftest_v4.py` — 33/33 passed. Coverage:
+difference verdicts (differs/same/unclear with anchors), value
+case grounding + quantified-cost significance 5 vs 4, premise
+checks, risk trigger/fallback, DECIDING ordering, lazy-path
+ranking with hand-computed scores, deciding criteria, evidence
+chains, drafted conclusions, alternatives ordering and margins,
+new contract fields, verify PASS incl. the four v4 gates,
+tampered rationale FAILs verify, determinism, platform layout.
+Regression: v3 suite 42/42 and v2 suite 31/31 unchanged (v3-input
+lazy scores moved with the anchor-aligned bands: T1/T6 4.15,
+T3 3.0, T4 2.95, T2 2.55 — ranks and caps as before).
+
+## v4 known limits
+
+- Difference verdicts are lexical containment, not semantic
+  judgement: a paraphrased restatement can verdict `differs`
+  (the coverage check and possible-coverage band are the
+  backstop), and `not_stated` dimensions say only that the
+  provided record does not state the dimension.
+- Value-case components are cue-mined sentences; a beneficiary
+  or cost stated in unusual phrasing can be missed, in which
+  case significance drafts lower and the checklist/overrides
+  path is the correction route — the components list makes the
+  miss visible instead of silent.
+- Drafted conclusions are mechanical (score bands + feasibility
+  verdict + sensitivity), marked `drafted: true`; they state
+  conditions honestly but do not replace the agent's judgement
+  on close calls — deciding_criteria and what_would_change name
+  exactly where that judgement matters.
+- Alternatives ordering follows the weighted ranking; it does
+  not model portfolio interactions (e.g. two topics competing
+  for the same dataset).

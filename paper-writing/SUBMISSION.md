@@ -54,3 +54,73 @@ v2 regression `sample/selftest_v2.py` 63/63. Boundaries are
 unchanged in kind: mining is pattern-based, citation support
 remains a reading judgment, and misses surface in the coverage
 reconciliation and checklist rather than disappearing.
+
+## v4 update (2026-12-09) — argument structure restored, decorative citations removed
+
+Version audit (v1=64.0 → v2=61.67 → v3=60.33): v1 let the agent
+read the materials, hand-write the manifest/claim ledger, and
+write the prose itself, judging citation support by reading. v2
+kept that authorship but lengthened the path (transcribe →
+validate → write → check → finalize), so under the replay budget
+the transcription burden ate the writing budget. v3 removed the
+friction with a deterministic mining pipeline and a mechanically
+generated draft — and that is where the depth went: the draft was
+template assembly (formulaic abstract, one "X was Y" sentence per
+quantity, discussion restating numbers), every uncited reference
+received the same filler sentence ("related work provides
+background for this study [ref]") — the decorative-citation
+failure the rubric names — the "primary" quantities were picked
+alphabetically, background sentences were dumped into the
+Discussion, and revision/bilingual/length-targeted tasks were
+not handled. The checker passed by construction, which is not
+the same as a manuscript a reviewer can use.
+
+v4 keeps the v3 delivery machinery (mining, three-step path,
+repair loop, verify gate) and restores the argument:
+
+- **Primary-outcome ranking** by research-question linkage,
+  derived-change involvement, p-value pairing, and results-evidence
+  mentions; comparators are detected as comparators, not primaries.
+- **Results as comparison narrative**: primary vs comparator +
+  formula-recomputed derived change + paired significance first,
+  secondary quantities grouped, negative results explicit,
+  figure/table mentions tied to supported quantities, captions
+  composed from supported values.
+- **Discussion as interpretation**: principal finding → literature
+  comparison (only sentences that genuinely relate, framed by the
+  agreement/contrast cues in the materials) → interpretation →
+  fact-based limitations (design type, sample size, missing
+  external validation) → bounded implications.
+- **Citations bound, never decorative**: references are cited only
+  on sentences whose content overlaps their title or that are
+  evidence-bound in the materials; unbound references stay uncited
+  and are named in the checklist. `citation_audit.json` gives every
+  citation a support verdict; the checker flags
+  `decorative_citation` and `citation_support_weak` (cross-language
+  support is left to reading judgment, not token overlap).
+- **Argument map + section briefs**: `argument_map.json/.md`
+  exposes RQ → design → primary-outcome chain → discussion claims
+  with anchors; `section_briefs.md` gives the agent per-section
+  rewrite briefs (purpose, must-include claims, evidence, length
+  target) so Step 2 restores fluent prose on top of the scaffold.
+- **Task shapes**: revision tasks use the prior draft as the base
+  (its numbers are excluded from evidence mining so they cannot
+  manufacture conflicts; the ledger is built from the draft's own
+  sentences; repairs are itemized); bilingual abstracts are
+  generated from the same facts; word limits trigger evidence
+  spending toward ~75% of the limit instead of stub sections.
+- **Checker gates added**: `abstract_missing_element`,
+  `discussion_no_interpretation`, `results_no_comparison`, plus
+  abbreviation first-use insertion and mixed-language sentence
+  splitting. A latent crash (derived quantities lacking a `form`
+  field in the repair path) was found by the revision case and fixed.
+
+Self-test: `sample/selftest_v4.py` 44/44 (argument-structure case,
+revision mode with a planted wrong number and phantom citation,
+bilingual abstract with length targeting, planted
+decorative/mismatched citations caught and cleared, primary
+selection beating alphabetical order, platform layout), with the
+v2 (63/63) and v3 (61/61) suites still passing. Boundaries:
+mining remains pattern-based; semantic citation support beyond
+binding/overlap remains a reading judgment; the mechanical draft
+is a scaffold whose prose the agent is briefed to rewrite.

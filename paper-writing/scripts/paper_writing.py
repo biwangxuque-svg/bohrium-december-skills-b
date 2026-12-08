@@ -543,6 +543,12 @@ def contract_pool(payload):
          ["summary", "overview", "总结", "概述"]),
         ("result", payload.get("manuscript_text"),
          ["result", "output", "产物", "结果产物"]),
+        ("argument_map", payload.get("argument_map"),
+         ["argument map", "argument structure", "logic chain",
+          "论证结构", "论证图", "逻辑链", "论证链"]),
+        ("citation_audit", payload.get("citation_audit"),
+         ["citation audit", "citation verification", "citation support",
+          "引用核验", "引用审计", "引用支撑", "引用对应"]),
     ]
 
 
@@ -718,6 +724,8 @@ def assemble(case, draft_text, manifest, claims_data, change_log_text,
         "sections_text": sections_text,
         "declarations": (manifest.get("declarations", [])
                          if isinstance(manifest, dict) else []),
+        "argument_map": extra.get("argument_map"),
+        "citation_audit": extra.get("citation_audit"),
     }
     fields = contract_fields(case)
     filled, unfilled = fill_contract(fields, payload)
@@ -760,6 +768,10 @@ def assemble(case, draft_text, manifest, claims_data, change_log_text,
         result["coverage"] = extra["coverage"]
     if extra.get("materials_index") is not None:
         result["materials_index"] = extra["materials_index"]
+    if extra.get("argument_map") is not None:
+        result["argument_map"] = extra["argument_map"]
+    if extra.get("citation_audit") is not None:
+        result["citation_audit"] = extra["citation_audit"]
     for f, v in filled.items():
         if f not in result:
             result[f] = v
@@ -1145,19 +1157,142 @@ def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
                     draft_text = _append_to_section(draft_text, "Results", sent)
                     applied.append(f"{item['id']} mentioned in Results")
     if "uncited_reference" in types:
+        # v4: bind the reference to a sentence whose content overlaps
+        # its title; never manufacture a decorative filler sentence.
         _lines, lws = _lines_with_section(draft_text)
         cited, _e = cm.check_citations(lws, manifest, [])
         for ref in refs:
-            if ref.get("key") not in cited:
+            if ref.get("key") in cited:
+                continue
+            title = ref.get("title", "")
+            best = None
+            for sent, _sec, lineno in cm.iter_sentences(lws):
+                ov = mine.token_overlap(sent, title) if title else 0
+                if best is None or ov > best[0]:
+                    best = (ov, sent, lineno)
+            if best and best[0] >= 2:
+                lines = draft_text.splitlines()
+                idx = best[2] - 1
+                if best[1] in lines[idx]:
+                    lines[idx] = lines[idx].replace(
+                        best[1],
+                        mine.bind_citation_to_sentence(
+                            best[1], ref, style, refs, lang_zh), 1)
+                    draft_text = "\n".join(lines)
+                    applied.append(
+                        f"reference [{ref.get('key')}] bound to a "
+                        f"content-overlapping sentence (overlap {best[0]})")
+                    _lines, lws = _lines_with_section(draft_text)
+                    cited, _e = cm.check_citations(lws, manifest, [])
+            # else: leave uncited; the checklist asks the author to
+            # cite it where it supports a claim or record exclusion.
+
+    # decorative citations: delete pure filler sentences
+    if "decorative_citation" in types:
+        lines = draft_text.splitlines()
+        drop = set()
+        for f in findings:
+            if f.type == "decorative_citation" and f.line:
+                drop.add(f.line - 1)
+        kept = []
+        for i, line in enumerate(lines):
+            if i in drop:
+                sents = cm.split_sentences(line)
+                sents = [s for s in sents
+                         if not any(rx.search(s)
+                                    for rx in cm.DECORATIVE_CITATION_RES)]
+                if sents:
+                    kept.append(" ".join(sents))
+                applied.append("decorative citation sentence removed")
+                continue
+            kept.append(line)
+        draft_text = "\n".join(kept)
+
+    # weak citation support: swap in the evidence-bound sentence when
+    # the materials carry one; otherwise strip the citation token.
+    if "citation_support_weak" in types:
+        ev_list = (sections_text or {}).get("_evidence", []) \
+            if isinstance(sections_text, dict) else []
+        for f in findings:
+            if f.type != "citation_support_weak" or not f.line:
+                continue
+            m = re.search(r"\[([^\]]+)\]", f.message)
+            key = m.group(1) if m else None
+            ref = next((r for r in refs if r.get("key") == key), None)
+            if not ref:
+                continue
+            lines = draft_text.splitlines()
+            if f.line - 1 >= len(lines):
+                continue
+            line = lines[f.line - 1]
+            bound_ev = next((ev for ev in ev_list if key in ev.get("refs", [])),
+                            None)
+            if bound_ev and bound_ev["text"] in draft_text:
+                continue  # evidence-bound; the checker binding table covers it
+            if bound_ev and bound_ev["text"] not in draft_text:
+                replacement = mine.bind_citation_to_sentence(
+                    bound_ev["text"], ref, style, refs, lang_zh)
+                sents = cm.split_sentences(line)
+                sents = [replacement if (key in s or
+                         mine.citation_text(ref, style, refs).strip("[]() ") in s)
+                         else s for s in sents]
+                lines[f.line - 1] = " ".join(sents)
+                applied.append(
+                    f"weak citation [{key}] replaced with evidence-bound sentence")
+            else:
                 ct = mine.citation_text(ref, style, refs)
-                sent = (f"相关研究为本课题提供了背景依据{ct}。" if lang_zh
-                        else f"Related work provides background for this study {ct}.")
-                draft_text = _append_to_section(draft_text, "Introduction", sent)
-                applied.append(f"reference [{ref.get('key')}] cited in Introduction")
+                if ct in line:
+                    lines[f.line - 1] = line.replace(ct, "", 1)
+                    applied.append(
+                        f"weak citation [{key}] removed (no supporting "
+                        f"evidence sentence in materials)")
+            draft_text = "\n".join(lines)
+
+    # abstract elements
+    if "abstract_missing_element" in types:
+        block = mine.select_primary_block(manifest, [])
+        for f in findings:
+            if f.type != "abstract_missing_element":
+                continue
+            element = "methods" if "method/design" in f.message else "conclusion"
+            sent = mine.abstract_element_sentence(
+                manifest, [], block, lang_zh, element)
+            if sent and sent not in draft_text:
+                draft_text = _append_to_section(draft_text, "Abstract", sent)
+                applied.append(f"abstract {element} element added")
+
+    # discussion interpretation / results comparison
+    if "discussion_no_interpretation" in types:
+        block = mine.select_primary_block(manifest, [])
+        pf = mine.principal_finding_sentence(block, manifest, lang_zh)
+        lims = mine.limitation_sentences(manifest, [], lang_zh)
+        additions = [s for s in [pf] + [t for t, _a in lims]
+                     if s and s not in draft_text]
+        for sent in additions:
+            draft_text = _append_to_section(draft_text, "Discussion", sent)
+        if additions:
+            applied.append("discussion interpretation and limitations added")
+    if "results_no_comparison" in types:
+        block = mine.select_primary_block(manifest, [])
+        comp = mine.comparison_sentence(block, lang_zh)
+        if comp and comp not in draft_text:
+            draft_text = _append_to_section(draft_text, "Results", comp)
+            applied.append("primary-outcome comparison added to Results")
+
+    # abbreviation first-use definitions
+    if "abbreviation_not_defined" in types:
+        new_text = mine._apply_abbrev_first_use(draft_text, manifest, lang_zh)
+        if new_text != draft_text:
+            draft_text = new_text
+            applied.append("abbreviation expansions inserted at first use")
     return draft_text, manifest, claims_data, applied
 
 
-def repair_loop(draft_text, manifest, claims_data, lang_zh, sections_text):
+def repair_loop(draft_text, manifest, claims_data, lang_zh, sections_text,
+                evidence=None):
+    if evidence is not None:
+        sections_text = dict(sections_text or {})
+        sections_text["_evidence"] = evidence
     log = []
     for _round in range(3):
         report, findings, _ph = cm.run_checks(draft_text, manifest, claims_data)
@@ -1258,8 +1393,15 @@ def _finish(case, case_problem, mined, draft_text, manifest, claims_data,
             work, out, change_records_extra):
     lang_zh = mined["lang_zh"]
     draft_text, manifest, claims_data, repair_log = repair_loop(
-        draft_text, manifest, claims_data, lang_zh, mined.get("sections_text"))
+        draft_text, manifest, claims_data, lang_zh, mined.get("sections_text"),
+        evidence=mined.get("evidence"))
     report, findings, _ph = cm.run_checks(draft_text, manifest, claims_data)
+    block = mined.get("block") or mine.select_primary_block(
+        manifest, mined.get("evidence", []))
+    argument_map = mine.build_argument_map(
+        manifest, mined.get("evidence", []), block, claims_data, lang_zh)
+    citation_audit = mine.build_citation_audit(
+        draft_text, manifest, mined.get("evidence", []))
     coverage = mine.build_coverage(
         manifest, report, mined["docs"], mined["index"], mined["evidence"],
         mined["skipped"], mined["dropped_quantities"], mined["empty_sections"])
@@ -1270,12 +1412,22 @@ def _finish(case, case_problem, mined, draft_text, manifest, claims_data,
     extra = {"case_problem": case_problem, "coverage": coverage,
              "materials_index": mined["index"],
              "sections_text": mined.get("sections_text"),
-             "empty_sections": mined["empty_sections"]}
+             "empty_sections": mined["empty_sections"],
+             "argument_map": argument_map,
+             "citation_audit": citation_audit}
     out_res = assemble(case, draft_text, manifest, claims_data,
                        change_log_text, extra, out)
     checklist_text, items = mine.build_checklist(
         manifest, out_res["report"], coverage, mined["skipped"],
-        mined["dropped_quantities"], out_res["unfilled"], mined["design_meta"])
+        mined["dropped_quantities"], out_res["unfilled"], mined["design_meta"],
+        citation_audit=citation_audit)
+    write_json(os.path.join(out, "argument_map.json"), argument_map)
+    with open(os.path.join(out, "argument_map.md"), "w", encoding="utf-8") as fh:
+        fh.write(mine.render_argument_map_md(argument_map, lang_zh))
+    write_json(os.path.join(out, "citation_audit.json"), citation_audit)
+    with open(os.path.join(work, "section_briefs.md"), "w", encoding="utf-8") as fh:
+        fh.write(mined.get("section_briefs") or mine.build_section_briefs(
+            manifest, mined.get("evidence", []), block, claims_data, lang_zh))
     with open(os.path.join(out, "review_checklist.md"), "w", encoding="utf-8") as fh:
         fh.write(checklist_text)
     write_json(os.path.join(out, "coverage.json"), coverage)
@@ -1325,11 +1477,18 @@ def cmd_run_case(args):
                {"evidence": mined["evidence"], "skipped": mined["skipped"]})
     write_json(os.path.join(args.work, "materials_index.json"),
                {"materials": mined["index"]})
+    records = ["Materials mined mechanically (quantities, references, figures, "
+               "design, sections); draft generated from the claim ledger with "
+               "evidence anchors."]
+    task_meta = mined.get("task_meta", {})
+    if task_meta.get("type") == "revision":
+        records = [f"Revision mode: prior draft '{task_meta.get('prior_draft_source')}' "
+                   f"used as the manuscript base; the claim ledger was built "
+                   f"from the draft's own sentences and repairs are itemized below."]
+    if task_meta.get("bilingual_abstract"):
+        records.append("Bilingual abstract generated from the same mined facts.")
     _finish(case, case_problem, mined, mined["draft"], mined["manifest"],
-            mined["claims"], args.work, args.out,
-            ["Materials mined mechanically (quantities, references, figures, "
-             "design, sections); draft generated from the claim ledger with "
-             "evidence anchors."])
+            mined["claims"], args.work, args.out, records)
     return 0
 
 

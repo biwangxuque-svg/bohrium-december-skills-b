@@ -78,25 +78,58 @@ remaining item is an honest cannot_assess / needs_sharpening.
   new_combination / conclusion_revision from cue patterns, or
   none_found when coverage is confirmed. A scenario transfer is
   new_population, never a method innovation.
+- **Delta differences** (explicit innovation criteria): for the
+  three closest works, every dimension (task / method / data /
+  evaluation / conclusion) gets a topic-vs-source verdict —
+  differs / same / unclear / not_stated — with both sides'
+  sentences and file:line anchors. A confirmed coverage forces
+  that source's method verdict to `same`. Novelty evidence
+  includes each `differs` verdict against the nearest work, and
+  the delta's method/data/conclusion dimension statements are
+  grounded in those verdicts, not in a lone cue sentence.
 - **Feasibility premises**: data_access, compute, equipment,
   time_window, skills, ethics_compliance — each evidenced /
-  assumed / missing from constraint text with anchors.
-  Resource-specific constraint sentences (data, equipment) bind a
-  topic only when they share a distinctive token with it or are
-  stated generically; a contradiction about one registry does not
-  block topics that never use it.
+  assumed / missing from constraint text with anchors, and each
+  carrying a premise check: what the topic requires, what is
+  available, the gap, and the concrete verification step that
+  would close it. Resource-specific constraint sentences (data,
+  equipment) bind a topic only when they share a distinctive
+  token with it or are stated generically; a contradiction about
+  one registry does not block topics that never use it.
+- **Value case**: scientific importance (related gap sentences),
+  beneficiaries, status-quo cost (with a quantified flag when the
+  cost sentence carries a number), change-if-successful, the
+  limitation addressed, and the expected contribution (the
+  delta) — each an anchored sentence or explicitly absent.
+  Significance is scored from these grounded components against
+  the anchor table (5 needs beneficiaries + quantified cost).
 - **Risks**: scoop (from closest-work overlap), dead_end (from
   missing premises), method (baseline risk), each structured with
-  probability / impact / mitigation. Draft mitigations are
-  provisional — confirm or replace them.
+  probability / impact / mitigation plus an observable trigger
+  and a fallback action. Draft mitigations are provisional —
+  confirm or replace them.
 - **Provisional scores** (0–5, anchors in the table below):
   testability from sharpened fields present; novelty from overlap
-  bands + coverage + distinct-delta lift; significance from
-  beneficiary / cost / limitation evidence; feasibility from
-  premise statuses; risk_manageability from the risk table. Every
-  score carries anchored evidence and a confidence; missing
-  evidence is `null` (cannot_assess), excluded and renormalized —
-  never zeroed.
+  bands + coverage + distinct-delta lift + per-dimension
+  difference evidence; significance from the value case;
+  feasibility from premise statuses (one assumed premise drafts
+  4, two or more draft 3 — the draft follows the anchors, it
+  does not sit below them); risk_manageability from the risk
+  table (5 only when all three types carry concrete,
+  reference-bearing mitigations). Every score carries anchored
+  evidence and a confidence; missing evidence is `null`
+  (cannot_assess), excluded and renormalized — never zeroed.
+- **Decision layer** (computed at run): every ranked topic gets a
+  decision_rationale (margin over the next topic, the criteria
+  that decide the order with weighted edges, an evidence chain
+  of score → anchors, and what would change the rank — flip
+  thresholds, deciding-evidence scores, premise/cap fixes), a
+  drafted conclusion (decision + conditions + what would change
+  it) whenever the ledger left it provisional, an
+  alternative_plan naming the fallback topic if a missing
+  premise cannot be secured, and a report-level `alternatives`
+  ordering. Checklist items that can move the top-rank decision
+  are tagged `[DECIDING …]` and listed first.
 - **Registers**: conflicting evidence (source pairs with opposite
   polarity on shared claims, resolution basis stated), research
   gaps (gap/limitation sentences with anchors), and the search
@@ -185,9 +218,16 @@ the missing structure (comparison, premises, mitigation, evidence).
   no honest source stays null, is listed in
   `unfilled_contract_fields`, and forces `status: partial`),
   `evaluation.md`, `comparison.md`, `evidence_matrix.md`,
-  `report.json`, `ledger.json`. Disposition counts (topics ranked +
-  needs_sharpening = topics total; criterion cells assessed +
-  cannot_assess = cells total) are conserved and verified.
+  `report.json`, `ledger.json`. The facts pool behind contract
+  filling includes delta_differences, value_cases, premise_checks,
+  decision_rationales, evidence_chains and alternatives, so
+  contract fields asking for 差异对照 / 价值论证 / 备选方案 /
+  决策依据 / 证据链 / 可行性核查 fill from real artifacts.
+  Disposition counts (topics ranked + needs_sharpening = topics
+  total; criterion cells assessed + cannot_assess = cells total)
+  are conserved and verified; verify also recomputes the
+  decision rationales and alternatives and checks that every
+  difference verdict carries both anchors.
 - Budget: 64 requests / 900 s. init already delivers a complete
   set; spend remaining effort on checklist corrections with the
   highest decision value (deciding-evidence items first). Honest
@@ -211,26 +251,37 @@ Real output:
 
 ```
 init: case_id=SAMPLE-CASE-31-V3 files=3 records=5 topics=6 conflicts=1 gaps=2 checklist_items=7 unfilled=['journal_submission_id'] problems=0
-T1: rank=1 score=3.95 coverage=1.0 provisional=False cannot_assess=[]
-T6: rank=1 score=3.95 coverage=1.0 provisional=False cannot_assess=[]
-T4: rank=3 score=2.95 coverage=1.0 provisional=False cannot_assess=[]
-T3: rank=4 score=2.85 coverage=1.0 provisional=False cannot_assess=[]
-T2: rank=5 score=2.2 coverage=1.0 provisional=False cannot_assess=[]
+T1: rank=1 score=4.15 coverage=1.0 provisional=False cannot_assess=[]
+T6: rank=1 score=4.15 coverage=1.0 provisional=False cannot_assess=[]
+T3: rank=3 score=3.0 coverage=1.0 provisional=False cannot_assess=[]
+T4: rank=4 score=2.95 coverage=1.0 provisional=False cannot_assess=[]
+T2: rank=5 score=2.55 coverage=1.0 provisional=False cannot_assess=[]
 T5: needs_sharpening gaps=['variables', 'baseline', 'falsifiable']
 status=partial unfilled=['journal_submission_id'] caps=1 problems=0 overrides_applied=0
 ```
 
 Read it as: T2's delta was detected as covered by S2 (containment
-0.90), typed none_found, novelty capped 1 → 0; T3's data premise
-is contradicted by the constraint scenario, feasibility 0; T1 and
-T6 tie at rank 1 (novelty 4 via distinct-delta lift); T5 stays
-needs_sharpening with its three missing fields named in the
-checklist. All Chinese contract fields fill; only the planted
-unfillable field stays null. `verify` prints 18 PASS lines and
-`SELF_CHECK: PASS`. The assertion suite is `sample/selftest_v3.py`
-(42 checks; see `self-test.md`). The v2 hand-written-ledger sample
-(`sample/ledger-v2.json`, `sample/selftest_v2.py`, 31 checks) still
-runs unchanged — `run` accepts any ledger in the documented schema.
+0.90), typed none_found, novelty capped 1 → 0, and its
+delta_differences method verdict vs S2 is `same` by construction;
+T3's data premise is contradicted by the constraint scenario,
+feasibility 0, and its alternative_plan falls back to T1; T1 and
+T6 tie at rank 1 (novelty 4 via distinct-delta lift, feasibility 4
+with one assumed premise — the draft bands follow the anchor
+table, they do not sit below it); T5 stays needs_sharpening with
+its three missing fields named in the checklist. Every ranked
+topic carries a drafted conclusion (decision + conditions + what
+would change it), a decision_rationale with deciding criteria and
+an evidence chain, and the report orders fallbacks in
+`alternatives`. All Chinese contract fields fill; only the
+planted unfillable field stays null. `verify` prints 22 PASS
+lines and `SELF_CHECK: PASS`. The assertion suites are
+`sample/selftest_v3.py` (42 checks) and `sample/selftest_v4.py`
+(33 checks on `sample/v4-input/`, which plants a quantified
+status-quo cost → significance 5 and a possible-coverage delta →
+DECIDING checklist item; see `self-test.md`). The v2
+hand-written-ledger sample (`sample/ledger-v2.json`,
+`sample/selftest_v2.py`, 31 checks) still runs unchanged — `run`
+accepts any ledger in the documented schema.
 
 ## Failure handling
 

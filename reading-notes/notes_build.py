@@ -223,8 +223,9 @@ def read_case(case_path):
 def empty_notes():
     return {"documents": [], "notes": [], "questions": [],
             "tag_registry": {}, "section_skips": [],
-            "annotation_skips": [], "document_skips": [],
-            "change_log": []}
+            "paragraph_skips": [], "annotation_skips": [],
+            "document_skips": [], "concept_relations": [],
+            "numeric_conflicts": [], "change_log": []}
 
 
 def provisional_result(case_id, fields, problems):
@@ -355,6 +356,16 @@ def parse_version_notes(path):
         if line and all(e["note"] != line for e in entries):
             entries.append({"version": "alias", "note": line,
                             "source": os.path.basename(path)})
+    # alias statements phrased without the word "alias" (EN + ZH):
+    # v3 silently missed these, leaving alias documents split.
+    for m in re.finditer(
+            r"(?im)^[^\n]*(?:same (?:paper|work|document)|"
+            r"duplicate of|同一(?:文献|文件|论文)|的副本|别名|"
+            r"与[^\n]{1,40}为同一)[^\n]*$", text):
+        line = m.group(0).strip()
+        if line and all(e["note"] != line for e in entries):
+            entries.append({"version": "alias", "note": line,
+                            "source": os.path.basename(path)})
     return entries
 
 
@@ -373,6 +384,13 @@ def cmd_inventory(args):
                      "directory": os.path.dirname(rel) or ".",
                      "ext": os.path.splitext(name)[1].lower(),
                      "size": os.path.getsize(path)}
+            try:
+                st = os.stat(path)
+                entry["mode_octal"] = oct(st.st_mode & 0o777)
+                entry["writable"] = os.access(path, os.W_OK)
+            except OSError:
+                entry["mode_octal"] = ""
+                entry["writable"] = False
             try:
                 entry["sha256"] = sha256_file(path)
                 entry["readable"] = True
@@ -408,6 +426,11 @@ def cmd_inventory(args):
             if md:
                 metadata[target] = md
                 sidecar_paths.add(f["path"])
+            elif json_annotations(full):
+                # pure annotation export: material, not a document
+                sidecar_paths.add(f["path"])
+        if f["ext"] == ".csv" and csv_annotations(full):
+            sidecar_paths.add(f["path"])
         if f["ext"] in (".md", ".txt") and re.search(
                 r"version|changelog|版本|修订", f["path"], re.I):
             version_notes += parse_version_notes(full)
@@ -457,11 +480,41 @@ def cmd_inventory(args):
                                   norm_key(stem))],
         })
 
+    # directory hierarchy + file-type summary (completeness rubric:
+    # 文件类型 / 目录层级 / 权限与来源 must be delivered, not implied)
+    hierarchy = {}
+    for f in files:
+        node = hierarchy
+        parts = [p for p in f["directory"].split(os.sep)
+                 if p and p != "."]
+        for part in parts:
+            node = node.setdefault(part, {})
+        node.setdefault("_files", []).append(f["path"])
+    file_types = {}
+    for f in files:
+        key = f["ext"] or "(no extension)"
+        file_types.setdefault(key, {"count": 0, "files": []})
+        file_types[key]["count"] += 1
+        file_types[key]["files"].append(f["path"])
+
     inventory = {"files": files, "duplicates": duplicates,
                  "version_groups": version_groups,
                  "alias_candidates": alias_candidates,
                  "version_notes": version_notes,
-                 "documents": documents}
+                 "documents": documents,
+                 "directory_hierarchy": hierarchy,
+                 "file_types": file_types,
+                 "permissions": {
+                     "files_total": len(files),
+                     "readable": sum(1 for f in files
+                                     if f.get("readable")),
+                     "unreadable": [f["path"] for f in files
+                                    if not f.get("readable")],
+                     "per_file": [{"path": f["path"],
+                                   "mode_octal": f.get("mode_octal"),
+                                   "readable": f.get("readable"),
+                                   "writable": f.get("writable")}
+                                  for f in files]}}
     write_json(os.path.join(args.work, "inventory.json"), inventory)
 
     notes_path = os.path.join(args.work, "notes.json")
@@ -562,6 +615,18 @@ def run_checks(notes, annotations, source_texts, case_questions,
                 not re.search(r"[\"“「『]", n["body"]):
             warn("quotation_unmarked", nid,
                  "origin=quotation but body carries no quotation marks")
+        # a body that is only the anchor quote restated is an
+        # excerpt, not a structured note (rubric: 笔记退化为摘抄）
+        _body_norm = norm(re.sub(r"[\"“”「『』]", "",
+                                 n.get("body") or ""))
+        _anchor_norms = {norm(a.get("quote"))
+                         for a in n.get("anchors") or []}
+        if _body_norm and _body_norm in _anchor_norms and \
+                not (n.get("structured") or {}).get("reusable_point"):
+            warn("note_body_bare_quote", nid,
+                 "body restates the anchor quote without a derived "
+                 "statement; add structured slots or a reusable "
+                 "point")
 
         # cards
         card = n.get("card")
@@ -584,6 +649,13 @@ def run_checks(notes, annotations, source_texts, case_questions,
             if not (card.get("limitations") or "").strip():
                 err("method_card_incomplete", nid,
                     "method card limitations missing")
+            if (card.get("applicability") or "").startswith(
+                    "not stated") or (card.get("limitations")
+                                      or "").startswith("not stated"):
+                warn("method_card_unstated", nid,
+                     "method card applicability/limitations not "
+                     "stated in source; fill from context or keep "
+                     "the honest gap")
         if card_kind == "concept":
             card = card or {}
             if not (card.get("definition") or "").strip():
@@ -602,6 +674,14 @@ def run_checks(notes, annotations, source_texts, case_questions,
                 err("concept_card_anchor", nid,
                     "concept card source_anchor quote must match one "
                     "of the note anchors")
+            if (card.get("applications") or [None])[0] and \
+                    str(card["applications"][0]).startswith(
+                        "no application sentence") and \
+                    not card.get("relations"):
+                warn("concept_card_thin", nid,
+                     "concept card has no applications and no "
+                     "relations; enrich from the material or keep "
+                     "the honest gap")
 
         for tag in n.get("tags") or []:
             if tag not in tag_registry:
@@ -766,6 +846,77 @@ def run_checks(notes, annotations, source_texts, case_questions,
                 "sections_covered": covered_secs,
                 "sections_skipped": skipped_secs}
 
+    # paragraph coverage reconciliation (v4): every extracted
+    # paragraph carries a note anchored in it or a named skip.
+    paragraph_coverage = {}
+    if structure:
+        para_skip_keys = {(s.get("doc_id"), s.get("paragraph"))
+                          for s in notes.get("paragraph_skips", [])
+                          if (s.get("reason") or "").strip()}
+        for s in notes.get("paragraph_skips", []):
+            if not (s.get("reason") or "").strip() or \
+                    s.get("paragraph") is None or not s.get("doc_id"):
+                err("paragraph_skip_incomplete", s.get("doc_id"),
+                    "paragraph skip needs doc_id, paragraph and "
+                    "reason")
+        total_p = covered_p = 0
+        for sdoc in structure.get("documents", []):
+            if sdoc.get("merged_into"):
+                continue
+            did = sdoc.get("doc_id")
+            doc_anchors = [a for n in note_list
+                           for a in n.get("anchors") or []
+                           if a.get("doc_id") == did]
+            covered_idx = set()
+            for a in doc_anchors:
+                if a.get("paragraph") is not None:
+                    covered_idx.add(a["paragraph"])
+                elif a.get("quote"):
+                    nq = norm(a["quote"])
+                    for pi2, para2 in enumerate(
+                            sdoc.get("paragraphs") or []):
+                        if nq and nq in norm(para2.get("text")):
+                            covered_idx.add(pi2)
+                            break
+            skipped_idx = []
+            for pi2, para2 in enumerate(
+                    sdoc.get("paragraphs") or []):
+                total_p += 1
+                if pi2 in covered_idx:
+                    covered_p += 1
+                elif (did, pi2) in para_skip_keys:
+                    skipped_idx.append(pi2)
+                else:
+                    err("paragraph_uncovered", did,
+                        f"paragraph {pi2} "
+                        f"({para2.get('locator')}) has no note "
+                        f"and no paragraph_skip reason")
+            paragraph_coverage[did] = {
+                "paragraphs_total": len(sdoc.get("paragraphs")
+                                        or []),
+                "paragraphs_covered": sorted(covered_idx),
+                "paragraphs_skipped": skipped_idx}
+        paragraph_coverage["_totals"] = {
+            "paragraphs_total": total_p,
+            "paragraphs_covered": covered_p}
+
+    # alias consolidation nudge: declared alias pairs should be
+    # consolidated or explicitly kept separate with a reason
+    for d in documents.values():
+        for other in d.get("aliases") or []:
+            od = documents.get(other) or {}
+            if d.get("merged_into") or od.get("merged_into"):
+                continue
+            if (d.get("alias_decision") or {}).get("decision") == \
+                    "keep_separate":
+                continue
+            warn("alias_not_consolidated", d.get("doc_id"),
+                 f"alias pair {d.get('doc_id')} / {other} declared "
+                 f"but not consolidated; merge the documents or "
+                 f"record alias_decision keep_separate with a "
+                 f"reason")
+            break
+
     # case questions ledger
     for cq in case_questions:
         st = cq.get("status")
@@ -781,7 +932,10 @@ def run_checks(notes, annotations, source_texts, case_questions,
                 f"{st} case question must state a reason")
         for c in cq.get("citations") or []:
             if isinstance(c, str) and c not in note_ids and \
-                    c not in documents:
+                    c not in documents and c not in (
+                        "operation-log.json", "structure.json",
+                        "index.json", "notes.json",
+                        "annotations.json", "digest.md"):
                 err("case_question_bad_citation", cq.get("qid"),
                     f"citation {c!r} does not resolve")
 
@@ -822,6 +976,8 @@ def run_checks(notes, annotations, source_texts, case_questions,
     coverage = build_coverage(notes, ann_list, covered_annotations)
     if section_coverage:
         coverage["section_coverage"] = section_coverage
+    if paragraph_coverage:
+        coverage["paragraph_coverage"] = paragraph_coverage
     return errors, warnings, candidates, coverage
 
 
@@ -1046,7 +1202,8 @@ def execute_searches(notes, index, case_questions):
 
 # ---------------------------------------------------------------- gain evidence
 
-def gain_evidence(notes, annotations, source_texts, inventory):
+def gain_evidence(notes, annotations, source_texts, inventory,
+                  case_questions=None, searches=None):
     note_list = notes.get("notes", [])
     naive_pairs = 0
     gated_pairs = set()
@@ -1087,6 +1244,31 @@ def gain_evidence(notes, annotations, source_texts, inventory):
             if doc_id in source_texts and \
                     norm(a.get("quote")) in source_texts[doc_id]:
                 verified_quotes += 1
+    # retrieval comparison on the same input: raw full-text token
+    # grep (baseline) vs the note index (skill), per case question
+    retrieval_cmp = []
+    cq_searches = {s.get("qid"): s for s in (searches or [])
+                   if s.get("probe") == "case_question"}
+    for cq in case_questions or []:
+        qtoks = set(tokens(cq.get("text") or ""))
+        baseline_hits = 0
+        for text in (source_texts or {}).values():
+            if qtoks and len(qtoks & set(tokens(text))) / \
+                    max(len(qtoks), 1) >= 0.5:
+                baseline_hits += 1
+        s = cq_searches.get(cq.get("qid")) or {}
+        retrieval_cmp.append({
+            "qid": cq.get("qid"),
+            "baseline_documents_matching": baseline_hits,
+            "skill_note_hits": len(s.get("hits") or []),
+            "skill_false_positive_suspects":
+                len(s.get("false_positives") or []),
+            "skill_hits_carry_anchors": all(
+                h.get("anchors") for h in s.get("hits") or []),
+        })
+    structured_notes = sum(
+        1 for n in note_list
+        if (n.get("structured") or {}).get("reusable_point"))
     return {
         "naive_keyword_link_pairs": naive_pairs,
         "basis_gated_links": sum(len(n.get("links") or [])
@@ -1100,10 +1282,19 @@ def gain_evidence(notes, annotations, source_texts, inventory):
         "anchor_corrections_applied": len(corrections),
         "notes_machine_drafted": sum(
             1 for n in note_list if n.get("drafted_by") == "extract"),
+        "notes_with_derived_statements": structured_notes,
+        "notes_total": len(note_list),
+        "concept_relations_extracted": len(
+            notes.get("concept_relations", [])),
+        "numeric_conflicts_found": len(
+            notes.get("numeric_conflicts", [])),
+        "retrieval_comparison": retrieval_cmp,
         "note": "same-input baseline: keyword-overlap linking and "
                 "unverified quote copying computed on this run's "
                 "own notes; gated linking and quote verification "
-                "are the skill's mechanisms",
+                "are the skill's mechanisms; retrieval_comparison "
+                "contrasts raw full-text token grep with the "
+                "anchored note index on the same questions",
     }
 
 
@@ -1139,11 +1330,13 @@ def contract_pool(case_id, notes, annotations, index, searches,
                       for d in documents],
         "notes": [{"note_id": n.get("note_id"), "type": n.get("type"),
                    "title": n.get("title"),
+                   "body": n.get("body"),
                    "origin": n.get("origin"),
                    "confidence": n.get("confidence"),
                    "verification_status":
                        n.get("verification_status", "verified"),
                    "anchors": n.get("anchors"),
+                   "structured": n.get("structured"),
                    "links": n.get("links"),
                    "tags": n.get("tags")} for n in note_list],
         "cards": [{"note_id": n.get("note_id"),
@@ -1231,6 +1424,20 @@ def contract_pool(case_id, notes, annotations, index, searches,
             for sd in (extraction or {}).get("documents", [])],
         "section_coverage": coverage.get("section_coverage", {}),
     }
+    metadata_completeness = {
+        "fields_checked": ["title", "authors", "year", "doi"],
+        "documents": [{
+            "doc_id": d.get("doc_id"),
+            "present": [k for k in ("title", "authors", "year",
+                                    "doi")
+                        if (d.get("metadata") or {}).get(k)],
+            "missing": d.get("metadata_missing") or [],
+            "recovered_from_text": sorted(
+                (d.get("metadata") or {}).get(
+                    "_provenance", {}).keys()),
+            "merged_into": d.get("merged_into"),
+        } for d in documents],
+    }
     pool = {
         "case_id": case_id,
         "summary": (f"{counts['documents']} documents, "
@@ -1246,6 +1453,17 @@ def contract_pool(case_id, notes, annotations, index, searches,
         "annotation_summary": annotation_summary,
         "concept_cards": concept_cards,
         "method_cards": method_cards,
+        "concept_relations": notes.get("concept_relations", []),
+        "numeric_conflicts": notes.get("numeric_conflicts", []),
+        "metadata_completeness": metadata_completeness,
+        "permissions": op_log.get("permissions", {}),
+        "directory_hierarchy": op_log.get("directory_hierarchy",
+                                          {}),
+        "file_types": op_log.get("file_types", {}),
+        "recovery_operations": (extraction or {}).get(
+            "recovery_operations", []),
+        "paragraph_coverage": coverage.get("paragraph_coverage",
+                                           {}),
         "structure_outline": structure_outline,
         "version_relations": version_relations,
         "retrieval_test": retrieval_test,
@@ -1317,6 +1535,20 @@ def contract_pool(case_id, notes, annotations, index, searches,
         "summary": ["summary", "摘要", "overview", "概述"],
         "gain_evidence": ["gain", "增益", "comparison", "对照"],
         "counts": ["count", "统计", "numbers"],
+        "metadata_completeness": ["metadata", "元数据", "元数据字段",
+                                  "metadata_fields", "字段完整性"],
+        "permissions": ["permission", "权限", "可读性"],
+        "directory_hierarchy": ["directory", "目录层级", "层级",
+                                "hierarchy", "文件夹结构"],
+        "file_types": ["file_type", "文件类型", "类型统计", "formats"],
+        "recovery_operations": ["恢复操作", "修复记录",
+                                "recovery_operations", "修复"],
+        "concept_relations": ["concept_relation", "概念关系",
+                              "关系抽取", "知识关联"],
+        "paragraph_coverage": ["paragraph", "段落覆盖", "段落",
+                               "逐段"],
+        "numeric_conflicts": ["numeric_conflict", "数值冲突",
+                              "数值不一致"],
     }
     return pool, aliases
 
@@ -1477,6 +1709,39 @@ def render_digest(notes, coverage, candidates, searches, gain,
                 f"- {did}: {len(c['sections_covered'])} covered, "
                 f"{len(c['sections_skipped'])} skipped with reason "
                 f"of {c['sections_total']} sections")
+    para_cov = coverage.get("paragraph_coverage") or {}
+    if para_cov:
+        lines += ["", "## Paragraph coverage", ""]
+        for did in sorted(k for k in para_cov if k != "_totals"):
+            c = para_cov[did]
+            lines.append(
+                f"- {did}: {len(c['paragraphs_covered'])} covered, "
+                f"{len(c['paragraphs_skipped'])} skipped with "
+                f"reason of {c['paragraphs_total']} paragraphs")
+    relations = notes.get("concept_relations") or []
+    if relations:
+        lines += ["", "## Concept relations", ""]
+        for r in relations:
+            anc = r.get("anchor") or {}
+            lines.append(
+                f"- {r.get('subject')} —{r.get('relation')}→ "
+                f"{r.get('object')} [{anc.get('doc_id')} "
+                f"{anc.get('locator')}] \"{anc.get('quote')}\"")
+    nconf = notes.get("numeric_conflicts") or []
+    if nconf:
+        lines += ["", "## Numeric conflicts", ""]
+        for c in nconf:
+            lines.append(
+                f"- {c.get('entity')} / {c.get('metric')}: "
+                f"{c.get('values')} (notes "
+                f"{', '.join(c.get('notes') or [])})")
+    answered_qs = [q for q in notes.get("questions", [])
+                   if q.get("status") == "answered"]
+    if answered_qs:
+        lines += ["", "## Answered reader questions", ""]
+        for q in answered_qs:
+            lines.append(f"- {q.get('qid')}: {q.get('text')}")
+            lines.append(f"  - answer: {q.get('answer')}")
     lines += ["", "## Open questions by grade", ""]
     open_qs = [q for q in notes.get("questions", [])
                if q.get("status") == "open"]
@@ -1586,7 +1851,9 @@ def cmd_build(args):
     index = build_index(notes)
     searches = execute_searches(notes, index, case_questions)
     index["test_searches"] = searches
-    gain = gain_evidence(notes, annotations, source_texts, inventory)
+    gain = gain_evidence(notes, annotations, source_texts, inventory,
+                         case_questions=case_questions,
+                         searches=searches)
 
     op_log = {"files": (inventory or {}).get("files", []),
               "duplicates": (inventory or {}).get("duplicates", []),
@@ -1594,6 +1861,11 @@ def cmd_build(args):
                   "version_groups", []),
               "alias_candidates": (inventory or {}).get(
                   "alias_candidates", []),
+              "directory_hierarchy": (inventory or {}).get(
+                  "directory_hierarchy", {}),
+              "file_types": (inventory or {}).get("file_types", {}),
+              "permissions": (inventory or {}).get("permissions",
+                                                   {}),
               "events": [{"event": "build", "case_id": case_id,
                           "errors": len(errors),
                           "warnings": len(warnings),
@@ -1860,7 +2132,85 @@ USE_CUES = ["used for", "applied", "application", "useful for",
 DOUBT_CUES = ["?", "？", "ask", "verify", "check", "doubt",
               "疑问", "待验证", "核实", "为什么", "是否"]
 CONDITION_CUES = ["under condition", "under the condition",
-                  "when ", "at pH", "适用于", "条件下", "在"]
+                  "when ", "at ph", "适用于", "条件下", "条件时"]
+# Condition clauses are extracted as clauses, never by single-char
+# substring: v3's bare "在" cue matched almost any Chinese sentence
+# and silently filled method-card applicability with arbitrary text.
+CONDITION_PATTERNS = [
+    re.compile(r"\bwhen\s+([^,.;]{4,60})", re.I),
+    re.compile(r"\bunder\s+(?:the\s+)?(?:conditions?\s+of\s+)?"
+               r"([^,.;]{4,60})", re.I),
+    re.compile(r"\bat\s+(pH\s*[\d.]+|[^,.;]{0,24}?\b(?:°C|℃|K)\b)",
+               re.I),
+    re.compile(r"\bfor\s+([^,.;]{4,40}?\b(?:samples?|systems?|"
+               r"materials?|cases?)\b)", re.I),
+    re.compile(r"在([^，。；]{2,24}条件下)"),
+    re.compile(r"当([^，。；]{2,24}时)"),
+    re.compile(r"适用于([^，。；]{2,30})"),
+    re.compile(r"([^，。；]{2,24}条件下)"),
+]
+# Concept-relation patterns: (regex with groups subject, object,
+# relation label). Subject/object must resolve to concept terms or
+# noun phrases; every triple keeps its sentence anchor.
+RELATION_PATTERNS = [
+    (re.compile(r"(.{2,60}?)\s+(?:inhibits?|suppress(?:es)?|"
+                r"reduces?|lowers?|decreases?)\s+(?:the\s+)?"
+                r"(.{2,60}?)(?:\.|,|;|$)"), "inhibits"),
+    (re.compile(r"(.{2,60}?)\s+(?:promotes?|enhances?|increases?|"
+                r"raises?|improves?)\s+(?:the\s+)?"
+                r"(.{2,60}?)(?:\.|,|;|$)"), "promotes"),
+    (re.compile(r"(.{2,60}?)\s+(?:causes?|leads to|results in)\s+"
+                r"(?:the\s+)?(.{2,60}?)(?:\.|,|;|$)"), "causes"),
+    (re.compile(r"(.{2,60}?)\s+(?:depends on|requires)\s+"
+                r"(?:the\s+)?(.{2,60}?)(?:\.|,|;|$)"), "depends_on"),
+    (re.compile(r"(.{2,60}?)\s+(?:is used for|is applied to|"
+                r"serves as)\s+(?:the\s+)?(.{2,60}?)(?:\.|,|;|$)"),
+     "used_for"),
+    (re.compile(r"(.{2,60}?)\s+(?:affects?|influences?|"
+                r"determines?)\s+(?:the\s+)?(.{2,60}?)(?:\.|,|;|$)"),
+     "affects"),
+    (re.compile(r"([^，。；]{2,30}?)(?:抑制|降低|减少了?|削弱)"
+                r"([^，。；]{2,30}?)(?:。|，|；|$)"), "inhibits"),
+    (re.compile(r"([^，。；]{2,30}?)(?:促进|提高|增加了?|增强)"
+                r"([^，。；]{2,30}?)(?:。|，|；|$)"), "promotes"),
+    (re.compile(r"([^，。；]{2,30}?)(?:导致|引起|造成)"
+                r"([^，。；]{2,30}?)(?:。|，|；|$)"), "causes"),
+    (re.compile(r"([^，。；]{2,30}?)(?:依赖于?|取决于)"
+                r"([^，。；]{2,30}?)(?:。|，|；|$)"), "depends_on"),
+    (re.compile(r"([^，。；]{2,30}?)(?:用于|应用于)"
+                r"([^，。；]{2,30}?)(?:。|，|；|$)"), "used_for"),
+    (re.compile(r"([^，。；]{2,30}?)(?:影响|决定了?)"
+                r"([^，。；]{2,30}?)(?:。|，|；|$)"), "affects"),
+]
+RELATION_LABELS = {"inhibits", "promotes", "causes", "depends_on",
+                   "used_for", "affects", "related_to"}
+# Library-fact case questions are answered from computed inventory /
+# structure facts, not from note-quote search.
+LIBRARY_Q_PATTERNS = [
+    ("duplicates", re.compile(
+        r"duplicate|重复|副本|same file|identical", re.I)),
+    ("aliases", re.compile(
+        r"alias|别名|same (?:paper|work|document)|同一(?:文献|文件|论文)",
+        re.I)),
+    ("versions", re.compile(
+        r"version|版本|revision|修订|supersed|取代|最新版", re.I)),
+    ("metadata", re.compile(
+        r"metadata|元数据|missing (?:field|metadata)|缺失.*(?:字段|信息)|"
+        r"doi|作者|年份", re.I)),
+    ("permissions", re.compile(
+        r"permission|权限|readable|可读|access", re.I)),
+    ("inventory", re.compile(
+        r"how many (?:files|documents)|文件.*(?:数量|清单)|"
+        r"inventory|盘点|目录", re.I)),
+    ("coverage", re.compile(
+        r"coverage|覆盖|uncovered|未覆盖|skipped|跳过", re.I)),
+    ("conflicts", re.compile(
+        r"conflict|冲突|inconsisten|不一致|contradict|矛盾", re.I)),
+    ("retrieval", re.compile(
+        r"retriev|search|检索|召回|find|查找", re.I)),
+    ("failures", re.compile(
+        r"fail|失败|corrupt|损坏|unreadable|无法读取|恢复", re.I)),
+]
 NUMERIC_RE = re.compile(r"\d+(?:\.\d+)?\s*(%|°|degrees|mg|ml|g\b|"
                         r"mm|cm|nm|µm|um|h\b|min|s\b|k\b|mpa|pa|"
                         r"mol|ppm|°c|℃|倍|个|次|小时|分钟)")
@@ -2445,17 +2795,20 @@ def text_extract(path):
         result["failures"].append(f"text unreadable: {e}")
         return result
     heading = ""
-    for block in re.split(r"\n\s*\n", raw):
-        text = block.strip()
+    # Line-based paragraphing: a heading line starts a new section
+    # even when no blank line separates it from the body (v3's
+    # block split glued "Abstract\n<text>" into front matter and
+    # section detection silently collapsed).
+    buf = []
+
+    def flush():
+        if not buf:
+            return
+        text = re.sub(r"\s+", " ", " ".join(buf)).strip()
+        buf.clear()
         if not text:
-            continue
-        hm = re.match(r"^(#{1,6})\s+(.+)$", text)
-        if hm and "\n" not in text:
-            heading = hm.group(2).strip()
-            result["paragraphs"].append(
-                {"text": heading, "style": "heading", "page": None})
-            continue
-        for hm2 in re.finditer(r"==(.+?)==", text, re.S):
+            return
+        for hm2 in re.finditer(r"==(.+?)==\s*", text + " ", re.S):
             result["annotations"].append({
                 "kind": "highlight", "page": None, "color": "",
                 "quote": re.sub(r"\s+", " ", hm2.group(1)).strip(),
@@ -2463,8 +2816,29 @@ def text_extract(path):
                 "anchor_status": "verified",
                 "locator": heading or "text"})
         result["paragraphs"].append(
-            {"text": re.sub(r"\s+", " ", text.replace("==", "")),
-             "style": "", "page": None})
+            {"text": text.replace("==", ""), "style": "",
+             "page": None})
+
+    for line in raw.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            flush()
+            continue
+        hm = re.match(r"^(#{1,6})\s+(.+)$", stripped)
+        if hm:
+            flush()
+            heading = hm.group(2).strip()
+            result["paragraphs"].append(
+                {"text": heading, "style": "heading", "page": None})
+            continue
+        if _is_heading(stripped):
+            flush()
+            heading = stripped.rstrip(".:：")
+            result["paragraphs"].append(
+                {"text": heading, "style": "heading", "page": None})
+            continue
+        buf.append(stripped)
+    flush()
     return result
 
 
@@ -2563,8 +2937,20 @@ def _is_heading(text, style=""):
     low = t.lower().rstrip(".:：")
     if low in SECTION_LEADS:
         return True
-    if re.match(r"^\d+(\.\d+)*[\s.、]\s*\S", t) and \
-            not re.search(r"[.!?。！？]\s+\S", t):
+    m_num = re.match(r"^\d+(\.\d+)*[\s.、]\s*(\S.*)$", t)
+    if m_num and not re.search(r"[.!?。！？]\s+\S", t):
+        rest = m_num.group(2)
+        # wrapped body lines starting with a number ("80 degrees
+        # in flow, catalyst X decreases ...") are not headings:
+        # reject comma-bearing or continuation-ending lines and
+        # require an uppercase/CJK start after the number
+        if "," in t or "，" in t:
+            return False
+        if re.search(r"(?:\b(?:the|a|an|and|of|to|in|on|with|"
+                     r"for|by)|[的了、，])$", t.lower()):
+            return False
+        if not re.match(r"[A-Z\u4e00-\u9fff]", rest):
+            return False
         return True
     if re.match(r"^(第[一二三四五六七八九十\d]+[章节部分])\s*\S*", t):
         return True
@@ -2673,6 +3059,13 @@ def extract_concepts(sentences_list):
                 continue
             term = m.group(group).strip(" .,:;，。；：")
             term = re.sub(r"^(The|the|A|a|An|an)\s+", "", term)
+            # a glued section lead ("Abstract Catalyst ...") is not
+            # part of the term
+            words = term.split()
+            while len(words) > 1 and \
+                    words[0].lower().rstrip(".:：") in SECTION_LEADS:
+                words = words[1:]
+            term = " ".join(words)
             if not term or len(term) > 60 or \
                     term.lower() in GENERIC_TERMS:
                 continue
@@ -2715,6 +3108,363 @@ def token_overlap(a, b):
 
 def numeric_tokens(text):
     return set(re.findall(r"\d+(?:\.\d+)?", text or ""))
+
+
+# ------------------------------------------------- v4 structured depth
+
+def extract_conditions(sentence):
+    """Condition clauses of a sentence, as clauses (never bare
+    substring hits). Returns deduplicated clause strings."""
+    out = []
+    for pat in CONDITION_PATTERNS:
+        # temporal conditions ("when the temperature reached
+        # 220 °C") keep their measurement; locative ones
+        # ("under condition C was 63.4%") end where the main
+        # clause's measurement begins
+        temporal = bool(re.search(r"when|当", pat.pattern))
+        for m in pat.finditer(sentence or ""):
+            clause = re.sub(r"\s+", " ", m.group(1)).strip(" ,.;")
+            if not temporal:
+                clause = re.split(
+                    r"\s+(?:was|were|is|are|reached)\s+(?=\d)",
+                    clause)[0]
+            if clause.count("(") > clause.count(")"):
+                clause = clause.split("(", 1)[0]
+            clause = clause.strip(" ,.;")
+            if clause and clause.lower() not in [c.lower()
+                                                 for c in out]:
+                out.append(clause)
+    return out[:3]
+
+
+_METRIC_STOP = {"the", "a", "an", "to", "of", "from", "by", "was",
+                "were", "is", "are", "reached", "reach", "at", "in",
+                "on", "with", "and", "or", "than", "then", "after",
+                "before", "about", "approximately", "nearly",
+                "increased", "decreased", "rose", "fell", "dropped",
+                "improved", "reduced", "raised", "lowered", "grew",
+                "increases", "decreases", "raises", "lowers",
+                "reduces", "improves", "under", "condition",
+                "conditions", "case", "value", "values"}
+# Measurement nouns (EN + ZH): when one appears before the number
+# it is the metric, regardless of surrounding filler words.
+_METRIC_NOUNS = {"yield", "conversion", "selectivity", "rate",
+                 "time", "temperature", "pressure", "concentration",
+                 "efficiency", "accuracy", "loss", "error", "score",
+                 "count", "mass", "volume", "activity", "stability",
+                 "content", "fraction", "ratio", "density",
+                 "thickness", "diameter", "length", "weight",
+                 "energy", "power", "voltage", "current",
+                 "resistance", "capacity", "sensitivity",
+                 "specificity", "ph", "产率", "转化率", "选择性", "速率",
+                 "时间", "温度", "压力", "浓度", "效率", "准确率",
+                 "误差", "活性", "含量", "质量", "体积", "分数",
+                 "数量", "损失", "稳定性", "灵敏度", "特异性"}
+_METRIC_PREFIX = {"mean", "average", "total", "maximum", "minimum",
+                  "overall", "net", "gross", "median", "平均", "总"}
+
+
+def assertion_slots(sentence):
+    """Mechanically extract assertion slots from a sentence:
+    metric / value / unit / direction / conditions / role. Slots are
+    derived from the sentence text itself; nothing is invented."""
+    s = sentence or ""
+    cues = sentence_cues(s)
+    pos, neg = polarity(s)
+    direction = ("increase" if pos and not neg else
+                 "decrease" if neg and not pos else
+                 "mixed" if pos and neg else "")
+    metric, value, unit, from_value = "", "", "", ""
+    num_pat = r"(\d+(?:\.\d+)?)\s*(%|°C|℃|mg/L|mg|ml|mm|cm|nm|" \
+              r"µm|um|MPa|Pa|mol/L|ppm|min|s\b|h\b|K\b|g\b|" \
+              r"倍|个|次|小时|分钟|秒)?"
+    m = re.search(num_pat, s)
+    # "from X to Y" / "从X到Y": the headline value is Y
+    ft = re.search(r"\bfrom\s+" + num_pat + r"\s+to\s+" + num_pat, s,
+                   re.I)
+    if ft:
+        from_value = ft.group(1)
+        value = ft.group(3)
+        unit = (ft.group(4) or ft.group(2) or "").strip()
+        before = s[:ft.start()]
+    elif m:
+        # headline number: prefer a % value, then any unit-bearing
+        # value, then the first number (a sentence like "At pH 7
+        # and 80 degrees ... yield ... (38% versus 44%)" is about
+        # the yield, not the pH)
+        cands = list(re.finditer(num_pat, s))
+        pick = next((c for c in cands
+                     if (c.group(2) or "").strip() == "%"), None) or \
+            next((c for c in cands if (c.group(2) or "").strip()),
+                 None) or m
+        value = pick.group(1)
+        unit = (pick.group(2) or "").strip()
+        before = s[:pick.start()]
+    if value:
+        words = [w for w in re.findall(r"[A-Za-z][A-Za-z\-]*", before)
+                 if w.lower() not in _METRIC_STOP and len(w) > 1]
+        # a measurement noun before the number is the metric
+        hit = None
+        for i in range(len(words) - 1, -1, -1):
+            if words[i].lower() in _METRIC_NOUNS:
+                hit = i
+                break
+        if hit is not None:
+            start = hit
+            if hit > 0 and words[hit - 1].lower() in _METRIC_PREFIX:
+                start = hit - 1
+            elif hit > 0 and words[hit].lower() in (
+                    "time", "rate", "ratio") and \
+                    words[hit - 1].lower() not in _METRIC_NOUNS:
+                start = hit - 1  # e.g. "residence time"
+            metric = " ".join(words[start:hit + 1])
+        elif words:
+            # no measurement noun: an arbitrary last word ("darkens")
+            # is not a metric; leave metric empty and let the
+            # relation/clause derivation speak
+            metric = ""
+        else:
+            cjk_runs = re.findall(r"[\u4e00-\u9fff]{2,10}", before)
+            zh_hit = ""
+            for run in cjk_runs:
+                for noun in _METRIC_NOUNS:
+                    if noun in run and len(noun) >= 2 and \
+                            not noun.isascii():
+                        zh_hit = noun
+            if zh_hit:
+                metric = zh_hit
+            elif cjk_runs:
+                metric = cjk_runs[-1][-4:]
+    conditions = extract_conditions(s)
+    if "question" in cues:
+        role = "open_question"
+    elif "definition" in cues:
+        role = "definition"
+    elif "limitation" in cues and "numeric" not in cues:
+        role = "limitation"
+    elif "method" in cues and "numeric" not in cues:
+        role = "method"
+    elif "numeric" in cues or "polarity" in cues:
+        role = "evidence"
+    elif "conclusion" in cues:
+        role = "conclusion"
+    else:
+        role = "statement"
+    return {"metric": metric, "value": value, "unit": unit,
+            "from_value": from_value,
+            "direction": direction, "conditions": conditions,
+            "role": role}
+
+
+def derived_statement(sentence, slots):
+    """A reusable point derived from the sentence's own slots.
+    Returns '' when the sentence carries no extractable assertion,
+    so the note honestly stays a quotation."""
+    metric = slots.get("metric") or ""
+    value = slots.get("value") or ""
+    unit = slots.get("unit") or ""
+    direction = slots.get("direction") or ""
+    conditions = slots.get("conditions") or []
+    if metric and value:
+        from_value = slots.get("from_value") or ""
+        if from_value:
+            verb = {"increase": "increases", "decrease": "decreases",
+                    "mixed": "changes"}.get(direction, "changes")
+            stmt = (f"{metric} {verb} from {from_value}{unit} "
+                    f"to {value}{unit}")
+        else:
+            verb = {"increase": "increases to",
+                    "decrease": "decreases to",
+                    "mixed": "changes to"}.get(direction, "is")
+            stmt = f"{metric} {verb} {value}{unit}"
+        if conditions:
+            stmt += f" (conditions: {'; '.join(conditions)})"
+        return stmt
+    if slots.get("role") == "limitation":
+        clause = re.split(r"[,;，；]", sentence)[0].strip()
+        return f"Limitation: {clause}" if clause else ""
+    # relation sentences ("X inhibits Y") derive a triple statement
+    for pat, label in RELATION_PATTERNS:
+        m = pat.search(sentence or "")
+        if m:
+            subj = _clean_phrase(m.group(1))
+            obj = _clean_phrase(m.group(2))
+            if subj and obj and subj != obj:
+                stmt = f"{subj} {label} {obj}"
+                if conditions:
+                    stmt += f" (conditions: {'; '.join(conditions)})"
+                return stmt
+    if slots.get("role") == "conclusion":
+        clause = re.split(r"[,;，；]", sentence)[0].strip()
+        clause = re.sub(r"^(in conclusion|overall|therefore|thus|"
+                        r"hence|consequently|综上|因此|总之)[,，]?\s*",
+                        "", clause, flags=re.I)
+        return clause[:160].rstrip(" .,;:，。；：")
+    return ""
+
+
+def _clean_phrase(text, limit=48):
+    t = re.sub(r"\s+", " ", (text or "")).strip(" .,;:，。；：")
+    # a leading condition clause is not part of the subject:
+    # "Under condition C (...), catalyst X" -> "catalyst X"
+    if "," in t and re.match(
+            r"(under|at|in|when|after|before|在|当)\b", t, re.I):
+        t = t.rsplit(",", 1)[-1].strip()
+    # an object capture ends at the first measurement/boundary:
+    # "yield from 41% to 63% ..." -> "yield"
+    t = re.split(r"\s*\(", t)[0]
+    t = re.split(r"\s+(?:from|to|by|at|under|with|without)\s+"
+                 r"(?=[\d(])", t)[0]
+    t = re.split(r"(?<=[\u4e00-\u9fff])(?:从|到|至)(?=\d)", t)[0]
+    t = re.sub(r"^(the|a|an|this|that|these|those)\s+", "", t,
+               flags=re.I)
+    t = re.sub(r"^(we|it|they|he|she)\s+", "", t, flags=re.I)
+    # keep the tail noun phrase of a long capture, at a word
+    # boundary (never mid-word)
+    while len(t) > limit and " " in t:
+        t = t.split(" ", 1)[1]
+    return t.strip(" .,;:，。；：")
+
+
+def extract_relations(sentences_list, concept_terms):
+    """Concept-relation triples （概念-关系-概念） with sentence
+    anchors. Subject/object must resolve to a known concept term or
+    a clean noun phrase; both sides keep the verbatim anchor."""
+    relations = []
+    seen = set()
+    term_low = {t.lower(): t for t in concept_terms if t}
+
+    def resolve(phrase):
+        p = _clean_phrase(phrase)
+        if not p:
+            return ""
+        low = p.lower()
+        for tl, term in term_low.items():
+            if tl in low:
+                return term
+        # accept a clean noun phrase: no verbs, no measurements
+        # (a relation endpoint is a concept, not a number)
+        if len(p) < 3 or re.fullmatch(r"[\d\s.,%°]+", p):
+            return ""
+        if re.search(r"\d", p):
+            return ""
+        if re.search(r"\b(was|were|is|are|has|have|had)\b", low):
+            return ""
+        return p
+
+    for s in sentences_list:
+        text = s["text"]
+        for pat, label in RELATION_PATTERNS:
+            m = pat.search(text)
+            if not m:
+                continue
+            subj = resolve(m.group(1))
+            obj = resolve(m.group(2))
+            if not subj or not obj or subj == obj:
+                continue
+            key = (subj.lower(), label, obj.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            relations.append({
+                "subject": subj, "relation": label, "object": obj,
+                "anchor": {"doc_id": s.get("doc_id"),
+                           "page": s.get("page"),
+                           "locator": s["locator"],
+                           "section": s["section"],
+                           "quote": _trim_quote(text)},
+                "basis": f"relation pattern '{label}' in anchored "
+                         f"sentence"})
+            break
+    return relations
+
+
+_DOI_RE = re.compile(r"\b10\.\d{4,9}/[^\s\"'<>，。；]+")
+_YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
+
+
+def recover_metadata(doc, sdoc):
+    """Fill missing metadata from the document's own text (DOI,
+    year, title from first heading, authors line) with provenance.
+    Returns recovery records; never invents values."""
+    md = dict(doc.get("metadata") or {})
+    provenance = dict(md.get("_provenance") or {})
+    records = []
+    text = sdoc.get("text") or ""
+    sents = sdoc.get("sentences") or []
+
+    def sentence_with(needle):
+        for s in sents:
+            if needle in s["text"]:
+                return s
+        return None
+
+    if not md.get("doi"):
+        m = _DOI_RE.search(text)
+        if m:
+            doi = m.group(0).rstrip(").,;")
+            md["doi"] = doi
+            s = sentence_with(doi[:12])
+            provenance["doi"] = {
+                "source": "document text",
+                "quote": _trim_quote(s["text"]) if s else doi,
+                "locator": s["locator"] if s else ""}
+            records.append({"field": "doi", "value": doi,
+                            "doc_id": doc["doc_id"]})
+    if not md.get("year"):
+        for s in sents[:40]:
+            m = _YEAR_RE.search(s["text"])
+            if m and re.search(r"publish|©|copyright|发表|出版|"
+                               r"received|accepted|20\d{2}\s*年",
+                               s["text"], re.I):
+                md["year"] = m.group(0)
+                provenance["year"] = {
+                    "source": "document text",
+                    "quote": _trim_quote(s["text"]),
+                    "locator": s["locator"]}
+                records.append({"field": "year",
+                                "value": md["year"],
+                                "doc_id": doc["doc_id"]})
+                break
+    if not md.get("title") or md.get("title") == doc["doc_id"]:
+        for p in sdoc.get("paragraphs") or []:
+            t = (p.get("text") or "").strip()
+            if t and len(t) >= 8 and p.get("section") in (
+                    "(front matter)", None) or (
+                    t and _is_heading(t)):
+                if t and len(t) >= 8:
+                    md["title"] = t[:160]
+                    provenance["title"] = {
+                        "source": "document text (first heading)",
+                        "quote": _trim_quote(t),
+                        "locator": p.get("locator", "")}
+                    records.append({"field": "title",
+                                    "value": md["title"],
+                                    "doc_id": doc["doc_id"]})
+                    break
+    if not md.get("authors"):
+        for s in sents[:25]:
+            m = re.match(r"(?:authors?|by|作者)[:：]?\s+(.+)",
+                         s["text"].strip(), re.I)
+            if m and len(m.group(1)) >= 3:
+                md["authors"] = m.group(1).strip(" .")[:160]
+                provenance["authors"] = {
+                    "source": "document text",
+                    "quote": _trim_quote(s["text"]),
+                    "locator": s["locator"]}
+                records.append({"field": "authors",
+                                "value": md["authors"],
+                                "doc_id": doc["doc_id"]})
+                break
+    if records:
+        md["_provenance"] = provenance
+        doc["metadata"] = md
+        doc["metadata_missing"] = [
+            k for k in ("title", "authors", "year", "doi")
+            if not md.get(k)]
+        if md.get("title"):
+            doc["title"] = md["title"]
+    return records
 
 
 AUTO_TAGS = {
@@ -2888,6 +3638,57 @@ def extract_document(doc, input_dir):
         annotations.append(rec)
         if fp:
             by_fp[fp] = rec
+    # fuzzy pass: same-kind annotations whose quotes nearly match
+    # across versions merge too; changed numbers become an
+    # annotation-level version conflict instead of a silent skip
+    # (v3 merged exact fingerprints only).
+    fuzzy_merged = []
+    for a in annotations:
+        host = None
+        for h in fuzzy_merged:
+            if h.get("kind") != a.get("kind"):
+                continue
+            if set(h.get("versions") or []) & \
+                    set(a.get("versions") or []):
+                continue
+            if token_overlap(h.get("quote"), a.get("quote")) >= 0.8:
+                host = h
+                break
+        if host is None:
+            fuzzy_merged.append(a)
+            continue
+        for v in a.get("versions") or []:
+            if v not in host["versions"]:
+                host["versions"].append(v)
+        host["version_locators"] += a.get("version_locators") or []
+        # the newest version's quote is the live anchor; older
+        # wording is preserved as a variant, never silently dropped
+        def _vr(vs):
+            m = re.search(r"v(\d+)", (vs or ["v1"])[0])
+            return int(m.group(1)) if m else 1
+        host_quote_before = host.get("quote")
+        numbers_differ = numeric_tokens(host_quote_before) != \
+            numeric_tokens(a.get("quote"))
+        if _vr(a.get("versions")) > _vr(host.get("versions")):
+            host.setdefault("quote_variants", []).append(
+                {"version": host["versions"][0],
+                 "quote": host_quote_before})
+            host["quote"] = a.get("quote")
+            host["page"] = a.get("page")
+            host["locator"] = a.get("locator")
+        elif numbers_differ:
+            host.setdefault("quote_variants", []).append(
+                {"version": (a.get("versions") or ["?"])[0],
+                 "quote": a.get("quote")})
+        if numbers_differ:
+            conflicts.append({
+                "doc_id": doc["doc_id"],
+                "versions": [host["versions"][0],
+                             (a.get("versions") or ["?"])[0]],
+                "quotes": [host_quote_before, a.get("quote")],
+                "note": "annotation anchored text changed across "
+                        "versions; both quotes kept"})
+    annotations = fuzzy_merged
     annotations.sort(key=lambda a: (a.get("page") or 0,
                                     a.get("locator") or "",
                                     a.get("quote") or ""))
@@ -2969,8 +3770,200 @@ def _title_of(text):
     return t[:70].rstrip()
 
 
+def _section_of(sdoc, quote="", page=None):
+    """Resolve the section an annotation/sentence belongs to, by
+    page range or quote containment. Returns '' when unknown —
+    topics must never fall back to a locator string (v3 polluted
+    the topic index with 'p.3'-style topics)."""
+    for sec in sdoc.get("sections") or []:
+        if page and page in (sec.get("pages") or []):
+            return sec["title"]
+    if quote:
+        nq = norm(quote)
+        for p in sdoc.get("paragraphs") or []:
+            if nq and nq in norm(p.get("text")):
+                return p.get("section") or ""
+    return ""
+
+
+def _note_body(sentence_text, slots):
+    """Note body = derived reusable point + verbatim anchor quote.
+    A bare-quote body is the rubric's named failure （笔记退化为
+    摘抄）; when no assertion slots extract, the body honestly
+    stays a quotation and build warns about it."""
+    stmt = derived_statement(sentence_text, slots)
+    quote = _trim_quote(sentence_text, 180)
+    if stmt:
+        return f'{stmt} (anchored: "{quote}")', "paraphrase", stmt
+    return f'"{quote}"', "quotation", ""
+
+
+def _note_title(sentence_text, slots, fallback=""):
+    metric = slots.get("metric") or ""
+    value = slots.get("value") or ""
+    unit = slots.get("unit") or ""
+    if metric and value:
+        return f"{metric}: {value}{unit}"[:70]
+    return _title_of(fallback or sentence_text)
+
+
+def _answer_question_mechanically(qtext, sdoc_sentences, note_list):
+    """Try to answer a reader question from the material itself.
+    Returns (answer_text, note_id) or (None, None). An answer
+    requires a non-question sentence with strong token overlap and
+    an answer-bearing cue (numeric/definition/conclusion)."""
+    qtoks = set(tokens(qtext))
+    if not qtoks:
+        return None, None
+    best, best_score = None, 0.0
+    for s in sdoc_sentences:
+        cues = sentence_cues(s["text"])
+        if "question" in cues:
+            continue
+        if not (cues & {"numeric", "definition", "conclusion"}):
+            continue
+        stoks = set(tokens(s["text"]))
+        if not stoks:
+            continue
+        score = len(qtoks & stoks) / len(qtoks)
+        if score > best_score:
+            best, best_score = s, score
+    if best is None or best_score < 0.5:
+        return None, None
+    slots = assertion_slots(best["text"])
+    stmt = derived_statement(best["text"], slots) or \
+        _trim_quote(best["text"], 160)
+    note_id = None
+    for n in note_list:
+        for a in n.get("anchors") or []:
+            if norm(a.get("quote")) == norm(
+                    _trim_quote(best["text"])):
+                note_id = n.get("note_id")
+                break
+        if note_id:
+            break
+    answer = (f"{stmt} [{best.get('doc_id')} {best['locator']}]")
+    return answer, note_id
+
+
+def _library_answer(kind, inventory, extraction, notes, coverage):
+    """Compute a library-fact answer from inventory/extraction
+    facts. Returns (answer, citations, reason) — answer '' means
+    the facts do not support an answer."""
+    inv = inventory or {}
+    docs = notes.get("documents", [])
+    if kind == "duplicates":
+        dups = inv.get("duplicates") or []
+        if not dups:
+            return ("No exact-duplicate files: every file hash is "
+                    "unique in the inventory.", ["operation-log.json"],
+                    "")
+        parts = ["; ".join(d["files"]) +
+                 f" (sha256 {d['sha256'][:12]}…)" for d in dups]
+        return ("Exact-duplicate file groups: " + " | ".join(parts),
+                ["operation-log.json"], "")
+    if kind == "aliases":
+        merged = [d for d in docs if d.get("merged_into")]
+        declared = [(d["doc_id"], d.get("aliases"))
+                    for d in docs if d.get("aliases")]
+        if merged:
+            parts = [f"{d['doc_id']} consolidated into "
+                     f"{d['merged_into']}" for d in merged]
+            return ("Alias documents consolidated: " +
+                    "; ".join(parts),
+                    [d["doc_id"] for d in merged], "")
+        if declared:
+            parts = [f"{did} aliases {als}" for did, als in declared]
+            return ("Declared alias relations: " +
+                    "; ".join(parts),
+                    [did for did, _ in declared], "")
+        return ("No alias relations found: no equal metadata "
+                "titles and no administrative alias statements.",
+                ["operation-log.json"], "")
+    if kind == "versions":
+        groups = inv.get("version_groups") or []
+        conflicts = (extraction or {}).get("version_conflicts") or []
+        parts = []
+        for g in groups:
+            parts.append(f"{g['stem']}: {', '.join(g['files'])}")
+        for vc in conflicts:
+            parts.append(
+                f"numeric conflict in {vc['doc_id']} "
+                f"({' vs '.join(vc['versions'])}): "
+                f"{vc['quotes'][0][:60]!r} -> "
+                f"{vc['quotes'][1][:60]!r}")
+        if parts:
+            return ("Version relations: " + " | ".join(parts),
+                    ["operation-log.json", "structure.json"], "")
+        return ("No version groups or version conflicts detected.",
+                ["operation-log.json"], "")
+    if kind == "metadata":
+        rows = []
+        for d in docs:
+            miss = d.get("metadata_missing") or []
+            rec = [k for k in (d.get("metadata") or {}).get(
+                "_provenance", {})]
+            rows.append(
+                f"{d['doc_id']}: missing {miss or 'none'}"
+                + (f"; recovered from text: {rec}" if rec else ""))
+        return ("Metadata completeness per document: " +
+                " | ".join(rows),
+                [d["doc_id"] for d in docs] or ["operation-log.json"],
+                "")
+    if kind == "permissions":
+        perm = inv.get("permissions") or {}
+        unread = perm.get("unreadable") or []
+        return (f"{perm.get('readable', 0)}/{perm.get('files_total', 0)}"
+                f" files readable; unreadable: "
+                f"{unread or 'none'}; per-file mode/readable/"
+                f"writable recorded in operation-log.json.",
+                ["operation-log.json"], "")
+    if kind == "inventory":
+        types = inv.get("file_types") or {}
+        tparts = [f"{k}: {v['count']}" for k, v in sorted(
+            types.items())]
+        return (f"{len(inv.get('files') or [])} files, "
+                f"{len(docs)} documents; file types: "
+                + ", ".join(tparts) +
+                "; directory hierarchy in result.json.",
+                ["operation-log.json"], "")
+    if kind == "coverage":
+        ann_cov = coverage.get("annotation_coverage")
+        sec = coverage.get("section_coverage") or {}
+        para = coverage.get("paragraph_coverage") or {}
+        return (f"Annotation coverage {ann_cov}; section coverage "
+                f"reconciled for {len(sec)} documents; paragraph "
+                f"coverage: {para.get('paragraphs_covered', 0)}/"
+                f"{para.get('paragraphs_total', 0)} paragraphs "
+                f"covered, remainder skipped with named reasons.",
+                ["structure.json"], "")
+    if kind == "conflicts":
+        conflicts = (extraction or {}).get("version_conflicts") or []
+        nconf = notes.get("numeric_conflicts") or []
+        if not conflicts and not nconf:
+            return ("No version or numeric conflicts detected in "
+                    "the consolidated material.",
+                    ["structure.json"], "")
+        parts = [f"{vc['doc_id']} {' vs '.join(vc['versions'])}: "
+                 f"{vc['quotes'][0][:50]!r} -> "
+                 f"{vc['quotes'][1][:50]!r}" for vc in conflicts]
+        parts += [f"{c['entity']} {c['metric']}: {c['values']}"
+                  for c in nconf]
+        return ("Conflicts: " + " | ".join(parts),
+                ["structure.json"], "")
+    if kind == "failures":
+        fails = (extraction or {}).get("failures") or []
+        recs = (extraction or {}).get("recovery_operations") or []
+        return (f"Extraction failures: {fails or 'none'}; "
+                f"recovery operations executed: "
+                f"{len(recs)} (alias consolidations and metadata "
+                f"recoveries recorded in result.json).",
+                ["operation-log.json"], "")
+    return "", [], ""
+
+
 def draft_content(notes, annotations, case_questions, extraction,
-                  checklist):
+                  checklist, inventory=None):
     """Draft notes/questions/links/skips/case answers mechanically.
     Never overwrites agent-authored content; merges by fingerprint."""
     note_list = notes.setdefault("notes", [])
@@ -2999,17 +3992,63 @@ def draft_content(notes, annotations, case_questions, extraction,
         if m:
             max_q = max(max_q, int(m.group(1)))
 
+    fp_note = {}
+    for n in note_list:
+        for a in n.get("anchors") or []:
+            fp_note[(a.get("doc_id"), norm(a.get("quote")))] = n
+
     def add_note(note, force=False):
         fp = {(a.get("doc_id"), norm(a.get("quote")))
               for a in note["anchors"]}
         if not force and fp & existing_fp:
             return None
+        if not force:
+            # near-duplicate quotes (annotation fragment vs full
+            # sentence) must not spawn twin notes; containment
+            # (not Jaccard) so a fragment of a sentence counts,
+            # and numeric tokens must nest so two genuinely
+            # different values are never merged. When the new
+            # note is richer (it carries the measurement the
+            # fragment lacked), merge its content into the
+            # existing note instead of dropping it.
+            for a in note["anchors"]:
+                for (edoc, equote) in existing_fp:
+                    if edoc != a.get("doc_id") or not equote:
+                        continue
+                    ta = set(tokens(a.get("quote")))
+                    tb = set(tokens(equote))
+                    if not ta or not tb:
+                        continue
+                    containment = len(ta & tb) / min(len(ta), len(tb))
+                    nums_a = {t for t in ta if any(c.isdigit()
+                                                   for c in t)}
+                    nums_b = {t for t in tb if any(c.isdigit()
+                                                   for c in t)}
+                    if containment >= 0.85 and \
+                            (nums_a <= nums_b or nums_b <= nums_a):
+                        old = fp_note.get((edoc, equote))
+                        new_st = note.get("structured") or {}
+                        if old is not None and new_st.get("value") \
+                                and not (old.get("structured")
+                                         or {}).get("value"):
+                            old["structured"] = new_st
+                            old["body"] = note["body"]
+                            old["title"] = note["title"]
+                            old["anchors"].append(a)
+                            existing_fp.add(
+                                (a.get("doc_id"),
+                                 norm(a.get("quote"))))
+                            fp_note[(a.get("doc_id"),
+                                     norm(a.get("quote")))] = old
+                        return None
         note["note_id"] = next_id()
         note["drafted_by"] = "extract"
         note.setdefault("status", "active")
         note_list.append(note)
         drafted.append(note)
         existing_fp.update(fp)
+        for a in note["anchors"]:
+            fp_note[(a.get("doc_id"), norm(a.get("quote")))] = note
         return note
 
     ann_by_id = {a.get("annotation_id"): a
@@ -3020,11 +4059,16 @@ def draft_content(notes, annotations, case_questions, extraction,
     ann_skips = {s.get("annotation_id")
                  for s in notes.get("annotation_skips", [])}
 
+    all_relations = []
     for sdoc in extraction["documents"]:
+        if sdoc.get("merged_into"):
+            continue
         did = sdoc["doc_id"]
         sents = sdoc["sentences"]
         concepts = extract_concepts(sents)
         concept_terms = [c["term"] for c in concepts.values()]
+        relations = extract_relations(sents, concept_terms)
+        all_relations += relations
         doc_drafted = 0
         overflow = 0
 
@@ -3063,25 +4107,49 @@ def draft_content(notes, annotations, case_questions, extraction,
             ntype = "question" if doubt else (
                 "critique" if a.get("kind") == "margin_note"
                 else "claim")
-            body = comment if (comment and doubt) else \
-                f'"{_trim_quote(quote)}"'
+            slots = assertion_slots(quote)
+            section = _section_of(sdoc, quote, a.get("page"))
+            if comment and doubt:
+                stmt = derived_statement(quote, slots)
+                body = (f"{comment} — anchored claim: "
+                        f"{stmt or chr(34) + _trim_quote(quote, 140) + chr(34)}")
+                origin = "paraphrase"
+            elif comment:
+                stmt = derived_statement(quote, slots)
+                body = (f"{comment} — anchored claim: "
+                        f"{stmt or chr(34) + _trim_quote(quote, 140) + chr(34)}")
+                origin = "paraphrase"
+            else:
+                body, origin, stmt = _note_body(quote, slots)
+            ents = entities_of(quote, concept_terms)
+            if slots.get("metric") and \
+                    slots["metric"] not in ents:
+                ents = (ents + [slots["metric"]])[:8]
+            topics = [t for t in [section] + ents[:2] if t] or [did]
+            anchor = {"doc_id": did, "page": a.get("page"),
+                      "locator": a.get("locator"),
+                      "quote": _trim_quote(quote),
+                      "annotation_id": aid}
+            if section:
+                anchor["section"] = section
             note = add_note({
                 "type": ntype,
-                "title": _title_of(comment or quote),
+                "title": _note_title(quote, slots,
+                                     fallback=comment or quote),
                 "body": body,
-                "origin": "quotation" if not doubt else "paraphrase",
+                "origin": origin,
                 "confidence": "high",
                 "verification_status": (
                     "verified" if a.get("anchor_status") == "verified"
                     else "unverified"),
-                "anchors": [{"doc_id": did, "page": a.get("page"),
-                             "locator": a.get("locator"),
-                             "quote": _trim_quote(quote),
-                             "annotation_id": aid}],
-                "topics": [a.get("locator") or did],
-                "entities": entities_of(quote, concept_terms),
+                "anchors": [anchor],
+                "topics": topics,
+                "entities": ents,
                 "tags": ["annotation"] + (["to-verify"] if doubt
                                           else ["key-claim"]),
+                "structured": {**slots,
+                               "reusable_point": stmt,
+                               "reader_comment": comment},
                 "links": []})
             if note is None:
                 continue
@@ -3104,33 +4172,78 @@ def draft_content(notes, annotations, case_questions, extraction,
             if doc_drafted >= MAX_DRAFT_PER_DOC:
                 overflow += 1
                 continue
+            term_low = c["term"].lower()
+            # definition = the definitional clause, not the whole
+            # sentence restated
+            definition = _trim_quote(s["text"], 300)
+            dm = re.search(r"(?:is defined as|refers to|is known as|"
+                           r"是指|定义为|称为)\s*(.+)", s["text"],
+                           re.I)
+            if dm:
+                definition = _trim_quote(dm.group(1), 300)
+            # related concepts: relation triples + same-paragraph
+            # co-occurrence (v3 used the definition sentence only,
+            # which is almost always empty)
             related = sorted({
+                r["object"] if r["subject"] == c["term"]
+                else r["subject"]
+                for r in relations
+                if c["term"] in (r["subject"], r["object"])})
+            para_terms = sorted({
                 t for t in concept_terms
-                if t != c["term"] and
-                t.lower() in s["text"].lower()})
+                if t != c["term"] and any(
+                    x["paragraph"] == s["paragraph"] and
+                    t.lower() in x["text"].lower() for x in sents)})
+            related = sorted(set(related) | set(para_terms))
+            card_relations = [
+                {"subject": r["subject"], "relation": r["relation"],
+                 "object": r["object"],
+                 "quote": r["anchor"]["quote"]}
+                for r in relations
+                if c["term"] in (r["subject"], r["object"])]
             applications = [
                 _trim_quote(x["text"], 160) for x in sents
-                if c["term"].lower() in x["text"].lower()
+                if term_low in x["text"].lower()
                 and any(u in x["text"].lower() for u in USE_CUES)]
+            evidence = [
+                _trim_quote(x["text"], 160) for x in sents
+                if term_low in x["text"].lower()
+                and x is not s
+                and ({"numeric", "polarity"} &
+                     sentence_cues(x["text"]))][:3]
+            to_verify = [
+                _trim_quote(x["text"], 160) for x in sents
+                if term_low in x["text"].lower()
+                and ({"limitation", "question"} &
+                     sentence_cues(x["text"]))][:3]
+            body = (f"{c['term']}: {definition} "
+                    f"(anchored: \"{_trim_quote(s['text'], 140)}\")")
             note = add_note({
                 "type": "summary", "title": f"Concept: {c['term']}",
-                "body": f'"{_trim_quote(s["text"])}"',
-                "origin": "quotation", "confidence": "high",
+                "body": body,
+                "origin": "paraphrase", "confidence": "high",
                 "verification_status": "verified",
                 "anchors": [{"doc_id": did, "page": s.get("page"),
                              "locator": s["locator"],
                              "section": s["section"],
+                             "paragraph": s["paragraph"],
                              "quote": _trim_quote(s["text"])}],
-                "topics": [s["section"]],
+                "topics": [s["section"], c["term"]],
                 "entities": [c["term"]],
                 "tags": ["definition"], "links": [],
+                "structured": {"role": "definition",
+                               "reusable_point":
+                                   f"{c['term']}: {definition}"},
                 "card_kind": "concept",
                 "card": {"kind": "concept", "term": c["term"],
-                         "definition": _trim_quote(s["text"], 300),
+                         "definition": definition,
                          "source_anchor": {
                              "doc_id": did,
                              "quote": _trim_quote(s["text"])},
                          "related_concepts": related,
+                         "relations": card_relations,
+                         "evidence": evidence,
+                         "to_verify": to_verify,
                          "applications": applications or [
                              "no application sentence found in "
                              "the source text"]}})
@@ -3159,27 +4272,42 @@ def draft_content(notes, annotations, case_questions, extraction,
                 steps += [p.strip(" .") for p in parts if p.strip()]
             section_sents = [x for x in sents
                              if x["section"] == first["section"]]
-            applicability = next(
-                (_trim_quote(x["text"], 200) for x in section_sents
-                 if "condition" in sentence_cues(x["text"])),
-                "not stated in the anchored passage")
+            # applicability = extracted condition clauses from the
+            # method's own sentences/section (v3's substring cue
+            # silently picked arbitrary sentences)
+            conds = []
+            for x in group + section_sents:
+                for clause in extract_conditions(x["text"]):
+                    if clause not in conds:
+                        conds.append(clause)
+            applicability = ("; ".join(conds[:3]) if conds else
+                             "not stated in the anchored passage")
             limitations = next(
                 (_trim_quote(x["text"], 200) for x in section_sents
                  if "limitation" in sentence_cues(x["text"])),
                 "not stated in the anchored passage")
+            slots = assertion_slots(first["text"])
+            body = (f"Method ({len(steps[:8])} steps): "
+                    f"{steps[0][:110] if steps else ''} "
+                    f"(anchored: \"{_trim_quote(first['text'], 140)}\")")
             note = add_note({
                 "type": "method",
                 "title": _title_of(first["text"]),
-                "body": f'"{_trim_quote(first["text"])}"',
-                "origin": "quotation", "confidence": "high",
+                "body": body,
+                "origin": "paraphrase", "confidence": "high",
                 "verification_status": "verified",
                 "anchors": [{"doc_id": did, "page": first.get("page"),
                              "locator": first["locator"],
                              "section": first["section"],
+                             "paragraph": first["paragraph"],
                              "quote": _trim_quote(first["text"])}],
                 "topics": [first["section"]],
                 "entities": entities_of(first["text"], concept_terms),
                 "tags": ["method-step"], "links": [],
+                "structured": {**slots, "role": "method",
+                               "reusable_point":
+                                   f"Method: {steps[0][:120]}"
+                                   if steps else ""},
                 "card_kind": "method",
                 "card": {"kind": "method", "steps": steps[:8],
                          "applicability": applicability,
@@ -3194,18 +4322,36 @@ def draft_content(notes, annotations, case_questions, extraction,
                         f"not stated in source — fill from "
                         f"context or accept")
 
-        # 4) claim / limitation / question sentences
-        scored = []
-        for s in sents:
-            cues = sentence_cues(s["text"])
-            score = (3 if "numeric" in cues else 0) + \
+        # 4) claim / limitation / question sentences — mined
+        # paragraph-spread: every paragraph's strongest sentence is
+        # drafted (score >= 1), stronger sentences anywhere too
+        # (score >= 2). v3 mined globally by score, concentrating
+        # notes and leaving whole paragraphs unprocessed.
+        def _sent_score(cues):
+            return (3 if "numeric" in cues else 0) + \
                 (2 if "polarity" in cues else 0) + \
                 (2 if "conclusion" in cues else 0) + \
                 (1 if "limitation" in cues else 0) + \
-                (2 if "question" in cues else 0)
+                (2 if "question" in cues else 0) + \
+                (1 if "method" in cues else 0)
+
+        scored = []
+        para_best = {}
+        for s in sents:
+            cues = sentence_cues(s["text"])
+            score = _sent_score(cues)
             if score >= 2:
                 scored.append((-score, s["paragraph"], s["sentence"],
                                s, cues))
+            cur = para_best.get(s["paragraph"])
+            if cur is None or score > cur[0]:
+                para_best[s["paragraph"]] = (score, s, cues)
+        chosen = {(x[3]["paragraph"], x[3]["sentence"])
+                  for x in scored}
+        for para_idx, (score, s, cues) in sorted(para_best.items()):
+            if score >= 1 and (para_idx, s["sentence"]) not in chosen:
+                scored.append((-score, para_idx, s["sentence"], s,
+                               cues))
         scored.sort(key=lambda x: (x[0], x[1], x[2]))
         for _neg, _p, _si, s, cues in scored:
             if doc_drafted >= MAX_DRAFT_PER_DOC:
@@ -3217,18 +4363,27 @@ def draft_content(notes, annotations, case_questions, extraction,
                 ntype, tag = "critique", "limitation"
             else:
                 ntype, tag = "claim", "key-claim"
+            slots = assertion_slots(s["text"])
+            body, origin, stmt = _note_body(s["text"], slots)
+            ents = entities_of(s["text"], concept_terms)
+            if slots.get("metric") and \
+                    slots["metric"] not in ents:
+                ents = (ents + [slots["metric"]])[:8]
             note = add_note({
-                "type": ntype, "title": _title_of(s["text"]),
-                "body": f'"{_trim_quote(s["text"])}"',
-                "origin": "quotation", "confidence": "high",
+                "type": ntype,
+                "title": _note_title(s["text"], slots),
+                "body": body,
+                "origin": origin, "confidence": "high",
                 "verification_status": "verified",
                 "anchors": [{"doc_id": did, "page": s.get("page"),
                              "locator": s["locator"],
                              "section": s["section"],
+                             "paragraph": s["paragraph"],
                              "quote": _trim_quote(s["text"])}],
-                "topics": [s["section"]],
-                "entities": entities_of(s["text"], concept_terms),
-                "tags": [tag], "links": []})
+                "topics": [t for t in [s["section"]] + ents[:2] if t],
+                "entities": ents,
+                "tags": [tag], "links": [],
+                "structured": {**slots, "reusable_point": stmt}})
             if note:
                 doc_drafted += 1
                 if ntype == "question":
@@ -3250,7 +4405,22 @@ def draft_content(notes, annotations, case_questions, extraction,
                 continue
             sec_sents = [s for s in sents if s["section"] == title]
             low = title.lower()
-            if low in REFERENCE_LEADS:
+            if low == "(front matter)":
+                # front matter earns a summary only from a
+                # claim-bearing sentence; title/author lines are
+                # metadata, recorded on the document record
+                claim_sents = [s for s in sec_sents
+                               if sentence_cues(s["text"])]
+                if not claim_sents:
+                    notes.setdefault("section_skips", []).append({
+                        "doc_id": did, "section": title,
+                        "reason": "front matter (title/authors); "
+                                  "metadata recorded on the "
+                                  "document record"})
+                    continue
+                sec_sents = claim_sents
+                reason = None
+            elif low in REFERENCE_LEADS:
                 reason = ("bibliographic entries; no claim-bearing "
                           "sentences to consolidate")
             elif low in ADMIN_LEADS:
@@ -3269,22 +4439,75 @@ def draft_content(notes, annotations, case_questions, extraction,
                     "reason": reason})
                 continue
             first = sec_sents[0]
+            slots = assertion_slots(first["text"])
+            body, origin, stmt = _note_body(first["text"], slots)
             note = add_note({
                 "type": "summary",
                 "title": f"{title}: lead statement",
-                "body": f'"{_trim_quote(first["text"])}"',
-                "origin": "quotation", "confidence": "high",
+                "body": body,
+                "origin": origin, "confidence": "high",
                 "verification_status": "verified",
                 "anchors": [{"doc_id": did, "page": first.get("page"),
                              "locator": first["locator"],
                              "section": title,
+                             "paragraph": first["paragraph"],
                              "quote": _trim_quote(first["text"])}],
                 "topics": [title],
                 "entities": entities_of(first["text"],
                                         concept_terms),
-                "tags": ["summary"], "links": []})
+                "tags": ["summary"], "links": [],
+                "structured": {**slots, "reusable_point": stmt}})
             if note:
                 doc_drafted += 1
+
+        # 5b) paragraph coverage: every paragraph carries a note
+        # anchored in it or a named skip with a mechanical reason
+        # (per-paragraph annotation is the rubric's structuring
+        # standard; v3 reconciled sections only).
+        covered_paras = set()
+        for n in note_list:
+            for a in n.get("anchors") or []:
+                if a.get("doc_id") != did:
+                    continue
+                if a.get("paragraph") is not None:
+                    covered_paras.add(a["paragraph"])
+                elif a.get("quote"):
+                    nq = norm(a["quote"])
+                    for pi2, para2 in enumerate(
+                            sdoc.get("paragraphs") or []):
+                        if nq and nq in norm(para2.get("text")):
+                            covered_paras.add(pi2)
+                            break
+        para_skips = {(s.get("doc_id"), s.get("paragraph"))
+                      for s in notes.get("paragraph_skips", [])}
+        for pi, para in enumerate(sdoc.get("paragraphs") or []):
+            if pi in covered_paras or (did, pi) in para_skips:
+                continue
+            p_sents = [s for s in sents if s["paragraph"] == pi]
+            low = (para.get("section") or "").lower()
+            if low in REFERENCE_LEADS:
+                reason = ("bibliographic entries; no claim-bearing "
+                          "sentences to consolidate")
+            elif low in ADMIN_LEADS:
+                reason = ("administrative text without research "
+                          "claims")
+            elif not p_sents:
+                reason = "no extractable sentences in this paragraph"
+            elif all(not sentence_cues(s["text"]) for s in p_sents):
+                reason = ("no claim-bearing cues (connective or "
+                          "background text); retained in the "
+                          "structure record")
+            elif doc_drafted >= MAX_DRAFT_PER_DOC:
+                reason = ("per-document draft cap reached; key "
+                          "sentences listed in the review checklist")
+            else:
+                reason = ("sentences below the draft threshold; "
+                          "retained in the structure record")
+            notes.setdefault("paragraph_skips", []).append({
+                "doc_id": did, "paragraph": pi,
+                "locator": para.get("locator"),
+                "section": para.get("section"),
+                "reason": reason})
         if overflow:
             checklist.append(
                 f"OPTIONAL {did}: {overflow} further key sentences "
@@ -3307,12 +4530,21 @@ def draft_content(notes, annotations, case_questions, extraction,
             return
         links.append({"to": to, "relation": relation, "basis": basis})
 
+    numeric_conflicts = []
     for i, a in enumerate(drafted):
         for b in drafted[i + 1:]:
+            sa = a.get("structured") or {}
+            sb = b.get("structured") or {}
+            same_metric = bool(sa.get("metric")) and \
+                norm_key(sa.get("metric")) == \
+                norm_key(sb.get("metric"))
             shared = (set(a.get("entities") or []) &
                       set(b.get("entities") or [])) | \
                      (set(a.get("topics") or []) &
                       set(b.get("topics") or []))
+            if same_metric:
+                # the shared metric itself is the shared subject
+                shared = shared | {sa["metric"]}
             if not shared:
                 continue
             pa, na = polarity((a.get("title") or "") + " " +
@@ -3323,15 +4555,56 @@ def draft_content(notes, annotations, case_questions, extraction,
                 "anchors") else ""
             qb = (b["anchors"][0].get("quote") or "") if b.get(
                 "anchors") else ""
-            if (pa and nb) or (na and pb):
+            # numeric conflict: same entity+metric, different
+            # values — the strongest contradiction evidence
+            if same_metric and sa.get("value") and sb.get("value") \
+                    and sa["value"] != sb["value"]:
+                shared_ents = (set(a.get("entities") or []) &
+                               set(b.get("entities") or []))
+                ent = sorted(shared_ents)[0] if shared_ents \
+                    else sa["metric"]
                 add_link(a, b["note_id"], "contradicts",
-                         f"opposite polarity on "
+                         f"same metric '{sa['metric']}' on {ent} "
+                         f"with different anchored values: "
+                         f"{sa['value']}{sa.get('unit', '')} vs "
+                         f"{sb['value']}{sb.get('unit', '')}")
+                numeric_conflicts.append({
+                    "entity": ent, "metric": sa["metric"],
+                    "values": [sa["value"] + (sa.get("unit") or ""),
+                               sb["value"] + (sb.get("unit") or "")],
+                    "notes": [a["note_id"], b["note_id"]],
+                    "quotes": [qa, qb]})
+            elif (pa and nb) or (na and pb):
+                basis = (f"opposite polarity on "
                          f"{sorted(shared)[0]}: anchored quotes "
                          f"disagree in direction")
+                if same_metric:
+                    basis += (f" (same metric '{sa['metric']}')")
+                add_link(a, b["note_id"], "contradicts", basis)
             elif (pa and pb) or (na and nb):
                 add_link(a, b["note_id"], "supports",
                          f"same-direction anchored claims on "
-                         f"{sorted(shared)[0]}")
+                         f"{sorted(shared)[0]}"
+                         + (f" (same metric '{sa['metric']}')"
+                            if same_metric else ""))
+            # cross-paragraph echo: same entity, one note states
+            # conditions the other lacks -> extends
+            pa_idx = (a["anchors"][0].get("paragraph")
+                      if a.get("anchors") else None)
+            pb_idx = (b["anchors"][0].get("paragraph")
+                      if b.get("anchors") else None)
+            if pa_idx is not None and pb_idx is not None and \
+                    pa_idx != pb_idx and \
+                    bool(sa.get("conditions")) != \
+                    bool(sb.get("conditions")):
+                cond_note = a if sa.get("conditions") else b
+                other = b if cond_note is a else a
+                add_link(cond_note, other["note_id"], "extends",
+                         f"adds conditions "
+                         f"{(cond_note.get('structured') or {}).get('conditions')} "
+                         f"for the shared entity "
+                         f"{sorted(shared)[0]} stated without "
+                         f"conditions in the other note")
             if qa and qb and token_overlap(qa, qb) >= 0.75 and \
                     a["anchors"][0].get("doc_id") != \
                     b["anchors"][0].get("doc_id"):
@@ -3339,6 +4612,22 @@ def draft_content(notes, annotations, case_questions, extraction,
                          f"anchor quotes overlap "
                          f"{token_overlap(qa, qb):.2f} across "
                          f"documents")
+    if numeric_conflicts:
+        existing = notes.setdefault("numeric_conflicts", [])
+        keys = {(c.get("entity"), c.get("metric"),
+                 tuple(c.get("notes") or [])) for c in existing}
+        # the same value pair found via two note pairs is one
+        # conflict, reported once
+        val_keys = {(c.get("metric"),
+                     frozenset(c.get("values") or []))
+                    for c in existing}
+        for c in numeric_conflicts:
+            vk = (c["metric"], frozenset(c["values"]))
+            if (c["entity"], c["metric"],
+                    tuple(c["notes"])) not in keys and \
+                    vk not in val_keys:
+                existing.append(c)
+                val_keys.add(vk)
     method_notes = [n for n in drafted if n.get("type") == "method"]
     for n in drafted:
         if n.get("type") != "claim":
@@ -3381,59 +4670,166 @@ def draft_content(notes, annotations, case_questions, extraction,
         q2 = picked[1]["anchors"][0]["quote"]
         d1 = picked[0]["anchors"][0]["doc_id"]
         d2 = picked[1]["anchors"][0]["doc_id"]
+        s1 = picked[0].get("structured") or {}
+        s2 = picked[1].get("structured") or {}
+        stmt1 = s1.get("reusable_point") or _trim_quote(q1, 110)
+        stmt2 = s2.get("reusable_point") or _trim_quote(q2, 110)
+        if s1.get("metric") and norm_key(s1.get("metric")) == \
+                norm_key(s2.get("metric")) and s1.get("value") and \
+                s2.get("value"):
+            verdict = ("agree" if s1["value"] == s2["value"] else
+                       f"disagree on {s1['metric']}: "
+                       f"{s1['value']}{s1.get('unit', '')} vs "
+                       f"{s2['value']}{s2.get('unit', '')}")
+        elif s1.get("direction") and s2.get("direction"):
+            verdict = ("agree in direction"
+                       if s1["direction"] == s2["direction"]
+                       else "disagree in direction")
+        else:
+            verdict = "report complementary aspects"
         note = add_note({
             "type": "synthesis",
             "title": f"Cross-document position on {entity}",
-            "body": f"Both {d1} and {d2} report on {entity}: "
-                    f'"{_trim_quote(q1, 140)}" ({d1}); '
-                    f'"{_trim_quote(q2, 140)}" ({d2}).',
+            "body": f"On {entity}, {d1} reports: {stmt1} "
+                    f"[{picked[0]['note_id']}]; {d2} reports: "
+                    f"{stmt2} [{picked[1]['note_id']}]. "
+                    f"The two sources {verdict}.",
             "origin": "paraphrase", "confidence": "medium",
             "verification_status": "verified",
             "anchors": [picked[0]["anchors"][0],
                         picked[1]["anchors"][0]],
             "topics": [entity], "entities": [entity],
-            "tags": ["key-claim"], "links": []}, force=True)
+            "tags": ["key-claim"], "links": [],
+            "structured": {"role": "synthesis",
+                           "reusable_point":
+                               f"{entity}: sources {verdict}"}},
+            force=True)
         if note:
             checklist.append(
                 f"CONFIRM {note['note_id']}: synthesis draft "
                 f"composes two anchored quotes on {entity!r}; "
                 f"rewrite the interpretation in your own words")
 
-    # 8) case-question answer drafts from executed searches
+    # 7b) answer reader questions from the material when it can
+    # (v3 left every question open; self_answerable was never
+    # assigned mechanically)
+    all_sents = [s for sdoc in extraction["documents"]
+                 if not sdoc.get("merged_into")
+                 for s in sdoc["sentences"]]
+    for q in questions:
+        if q.get("status") == "answered":
+            continue
+        answer, note_id = _answer_question_mechanically(
+            q.get("text") or "", all_sents, note_list)
+        if answer:
+            q["status"] = "answered"
+            q["grade"] = "self_answerable"
+            q["answer"] = answer
+            q["answer_note_refs"] = [note_id] if note_id else []
+            q["lookup_path"] = ""
+        else:
+            # concrete lookup path naming where to verify; keep a
+            # more specific path already recorded (e.g. from the
+            # annotation that raised the doubt)
+            ents = entities_of(q.get("text") or "", [])
+            q["grade"] = "needs_lookup"
+            if not (q.get("lookup_path") or "").strip():
+                q["lookup_path"] = (
+                    "search the consolidated index for "
+                    + (", ".join(ents[:3]) if ents else
+                       "the question's key terms")
+                    + "; if absent, check the source documents' "
+                      "results/discussion sections and the data "
+                      "they cite")
+            if re.search(r"future|further|remain|尚待|未来|进一步",
+                         q.get("text") or "", re.I):
+                q["grade"] = "open"
+                q["lookup_path"] = ""
+
+    # 8) case-question answers: library-fact questions are computed
+    # from inventory/extraction facts; content questions are
+    # composed from the top notes' derived statements with
+    # citations (v3 concatenated raw quotes, which does not answer
+    # library-repair questions at all).
+    coverage_now = build_coverage(
+        notes, annotations.get("annotations", []),
+        {a.get("annotation_id") for n in note_list
+         for a in n.get("anchors") or [] if a.get("annotation_id")})
+    # paragraph coverage for library answers
+    para_total = para_covered = 0
+    for sdoc in extraction["documents"]:
+        if sdoc.get("merged_into"):
+            continue
+        cov = set()
+        for n in note_list:
+            for a in n.get("anchors") or []:
+                if a.get("doc_id") == sdoc["doc_id"] and \
+                        a.get("paragraph") is not None:
+                    cov.add(a["paragraph"])
+        para_total += len(sdoc.get("paragraphs") or [])
+        para_covered += len(cov)
+    coverage_now["paragraph_coverage"] = {
+        "paragraphs_total": para_total,
+        "paragraphs_covered": para_covered}
+    note_by_id = {n.get("note_id"): n for n in note_list}
     for cq in case_questions:
         if cq.get("status") in ("answered", "partial",
                                 "unanswerable") and \
                 not cq.get("draft"):
             continue
-        _qt, hits, _fps = run_search(notes, cq.get("text") or "")
+        qtext = cq.get("text") or ""
+        lib_kind = next((k for k, pat in LIBRARY_Q_PATTERNS
+                         if pat.search(qtext)), None)
+        if lib_kind:
+            answer, citations, _r = _library_answer(
+                lib_kind, inventory, extraction, notes, coverage_now)
+            if answer:
+                cq["status"] = "answered"
+                cq["answer"] = answer
+                cq["citations"] = citations
+                cq["reason"] = ""
+                cq["draft"] = True
+                checklist.append(
+                    f"CONFIRM {cq.get('qid')}: library-fact answer "
+                    f"computed from inventory/extraction records "
+                    f"({lib_kind}) — verify against "
+                    f"operation-log.json, then remove the draft "
+                    f"flag")
+                continue
+        _qt, hits, _fps = run_search(notes, qtext)
         if hits and hits[0]["score"] >= 0.5:
             top = hits[:3]
             parts = []
             citations = []
             for h in top:
                 citations.append(h["note_id"])
-                for anc in h["anchors"][:1]:
-                    parts.append(f'"{anc["quote"]}" '
-                                 f'[{h["note_id"]}, '
-                                 f'{anc["doc_id"]} '
-                                 f'{anc["locator"]}]')
+                n = note_by_id.get(h["note_id"]) or {}
+                stmt = (n.get("structured") or {}).get(
+                    "reusable_point") or n.get("title") or ""
+                anc = (h["anchors"] or [{}])[0]
+                parts.append(
+                    f"{stmt} [{h['note_id']}, "
+                    f"{anc.get('doc_id')} {anc.get('locator')}]")
             cq["status"] = "answered"
-            cq["answer"] = ("From the consolidated notes: " +
-                            "; ".join(parts))
+            cq["answer"] = "; ".join(parts)
             cq["citations"] = citations
             cq["reason"] = ""
             cq["draft"] = True
             checklist.append(
-                f"CONFIRM {cq.get('qid')}: answer drafted from "
-                f"{len(top)} search hits — verify it answers the "
-                f"question, then remove the draft flag")
+                f"CONFIRM {cq.get('qid')}: answer composed from "
+                f"{len(top)} notes' derived statements — verify "
+                f"it answers the question, then remove the draft "
+                f"flag")
         elif hits and hits[0]["score"] >= 0.34:
+            parts = []
+            for h in hits[:2]:
+                n = note_by_id.get(h["note_id"]) or {}
+                stmt = (n.get("structured") or {}).get(
+                    "reusable_point") or n.get("title") or ""
+                parts.append(f"{stmt} [{h['note_id']}]")
             cq["status"] = "partial"
             cq["answer"] = ("Partially supported by the notes: " +
-                            "; ".join(
-                                f'"{h["anchors"][0]["quote"]}" '
-                                f'[{h["note_id"]}]'
-                                for h in hits[:2] if h["anchors"]))
+                            "; ".join(parts))
             cq["citations"] = [h["note_id"] for h in hits[:2]]
             cq["reason"] = ("search hits are weak (top score "
                             f"{hits[0]['score']}); the material "
@@ -3460,47 +4856,250 @@ def draft_content(notes, annotations, case_questions, extraction,
                 f"CONFIRM {cq.get('qid')}: no search hits — "
                 f"confirm the material truly lacks this answer")
 
+    # concept relations are a first-class deliverable
+    if all_relations:
+        existing = notes.setdefault("concept_relations", [])
+        keys = {(r.get("subject"), r.get("relation"),
+                 r.get("object")) for r in existing}
+        for r in all_relations:
+            if (r["subject"], r["relation"],
+                    r["object"]) not in keys:
+                existing.append(r)
+
     return drafted
 
 
-def declare_aliases(notes, inventory, checklist):
-    """Mechanically declare aliases from equal metadata titles and
-    administrative version-note alias lines; agent confirms."""
+_ALIAS_STMT_PATTERNS = [
+    re.compile(r"alias[:：]\s*(?:the file\s*)?([\w.\-]+)"
+               r"\s+is the same(?:\s+as)?\s+([\w.\-]+)", re.I),
+    re.compile(r"([\w.\-]+)\s+is the same\s+"
+               r"(?:paper|work|document)\s+as\s+([\w.\-]+)", re.I),
+    re.compile(r"([\w.\-]+)\s+and\s+([\w.\-]+)\s+are the same\s+"
+               r"(?:paper|work|document)", re.I),
+    re.compile(r"([\w.\-]+)\s+is a duplicate of\s+([\w.\-]+)", re.I),
+    re.compile(r"([\w.\-]+)\s+duplicates\s+([\w.\-]+)", re.I),
+    re.compile(r"([\w.\-\u4e00-\u9fff]+)\s*与\s*"
+               r"([\w.\-\u4e00-\u9fff]+)\s*为同一(?:文献|文件|论文)"),
+    re.compile(r"([\w.\-\u4e00-\u9fff]+)\s*和\s*"
+               r"([\w.\-\u4e00-\u9fff]+)\s*是同一(?:篇|文献|文件|论文)"),
+    re.compile(r"([\w.\-\u4e00-\u9fff]+)\s*是\s*"
+               r"([\w.\-\u4e00-\u9fff]+)\s*的(?:副本|别名)"),
+]
+
+
+def _alias_statement_pairs(note_text, doc_ids):
+    """(stem_a, stem_b) pairs from an administrative alias
+    statement. At least one side must resolve to a known document
+    stem, so stray prose cannot fabricate a merge."""
+    pairs = []
+    for pat in _ALIAS_STMT_PATTERNS:
+        m = pat.search(note_text or "")
+        if not m:
+            continue
+        a, b = stem_key(m.group(1)), stem_key(m.group(2))
+        if a and b and a != b and (a in doc_ids or b in doc_ids):
+            pairs.append((a, b))
+    return pairs
+
+
+def alias_groups(notes, inventory, extraction_docs):
+    """Alias groups with basis and consolidation decision.
+
+    Consolidation (actual merge) requires an administrative alias
+    statement, or equal metadata titles corroborated by text
+    overlap >= 0.5. Title-only matches are declared but not merged
+    (two different works can share a generic title)."""
     documents = {d.get("doc_id"): d for d in notes.get("documents", [])}
+    doc_ids = set(documents)
+    sdoc_by_id = {s["doc_id"]: s for s in extraction_docs}
+    groups = []  # {members, basis, consolidate}
+
+    def text_overlap(a, b):
+        ta = (sdoc_by_id.get(a) or {}).get("text") or ""
+        tb = (sdoc_by_id.get(b) or {}).get("text") or ""
+        if not ta or not tb:
+            return 0.0
+        return token_overlap(ta[:4000], tb[:4000])
+
+    # (b) administrative alias statements — authoritative
+    stmt_pairs = []
+    for vn in (inventory or {}).get("version_notes", []):
+        stmt_pairs += _alias_statement_pairs(vn.get("note", ""),
+                                             doc_ids)
+    seen_stmt = set()
+    for a, b in stmt_pairs:
+        key = tuple(sorted((a, b)))
+        if key in seen_stmt or a not in doc_ids or b not in doc_ids:
+            continue
+        seen_stmt.add(key)
+        groups.append({"members": sorted((a, b)),
+                       "basis": "administrative version-note alias "
+                                "statement",
+                       "consolidate": True})
+    # (a) equal metadata titles, corroborated by text overlap
     title_groups = defaultdict(list)
     for d in documents.values():
+        if d.get("merged_into"):
+            continue
         title_groups[norm_key(d.get("title"))].append(d.get("doc_id"))
+    grouped = {m for g in groups for m in g["members"]}
     for tkey, ids in sorted(title_groups.items()):
-        if len(ids) > 1 and tkey:
-            for did in ids:
-                others = sorted(x for x in ids if x != did)
-                cur = documents[did].setdefault("aliases", [])
-                for o in others:
-                    if o not in cur:
-                        cur.append(o)
+        ids = sorted(set(ids) - grouped)
+        if len(ids) < 2 or not tkey:
+            continue
+        overlaps = [text_overlap(ids[0], x) for x in ids[1:]]
+        corroborated = all(o >= 0.5 for o in overlaps)
+        groups.append({
+            "members": ids,
+            "basis": ("equal normalized metadata titles"
+                      + (f" + text overlap "
+                         f"{min(overlaps):.2f}" if corroborated
+                         else "; text overlap below 0.5, declared "
+                              "only")),
+            "consolidate": corroborated})
+    return groups
+
+
+def _canonical_of(members, documents, sdoc_by_id):
+    def rank(did):
+        d = documents[did]
+        vrank = max([_version_rank(f) for f in d.get("files") or []]
+                    or [1])
+        md_fields = sum(1 for k in ("title", "authors", "year",
+                                    "doi")
+                        if (d.get("metadata") or {}).get(k))
+        sents = len((sdoc_by_id.get(did) or {}).get("sentences")
+                    or [])
+        return (vrank, md_fields, sents)
+    return sorted(members, key=lambda d: (rank(d), d))[-1]
+
+
+def consolidate_aliases(notes, inventory, extraction_docs, checklist):
+    """Execute alias recovery: declare every alias group; for
+    consolidation groups, merge alias documents into the canonical
+    document (annotations/sentences re-pointed with provenance,
+    metadata unioned, merged_into recorded). Returns recovery
+    operation records. v3 only declared aliases and left the
+    library split — the recovery operation itself never ran."""
+    documents = {d.get("doc_id"): d for d in notes.get("documents", [])}
+    sdoc_by_id = {s["doc_id"]: s for s in extraction_docs}
+    recovery = []
+    for group in alias_groups(notes, inventory, extraction_docs):
+        members = [m for m in group["members"] if m in documents]
+        if len(members) < 2:
+            continue
+        for did in members:
+            cur = documents[did].setdefault("aliases", [])
+            for o in members:
+                if o != did and o not in cur:
+                    cur.append(o)
+        notes.setdefault("change_log", []).append({
+            "alias_declaration": members,
+            "basis": group["basis"],
+            "by": "notes_build.py extract"})
+        if not group["consolidate"]:
+            checklist.append(
+                f"CONFIRM aliases {members}: declared from "
+                f"{group['basis']} — confirm they are the same "
+                f"work; consolidation was not executed "
+                f"automatically")
+            continue
+        canonical = _canonical_of(members, documents, sdoc_by_id)
+        csdoc = sdoc_by_id.get(canonical)
+        cdoc = documents[canonical]
+        for alias in members:
+            if alias == canonical:
+                continue
+            adoc = documents[alias]
+            asdoc = sdoc_by_id.get(alias)
+            adoc["merged_into"] = canonical
+            notes.setdefault("document_skips", []).append({
+                "doc_id": alias,
+                "reason": f"alias consolidated into canonical "
+                          f"document {canonical}; annotations and "
+                          f"sentences re-pointed with provenance"})
+            # metadata union: canonical values win, alias fills gaps
+            amd = adoc.get("metadata") or {}
+            cmd_ = dict(cdoc.get("metadata") or {})
+            prov = dict(cmd_.get("_provenance") or {})
+            for k, v in amd.items():
+                if k != "_provenance" and v and not cmd_.get(k):
+                    cmd_[k] = v
+                    prov[k] = {"source": f"alias document {alias} "
+                                         f"metadata"}
+            if cmd_ != (cdoc.get("metadata") or {}):
+                cmd_["_provenance"] = prov
+                cdoc["metadata"] = cmd_
+                cdoc["metadata_missing"] = [
+                    k for k in ("title", "authors", "year", "doi")
+                    if not cmd_.get(k)]
+            n_ann_repointed = len((asdoc or {}).get("annotations")
+                                  or [])
+            if csdoc is not None and asdoc is not None:
+                for a in asdoc.get("annotations") or []:
+                    a = dict(a)
+                    a["original_doc_id"] = alias
+                    a["doc_id"] = canonical
+                    csdoc["annotations"].append(a)
+                base_para = len(csdoc.get("paragraphs") or [])
+                for s in asdoc.get("sentences") or []:
+                    s = dict(s)
+                    s["source_doc"] = alias
+                    s["doc_id"] = canonical
+                    s["paragraph"] = base_para + s["paragraph"]
+                    csdoc["sentences"].append(s)
+                csdoc["paragraphs"] = (csdoc.get("paragraphs") or []) \
+                    + (asdoc.get("paragraphs") or [])
+                have_secs = {s["title"]
+                             for s in csdoc.get("sections") or []}
+                for sec in asdoc.get("sections") or []:
+                    if sec["title"] not in have_secs:
+                        csdoc["sections"].append(sec)
+                # numeric conflicts across the alias boundary
+                for sa in list(csdoc["sentences"]):
+                    if sa.get("source_doc"):
+                        continue
+                    for sb in asdoc.get("sentences") or []:
+                        if numeric_tokens(sa["text"]) == \
+                                numeric_tokens(sb["text"]):
+                            continue
+                        if token_overlap(sa["text"],
+                                         sb["text"]) >= 0.8:
+                            csdoc.setdefault(
+                                "version_conflicts", []).append({
+                                    "doc_id": canonical,
+                                    "versions": [canonical, alias],
+                                    "quotes": [sa["text"],
+                                               sb["text"]],
+                                    "note": "anchored text differs "
+                                            "between alias "
+                                            "documents; cite the "
+                                            "canonical document"})
+                csdoc["text"] = (csdoc.get("text") or "") + \
+                    f"\n[[alias document {alias}]]\n" + \
+                    (asdoc.get("text") or "")
+                asdoc["merged_into"] = canonical
+                asdoc["sections"] = []
+                asdoc["sentences"] = []
+                asdoc["annotations"] = []
+                asdoc["paragraphs"] = []
+            recovery.append({
+                "operation": "alias_consolidation",
+                "alias_document": alias,
+                "canonical_document": canonical,
+                "basis": group["basis"],
+                "annotations_repointed": n_ann_repointed})
             notes.setdefault("change_log", []).append({
-                "alias_declaration": sorted(ids),
-                "basis": "equal normalized metadata titles",
+                "alias_consolidation": {
+                    "alias": alias, "canonical": canonical,
+                    "basis": group["basis"]},
                 "by": "notes_build.py extract"})
             checklist.append(
-                f"CONFIRM aliases {sorted(ids)}: declared from "
-                f"equal metadata titles — confirm they are the "
-                f"same work or merge the documents")
-    for vn in (inventory or {}).get("version_notes", []):
-        m = re.search(r"alias[:：]\s*(?:the file\s*)?([\w.\-]+)"
-                      r"\s+is the same\s+([\w.\-]+)",
-                      vn.get("note", ""), re.I)
-        if m:
-            alias_stem = stem_key(m.group(1))
-            target = stem_key(m.group(2))
-            if target in documents:
-                cur = documents[target].setdefault("aliases", [])
-                if alias_stem not in cur:
-                    cur.append(alias_stem)
-                    notes.setdefault("change_log", []).append({
-                        "alias_declaration": [target, alias_stem],
-                        "basis": "administrative version note",
-                        "by": "notes_build.py extract"})
+                f"CONFIRM alias consolidation {alias} -> "
+                f"{canonical}: executed from {group['basis']} — "
+                f"verify the merge or split by editing "
+                f"merged_into and re-running extract")
+    return recovery
 
 
 def cmd_extract(args):
@@ -3531,21 +5130,52 @@ def cmd_extract(args):
     all_failures = []
     version_conflicts = []
     merged_annotations = []
+    recovery_operations = []
+    notes_docs = {d.get("doc_id"): d
+                  for d in notes.get("documents", [])}
     for doc in inventory.get("documents", []):
         sdoc = extract_document(doc, args.input_dir)
         extraction_docs.append(sdoc)
         all_failures += sdoc["failures"]
         version_conflicts += sdoc["version_conflicts"]
-        doc_texts[doc["doc_id"]] = norm(sdoc["text"])
-        doc_sentences[doc["doc_id"]] = sdoc["sentences"]
+    # metadata recovery from document text (before canonical choice,
+    # so completeness reflects recovered fields with provenance)
+    for sdoc in extraction_docs:
+        ndoc = notes_docs.get(sdoc["doc_id"])
+        if ndoc is None:
+            continue
+        for rec in recover_metadata(ndoc, sdoc):
+            recovery_operations.append({
+                "operation": "metadata_recovery",
+                "doc_id": rec["doc_id"], "field": rec["field"],
+                "value": rec["value"],
+                "basis": "value stated in the document text; "
+                         "provenance recorded in metadata"})
+            notes.setdefault("change_log", []).append({
+                "metadata_recovery": rec,
+                "by": "notes_build.py extract"})
+    # alias consolidation executes the recovery merge (v3 only
+    # declared aliases and left documents split)
+    recovery_operations += consolidate_aliases(
+        notes, inventory, extraction_docs, checklist)
+    for sdoc in extraction_docs:
+        version_conflicts += [vc for vc in
+                              sdoc.get("version_conflicts") or []
+                              if vc not in version_conflicts]
+        if sdoc.get("merged_into"):
+            continue
+        doc_texts[sdoc["doc_id"]] = norm(sdoc["text"])
+        doc_sentences[sdoc["doc_id"]] = sdoc["sentences"]
         if sdoc["text_layer"] and sdoc["text"].strip():
             src_dir = os.path.join(args.work, "sources")
             os.makedirs(src_dir, exist_ok=True)
             write_text(os.path.join(src_dir,
-                                    f"{doc['doc_id']}.txt"),
+                                    f"{sdoc['doc_id']}.txt"),
                        sdoc["text"])
     # annotation exports living beside the documents
-    doc_ids = {d["doc_id"] for d in inventory.get("documents", [])}
+    doc_ids = {d["doc_id"] for d in inventory.get("documents", [])
+               if not notes_docs.get(d["doc_id"], {}).get(
+                   "merged_into")}
     for f in inventory.get("files", []):
         path = os.path.join(args.input_dir, f["path"])
         found = []
@@ -3556,6 +5186,26 @@ def cmd_extract(args):
         for rec in found:
             hint = stem_key(rec.get("doc_hint") or "")
             target = hint if hint in doc_ids else None
+            if target is None:
+                # fallback: associate by quote containment in a
+                # document's text (v3 dropped such records)
+                quote = norm(rec.get("quote"))
+                best, best_score = None, 0.0
+                for did, text in doc_texts.items():
+                    if quote and quote in text:
+                        best, best_score = did, 1.0
+                        break
+                    score = max((token_overlap(rec.get("quote"),
+                                               s["text"])
+                                 for s in doc_sentences.get(did, [])),
+                                default=0.0)
+                    if score > best_score:
+                        best, best_score = did, score
+                if best is not None and best_score >= 0.6:
+                    target = best
+                    rec["association_basis"] = (
+                        f"quote containment/overlap "
+                        f"{best_score:.2f} in {best}")
             if target is None and len(doc_ids) == 1:
                 target = next(iter(doc_ids))
             if target is None:
@@ -3625,10 +5275,11 @@ def cmd_extract(args):
     extraction = {"documents": extraction_docs,
                   "version_conflicts": version_conflicts,
                   "merged_annotations": merged_annotations,
+                  "recovery_operations": recovery_operations,
                   "failures": all_failures}
-    declare_aliases(notes, inventory, checklist)
     drafted = draft_content(notes, annotations, case_questions,
-                            extraction, checklist)
+                            extraction, checklist,
+                            inventory=inventory)
     notes.setdefault("change_log", []).append({
         "extract": {"documents": len(extraction_docs),
                     "annotations": len(merged),
@@ -3649,10 +5300,13 @@ def cmd_extract(args):
              f"annotations: {len(merged)} · notes drafted: "
              f"{len(drafted)} · extraction failures: "
              f"{len(all_failures)}",
-             "- Drafted notes carry verbatim anchored quotes and "
-             "pass build checks as-is; refining wording is "
-             "optional but recommended for synthesis and "
-             "case answers.",
+             "- Drafted notes carry verbatim anchored quotes plus "
+             "mechanically derived structured statements. They "
+             "pass build checks as-is, but synthesis "
+             "interpretations, case answers and alias "
+             "consolidations MUST be verified against the "
+             "material before shipping — a draft flag left in "
+             "place means unverified.",
              ""]
     if all_failures:
         lines += ["## Extraction failures", ""]

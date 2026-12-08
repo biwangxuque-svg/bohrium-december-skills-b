@@ -59,16 +59,73 @@ Unstable ids: ['R03', 'R05', 'R09']; max mean |rank change|: 0.667
 ## Baseline comparison (title-keyword-only ranking vs screened ranking)
 
 Baseline method: rank all candidate records (pre-dedup) by count of distinct facet keywords matched in the TITLE only; ties by year desc, id asc. No screening, no dedup, no abstract evidence.
-- top-6 overlap: ['R01', 'R03', 'R08', 'R12']
+- top-6 overlap: ['R01', 'R03', 'R08']
 - duplicates the baseline would double-count: ['R02', 'R11']
 
 ### Baseline top-k records rejected/demoted by facet evidence
 - R02 (baseline rank 2): duplicate/version of R01 — baseline double-counts one study
 - R11 (baseline rank 3): duplicate/version of R01 — baseline double-counts one study
+- R07 (baseline rank 6): excluded: facet_gap (grade indirect, relevance 0.7143)
 
 ### Records surfaced by screening that the title baseline buried
+- R12 (screened rank 1, baseline rank 7): core facets evidenced in abstract/title: ['intervention: retrieval augmentation', 'domain: biomedical', 'outcome: factual accuracy']; grade direct, relevance 0.9571
 - R09 (screened rank 4, baseline rank 11): core facets evidenced in abstract/title: ['intervention: retrieval augmentation', 'domain: biomedical', 'outcome: factual accuracy']; grade direct, relevance 1.0
-- R05 (screened rank 5, baseline rank 7): core facets evidenced in abstract/title: ['intervention: retrieval augmentation', 'domain: biomedical', 'outcome: factual accuracy']; grade direct, relevance 0.9071
+- R05 (screened rank 5, baseline rank 8): core facets evidenced in abstract/title: ['intervention: retrieval augmentation', 'domain: biomedical', 'outcome: factual accuracy']; grade direct, relevance 0.9071
+
+## Naive baseline decision comparison (title-hit include + year order vs screened pipeline)
+
+Baseline method: include a record iff its TITLE matches >=1 facet keyword (keywords+synonyms, negation/proximity-aware); order included records by year desc, then title-hit count desc, then id asc. No dedup, no abstract evidence, no rules.
+- baseline included (canonical): 8; pipeline included: 6; agree-include: 6; agree-exclude: 1
+- baseline precision proxy (agreement): 0.75; baseline recall proxy (agreement): 1.0
+
+### Baseline false includes （误纳： baseline includes, evidence rejects)
+- R06 (baseline rank 5, title hits ['retrieval-augmented', 'retrieval augmentation', 'retrieval']): include and exclude rules both match (['E2']); title hit alone cannot settle the conflict (provisional exclude)
+- R07 (baseline rank 10, title hits ['clinical', 'factual accuracy', 'accuracy', 'question answering', 'questions']): title keyword trap: core facet(s) ['intervention: retrieval augmentation'] not evidenced in the record — keyword match without the study population/intervention matching (provisional exclude pending adjudication)
+
+### Baseline missed includes （漏纳： only abstract evidence finds them)
+- none
+
+### Misranked across the top-k boundary （误排）
+- R03 [buried_by_baseline] baseline rank 8 vs screened rank 3: screened into top-6 on relevance 0.9571 (grade direct, evidence type 1.0); baseline year-ordering with 6 title hit(s) buries it at 8
+- R08 [buried_by_baseline] baseline rank 11 vs screened rank 6: screened into top-6 on relevance 0.9571 (grade direct, evidence type 0.45); baseline year-ordering with 6 title hit(s) buries it at 11
+
+## Decision audit table (every identified row: decision, primary criterion, evidence, flip condition)
+
+| ID | Decision | Rank | Primary criterion | Evidence sentence | Flip condition |
+|---|---|---|---|---|---|
+| R01 | include | 2 | included_relevance: relevance 1.0 >= 0.3, core facets hit ['intervention: retrieval augmentation', 'domain: biomedical', | I1 keyword 'retrieval-augmented' [abstract]: "We randomized 1,240 biomedical questions to a retrieval-augmented generation (RAG) system versus a parametric LLM  | confirmed include with relevance buffer +0.7 above threshold 0.3; flips only if the threshold rises above 1.0, a hard exclusion is added to the criteria, or an adjudication excludes it with a stated r |
+| R03 | include | 3 | included_relevance: relevance 0.9571 >= 0.3, core facets hit ['intervention: retrieval augmentation', 'domain: biomedica | I1 keyword 'retrieval-augmented' [abstract]: "We systematically reviewed 38 studies of retrieval-augmented generation for medical question answering." | confirmed include with relevance buffer +0.6571 above threshold 0.3; flips only if the threshold rises above 0.9571, a hard exclusion is added to the criteria, or an adjudication excludes it with a st |
+| R05 | include | 5 | included_relevance: relevance 0.9071 >= 0.3, core facets hit ['intervention: retrieval augmentation', 'domain: biomedica | I1 keyword 'retrieval-augmented' [abstract]: "We benchmark retrieval-augmented generation on three biomedical question answering datasets with a held-out test s | confirmed include with relevance buffer +0.6071 above threshold 0.3; flips only if the threshold rises above 0.9071, a hard exclusion is added to the criteria, or an adjudication excludes it with a st |
+| R06 | exclude (provisional) | None | soft_exclusion:E2 — Non-biomedical application domain | E2 keyword 'recipe' [abstract]: "We apply retrieval-augmented generation to recipe recommendation, grounding cooking answers in a recipe corpus." | read the abstract/full text to settle whether the exclusion keyword reflects the actual study population/design or an incidental mention |
+| R07 | exclude (provisional) | None | facet_gap | facet intervention: retrieval augmentation explicitly negated: ['without retrieval', 'no retrieval'] | re-read the abstract/full text: does the study population or intervention actually match under a synonym the facet keywords missed? If yes, adjudicate include with the quote |
+| R08 | include | 6 | stage2_inclusion: stage-2 full text raised relevance to 0.9571 (stage-1 0.5); rescored composite 0.5932 | I1 keyword 'retrieval-augmented' [title]: "Retrieval-augmented generation in biomedical question answering" | confirmed include with relevance buffer +0.6571 above threshold 0.3; flips only if the threshold rises above 0.9571, a hard exclusion is added to the criteria, or an adjudication excludes it with a st |
+| R09 | include | 4 | included_relevance: relevance 1.0 >= 0.3, core facets hit ['intervention: retrieval augmentation', 'domain: biomedical', | I1 keyword 'hybrid retrieval' [abstract]: "We compared dense, sparse and hybrid retrieval for medical question answering with large language models." | confirmed include with relevance buffer +0.7 above threshold 0.3; flips only if the threshold rises above 1.0, a hard exclusion is added to the criteria, or an adjudication excludes it with a stated r |
+| R10 | exclude | None | hard_exclusion:E1 — Editorials/opinion pieces report no primary evidence | E1 matched (metadata condition; see criterion matrix) | exclusion rule E1 would have to not apply (criteria change) or an adjudication include with a stated reason; relevance 0.2714 alone does not override a matched rule |
+| R12 | include | 1 | included_relevance: relevance 0.9571 >= 0.3, core facets hit ['intervention: retrieval augmentation', 'domain: biomedica | I1 keyword 'retrieval-augmented' [abstract]: "In a randomized head-to-head comparison on 1,500 biomedical questions, retrieval-augmented generation achieved 76% | confirmed include with relevance buffer +0.6571 above threshold 0.3; flips only if the threshold rises above 0.9571, a hard exclusion is added to the criteria, or an adjudication excludes it with a st |
+| R02 | merged_duplicate | None | duplicate/version of R01 (dedup cluster) | see dedup_report cluster for the merge evidence | counts as its own record only if the dedup cluster is shown wrong (distinct DOI/title evidence); otherwise the canonical record carries the judgment |
+| R04 | merged_duplicate | None | duplicate/version of R05 (dedup cluster) | see dedup_report cluster for the merge evidence | counts as its own record only if the dedup cluster is shown wrong (distinct DOI/title evidence); otherwise the canonical record carries the judgment |
+| R11 | merged_duplicate | None | duplicate/version of R01 (dedup cluster) | see dedup_report cluster for the merge evidence | counts as its own record only if the dedup cluster is shown wrong (distinct DOI/title evidence); otherwise the canonical record carries the judgment |
+
+## Ranking robustness (8 weight perturbations ±0.1)
+
+Mean top-6 Jaccard: 1.0; min: 1.0; always in top-k: ['R12', 'R01', 'R03', 'R09', 'R05', 'R08']; unstable: ['R03', 'R09', 'R05']
+
+| ID | Base rank | Rank range | Top-k memberships | Stability |
+|---|---|---|---|---|
+| R12 | 1 | 1–1 | 9/9 | stable |
+| R01 | 2 | 2–2 | 9/9 | stable |
+| R03 | 3 | 3–5 | 9/9 | unstable |
+| R09 | 4 | 3–5 | 9/9 | unstable |
+| R05 | 5 | 3–5 | 9/9 | unstable |
+| R08 | 6 | 6–6 | 9/9 | stable |
+- relevance +0.1: top-k overlap 6 (Jaccard 1.0), Kendall tau 1.0, entered [], left []
+- relevance -0.1: top-k overlap 6 (Jaccard 1.0), Kendall tau 0.8667, entered [], left []
+- evidence_type +0.1: top-k overlap 6 (Jaccard 1.0), Kendall tau 1.0, entered [], left []
+- evidence_type -0.1: top-k overlap 6 (Jaccard 1.0), Kendall tau 0.7333, entered [], left []
+- method_quality +0.1: top-k overlap 6 (Jaccard 1.0), Kendall tau 0.6, entered [], left []
+- method_quality -0.1: top-k overlap 6 (Jaccard 1.0), Kendall tau 1.0, entered [], left []
+- recency +0.1: top-k overlap 6 (Jaccard 1.0), Kendall tau 0.8667, entered [], left []
+- recency -0.1: top-k overlap 6 (Jaccard 1.0), Kendall tau 1.0, entered [], left []
 
 ## Recall audit (excluded but relevant)
 
@@ -171,7 +228,7 @@ Baseline method: rank all candidate records (pre-dedup) by count of distinct fac
 - Title: Retrieval-augmented generation in biomedical question answering
 - Type: methods (provided, evidence: methods)
 - Deciding factor: inclusion rule matched on title only; abstract missing, stage-2 full-text check required
-- Stage 2: stage-2 full text raised relevance to 0.9571 (stage-1 0.5286); rescored composite 0.5932
+- Stage 2: stage-2 full text raised relevance to 0.9571 (stage-1 0.5); rescored composite 0.5932
 - Criterion I1 (include): met — retrieval-augmented [title] "Retrieval-augmented generation in biomedical question answering"
 - Criterion I2 (include): met — biomedical [title] "Retrieval-augmented generation in biomedical question answering"
 - Criterion E1 (exclude): not_met — type 'methods' not in ['editorial']

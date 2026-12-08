@@ -2,7 +2,7 @@
 
 - Draft: `sample/draft-flawed.md`
 - Manifest: `sample/manifest.json`
-- Errors: 10  Warnings: 19  Placeholders: 1
+- Errors: 10  Warnings: 20  Placeholders: 1
 - Claims: 6/7 written, 7 anchored; unanchored factual sentences: 3
 
 ## Derived-number recomputation
@@ -42,6 +42,7 @@
 
 - (abbreviation_not_defined) Abbreviation 'MB' is first used without its expansion 'methylene blue' [Introduction, line 9]
 - (absence_overclaim) Absence claim without a declared equivalence margin; non-significance is not evidence of no effect: "The composite had no effect on solution pH." [Discussion, line 23]
+- (abstract_missing_element) Abstract states no method/design element (design, sample, or measurement); add one sentence from the Methods facts [Abstract]
 - (caption_missing) Figure 2 is declared in the manifest but the draft carries no caption line for it
 - (caption_missing) Table 1 is declared in the manifest but the draft carries no caption line for it
 - (caption_number_not_supported) Caption of Figure 1 reports numbers, none of which is a quantity this figure supports [Results, line 19]

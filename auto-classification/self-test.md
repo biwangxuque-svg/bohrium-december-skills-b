@@ -5,6 +5,7 @@ number quoted is from a real run of `classify_library.py` in this package.
 Reproduce with:
 
 ```
+python3 sample/selftest_v4.py
 python3 sample/selftest_v3.py
 python3 sample/selftest_v2.py
 python3 classify_library.py init --case sample/case.json --input-dir sample/input --work-dir /tmp/acv2/work --output-dir /tmp/acv2/out
@@ -16,6 +17,97 @@ python3 classify_library.py --items sample/edge-items.json --taxonomy sample/tax
 
 Exit code 1 in the two legacy runs is expected: it means "completed, uncertain queue
 non-empty" (see SKILL.md), not a crash.
+
+## v4 truth suite (`sample/selftest_v4.py`, 54/54 passed; v3 35/35 and v2 39/39 regression suites also pass)
+
+v3 scored 65.6667 on the platform (v1 66.6667, v2 61.6667, platform
+best 70.6667): provisional filing fixed the queue inflation, but a
+rubric audit found the remaining gap in classification rigor — no
+taxonomy justification or mutual-exclusivity audit, anchors without
+criteria hit/missed or competitor comparison, generic settling
+evidence for boundary items, no anchor/score self-verification,
+baseline counts without per-item diff attribution, Chinese search
+broken on unsegmented text, and PDF extraction limited to literal
+text with no metadata. v4 adds taxonomy justification with a
+mutual-exclusivity audit, per-item evidence chains with a mechanical
+decision path, boundary adjudication records, consistency
+self-verification (anchor re-matching, score recomputation, category
+cohesion, isolated filings), per-item baseline diff classes with a
+naive keyword baseline and dedup/naming gain evidence, CJK-bigram
+search, and PDF Info/XMP metadata plus hex-string text. Two real
+bugs found by the v4 audit and fixed: an empty `Keywords:` line
+swallowed the following line (the label regex `\s*` crossed the
+newline, so abstracts were misparsed as keywords), and filename
+evidence never matched underscore filenames (stems are now split on
+`_`/`-` before word-boundary matching).
+
+**Case C — supplied multi-label taxonomy** (4 categories: quantum
+sensing and ocean observing share the inclusion term `sensor`;
+clinical therapy vetoes `animal model`; materials chemistry carries
+a CJK inclusion term. 14 items: strong multi-field, abstract-only,
+veto trap, exact tie, title-only provisional, a materials trio with
+one isolated member, two same-basename files in different
+subfolders, a Chinese document, and three constructed PDFs —
+Info-dictionary + hex-string text, XMP metadata, encrypted).
+Lazy init: `classified=13 provisional=1 needs_human=1 rejected=0`,
+`SELF_CHECK: PASS` including the five new verify checks
+(`evidence_chains_present`, `boundary_records_consistent`,
+`taxonomy_justification_present`, `baseline_diff_consistent`,
+`self_verification_clean`). Verified by assertion:
+
+- Mutual-exclusivity audit names the shared term `sensor`
+  (ocean-observing + quantum-sensing), the subset pair
+  `sensor` ⊂ `quantum sensor`, and empirical overlap with 3 items
+  passing both categories; veto contradictions are empty on this
+  clean taxonomy; the materials basis reports 5 classified members
+  and per-term discriminating-power counts.
+- The strong item's evidence chain gives ocean-observing verdict
+  `label` with `criteria_missed == ["ocean buoy", "wave glider"]`,
+  score-by-field sums equal to category scores, verbatim quotes
+  containing the matched terms, and a decision path with
+  assign-threshold, margin, and confidence-rule lines. The veto
+  trap's chain records clinical-therapy as `vetoed` with the
+  `animal model` quote and an `exclusion_veto:` path line.
+- Boundary records: the tie carries `near_tie` +
+  `multi_label_overlap` with a `margin 0` deciding factor; the
+  provisional item's settling evidence names the unmatched terms
+  `quantum sensor`/`sensor`; the veto trap carries
+  `veto_decided_outcome` with `animal model` in its deciding
+  factors.
+- Consistency self-verification: anchor re-matching and score
+  recomputation report zero mismatches (14 items recomputed); the
+  spectroscopy-only materials item is flagged as an isolated
+  filing; materials cohesion is reported over 5 members. Unit-level
+  tampering (stored score +5, fabricated anchor term) is detected
+  as `score_recomputation_mismatch` / `anchor_field_mismatch`.
+- Baseline diffs: the abstract-only item is
+  `baseline_missed_filing`; the veto trap is `baseline_wrong_top`
+  with a veto reason, and the naive keyword baseline counts it
+  under `would_file_into_vetoed_item_ids`; diff classes sum to 14;
+  the `report.txt` basename collision group is counted in
+  dedup/naming gain.
+- PDFs: Info metadata yields title/authors/year 2024 with source
+  `pdf_info_dict`, and the hex-string Tj text is extracted and
+  classified; XMP yields title/authors/DOI with source `pdf_xmp`;
+  the encrypted PDF records `pdf-encrypted-no-text` and stays
+  `needs_human`.
+- Search: `哪些文件讨论了催化治疗？` hits the Chinese document
+  first via bigrams; `深海热泉微生物群落的分布` is an honest
+  `no_hit_in_library`; the English magnetometer-readout question
+  still ranks the strong item first.
+- Contract: `类目论证/证据链/边界处理/一致性检查` and
+  `taxonomy_justification/evidence_chain/boundary_adjudications/
+  consistency_check` all fill; only the planted unfillable field
+  stays null. Confirming the provisional item in review adds a
+  `review`-field anchor and a `review_override` decision-path line
+  with self-verification still clean; deleting
+  `boundary_adjudications` from `classification.json` makes verify
+  FAIL; rebuilds are byte-identical.
+
+**Case D — derived taxonomy** (4 items, two topics): the
+justification reports `derived: true` with a derivation string per
+category, the `evidence_chains` fact covers all four items, and
+verify passes.
 
 ## v3 truth suite (`sample/selftest_v3.py`, 35/35 passed)
 
@@ -212,6 +304,17 @@ entry carries `sha256_before`/`sha256_expected_after` and an inverse op.
 4. Latin term matching missed plurals ("Neural Networks" vs term
    "neural network"); matching now tolerates a trailing plural "s"
    (i01 ML score 17 → 22 with title evidence correctly counted).
+5. (v4) An empty `Keywords:` line swallowed the following line as
+   its value (the label regex `\s*` crossed the newline), so
+   abstracts were misparsed as keywords; label patterns now use
+   `[ \t]*` after the colon.
+6. (v4) Filename evidence never matched underscore filenames
+   (`therapy_notes` vs term `therapy`: `_` is a word character, so
+   word-boundary matching failed); filename stems are now split on
+   `_`/`-` before matching.
+7. (v4) Chinese search returned no hits on unsegmented text (the
+   tokenizer required whitespace); CJK text is now indexed and
+   queried by character bigrams.
 
 ## Honest limits
 
@@ -228,11 +331,20 @@ entry carries `sha256_before`/`sha256_expected_after` and an inverse op.
   construction and labeled as such, never presented as a supplied
   scheme.
 - Text extraction is standard-library only: labeled fields, headings,
-  BibTeX/RIS, JSON/CSV sidecars, Office XML, and best-effort
-  unencrypted-PDF stream text. Scanned PDFs without a text layer and
-  encrypted PDFs yield no text; those items are classified only on
-  surviving metadata (usually → review queue) and the failed
-  extraction is recorded. OCR is out of scope.
+  BibTeX/RIS, JSON/CSV sidecars, Office XML, and PDF text (literal and
+  hex Tj/TJ strings) with Info-dictionary and XMP metadata. Scanned
+  PDFs without a text layer and encrypted PDFs yield no text
+  (encrypted ones are recorded as `pdf-encrypted-no-text`); those
+  items are classified only on surviving metadata (usually → review
+  queue) and the failed extraction is recorded. OCR is out of scope.
+  PDF streams using object streams or non-Flate filters may still
+  yield no text.
+- The taxonomy justification and mutual-exclusivity audit report
+  structure and empirical overlap; they do not restructure the
+  taxonomy (restructuring goes through review approval). Evidence
+  chains record lexical criteria hits, not semantic entailment, and
+  low cohesion or an isolated filing is a reviewer prompt, not an
+  automatic reclassification.
 - A derived taxonomy (when the case supplies none) is only as good as
   the recurring terms in the batch; definitions are generated from
   inclusion terms and labeled `definition_source`, and a human can
@@ -245,5 +357,6 @@ entry carries `sha256_before`/`sha256_expected_after` and an inverse op.
 - Contract filling is semantic (exact → alias → token overlap); a
   contract field with no honest source stays null and is listed as
   unfilled rather than filled by resemblance. Search is term-based
-  (IDF-weighted), not semantic; a question phrased far from the
-  library's vocabulary can return no hit, which is reported honestly.
+  (IDF-weighted; unsegmented Chinese via character bigrams), not
+  semantic; a question phrased far from the library's vocabulary can
+  return no hit, which is reported honestly.

@@ -657,6 +657,7 @@ def build_report(ledger):
             "sharpened_question": t.get("sharpened_question") or {},
             "closest_prior_work": t.get("closest_prior_work") or [],
             "delta": t.get("delta") or {},
+            "value_case": t.get("value_case") or {},
             "per_criterion": per,
             "feasibility_premises": t.get("feasibility_premises") or [],
             "feasibility_verdict": feasibility_verdict(t, eff.get("feasibility")),
@@ -664,6 +665,155 @@ def build_report(ledger):
             "conclusion": t.get("conclusion") or {},
             "improvement_suggestions": t.get("improvement_suggestions", []),
         })
+    # Decision rationale + evidence chain per topic, alternatives,
+    # and mechanically drafted conclusions where the ledger left
+    # them provisional/empty (v2 depth restored: every ranked topic
+    # ends with a decision, its conditions, and what would change
+    # it — derived from scores, caps, premises and sensitivity,
+    # never invented prose).
+    flip_by_topic = {}
+    for f in sens.get("flip_thresholds", []):
+        for tid in f["pair"]:
+            flip_by_topic.setdefault(tid, []).append(f)
+    deciding_by_topic = {d["topic"]: d
+                         for d in sens.get("deciding_evidence", [])}
+    for idx, r in enumerate(rows):
+        eff = eff_by_id[r["id"]]
+        below = rows[idx + 1] if idx + 1 < len(rows) else None
+        deciding_criteria = []
+        if below is not None:
+            beff = eff_by_id[below["id"]]
+            for cid in crit_ids:
+                a, b = eff.get(cid), beff.get(cid)
+                if a is not None and b is not None and a != b:
+                    deciding_criteria.append({
+                        "criterion": cid, "this": a, "neighbour": b,
+                        "neighbour_id": below["id"],
+                        "weighted_edge": round(
+                            weights[cid] * (a - b), 4)})
+            deciding_criteria.sort(
+                key=lambda x: -abs(x["weighted_edge"]))
+        chain = []
+        for cid in crit_ids:
+            v = r["per_criterion"][cid]
+            if isinstance(v, dict):
+                chain.append({
+                    "criterion": cid, "score": v["score"],
+                    "claimed_score": v["claimed_score"],
+                    "evidence": [{"source": e["source"],
+                                  "locator": e["locator"],
+                                  "kind": e["kind"]}
+                                 for e in v["evidence"]],
+                    "provisional": v["provisional"]})
+            else:
+                chain.append({"criterion": cid, "score": None,
+                              "evidence": [],
+                              "note": "cannot_assess: evidence missing, "
+                                      "excluded not zeroed"})
+        changes = []
+        for f in flip_by_topic.get(r["id"], [])[:3]:
+            other = f["pair"][1] if f["pair"][0] == r["id"] \
+                else f["pair"][0]
+            changes.append(
+                f"order vs {other} reverses if {f['criterion']} "
+                f"weight x{f['multiplier']}")
+        d = deciding_by_topic.get(r["id"])
+        if d:
+            for key in ("tie_above", "tie_below"):
+                v = d.get(key)
+                if v and v.get("reachable"):
+                    changes.append(
+                        f"{d['missing_criterion']} evidence scoring "
+                        f"{v['score_needed']} would tie "
+                        f"{v['neighbour']} (rank "
+                        f"{v['neighbour_rank']})")
+        missing_premises = [p["premise"]
+                            for p in r["feasibility_premises"]
+                            if isinstance(p, dict)
+                            and p.get("status") == "missing"]
+        if missing_premises:
+            changes.append("securing premise(s) "
+                           + ", ".join(missing_premises)
+                           + " would lift the feasibility cap")
+        capped = [c for c in caps_applied if c["topic"] == r["id"]]
+        for c in capped:
+            changes.append(
+                f"supplying the missing structure behind the "
+                f"{c['criterion']} cap ({c['claimed']} -> "
+                f"{c['effective']}) would restore the claimed score")
+        r["decision_rationale"] = {
+            "rank": r["rank"], "of": len(rows),
+            "margin_below": (round(r["weighted_score"]
+                                   - below["weighted_score"], 4)
+                             if below is not None
+                             and r["weighted_score"] is not None
+                             and below["weighted_score"] is not None
+                             else None),
+            "deciding_criteria": deciding_criteria[:3],
+            "evidence_chain": chain,
+            "what_would_change": changes,
+        }
+        concl = r["conclusion"] or {}
+        if not str(concl.get("decision", "")).strip() or \
+                str(concl.get("decision", "")).startswith("provisional"):
+            if r["rank"] == 1:
+                decision = ("recommended (provisional draft): "
+                            "highest weighted score under declared "
+                            "criteria")
+            elif r["weighted_score"] is not None and \
+                    r["weighted_score"] >= 3.0:
+                decision = ("viable with conditions (provisional "
+                            "draft): pursue if the conditions below "
+                            "are met")
+            else:
+                decision = ("not recommended as stated (provisional "
+                            "draft): address caps/premises first")
+            conditions = r["feasibility_verdict"]
+            if missing_premises:
+                conditions += ("; secure premise(s): "
+                               + ", ".join(missing_premises))
+            if r["cannot_assess"]:
+                conditions += ("; supply evidence for: "
+                               + ", ".join(r["cannot_assess"]))
+            r["conclusion"] = {
+                "decision": decision, "conditions": conditions,
+                "what_would_change": "; ".join(changes) or
+                "no single weight change or named evidence item "
+                "reverses this rank within the tested ranges",
+                "drafted": True}
+    alternatives = {"primary": None, "fallbacks": []}
+    if rows:
+        primary = rows[0]
+        alternatives["primary"] = primary["id"]
+        for r in rows[1:]:
+            cond = r["feasibility_verdict"]
+            alternatives["fallbacks"].append({
+                "topic": r["id"], "rank": r["rank"],
+                "weighted_score": r["weighted_score"],
+                "condition": ("switch if the primary's deciding "
+                              "premise/evidence fails; this topic is "
+                              + cond),
+                "margin_to_primary": (
+                    round(primary["weighted_score"]
+                          - r["weighted_score"], 4)
+                    if primary["weighted_score"] is not None
+                    and r["weighted_score"] is not None else None)})
+        for r in rows:
+            miss = [p["premise"] for p in r["feasibility_premises"]
+                    if isinstance(p, dict)
+                    and p.get("status") == "missing"]
+            fb = next((x for x in rows
+                       if x["id"] != r["id"] and not any(
+                           p.get("status") == "missing"
+                           and p.get("premise") in miss
+                           for p in x["feasibility_premises"]
+                           if isinstance(p, dict))), None)
+            r["alternative_plan"] = (
+                f"if premise(s) {', '.join(miss)} cannot be "
+                f"secured, fall back to {fb['id']} (rank "
+                f"{fb['rank']})" if miss and fb else
+                "no missing premise blocks this topic; fallback "
+                "ordering is in alternatives")
     top = [r for r in rows if r["rank"] == 1]
     decision = {
         "recommended": [{"id": r["id"], "title": r["title"],
@@ -724,6 +874,7 @@ def build_report(ledger):
         "sensitivity": sens,
         "conflicting_evidence": ledger.get("conflicting_evidence") or [],
         "research_gaps": ledger.get("research_gaps") or [],
+        "alternatives": alternatives,
         "decision_summary": decision,
         "uncertainties": uncertainties,
         "disposition": disposition,
@@ -854,6 +1005,17 @@ def to_comparison_md(report):
                      f"{rec['conditions']}")
     for w in d["what_would_change"]:
         lines.append(f"- What would change it: {w}")
+    alt = report.get("alternatives") or {}
+    if alt.get("fallbacks"):
+        lines.append("")
+        lines.append("## Alternatives (fallback ordering)")
+        lines.append(f"- Primary: {alt.get('primary')}")
+        for fb in alt["fallbacks"]:
+            lines.append(f"- Fallback {fb['topic']} (rank "
+                         f"{fb['rank']}, score {fb['weighted_score']}, "
+                         f"margin to primary "
+                         f"{fb['margin_to_primary']}): "
+                         f"{fb['condition']}")
     return "\n".join(lines) + "\n"
 
 
@@ -908,6 +1070,34 @@ def to_evaluation_md(report):
                          f"| method={c.get('method', '')} | data={c.get('data', '')} "
                          f"| evaluation={c.get('evaluation', '')} | "
                          f"conclusion={c.get('conclusion', '')} | {cov}{comp}")
+        diffs = delta.get("differences") or []
+        if diffs:
+            lines.append("")
+            lines.append("### Delta differences vs closest prior work "
+                         "(per dimension, both sides anchored)")
+            for d in diffs:
+                lines.append(
+                    f"- {d['source_id']}/{d['dimension']}: "
+                    f"{d['verdict']} — topic: {d['topic_claim']} "
+                    f"({d['topic_anchor'] or 'not stated'}) vs "
+                    f"source: {d['source_claim']} "
+                    f"({d['source_anchor'] or 'not stated'})")
+        vc = r.get("value_case") or {}
+        if vc:
+            lines.append("")
+            lines.append("### Value case (grounded components: "
+                         + ", ".join(vc.get("grounded_components")
+                                     or ["none"]) + ")")
+            for key in ("importance", "beneficiaries",
+                        "status_quo_cost", "change_if_successful",
+                        "limitation_addressed"):
+                e = vc.get(key)
+                if e:
+                    lines.append(f"- {key}: {e['claim']} "
+                                 f"({e['source']} @{e['locator']})")
+            if vc.get("expected_contribution"):
+                lines.append("- expected_contribution: "
+                             + str(vc["expected_contribution"]))
         lines.append("")
         lines.append("### Scores with evidence")
         for cid, v in r["per_criterion"].items():
@@ -954,6 +1144,23 @@ def to_evaluation_md(report):
             lines.append("### Conclusion")
             for k, v in concl.items():
                 lines.append(f"- {k}: {v}")
+            lines.append("")
+        rat = r.get("decision_rationale") or {}
+        if rat:
+            lines.append("### Decision rationale")
+            lines.append(f"- rank {rat.get('rank')} of {rat.get('of')}"
+                         f"; margin over next: "
+                         f"{rat.get('margin_below')}")
+            for dc in rat.get("deciding_criteria") or []:
+                lines.append(
+                    f"- deciding: {dc['criterion']} {dc['this']} vs "
+                    f"{dc['neighbour']} ({dc['neighbour_id']}), "
+                    f"weighted edge {dc['weighted_edge']}")
+            for ch in rat.get("what_would_change") or []:
+                lines.append(f"- what would change it: {ch}")
+            if r.get("alternative_plan"):
+                lines.append(f"- alternative plan: "
+                             f"{r['alternative_plan']}")
             lines.append("")
     for n in report["needs_sharpening"]:
         lines.append(f"## {n['id']} — {n['title']} (needs sharpening)")
@@ -1100,6 +1307,24 @@ def build_facts(report, ledger, case_id):
             for r in rows for c in r["closest_prior_work"]],
         "premise_table": {r["id"]: r["feasibility_premises"]
                           for r in rows},
+        "premise_checks": {r["id"]: [
+            {"premise": p.get("premise"), "status": p.get("status"),
+             "required": p.get("required", ""),
+             "available": p.get("available", ""),
+             "gap": p.get("gap", ""),
+             "verification": p.get("verification", "")}
+            for p in r["feasibility_premises"]
+            if isinstance(p, dict)] for r in rows},
+        "delta_differences": {r["id"]: (r["delta"].get("differences")
+                                        or []) for r in rows},
+        "value_cases": {r["id"]: r.get("value_case") or {}
+                        for r in rows},
+        "decision_rationales": {r["id"]: r.get("decision_rationale")
+                                or {} for r in rows},
+        "evidence_chains": {r["id"]: (r.get("decision_rationale")
+                                      or {}).get("evidence_chain", [])
+                            for r in rows},
+        "alternatives": report.get("alternatives") or {},
         "search_protocol": (report["evidence_scope"].get("search_protocol")
                             or {}),
         "source_records": (report["evidence_scope"].get("sources") or []),
@@ -1157,6 +1382,8 @@ ALIASES = {
     "比较矩阵": "comparison_table", "已有工作比较": "comparison_table",
     "重叠分析": "overlap_matrix", "最近工作": "overlap_matrix",
     "前提核查": "premise_table", "可行性前提": "premise_table",
+    "可行性核查": "premise_checks", "前提检查": "premise_checks",
+    "前提验证": "premise_checks", "资源核查": "premise_checks",
     "状态": "status", "运行状态": "status",
     "变更记录": "change_records", "修改记录": "change_records",
     "无法评估": "cannot_assess", "待评估": "cannot_assess",
@@ -1164,6 +1391,21 @@ ALIASES = {
     "评分": "scores", "得分": "scores",
     "来源": "source_records", "文献来源": "source_records",
     "处置": "disposition", "覆盖": "disposition",
+    "差异对照": "delta_differences", "增量对照": "delta_differences",
+    "与已有工作差异": "delta_differences",
+    "创新性分析": "delta_differences",
+    "价值论证": "value_cases", "选题价值": "value_cases",
+    "预期贡献": "value_cases", "研究价值": "value_cases",
+    "备选方案": "alternatives", "备选": "alternatives",
+    "替代方案": "alternatives", "备选选题": "alternatives",
+    "决策依据": "decision_rationales", "推荐理由": "decision_rationales",
+    "证据链": "evidence_chains", "评分依据": "evidence_chains",
+    "value_case": "value_cases", "expected_contribution": "value_cases",
+    "fallback": "alternatives", "fallback_plan": "alternatives",
+    "rationale": "decision_rationales",
+    "decision_rationale": "decision_rationales",
+    "evidence_chain": "evidence_chains",
+    "difference_table": "delta_differences",
 }
 
 
@@ -1484,6 +1726,11 @@ _GAP_CUES = ["尚未", "空白", "未来工作", "仍需", "未解决", "future 
              "not yet", "unclear"]
 _RATIONALE_CUES = ["因为", "由于", "挑战", "难点", "because", "challenge*",
                    "difficult", "differs", "unlike", "barrier*"]
+_CHANGE_CUES = ["使", "将使", "有望", "改善", "提高", "降低", "减少",
+                "would enable", "enable*", "improve*", "reduce*",
+                "lead to", "allow*", "support*"]
+_IMPORTANCE_CUES = ["重要", "关键", "迫切", "important", "critical",
+                    "urgent", "essential", "need*", "需要"]
 _DATABASE_CUES = ["pubmed", "scopus", "web of science", "embase", "cnki",
                   "万方", "知网", "google scholar", "ieee", "acm",
                   "medline", "cochrane", "arxiv"]
@@ -2018,6 +2265,113 @@ def _overlap_analysis(topic, records, delta_sent):
     return closest, coverage, possible, ranked
 
 
+def _delta_differences(topic, records, closest, coverage=None,
+                       delta_sent=None):
+    """Per-dimension topic-vs-source difference table for the closest
+    prior works. Each cell carries both sides' anchors; the verdict
+    is lexical (containment), stated as such: differs / same /
+    unclear / not_stated. This is the explicit innovation-criteria
+    evidence: novelty is judged dimension by dimension, not by one
+    overlap number. When delta coverage is confirmed against a
+    source, that source's method verdict is 'same' by construction
+    (the delta sentence is contained in the source sentence)."""
+    rec_by_id = {r["id"]: r for r in records}
+    diffs = []
+    for c in closest[:3]:
+        rec = rec_by_id.get(c["source_id"])
+        if rec is None:
+            continue
+        for dim in _DIMENSIONS:
+            cell = rec["cells"].get(dim)
+            if dim == "method" and coverage is not None and \
+                    coverage["source_id"] == c["source_id"] and \
+                    delta_sent is not None:
+                diffs.append({
+                    "source_id": c["source_id"], "dimension": dim,
+                    "verdict": "same",
+                    "topic_claim": delta_sent["text"][:240],
+                    "topic_anchor": _anchor(delta_sent),
+                    "source_claim": coverage["sentence"]["text"][:240],
+                    "source_anchor": _anchor(coverage["sentence"]),
+                    "containment": coverage["containment"]})
+                continue
+            t_sent = _best_sentence(topic["sentences"], _DIM_CUES[dim])
+            if dim == "method" and delta_sent is not None:
+                t_sent = delta_sent
+            if cell is None or t_sent is None:
+                diffs.append({
+                    "source_id": c["source_id"], "dimension": dim,
+                    "verdict": "not_stated",
+                    "topic_claim": (t_sent["text"][:240]
+                                    if t_sent else ""),
+                    "topic_anchor": (_anchor(t_sent) if t_sent else ""),
+                    "source_claim": (cell["text"][:240] if cell else ""),
+                    "source_anchor": (_anchor(cell) if cell else ""),
+                    "containment": None})
+                continue
+            cont = _containment(_tokens(t_sent["text"]),
+                                _tokens(cell["text"]))
+            verdict = ("differs" if cont < 0.45 else
+                       "same" if cont >= 0.6 else "unclear")
+            diffs.append({
+                "source_id": c["source_id"], "dimension": dim,
+                "verdict": verdict,
+                "topic_claim": t_sent["text"][:240],
+                "topic_anchor": _anchor(t_sent),
+                "source_claim": cell["text"][:240],
+                "source_anchor": _anchor(cell),
+                "containment": round(cont, 4)})
+    return diffs
+
+
+def _value_case(topic, records, delta):
+    """Grounded value argumentation: scientific importance (related
+    gap sentences), beneficiaries, status-quo cost (quantified flag),
+    change-if-successful, expected contribution (the delta). Every
+    component is an anchored sentence or explicitly absent."""
+    ben = _best_sentence(topic["sentences"], _BENEFICIARY_CUES)
+    cost = _best_sentence(topic["sentences"], _COST_CUES)
+    change = _best_sentence(topic["sentences"], _CHANGE_CUES)
+    imp = _best_sentence(topic["sentences"], _IMPORTANCE_CUES)
+    gap_sent = None
+    for r in records:
+        for s in r["sentences"]:
+            if s.get("heading") or not _cue_hit(s["text"], _GAP_CUES):
+                continue
+            if len(_tokens(s["text"]) & topic["tokens"]) >= 2:
+                gap_sent = s
+                break
+        if gap_sent is not None:
+            break
+    lim = None
+    for r in records:
+        for s in r["sentences"]:
+            if s.get("heading") or not _cue_hit(s["text"],
+                                                _LIMITATION_CUES):
+                continue
+            if len(_tokens(s["text"]) & topic["tokens"]) >= 2:
+                lim = s
+                break
+        if lim is not None:
+            break
+    quantified = bool(cost and re.search(r"\d", cost["text"]))
+    components = {
+        "importance": (_ev(gap_sent or imp) if (gap_sent or imp) else None),
+        "beneficiaries": (_ev(ben) if ben else None),
+        "status_quo_cost": (_ev(cost) if cost else None),
+        "cost_quantified": quantified,
+        "change_if_successful": (_ev(change) if change else None),
+        "limitation_addressed": (_ev(lim) if lim else None),
+        "expected_contribution": delta.get("statement", ""),
+    }
+    grounded = [k for k in ("importance", "beneficiaries",
+                            "status_quo_cost", "change_if_successful",
+                            "limitation_addressed")
+                if components[k] is not None]
+    components["grounded_components"] = grounded
+    return components
+
+
 def _draft_premises(topic, constraint_sents):
     """Premise status from topic text first, then constraint text.
     Resource-specific constraint sentences (data/equipment) only bind
@@ -2063,32 +2417,78 @@ def _draft_premises(topic, constraint_sents):
                     assumed = s
                 elif mention is None:
                     mention = s
+        required_sent = _best_sentence(topic["sentences"], cues)
+        required = (required_sent["text"][:240] if required_sent else
+                    f"topic requires {ptype} (no explicit requirement "
+                    "sentence in topic text)")
+        verify_step = {
+            "data_access": "obtain written data-access confirmation "
+                           "for the required dataset and record it as "
+                           "premise evidence",
+            "compute": "confirm compute allocation (quota / cluster "
+                       "account) and record it as premise evidence",
+            "equipment": "confirm equipment availability/booking and "
+                         "record it as premise evidence",
+            "time_window": "confirm the project window covers data "
+                           "collection plus analysis and record the "
+                           "dated window as premise evidence",
+            "skills": "name the team member(s) covering this skill "
+                      "and record the assignment as premise evidence",
+            "ethics_compliance": "confirm ethics approval / consent "
+                                 "pathway and record the approval "
+                                 "reference as premise evidence",
+        }.get(ptype, "supply premise evidence via overrides")
         if contra_hit is not None:
             premises.append({
                 "premise": ptype, "status": "missing",
                 "evidence": _ev(contra_hit, kind="fact"),
                 "note": "contradicted by materials: " +
                         contra_hit["text"][:160],
+                "required": required,
+                "available": "contradicted: " + contra_hit["text"][:160],
+                "gap": "materials state this premise is unavailable; "
+                       "topic cannot proceed as stated on this premise",
+                "verification": "re-scope the topic to an accessible "
+                                "alternative or secure an exception, "
+                                "then record the new evidence",
                 "provisional": True})
         elif evid is not None:
             premises.append({
                 "premise": ptype, "status": "evidenced",
-                "evidence": _ev(evid), "note": "", "provisional": True})
+                "evidence": _ev(evid), "note": "",
+                "required": required,
+                "available": evid["text"][:240],
+                "gap": "",
+                "verification": "re-verify at project start: " +
+                                verify_step,
+                "provisional": True})
         elif assumed is not None:
             premises.append({
                 "premise": ptype, "status": "assumed", "evidence": None,
                 "note": "stated assumption: " + assumed["text"][:160],
+                "required": required,
+                "available": "assumed: " + assumed["text"][:160],
+                "gap": "assumption stated but not evidenced",
+                "verification": verify_step,
                 "provisional": True})
         elif mention is not None:
             premises.append({
                 "premise": ptype, "status": "assumed", "evidence": None,
                 "note": "mentioned without availability evidence: " +
                         mention["text"][:160],
+                "required": required,
+                "available": "mentioned only: " + mention["text"][:160],
+                "gap": "mentioned without availability evidence",
+                "verification": verify_step,
                 "provisional": True})
         else:
             premises.append({
                 "premise": ptype, "status": "missing", "evidence": None,
                 "note": "no premise evidence found in provided materials",
+                "required": required,
+                "available": "",
+                "gap": "no premise evidence in provided materials",
+                "verification": verify_step,
                 "provisional": True})
     return premises
 
@@ -2123,24 +2523,45 @@ def _draft_risks(topic, closest, premises, coverage):
                          f"(jaccard {max_jac})" if nearest else
                          "No close prior work in provided scope"),
          "probability": scoop_prob, "impact": "high",
-         "mitigation": scoop_mit, "provisional": True},
+         "mitigation": scoop_mit,
+         "trigger": (f"a new publication in the {nearest} line "
+                     "claims the stated delta dimensions" if nearest
+                     else "a dated literature search finds work "
+                          "claiming the stated delta"),
+         "fallback": ("reframe the delta onto a dimension where "
+                      "delta_differences verdict is 'differs', or "
+                      "switch to the fallback topic in alternatives"),
+         "provisional": True},
         {"type": "dead_end",
          "description": ("Missing premise(s): " + ", ".join(missing)
                          if missing else
                          "No missing premises in provided materials"),
          "probability": dead_prob,
          "impact": "high" if "data_access" in missing else "medium",
-         "mitigation": dead_mit, "provisional": True},
+         "mitigation": dead_mit,
+         "trigger": ("premise(s) " + ", ".join(missing) +
+                     " still unevidenced at project start" if missing
+                     else "any premise re-verification fails at "
+                          "project start"),
+         "fallback": ("narrow scope to evidenced premises, or switch "
+                      "to the fallback topic in alternatives"),
+         "provisional": True},
         {"type": "method",
          "description": "Proposed approach may not beat the baseline",
          "probability": "medium" if max_jac >= 0.15 else "low",
          "impact": "medium", "mitigation": method_mit,
+         "trigger": "head-to-head pilot shows no improvement over "
+                    "the stated baseline on the stated outcome",
+         "fallback": "adopt the baseline method and re-scope the "
+                     "contribution to the data/conclusion dimension "
+                     "where delta_differences verdict is 'differs'",
          "provisional": True},
     ]
 
 
 def _draft_scores(topic, q, q_anchors, closest, coverage, possible,
-                  premises, records, delta_sent, delta_type):
+                  premises, records, delta_sent, delta_type,
+                  differences=None, value_case=None):
     scores = {}
     fields_present = [f for f in SHARPENING_FIELDS if q.get(f)]
     ev = [_ev(q_anchors[f]) for f in fields_present]
@@ -2150,7 +2571,10 @@ def _draft_scores(topic, q, q_anchors, closest, coverage, possible,
                         "fields in the provided materials")]
     t_score = {4: 4, 3: 3, 2: 2, 1: 1, 0: 0}[len(fields_present)]
     if len(fields_present) == 4 and q_anchors.get("falsifiable") and \
-            re.search(r"\d", q["falsifiable"]):
+            (re.search(r"\d", q["falsifiable"]) or _cue_hit(
+                q["falsifiable"],
+                ["fails if", "not reduced", "below", "at least",
+                 "低于", "不低于", "至少"])):
         t_score = 5
     scores["testability"] = {"score": t_score, "evidence": ev,
                              "provisional": True,
@@ -2217,6 +2641,21 @@ def _draft_scores(topic, q, q_anchors, closest, coverage, possible,
             nev.append(_ev(coverage["sentence"], claim=(
                 "This sentence covers the claimed delta (containment "
                 f"{coverage['containment']})")))
+        # Per-dimension difference evidence: each 'differs' verdict
+        # against the nearest work is an anchored novelty claim.
+        for d in (differences or [])[:6]:
+            if d["verdict"] == "differs" and d["topic_anchor"] \
+                    and d["source_anchor"]:
+                nev.append({
+                    "source": d["source_id"],
+                    "locator": d["source_anchor"],
+                    "claim": (f"{d['dimension']} differs from "
+                              f"{d['source_id']}: topic states "
+                              f"\"{d['topic_claim'][:120]}\" "
+                              f"({d['topic_anchor']}) vs source "
+                              f"\"{d['source_claim'][:120]}\" "
+                              f"(containment {d['containment']})"),
+                    "kind": "fact"})
         entry = {"score": n_score, "delta_type": delta_type,
                  "evidence": nev, "provisional": True,
                  "confidence": "high" if coverage else (
@@ -2229,26 +2668,25 @@ def _draft_scores(topic, q, q_anchors, closest, coverage, possible,
             else:
                 entry["score"] = 3
         scores["novelty"] = entry
-    # Significance.
-    ben = _best_sentence(topic["sentences"], _BENEFICIARY_CUES)
-    cost = _best_sentence(topic["sentences"], _COST_CUES)
-    lim = None
-    for r in records:
-        lim = _best_sentence(r["sentences"], _LIMITATION_CUES)
-        if lim is not None:
-            break
-    sev = []
-    if ben is not None:
-        sev.append(_ev(ben))
-    if cost is not None:
-        sev.append(_ev(cost))
-    if lim is not None:
-        sev.append(_ev(lim))
-    if ben is not None and cost is not None:
+    # Significance from the grounded value case (anchor-aligned:
+    # 5 = named beneficiaries + quantified status-quo cost;
+    # 4 = beneficiary + cost or change-if-successful, sourced;
+    # 3 = beneficiary + importance/limitation evidence;
+    # 2 = a single grounded component or assertion only).
+    vc = value_case or _value_case(topic, records, {})
+    ben = vc.get("beneficiaries")
+    cost = vc.get("status_quo_cost")
+    change = vc.get("change_if_successful")
+    imp = vc.get("importance")
+    lim = vc.get("limitation_addressed")
+    sev = [e for e in (ben, cost, change, imp, lim) if e]
+    if ben and cost and vc.get("cost_quantified"):
+        s_score = 5
+    elif ben and (cost or change):
         s_score = 4
-    elif ben is not None and lim is not None:
+    elif ben and (imp or lim):
         s_score = 3
-    elif ben is not None or cost is not None or lim is not None:
+    elif sev:
         s_score = 2
     elif topic["sentences"]:
         sev = [_ev(topic["sentences"][0],
@@ -2275,8 +2713,10 @@ def _draft_scores(topic, q, q_anchors, closest, coverage, possible,
         f_score = 1
     elif len(missing) == 1:
         f_score = 2
-    elif assumed:
+    elif len(assumed) >= 2:
         f_score = 3
+    elif len(assumed) == 1:
+        f_score = 4
     elif len(fev) >= 6:
         f_score = 5
     else:
@@ -2294,17 +2734,32 @@ def _draft_scores(topic, q, q_anchors, closest, coverage, possible,
     return scores
 
 
-def _draft_risk_score(risks, topic):
+def _draft_risk_score(risks, topic, closest=None, premises=None):
     ev = []
     if topic["sentences"]:
         ev.append(_ev(topic["sentences"][0],
                       claim="Risk register drafted from overlap and "
                             "premise analysis; mitigations provisional",
                       kind="inference"))
-    worst = 4
-    for r in risks:
-        if r["probability"] == "high" and r["impact"] == "high":
-            worst = min(worst, 3)  # provisional mitigation counts partial
+
+    def concrete(r):
+        mit = str(r.get("mitigation") or "")
+        if len(mit) < 40:
+            return False
+        refs = [c["source_id"] for c in (closest or [])]
+        refs += [p["premise"] for p in (premises or [])]
+        refs += ["baseline", "premise", "delta"]
+        return any(ref and ref in mit for ref in refs)
+
+    types = {r.get("type") for r in risks}
+    if any(r["probability"] == "high" and r["impact"] == "high"
+           and not concrete(r) for r in risks):
+        worst = 3  # provisional mitigation counts partial
+    elif {"scoop", "dead_end", "method"} <= types and \
+            all(concrete(r) for r in risks):
+        worst = 5
+    else:
+        worst = 4
     return {"score": worst, "evidence": ev, "provisional": True,
             "confidence": "medium"}
 
@@ -2453,13 +2908,33 @@ def mine_ledger(case_path, input_dir):
         delta, delta_sent = _draft_delta(t)
         closest, coverage, possible, ranked = _overlap_analysis(
             t, records, delta_sent)
+        differences = _delta_differences(t, records, closest,
+                                         coverage=coverage,
+                                         delta_sent=delta_sent)
+        delta["differences"] = differences
+        # Dimension statements grounded in 'differs' verdicts vs the
+        # nearest work (falls back to the cue-matched sentence).
+        nearest_id = closest[0]["source_id"] if closest else None
+        for dim in ("method", "data", "conclusion"):
+            d = next((x for x in differences
+                      if x["source_id"] == nearest_id
+                      and x["dimension"] == dim
+                      and x["verdict"] == "differs"), None)
+            if d is not None:
+                delta["dimensions"][dim] = (
+                    f"differs from {nearest_id}: topic "
+                    f"\"{d['topic_claim'][:140]}\" vs source "
+                    f"\"{d['source_claim'][:140]}\"")
         delta_type, dt_conf = _draft_delta_type(delta_sent, t, coverage)
         premises = _draft_premises(t, constraint_sents)
         risks = _draft_risks(t, closest, premises, coverage)
+        value_case = _value_case(t, records, delta)
         scores = _draft_scores(t, q, q_anchors, closest, coverage,
                                possible, premises, records, delta_sent,
-                               delta_type)
-        scores["risk_manageability"] = _draft_risk_score(risks, t)
+                               delta_type, differences=differences,
+                               value_case=value_case)
+        scores["risk_manageability"] = _draft_risk_score(
+            risks, t, closest=closest, premises=premises)
         suggestions = []
         for f in SHARPENING_FIELDS:
             if not q.get(f):
@@ -2490,6 +2965,7 @@ def mine_ledger(case_path, input_dir):
             "sharpened_question": q,
             "closest_prior_work": closest,
             "delta": delta,
+            "value_case": value_case,
             "scores": scores,
             "feasibility_premises": premises,
             "risks": risks,
@@ -2538,6 +3014,41 @@ def mine_ledger(case_path, input_dir):
                     f"- REVIEW {t['id']} {cid} draft score "
                     f"{entry['score']} (low confidence); confirm or "
                     "override with evidence.")
+    # Checklist priority: items that can move the top-rank decision
+    # (top-2 draft topics, delta-coverage reviews, missing premises
+    # on contenders) are tagged DECIDING and listed first, so a
+    # budget-limited reviewer spends requests where they change
+    # the outcome.
+    weights0 = {c["id"]: c["weight"] for c in DEFAULT_CRITERIA}
+    draft_rank = []
+    for lt in ledger_topics:
+        num = den = 0.0
+        for cid, w in weights0.items():
+            s = (lt["scores"].get(cid) or {}).get("score")
+            if s is not None:
+                num += w * s
+                den += w
+        draft_rank.append((lt["id"], num / den if den else 0.0))
+    draft_rank.sort(key=lambda x: (-x[1], x[0]))
+    top_score = draft_rank[0][1] if draft_rank else 0.0
+    rankable_ids = {lt["id"] for lt in ledger_topics
+                    if not sharpening_gaps(lt)}
+    contenders = {tid for tid, s in draft_rank
+                  if tid in rankable_ids and s >= top_score - 0.6}
+
+    def deciding(line):
+        if "possible delta coverage" in line:
+            return True
+        if "delta_type" in line:
+            return any(f" {tid} " in line for tid in contenders)
+        return any(f" {tid} " in line or f" {tid}:" in line
+                   or f" {tid}." in line for tid in contenders)
+
+    tagged = [(line + (" [DECIDING: can change the top-rank "
+                        "decision]" if deciding(line) else ""))
+              for line in checklist]
+    checklist = ([l for l in tagged if "[DECIDING" in l]
+                 + [l for l in tagged if "[DECIDING" not in l])
     conflicts = _mine_conflicts(records)
     gaps = _mine_gaps(records, topics)
     protocol = _mine_search_protocol(sentences, records)
@@ -2593,7 +3104,10 @@ def apply_overrides(ledger, overrides):
                                 "basis": "agent_override"})
                 t.setdefault("sharpened_question", {})[f] = v
         if isinstance(ov.get("delta"), dict):
+            old_diffs = (t.get("delta") or {}).get("differences")
             t["delta"] = ov["delta"]
+            if old_diffs and "differences" not in t["delta"]:
+                t["delta"]["differences"] = old_diffs
             changes.append({"change": f"{tid} delta replaced",
                             "basis": "agent_override"})
         for sid, flag in sorted((ov.get("covers_delta") or {}).items()):
@@ -2860,6 +3374,27 @@ def cmd_verify(args):
           f"disposition={disp}")
     check("disposition recomputes",
           recomputed.get("disposition") == disp)
+    check("decision rationales recompute",
+          {r["id"]: r.get("decision_rationale")
+           for r in recomputed["ranking"]}
+          == {r["id"]: r.get("decision_rationale")
+              for r in report["ranking"]})
+    check("alternatives recompute",
+          recomputed.get("alternatives") == report.get("alternatives"))
+    concl_ok = all(
+        str((r.get("conclusion") or {}).get("decision", "")).strip()
+        and str((r.get("conclusion") or {}).get("conditions",
+                                                "")).strip()
+        for r in report["ranking"] if r["rank"] == 1)
+    check("rank-1 conclusion has decision + conditions", concl_ok)
+    diff_ok = True
+    for r in report["ranking"]:
+        for d in (r.get("delta") or {}).get("differences") or []:
+            if d.get("verdict") in ("differs", "same", "unclear") and \
+                    not (d.get("topic_anchor")
+                         and d.get("source_anchor")):
+                diff_ok = False
+    check("delta difference verdicts carry both anchors", diff_ok)
     status = result.get("status")
     unfilled = result.get("unfilled_contract_fields") or []
     provisional_any = any(r["provisional"] for r in report["ranking"])

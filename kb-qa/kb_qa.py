@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
-"""kb_qa.py — knowledge-base QA support tool (stdlib only), v3.
+"""kb_qa.py — knowledge-base QA support tool (stdlib only), v4.
 
 Subcommands:
 
-  run-case  One-command main path: discover the corpus and questions
-            under the input directory, build the index (incl. PDF/DOCX
-            text extraction), mechanically draft per-question answers
-            (extractive claims bound to verbatim evidence sentences,
-            verdicts incl. not-in-KB and conflicting evidence), write a
-            review checklist naming every MISSING item, then finalize
-            and verify so a complete deliverable exists even if the
-            agent stops after this step.
+  run-case  One-command main path: discover the corpus, questions and
+            requested operations under the input directory, build the
+            index (incl. PDF/DOCX/XLSX/PPTX/ODT/CSV/JSON/HTML text
+            extraction with page/sheet/slide/table locators), apply
+            supplied recovery/alias operations, plan each question
+            into aspects with requested answer slots, exhaustively
+            score sentences for slot-bearing evidence (value, relation,
+            polarity, stage and version must fit — topical coverage
+            alone never settles an aspect), draft direct answers whose
+            every sentence maps to claims bound to verbatim evidence,
+            adjudicate conflicts on textual warrant, generate grounded
+            follow-up suggestions and a same-input baseline comparison,
+            write a review checklist naming every MISSING item, then
+            finalize and verify so a complete deliverable exists even
+            if the agent stops after this step.
   assemble  Re-run finalize + verify after the agent edits the draft
             answers; auto-repairs fixable gate failures (drops
             unsupported claims, downgrades verdicts honestly, adds
@@ -58,6 +65,7 @@ written; 2 = bad input / output directory unwritable.
 """
 
 import argparse
+import csv
 import hashlib
 import io
 import json
@@ -68,6 +76,7 @@ import shutil
 import sys
 import zipfile
 import zlib
+import xml.etree.ElementTree as ET
 
 TEXT_EXTS = {".txt", ".md", ".markdown", ".json", ".csv", ".tsv", ".rst",
              ".tex", ".html", ".htm", ".xml", ".log"}
@@ -155,6 +164,54 @@ COMPARATIVE_MARKERS = ("compare", "comparison", "compared", "difference",
                        "versus", " vs ", "对比", "比较", "相比", "差异")
 HISTORY_MARKERS = ("history", "earlier", "previous", "changed", "change",
                    "originally", "历史", "变化", "之前", "原先", "修订")
+ACTUAL_QUESTION_MARKERS = ("performed", "actual", "actually", "observed",
+                           "measured", "processed", "completed", "实际",
+                           "实测", "已完成", "执行")
+PLANNED_QUESTION_MARKERS = ("planned", "specified", "specify", "protocol",
+                            "current protocol", "require", "required",
+                            "计划", "规定", "现行", "拟定")
+COMPLETENESS_MARKERS = ("list", "all", "every", "each", "which documents",
+                        "compare", "comparison", "history", "列出",
+                        "全部", "所有", "哪些", "比较", "历史")
+CORRECTION_MARKERS = ("corrected", "correction", "erratum", "supersedes",
+                      "superseded", "replaces", "replaced", "revised",
+                      "final version", "更正", "修正", "替代", "取代",
+                      "以此为准", "最终版")
+RELATION_CUES = {
+    "is", "are", "was", "were", "specified", "specifies", "planned",
+    "performed", "processed", "collected", "used", "using", "reported",
+    "observed", "measured", "found", "showed", "shows", "confirmed",
+    "required", "requires", "set", "at", "of", "为", "是", "规定",
+    "实际", "采用", "使用", "测得", "报告", "显示", "确认", "达到",
+}
+STATUS_VALUES = {
+    "approved": "approved", "rejected": "rejected", "pending": "pending",
+    "completed": "completed", "complete": "completed",
+    "available": "available", "unavailable": "unavailable",
+    "not available": "unavailable", "已批准": "approved",
+    "已拒绝": "rejected", "待定": "pending", "已完成": "completed",
+    "可用": "available", "不可用": "unavailable", "暂无": "unavailable",
+}
+SLOT_PATTERNS = [
+    ("numeric_value", ("how many", "how much", "sample size", "count",
+                       "number", "value", "temperature", "p-value",
+                       "concentration", "dose", "rate", "percentage",
+                       "duration", "多少", "数值", "样本量", "温度",
+                       "浓度", "剂量", "比例", "时长")),
+    ("date_time", ("when", "date", "time", "year", "何时", "日期", "时间",
+                   "哪一年")),
+    ("entity_name", ("which model", "which document", "which site",
+                     "who", "author", "model", "型号", "哪个", "谁",
+                     "作者", "文档")),
+    ("boolean_status", ("whether", "is there", "was there", "did", "does",
+                        "status", "是否", "有没有", "能否", "状态")),
+    ("method_procedure", ("how was", "how were", "method", "procedure",
+                          "approach", "如何", "方法", "流程")),
+    ("reason_explanation", ("why", "reason", "because", "为什么", "原因")),
+    ("list_items", ("list", "which", "all", "列出", "哪些", "全部")),
+    ("comparison", ("compare", "comparison", "difference", "higher",
+                    "lower", "versus", " vs ", "比较", "差异", "相比")),
+]
 
 
 def stem_token(tok):
@@ -163,7 +220,8 @@ def stem_token(tok):
         tok = tok[:-3]
     elif len(tok) > 4 and tok.endswith("ed"):
         tok = tok[:-2]
-    elif len(tok) > 4 and tok.endswith("es"):
+    elif len(tok) > 4 and tok.endswith(
+            ("sses", "xes", "zes", "ches", "shes")):
         tok = tok[:-2]
     elif len(tok) > 3 and tok.endswith("s") and not tok.endswith("ss"):
         tok = tok[:-1]
@@ -307,10 +365,31 @@ def ver_tuple(s):
     return tuple(int(x) for x in str(s).lstrip("v").split("."))
 
 
-def chunk_text(doc_id, text):
+def make_locator(doc_id, paragraph, heading="", page=None, sheet=None,
+                 slide=None, table=None, row=None, line_start=None,
+                 line_end=None, json_path=None):
+    loc = {"doc_id": doc_id, "paragraph": paragraph, "heading": heading,
+           "line_start": line_start, "line_end": line_end}
+    if page is not None:
+        loc["page"] = page
+    if sheet is not None:
+        loc["sheet"] = sheet
+    if slide is not None:
+        loc["slide"] = slide
+    if table is not None:
+        loc["table"] = table
+    if row is not None:
+        loc["row"] = row
+    if json_path is not None:
+        loc["json_path"] = json_path
+    return loc
+
+
+def chunk_text(doc_id, text, base_locator=None):
     """Split into paragraph chunks with heading context and offsets."""
+    base_locator = base_locator or {}
     chunks = []
-    heading = ""
+    heading = base_locator.get("heading", "")
     pos = 0
     n = 0
     for block in re.split(r"\n\s*\n", text):
@@ -330,17 +409,48 @@ def chunk_text(doc_id, text):
         else:
             body = stripped
         n += 1
+        line_start = text.count("\n", 0, start) + 1
+        line_end = text.count("\n", 0, start + len(block)) + 1
+        locator = make_locator(
+            doc_id, n, heading=heading,
+            page=base_locator.get("page"), sheet=base_locator.get("sheet"),
+            slide=base_locator.get("slide"), table=base_locator.get("table"),
+            row=base_locator.get("row"), line_start=line_start,
+            line_end=line_end, json_path=base_locator.get("json_path"))
         chunks.append({
             "chunk_id": f"{doc_id}#p{n:03d}",
             "doc_id": doc_id,
             "paragraph": n,
             "heading": heading,
+            "page": base_locator.get("page"),
+            "sheet": base_locator.get("sheet"),
+            "slide": base_locator.get("slide"),
+            "table": base_locator.get("table"),
+            "row": base_locator.get("row"),
+            "json_path": base_locator.get("json_path"),
+            "locator": locator,
             "char_start": start,
             "char_end": start + len(block),
-            "line_start": text.count("\n", 0, start) + 1,
-            "line_end": text.count("\n", 0, start + len(block)) + 1,
+            "line_start": line_start,
+            "line_end": line_end,
             "text": body,
         })
+    return chunks
+
+
+def chunks_from_segments(doc_id, segments):
+    """Chunk extractor segments while preserving page/sheet locators."""
+    chunks = []
+    for seg in segments:
+        text = (seg.get("text") or "").strip()
+        if not text:
+            continue
+        seg_chunks = chunk_text(doc_id, text, base_locator=seg)
+        for c in seg_chunks:
+            c["chunk_id"] = f"{doc_id}#p{len(chunks) + 1:03d}"
+            c["paragraph"] = len(chunks) + 1
+            c["locator"]["paragraph"] = c["paragraph"]
+            chunks.append(c)
     return chunks
 
 
@@ -398,95 +508,390 @@ def _pdf_literal(raw):
     return out.decode("latin-1", errors="replace")
 
 
+def _pdf_streams(data):
+    """Yield (object_number, decompressed_stream_bytes)."""
+    for m in re.finditer(rb"(\d+)\s+\d+\s+obj(.*?)endobj", data, re.S):
+        obj_no = int(m.group(1))
+        body = m.group(2)
+        sm = re.search(rb"stream\r?\n(.*?)endstream", body, re.S)
+        if not sm:
+            continue
+        raw = sm.group(1).rstrip(b"\r\n")
+        try:
+            content = zlib.decompress(raw)
+        except zlib.error:
+            content = raw
+        yield obj_no, content
+    if b"obj" not in data:
+        for i, m in enumerate(
+                re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S), 1):
+            raw = m.group(1).rstrip(b"\r\n")
+            try:
+                yield i, zlib.decompress(raw)
+            except zlib.error:
+                yield i, raw
+
+
+def _parse_pdf_cmaps(data):
+    """Parse ToUnicode bfchar/bfrange maps: {code_bytes: unicode_str}."""
+    cmap = {}
+    for _obj, content in _pdf_streams(data):
+        if b"beginbfchar" not in content and b"beginbfrange" not in content:
+            continue
+        text = content.decode("latin-1", errors="replace")
+        for src, dst in re.findall(r"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>",
+                                   text):
+            try:
+                cmap[bytes.fromhex(src)] = bytes.fromhex(dst).decode(
+                    "utf-16-be", errors="replace")
+            except (ValueError, UnicodeDecodeError):
+                continue
+        for lo, hi, dst in re.findall(
+                r"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>",
+                text):
+            try:
+                lo_i, hi_i = int(lo, 16), int(hi, 16)
+                dst_i = int(dst, 16)
+                width = len(lo) // 2
+                for code in range(lo_i, min(hi_i, lo_i + 512) + 1):
+                    cmap[code.to_bytes(width, "big")] = chr(
+                        dst_i + (code - lo_i))
+            except (ValueError, OverflowError):
+                continue
+    return cmap
+
+
+def _decode_pdf_bytes(raw_bytes, cmap):
+    if raw_bytes[:2] == b"\xfe\xff":
+        return raw_bytes[2:].decode("utf-16-be", errors="replace")
+    if cmap:
+        out, i = [], 0
+        widths = sorted({len(k) for k in cmap}, reverse=True)
+        while i < len(raw_bytes):
+            hit = None
+            for w in widths:
+                part = raw_bytes[i:i + w]
+                if part in cmap:
+                    hit = cmap[part]
+                    i += w
+                    break
+            if hit is None:
+                out.append(chr(raw_bytes[i]))
+                i += 1
+            else:
+                out.append(hit)
+        return "".join(out)
+    return raw_bytes.decode("latin-1", errors="replace")
+
+
+def _pdf_page_order(data):
+    """Return content-stream object numbers in page order when parseable."""
+    objects = {}
+    for m in re.finditer(rb"(\d+)\s+\d+\s+obj(.*?)endobj", data, re.S):
+        objects[int(m.group(1))] = m.group(2)
+    pages = []
+    for _no, body in sorted(objects.items()):
+        if b"/Type" in body and b"/Page" in body and b"/Pages" not in body:
+            refs = [int(x) for x in re.findall(rb"/Contents\s+(\d+)\s+\d+\s+R",
+                                               body)]
+            arr = re.search(rb"/Contents\s*\[([^\]]+)\]", body)
+            if arr:
+                refs += [int(x) for x in re.findall(rb"(\d+)\s+\d+\s+R",
+                                                    arr.group(1))]
+            if refs:
+                pages.append(refs)
+    return pages
+
+
+def _extract_pdf_content_text(content, cmap):
+    pieces = []
+    i = 0
+    while i < len(content):
+        c = content[i:i + 1]
+        if c == b"(":
+            depth, j, buf = 1, i + 1, bytearray()
+            while j < len(content) and depth:
+                ch = content[j]
+                if ch == 0x5C:
+                    buf += content[j:j + 2]
+                    j += 2
+                    continue
+                if ch == 0x28:
+                    depth += 1
+                elif ch == 0x29:
+                    depth -= 1
+                    if depth == 0:
+                        break
+                buf.append(ch)
+                j += 1
+            tail = content[j + 1:j + 40]
+            if re.match(rb"\s*(Tj|'|\")", tail) or b"TJ" in tail[:20]:
+                pieces.append(_pdf_literal(bytes(buf)))
+            i = j + 1
+        elif c == b"<" and content[i:i + 2] != b"<<":
+            j = content.find(b">", i)
+            if j == -1:
+                break
+            hexs = re.sub(rb"\s+", b"", content[i + 1:j])
+            tail = content[j + 1:j + 40]
+            if len(hexs) % 2 == 0 and hexs and \
+                    (re.match(rb"\s*(Tj|'|\")", tail)
+                     or b"TJ" in tail[:20]):
+                try:
+                    pieces.append(_decode_pdf_bytes(
+                        bytes.fromhex(hexs.decode("ascii")), cmap))
+                except (ValueError, UnicodeDecodeError):
+                    pass
+            i = j + 1
+        elif content[i:i + 2] in (b"Td", b"TD", b"T*") or c == b"\n":
+            pieces.append("\n")
+            i += 2 if content[i:i + 2] in (b"Td", b"TD", b"T*") else 1
+        else:
+            i += 1
+    text = " ".join(pieces)
+    text = re.sub(r"[ \t]+", " ", text)
+    return re.sub(r"\n\s*\n+", "\n\n", text).strip()
+
+
+def extract_pdf_segments(data):
+    """Extract PDF text as page segments (ToUnicode-aware)."""
+    cmap = _parse_pdf_cmaps(data)
+    streams = dict(_pdf_streams(data))
+    page_refs = _pdf_page_order(data)
+    segments = []
+    if page_refs:
+        for page_no, refs in enumerate(page_refs, 1):
+            texts = [_extract_pdf_content_text(streams[r], cmap)
+                     for r in refs if r in streams]
+            text = "\n\n".join(t for t in texts if t).strip()
+            if text:
+                segments.append({"text": text, "page": page_no,
+                                 "heading": f"page {page_no}"})
+    if not segments:
+        page_no = 0
+        for _obj, content in sorted(streams.items()):
+            if b"Tj" not in content and b"TJ" not in content \
+                    and b"'" not in content:
+                continue
+            text = _extract_pdf_content_text(content, cmap)
+            if text:
+                page_no += 1
+                segments.append({"text": text, "page": page_no,
+                                 "heading": f"page {page_no}"})
+    return segments
+
+
 def extract_pdf_text(data):
     """Extract text from PDF content streams (FlateDecode + Tj/TJ ops).
 
     Returns (text, detail). Image-only PDFs yield empty text and are
     recorded as coverage gaps by the caller.
     """
-    pieces = []
-    for m in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S):
-        raw = m.group(1).rstrip(b"\r\n")
-        try:
-            content = zlib.decompress(raw)
-        except zlib.error:
-            content = raw
-        if b"Tj" not in content and b"TJ" not in content \
-                and b"'" not in content:
-            continue
-        i = 0
-        while i < len(content):
-            c = content[i:i + 1]
-            if c == b"(":
-                depth, j, buf = 1, i + 1, bytearray()
-                while j < len(content) and depth:
-                    ch = content[j]
-                    if ch == 0x5C:
-                        buf += content[j:j + 2]
-                        j += 2
-                        continue
-                    if ch == 0x28:
-                        depth += 1
-                    elif ch == 0x29:
-                        depth -= 1
-                        if depth == 0:
-                            break
-                    buf.append(ch)
-                    j += 1
-                tail = content[j + 1:j + 40]
-                if re.match(rb"\s*(Tj|'|\")", tail) or b"TJ" in tail[:20]:
-                    pieces.append(_pdf_literal(bytes(buf)))
-                i = j + 1
-            elif c == b"<" and content[i:i + 2] != b"<<":
-                j = content.find(b">", i)
-                if j == -1:
-                    break
-                hexs = re.sub(rb"\s+", b"", content[i + 1:j])
-                tail = content[j + 1:j + 40]
-                if len(hexs) % 2 == 0 and hexs and \
-                        (re.match(rb"\s*(Tj|'|\")", tail)
-                         or b"TJ" in tail[:20]):
-                    try:
-                        raw_bytes = bytes.fromhex(hexs.decode("ascii"))
-                        if raw_bytes[:2] == b"\xfe\xff":
-                            pieces.append(raw_bytes[2:].decode(
-                                "utf-16-be", errors="replace"))
-                        else:
-                            pieces.append(raw_bytes.decode(
-                                "latin-1", errors="replace"))
-                    except (ValueError, UnicodeDecodeError):
-                        pass
-                i = j + 1
-            elif content[i:i + 2] in (b"Td", b"TD", b"T*") or c == b"\n":
-                pieces.append("\n")
-                i += 2 if content[i:i + 2] in (b"Td", b"TD", b"T*") else 1
-            else:
-                i += 1
-    text = " ".join(pieces)
-    text = re.sub(r"[ \t]+", " ", text)
-    text = re.sub(r"\n\s*\n+", "\n\n", text).strip()
+    segments = extract_pdf_segments(data)
+    text = "\n\n".join(s["text"] for s in segments).strip()
     if len(text) < 20:
         return "", "no extractable text (image-only or unsupported encoding)"
-    return text, "pdf content-stream text extraction (FlateDecode/Tj/TJ)"
+    return text, "pdf content-stream text extraction (FlateDecode/Tj/TJ/ToUnicode)"
+
+
+def _xml_local(tag):
+    return tag.rsplit("}", 1)[-1]
+
+
+def _xml_text(elem):
+    parts = []
+    for node in elem.iter():
+        if _xml_local(node.tag) in ("t", "instrText") and node.text:
+            parts.append(node.text)
+        elif _xml_local(node.tag) == "tab":
+            parts.append(" ")
+        elif _xml_local(node.tag) in ("br", "cr"):
+            parts.append("\n")
+    return re.sub(r"[ \t]+", " ", "".join(parts)).strip()
+
+
+def extract_docx_segments(data):
+    """Extract DOCX paragraphs/tables/notes with locators."""
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(data))
+        names = set(zf.namelist())
+        root = ET.fromstring(zf.read("word/document.xml"))
+    except (zipfile.BadZipFile, KeyError, OSError, ET.ParseError) as e:
+        return [], f"docx unreadable: {e}"
+    segments = []
+    table_no = 0
+    for elem in root.iter():
+        name = _xml_local(elem.tag)
+        if name == "tbl":
+            table_no += 1
+            rows = [r for r in elem.iter() if _xml_local(r.tag) == "tr"]
+            for row_no, row in enumerate(rows, 1):
+                cells = [_xml_text(c) for c in row
+                         if _xml_local(c.tag) == "tc"]
+                text = " | ".join(c for c in cells if c)
+                if text:
+                    segments.append({"text": text, "table": table_no,
+                                     "row": row_no,
+                                     "heading": f"table {table_no} row {row_no}"})
+        elif name == "p":
+            # Paragraphs inside tables are captured as rows above.
+            text = _xml_text(elem)
+            if text:
+                segments.append({"text": text})
+    # The iter() walk double-counts table paragraphs; rebuild cleanly:
+    segments = []
+    table_no = 0
+    body = next((e for e in root.iter() if _xml_local(e.tag) == "body"), root)
+    for child in body:
+        name = _xml_local(child.tag)
+        if name == "p":
+            text = _xml_text(child)
+            if text:
+                segments.append({"text": text})
+        elif name == "tbl":
+            table_no += 1
+            for row_no, row in enumerate(
+                    [r for r in child if _xml_local(r.tag) == "tr"], 1):
+                cells = [_xml_text(c) for c in row
+                         if _xml_local(c.tag) == "tc"]
+                text = " | ".join(c for c in cells if c)
+                if text:
+                    segments.append({"text": text, "table": table_no,
+                                     "row": row_no,
+                                     "heading": f"table {table_no} row {row_no}"})
+    for part, label in (("word/footnotes.xml", "footnotes"),
+                        ("word/endnotes.xml", "endnotes")):
+        if part in names:
+            try:
+                nroot = ET.fromstring(zf.read(part))
+                for p in nroot.iter():
+                    if _xml_local(p.tag) == "p":
+                        text = _xml_text(p)
+                        if text:
+                            segments.append({"text": text, "heading": label})
+            except ET.ParseError:
+                pass
+    for part in sorted(n for n in names
+                       if re.match(r"word/(header|footer)\d*\.xml", n)):
+        try:
+            hroot = ET.fromstring(zf.read(part))
+            for p in hroot.iter():
+                if _xml_local(p.tag) == "p":
+                    text = _xml_text(p)
+                    if text:
+                        segments.append({"text": text, "heading": part})
+        except ET.ParseError:
+            pass
+    if not segments:
+        return [], "docx contains no paragraph/table text"
+    return segments, "docx XML paragraph/table/notes extraction"
 
 
 def extract_docx_text(data):
     """Extract paragraph text from a DOCX (zip + document.xml)."""
+    segments, detail = extract_docx_segments(data)
+    text = "\n\n".join(s["text"] for s in segments).strip()
+    if len(text) < 10:
+        return "", detail
+    return text, detail
+
+
+def extract_xlsx_segments(data):
     try:
         zf = zipfile.ZipFile(io.BytesIO(data))
-        xml = zf.read("word/document.xml").decode("utf-8", errors="replace")
-    except (zipfile.BadZipFile, KeyError, OSError) as e:
-        return "", f"docx unreadable: {e}"
-    xml = re.sub(r"</w:p>", "\n\n", xml)
-    xml = re.sub(r"<w:tab[^>]*/>", " ", xml)
-    text = re.sub(r"<[^>]+>", "", xml)
-    text = (text.replace("&amp;", "&").replace("&lt;", "<")
-            .replace("&gt;", ">").replace("&quot;", '"')
-            .replace("&apos;", "'"))
-    text = re.sub(r"[ \t]+", " ", text).strip()
-    if len(text) < 10:
-        return "", "docx contains no paragraph text"
-    return text, "docx document.xml paragraph extraction"
+        names = set(zf.namelist())
+        shared = []
+        if "xl/sharedStrings.xml" in names:
+            sroot = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+            for si in sroot:
+                shared.append(_xml_text(si))
+        sheet_names = {}
+        if "xl/workbook.xml" in names:
+            wroot = ET.fromstring(zf.read("xl/workbook.xml"))
+            for i, sh in enumerate(
+                    [e for e in wroot.iter() if _xml_local(e.tag) == "sheet"],
+                    1):
+                sheet_names[i] = sh.get("name") or f"sheet{i}"
+    except (zipfile.BadZipFile, KeyError, OSError, ET.ParseError) as e:
+        return [], f"xlsx unreadable: {e}"
+    segments = []
+    sheet_files = sorted(n for n in names
+                         if re.match(r"xl/worksheets/sheet\d+\.xml", n))
+    for idx, part in enumerate(sheet_files, 1):
+        sheet = sheet_names.get(idx, f"sheet{idx}")
+        try:
+            root = ET.fromstring(zf.read(part))
+        except ET.ParseError:
+            continue
+        for row in root.iter():
+            if _xml_local(row.tag) != "row":
+                continue
+            row_no = int(row.get("r") or 0) or None
+            cells = []
+            for c in row:
+                if _xml_local(c.tag) != "c":
+                    continue
+                ctype = c.get("t")
+                vals = [e.text for e in c.iter()
+                        if _xml_local(e.tag) in ("v", "t") and e.text]
+                if not vals:
+                    continue
+                val = vals[0]
+                if ctype == "s":
+                    try:
+                        val = shared[int(val)]
+                    except (ValueError, IndexError):
+                        pass
+                cells.append(val)
+            text = " | ".join(cells)
+            if text.strip():
+                segments.append({"text": text, "sheet": sheet,
+                                 "row": row_no,
+                                 "heading": f"{sheet} row {row_no}"})
+    if not segments:
+        return [], "xlsx contains no cell text"
+    return segments, "xlsx sheet/cell extraction"
+
+
+def extract_pptx_segments(data):
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(data))
+        names = sorted(n for n in zf.namelist()
+                       if re.match(r"ppt/slides/slide\d+\.xml", n))
+    except (zipfile.BadZipFile, OSError) as e:
+        return [], f"pptx unreadable: {e}"
+    segments = []
+    for idx, part in enumerate(names, 1):
+        try:
+            root = ET.fromstring(zf.read(part))
+        except ET.ParseError:
+            continue
+        paras = [_xml_text(p) for p in root.iter()
+                 if _xml_local(p.tag) == "p"]
+        text = "\n".join(p for p in paras if p)
+        if text:
+            segments.append({"text": text, "slide": idx,
+                             "heading": f"slide {idx}"})
+    if not segments:
+        return [], "pptx contains no slide text"
+    return segments, "pptx slide text extraction"
+
+
+def extract_odt_segments(data):
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(data))
+        root = ET.fromstring(zf.read("content.xml"))
+    except (zipfile.BadZipFile, KeyError, OSError, ET.ParseError) as e:
+        return [], f"odt unreadable: {e}"
+    segments = []
+    for elem in root.iter():
+        if _xml_local(elem.tag) in ("p", "h"):
+            text = _xml_text(elem)
+            if text:
+                segments.append({"text": text})
+    if not segments:
+        return [], "odt contains no paragraph text"
+    return segments, "odt content.xml paragraph extraction"
 
 
 def strip_html(text):
@@ -503,19 +908,33 @@ def structured_chunks(doc_id, ext, text):
     """Chunk CSV/JSON by record so anchors stay meaningful; else None."""
     if ext in (".csv", ".tsv"):
         sep = "\t" if ext == ".tsv" else ","
-        lines = [ln for ln in text.splitlines() if ln.strip()]
-        if len(lines) < 2:
+        try:
+            rows = list(csv.reader(io.StringIO(text), delimiter=sep))
+        except csv.Error:
             return None
-        header = lines[0]
-        chunks, n = [], 0
-        for i in range(1, len(lines), 5):
-            n += 1
-            body = header + "\n" + "\n".join(lines[i:i + 5])
+        rows = [r for r in rows if any(c.strip() for c in r)]
+        if len(rows) < 2:
+            return None
+        header = rows[0]
+        chunks = []
+        for i in range(1, len(rows), 5):
+            group = rows[i:i + 5]
+            body_lines = [" | ".join(header)]
+            for r in group:
+                body_lines.append(" | ".join(
+                    f"{header[j]}={r[j]}" if j < len(header) else r[j]
+                    for j in range(len(r))))
+            body = "\n".join(body_lines)
+            n = len(chunks) + 1
+            locator = make_locator(doc_id, n, heading=f"rows {i + 1}-{i + len(group)}",
+                                   row=i + 1, line_start=i + 1,
+                                   line_end=i + len(group))
             chunks.append({
                 "chunk_id": f"{doc_id}#p{n:03d}", "doc_id": doc_id,
-                "paragraph": n, "heading": f"rows {i}-{min(i + 4, len(lines) - 1)}",
+                "paragraph": n, "heading": locator["heading"],
+                "row": i + 1, "locator": locator,
                 "char_start": 0, "char_end": len(body),
-                "line_start": i + 1, "line_end": min(i + 5, len(lines)),
+                "line_start": i + 1, "line_end": i + len(group),
                 "text": body})
         return chunks
     if ext == ".json":
@@ -523,13 +942,36 @@ def structured_chunks(doc_id, ext, text):
             obj = json.loads(text)
         except json.JSONDecodeError:
             return None
-        entries = obj if isinstance(obj, list) else [obj]
+        records = []
+
+        def walk(node, path):
+            if len(records) >= 500:
+                return
+            if isinstance(node, dict):
+                scalar = {k: v for k, v in node.items()
+                          if not isinstance(v, (dict, list))}
+                if scalar:
+                    records.append((path or "$", scalar))
+                for k, v in node.items():
+                    if isinstance(v, (dict, list)):
+                        walk(v, f"{path}.{k}" if path else k)
+            elif isinstance(node, list):
+                for i, v in enumerate(node):
+                    walk(v, f"{path}[{i}]")
+            else:
+                records.append((path or "$", {"value": node}))
+
+        walk(obj, "")
         chunks = []
-        for n, entry in enumerate(entries[:200], 1):
+        for n, (path, entry) in enumerate(records, 1):
             body = json.dumps(entry, ensure_ascii=False, indent=1)[:4000]
+            locator = make_locator(doc_id, n, heading=path, json_path=path,
+                                   line_start=1,
+                                   line_end=body.count("\n") + 1)
             chunks.append({
                 "chunk_id": f"{doc_id}#p{n:03d}", "doc_id": doc_id,
-                "paragraph": n, "heading": f"record {n}",
+                "paragraph": n, "heading": path, "json_path": path,
+                "locator": locator,
                 "char_start": 0, "char_end": len(body),
                 "line_start": 1, "line_end": body.count("\n") + 1,
                 "text": body})
@@ -580,7 +1022,23 @@ def load_case(path):
     contract = raw.get("output_contract") or raw.get("outputContract") or {}
     fields = []
     if isinstance(contract, dict):
-        fields = list(contract.keys())
+        listed = None
+        for key in ("result_fields", "fields", "required_fields",
+                    "output_fields"):
+            if isinstance(contract.get(key), list):
+                listed = contract[key]
+                break
+        if listed is not None:
+            for item in listed:
+                if isinstance(item, str):
+                    fields.append(item)
+                elif isinstance(item, dict):
+                    name = item.get("name") or item.get("field") \
+                        or item.get("key")
+                    if name:
+                        fields.append(name)
+        else:
+            fields = list(contract.keys())
     elif isinstance(contract, list):
         for item in contract:
             if isinstance(item, str):
@@ -640,7 +1098,35 @@ def cmd_init(args):
 
 # ---------------------------------------------------------------- build
 
+def _normalize_manifest(manifest):
+    """Accept manifest documents as dict, list, or top-level list."""
+    if isinstance(manifest, list):
+        docs = {}
+        for item in manifest:
+            if isinstance(item, dict):
+                key = item.get("path") or item.get("file") \
+                    or item.get("filename") or item.get("doc_id")
+                if key:
+                    docs[str(key)] = item
+        return {"documents": docs}
+    if not isinstance(manifest, dict):
+        return {"documents": {}}
+    docs = manifest.get("documents", {})
+    if isinstance(docs, list):
+        out = {}
+        for item in docs:
+            if isinstance(item, dict):
+                key = item.get("path") or item.get("file") \
+                    or item.get("filename") or item.get("doc_id")
+                if key:
+                    out[str(key)] = item
+        manifest = dict(manifest)
+        manifest["documents"] = out
+    return manifest
+
+
 def build_index(corpus, manifest):
+    manifest = _normalize_manifest(manifest)
     man_docs = manifest.get("documents", {})
     relpaths = []
     for root, dirs, files in os.walk(corpus):
@@ -650,6 +1136,7 @@ def build_index(corpus, manifest):
     relpaths.sort()
 
     docs, chunks, log = [], [], []
+    used_doc_ids = {}
     for rel in relpaths:
         path = os.path.join(corpus, rel)
         stem, ext = os.path.splitext(os.path.basename(rel))
@@ -658,7 +1145,23 @@ def build_index(corpus, manifest):
         meta = man_docs.get(rel) or man_docs.get(
             os.path.basename(rel), {})
         if meta.get("doc_id"):
-            doc_id = meta["doc_id"]
+            doc_id = str(meta["doc_id"])
+        if doc_id in used_doc_ids and used_doc_ids[doc_id] != rel:
+            suffix = hashlib.sha256(rel.encode("utf-8")).hexdigest()[:6]
+            doc_id = f"{doc_id}-{suffix}"
+            log.append({"path": rel, "event": "doc_id_collision",
+                        "detail": f"sanitized doc_id collided; assigned {doc_id}"})
+        used_doc_ids[doc_id] = rel
+        aliases = meta.get("aliases", [])
+        if isinstance(aliases, str):
+            aliases = [a.strip() for a in re.split(r"[;,]", aliases)
+                       if a.strip()]
+        meta = dict(meta)
+        meta["aliases"] = aliases
+        if not meta.get("version_note") and meta.get("note"):
+            meta["version_note"] = meta["note"]
+        if not meta.get("provenance") and meta.get("source"):
+            meta["provenance"] = meta["source"]
         rec = {
             "doc_id": doc_id,
             "path": rel,
@@ -700,15 +1203,37 @@ def build_index(corpus, manifest):
             docs.append(rec)
             continue
         rec["sha256"] = sha256_bytes(data)
-        text, extraction = "", ""
+        text, extraction, segments = "", "", None
         if ext == ".pdf":
-            text, extraction = extract_pdf_text(data)
+            segments = extract_pdf_segments(data)
+            text = "\n\n".join(s["text"] for s in segments).strip()
+            extraction = ("pdf content-stream text extraction "
+                          "(FlateDecode/Tj/TJ/ToUnicode)") if text else \
+                "no extractable text (image-only or unsupported encoding)"
         elif ext == ".docx":
-            text, extraction = extract_docx_text(data)
+            segments, extraction = extract_docx_segments(data)
+            text = "\n\n".join(s["text"] for s in segments).strip()
+        elif ext == ".xlsx":
+            segments, extraction = extract_xlsx_segments(data)
+            text = "\n\n".join(s["text"] for s in segments).strip()
+        elif ext == ".pptx":
+            segments, extraction = extract_pptx_segments(data)
+            text = "\n\n".join(s["text"] for s in segments).strip()
+        elif ext == ".odt":
+            segments, extraction = extract_odt_segments(data)
+            text = "\n\n".join(s["text"] for s in segments).strip()
         elif ext in TEXT_EXTS:
-            try:
-                text = data.decode("utf-8")
-            except UnicodeDecodeError:
+            decoded = False
+            for enc in ("utf-8-sig", "utf-8", "gb18030"):
+                try:
+                    text = data.decode(enc)
+                    decoded = True
+                    if enc != "utf-8":
+                        rec["status_detail"] = f"decoded as {enc}"
+                    break
+                except UnicodeDecodeError:
+                    continue
+            if not decoded:
                 text = data.decode("utf-8", errors="replace")
                 rec["status_detail"] = "decoded with replacement characters"
             extraction = "plain text decode"
@@ -720,13 +1245,17 @@ def build_index(corpus, manifest):
             rec["readable"] = True
             rec["status"] = "indexed"
             rec["metadata"] = extract_metadata(text, meta)
-            doc_chunks = structured_chunks(doc_id, ext, text) \
-                or chunk_text(doc_id, text)
+            if segments:
+                doc_chunks = chunks_from_segments(doc_id, segments)
+            else:
+                doc_chunks = structured_chunks(doc_id, ext, text) \
+                    or chunk_text(doc_id, text)
             rec["chunk_count"] = len(doc_chunks)
             rec["_norm_hash"] = normalized_text_hash(text)
             rec["_text"] = text
             chunks.extend(doc_chunks)
-        elif ext in TEXT_EXTS or ext in (".pdf", ".docx"):
+        elif ext in TEXT_EXTS or ext in (".pdf", ".docx", ".xlsx",
+                                         ".pptx", ".odt"):
             rec["status"] = "empty" if ext in TEXT_EXTS else "no_text_layer"
             rec["status_detail"] = (
                 extraction or "file contains no extractable text; "
@@ -913,7 +1442,7 @@ def build_index(corpus, manifest):
     }
 
     index = {
-        "format": "kb-qa-index/3",
+        "format": "kb-qa-index/4",
         "metadata_summary": metadata_summary,
         "version_diffs": version_diffs,
         "corpus_dir": corpus,
@@ -1329,6 +1858,37 @@ def stem(tok):
     return tok[:6] if len(tok) > 6 else tok
 
 
+def _concept_signature(text):
+    """Concept-normalized signature for fact clustering."""
+    sig = set()
+    for c in query_concepts(text):
+        group = SYNONYM_OF.get(c["term"]) or SYNONYM_OF.get(
+            stem_token(c["term"]))
+        if group:
+            sig.add("concept:" + "|".join(sorted(group)[:3]))
+        else:
+            sig.add("term:" + stem(c["term"]))
+    for t in tokenize(text):
+        if not t[0].isdigit():
+            sig.add("stem:" + stem(t))
+    return sig
+
+
+def _fact_base(c, snippet):
+    return {"doc_id": c["doc_id"], "chunk_id": c["chunk_id"],
+            "paragraph": c["paragraph"], "snippet": snippet,
+            "locator": c.get("locator") or make_locator(
+                c["doc_id"], c["paragraph"], heading=c.get("heading", ""),
+                page=c.get("page"), sheet=c.get("sheet"),
+                slide=c.get("slide"), table=c.get("table"),
+                row=c.get("row"), line_start=c.get("line_start"),
+                line_end=c.get("line_end"), json_path=c.get("json_path")),
+            "stage": fact_stage(snippet),
+            "correction_marker": any(m in snippet.lower()
+                                     for m in CORRECTION_MARKERS),
+            "_sig": _concept_signature(snippet)}
+
+
 def extract_facts(index):
     docs = {d["doc_id"]: d for d in index["documents"]}
     facts = []
@@ -1341,27 +1901,65 @@ def extract_facts(index):
             if not unit:
                 continue
             snippet = sentence_around(text, m.start(), m.end())
-            unit_toks = set(tokenize(unit))
-            sig = {stem(t) for t in tokenize(snippet)
-                   if t not in unit_toks and not t[0].isdigit()}
             qual = re.sub(r"\s+", " ", (m.group("qual") or "").strip().lower())
-            facts.append({
+            fact = _fact_base(c, snippet)
+            fact.update({
+                "fact_type": "numeric",
                 "quantity_key": re.sub(r"\s+", " ", unit)
                 + (f" {qual}" if qual else ""),
-                "value": m.group("num"), "stage": fact_stage(snippet),
-                "doc_id": c["doc_id"], "chunk_id": c["chunk_id"],
-                "paragraph": c["paragraph"], "snippet": snippet,
-                "_sig": sig,
+                "value": m.group("num"),
             })
+            facts.append(fact)
         for m in PVAL_RE.finditer(text):
             snippet = sentence_around(text, m.start(), m.end())
-            facts.append({
-                "quantity_key": "p-value", "value": m.group(1),
-                "doc_id": c["doc_id"], "chunk_id": c["chunk_id"],
-                "paragraph": c["paragraph"], "snippet": snippet,
-                "_sig": {stem(t) for t in tokenize(snippet)
-                         if not t[0].isdigit()},
-            })
+            fact = _fact_base(c, snippet)
+            fact.update({"fact_type": "numeric", "quantity_key": "p-value",
+                         "value": m.group(1)})
+            facts.append(fact)
+        for m in DATE_RE.finditer(text):
+            snippet = sentence_around(text, m.start(), m.end())
+            low = snippet.lower()
+            attr = next((a for a in ("approved", "submitted", "collected",
+                                     "published", "revised", "批准",
+                                     "提交", "采集", "发表", "修订")
+                         if a in low), "date")
+            fact = _fact_base(c, snippet)
+            fact.update({"fact_type": "date",
+                         "quantity_key": f"date:{attr}",
+                         "value": m.group(0)})
+            facts.append(fact)
+        for sent in split_sentences(text):
+            low = sent.lower()
+            for marker, value in STATUS_VALUES.items():
+                if marker in low:
+                    fact = _fact_base(c, sent)
+                    # Subject = concepts before the status value, so
+                    # "assay status is completed" and "assay status
+                    # is pending review" share one quantity key.
+                    pre = low.split(marker)[0]
+                    subject = sorted(
+                        cpt["term"] for cpt in query_concepts(pre)
+                        if cpt["term"] not in STATUS_VALUES)
+                    fact.update({
+                        "fact_type": "status",
+                        "quantity_key": "status:" + ",".join(subject[:4]),
+                        "value": value})
+                    facts.append(fact)
+                    break
+            mm = re.search(
+                r"(?:model|method|procedure|型号|方法|采用)\s*(?:is|was|:|为)?\s*"
+                r"([A-Za-z][A-Za-z0-9._-]{1,30}|[一-鿿]{2,12})",
+                sent, re.I)
+            if mm:
+                fact = _fact_base(c, sent)
+                subject = sorted(
+                    s for s in fact["_sig"]
+                    if s.startswith("concept:") or s.startswith("term:"))
+                fact.update({
+                    "fact_type": "categorical",
+                    "quantity_key": "method/model:" + ",".join(subject[:4]),
+                    "value": mm.group(1)})
+                facts.append(fact)
     return facts
 
 
@@ -1391,7 +1989,10 @@ def find_conflicts(index):
 
         for i in range(len(facts)):
             for j in range(i + 1, len(facts)):
-                if facts[i]["_sig"] & facts[j]["_sig"]:
+                shared = facts[i]["_sig"] & facts[j]["_sig"]
+                concept_shared = [s for s in shared
+                                  if s.startswith("concept:")]
+                if concept_shared or len(shared) >= 2:
                     parent[find(i)] = find(j)
         clusters = {}
         for i, f in enumerate(facts):
@@ -1409,9 +2010,40 @@ def find_conflicts(index):
                          for f in sorted(cluster,
                                          key=lambda x: (x["doc_id"],
                                                         x["chunk_id"]))]
+                sides = []
+                for value in sorted(values):
+                    side_facts = values[value]
+                    sides.append({
+                        "value": value,
+                        "doc_ids": sorted({f["doc_id"]
+                                           for f in side_facts}),
+                        "base_names": sorted({f.get("base_name") or f["doc_id"]
+                                              for f in side_facts}),
+                        "stages": sorted({f.get("stage", "neutral")
+                                          for f in side_facts}),
+                        "versions": sorted({str(f.get("version"))
+                                            for f in side_facts}),
+                        "chunk_ids": [f["chunk_id"] for f in side_facts],
+                        "correction_marker": any(
+                            f.get("correction_marker") for f in side_facts),
+                    })
+                hints = []
+                if any(s["correction_marker"] for s in sides):
+                    hints.append("explicit correction/supersession marker "
+                                 "present; the marked side may govern")
+                if len({tuple(s["versions"]) for s in sides}) > 1:
+                    hints.append("version-scoped sides; latest version "
+                                 "governs current-value questions")
+                if stages == {"planned", "actual"}:
+                    hints.append("planned-vs-actual stages; actual governs "
+                                 "performed questions, planned governs "
+                                 "specified questions")
                 conflicts.append({
                     "quantity_key": key, "kind": kind,
+                    "fact_type": cluster[0].get("fact_type", "numeric"),
                     "distinct_values": sorted(values.keys()),
+                    "sides": sides,
+                    "adjudication_hints": hints,
                     "facts": clean,
                     "note": ("candidate conflict: same quantity carries "
                              "different values in different documents; "
@@ -1442,89 +2074,116 @@ def cmd_conflicts(args):
 
 # --------------------------------------------------------------- repair
 
+def apply_repair_operations(index, recovered_map=None,
+                            alias_decisions=None,
+                            operations_requested=None):
+    """Apply supplied recovery texts / alias decisions; record every op."""
+    operations = []
+    docs = {d["doc_id"]: d for d in index["documents"]}
+    recovered_map = recovered_map or {}
+    for d in index["documents"]:
+        if d["status"].startswith("indexed"):
+            continue
+        candidates = [d["path"], d["doc_id"],
+                      os.path.splitext(d["path"])[0] + ".txt",
+                      d["doc_id"] + ".txt",
+                      os.path.splitext(d["path"])[0],
+                      os.path.basename(d["path"]),
+                      os.path.splitext(os.path.basename(d["path"]))[0] + ".txt",
+                      os.path.splitext(os.path.basename(d["path"]))[0]]
+        src_key = next((c for c in candidates if c in recovered_map), None)
+        if not src_key:
+            if recovered_map or operations_requested:
+                operations.append({"doc_id": d["doc_id"],
+                                   "action": "recovery_attempted",
+                                   "result": "no recovered text supplied",
+                                   "before_status": d["status"]})
+            continue
+        text = recovered_map[src_key]
+        if isinstance(text, (bytes, bytearray)):
+            text = bytes(text).decode("utf-8", errors="replace")
+        if not str(text).strip():
+            operations.append({"doc_id": d["doc_id"],
+                               "action": "recovery_attempted",
+                               "result": "recovered text empty",
+                               "before_status": d["status"]})
+            continue
+        text = str(text)
+        new_chunks = chunk_text(d["doc_id"], text)
+        index["chunks"] = [c for c in index["chunks"]
+                           if c["doc_id"] != d["doc_id"]] + new_chunks
+        operations.append({
+            "doc_id": d["doc_id"], "action": "text_recovered",
+            "before_status": d["status"],
+            "after_status": "indexed_recovered",
+            "recovered_from": src_key,
+            "recovered_sha256": sha256_bytes(text.encode("utf-8")),
+            "chunks_added": len(new_chunks),
+        })
+        d["status"] = "indexed_recovered"
+        d["readable"] = True
+        d["chunk_count"] = len(new_chunks)
+        d["status_detail"] = "text supplied via repair; original file unchanged"
+        d["extraction_method"] = "recovered text supplied by operator"
+    for alias, doc_id in (alias_decisions or {}).items():
+        target = resolve_doc(index, str(doc_id))
+        if target in docs:
+            index.setdefault("alias_map", {})[str(alias)] = target
+            operations.append({"action": "alias_resolved",
+                               "alias": str(alias), "doc_id": target})
+        else:
+            operations.append({"action": "alias_rejected",
+                               "alias": str(alias),
+                               "reason": f"unknown doc_id: {doc_id}"})
+    for op in operations_requested or []:
+        if op.get("kind") == "recovery" and not recovered_map:
+            operations.append({"action": "recovery_attempted",
+                               "result": "recovery requested but no "
+                                         "recovered text supplied",
+                               "request": op.get("text", "")})
+        elif op.get("kind") == "index_rebuild":
+            operations.append({"action": "index_rebuilt",
+                               "result": "index rebuilt during run-case",
+                               "request": op.get("text", "")})
+    rebuild_bm25(index)
+    index.setdefault("recovery_operations", []).extend(operations)
+    return operations
+
+
 def cmd_repair(args):
     try:
         index = load_json(args.index)
     except (OSError, json.JSONDecodeError) as e:
         print(f"error: cannot read index: {e}", file=sys.stderr)
         return 2
-    operations = []
-    docs = {d["doc_id"]: d for d in index["documents"]}
+    recovered_map = {}
     if args.recovered_dir:
         if not os.path.isdir(args.recovered_dir):
             print(f"error: recovered dir not found: {args.recovered_dir}",
                   file=sys.stderr)
             return 2
-        recovered = {}
         for root, _dirs, files in os.walk(args.recovered_dir):
             for fn in sorted(files):
-                rel = os.path.relpath(os.path.join(root, fn),
-                                      args.recovered_dir)
-                recovered[rel] = os.path.join(root, fn)
-                recovered[os.path.splitext(rel)[0]] = os.path.join(root, fn)
-        for d in index["documents"]:
-            if d["status"].startswith("indexed"):
-                continue
-            candidates = [d["path"], d["doc_id"],
-                          os.path.splitext(d["path"])[0] + ".txt",
-                          d["doc_id"] + ".txt"]
-            src = next((recovered[c] for c in candidates if c in recovered),
-                       None)
-            if not src:
-                operations.append({"doc_id": d["doc_id"],
-                                   "action": "recovery_attempted",
-                                   "result": "no recovered text supplied",
-                                   "before_status": d["status"]})
-                continue
-            try:
-                with open(src, encoding="utf-8") as f:
-                    text = f.read()
-            except (OSError, UnicodeDecodeError) as e:
-                operations.append({"doc_id": d["doc_id"],
-                                   "action": "recovery_attempted",
-                                   "result": f"recovered text unreadable: {e}",
-                                   "before_status": d["status"]})
-                continue
-            if not text.strip():
-                operations.append({"doc_id": d["doc_id"],
-                                   "action": "recovery_attempted",
-                                   "result": "recovered text empty",
-                                   "before_status": d["status"]})
-                continue
-            new_chunks = chunk_text(d["doc_id"], text)
-            index["chunks"] = [c for c in index["chunks"]
-                               if c["doc_id"] != d["doc_id"]] + new_chunks
-            operations.append({
-                "doc_id": d["doc_id"], "action": "text_recovered",
-                "before_status": d["status"],
-                "after_status": "indexed_recovered",
-                "recovered_from": os.path.relpath(src, args.recovered_dir),
-                "recovered_sha256": sha256_bytes(text.encode("utf-8")),
-                "chunks_added": len(new_chunks),
-            })
-            d["status"] = "indexed_recovered"
-            d["readable"] = True
-            d["chunk_count"] = len(new_chunks)
-            d["status_detail"] = "text supplied via repair; original file unchanged"
+                path = os.path.join(root, fn)
+                rel = os.path.relpath(path, args.recovered_dir)
+                try:
+                    with open(path, encoding="utf-8") as f:
+                        text = f.read()
+                except (OSError, UnicodeDecodeError):
+                    continue
+                recovered_map[rel] = text
+                recovered_map[os.path.splitext(rel)[0]] = text
+                recovered_map[fn] = text
+    alias_decisions = {}
     if args.alias_decisions:
         try:
-            decisions = load_json(args.alias_decisions)
+            alias_decisions = load_json(args.alias_decisions)
         except (OSError, json.JSONDecodeError) as e:
             print(f"error: cannot read alias decisions: {e}",
                   file=sys.stderr)
             return 2
-        for alias, doc_id in decisions.items():
-            target = resolve_doc(index, str(doc_id))
-            if target in docs:
-                index.setdefault("alias_map", {})[str(alias)] = target
-                operations.append({"action": "alias_resolved",
-                                   "alias": str(alias), "doc_id": target})
-            else:
-                operations.append({"action": "alias_rejected",
-                                   "alias": str(alias),
-                                   "reason": f"unknown doc_id: {doc_id}"})
-    rebuild_bm25(index)
-    index.setdefault("recovery_operations", []).extend(operations)
+    operations = apply_repair_operations(index, recovered_map,
+                                         alias_decisions)
     try:
         write_json(args.out, index)
         if args.log:
@@ -1539,74 +2198,459 @@ def cmd_repair(args):
     return 0
 
 
-# ------------------------------------------------------ draft QA (v3)
+# ------------------------------------------------------ draft QA (v4)
 
-def sentence_evidence(index, query, version="latest", topk=8):
-    """Sentence-level evidence for a query, scored by concept coverage.
+def _contains_marker(text, markers):
+    low = (text or "").lower()
+    return any(m in low for m in markers)
 
-    Returns (sentences, search_record). Each sentence carries its
-    chunk anchor, verbatim text, matched concepts and coverage.
-    """
-    result = run_search(index, query, max(topk, 8), None, version,
-                        False, 0.0)
-    concepts = query_concepts(query)
-    docs = {d["doc_id"]: d for d in index["documents"]}
-    sentences = []
-    seen = set()
-    for hit in result["hits"]:
-        for sent in split_sentences(hit["text"]):
-            key = (hit["chunk_id"], sent)
-            if key in seen:
-                continue
-            seen.add(key)
-            stoks = set(tokenize(sent))
-            stoks |= {stem_token(t) for t in list(stoks)}
-            hit_concepts = [c["term"] for c in concepts
-                            if stoks & set(c["forms"])]
-            coverage = len(hit_concepts) / len(concepts) if concepts else 0.0
-            if not hit_concepts:
-                continue
-            d = docs.get(hit["doc_id"], {})
-            sentences.append({
-                "chunk_id": hit["chunk_id"], "doc_id": hit["doc_id"],
-                "path": hit["path"], "version": hit.get("version"),
-                "is_latest_version": hit.get("is_latest_version"),
-                "paragraph": hit["paragraph"],
-                "line_start": hit.get("line_start"),
-                "sentence": sent,
-                "matched_concepts": hit_concepts,
-                "coverage": round(coverage, 3),
-                "chunk_score": hit["score"],
-                "stage": fact_stage(sent),
-                "numbers": sorted(claim_numbers(sent)),
-                "base_name": d.get("base_name", hit["doc_id"]),
-            })
-    df = index["bm25"]["df"]
-    n_chunks = max(index["bm25"]["n_chunks"], 1)
 
-    def idf_sum(s):
-        total = 0.0
-        for term in s["matched_concepts"]:
-            forms = set()
-            for c in concepts:
-                if c["term"] == term:
-                    forms = set(c["forms"])
-            best = max((math.log(1 + n_chunks / (1 + df.get(f, 0)))
-                        for f in forms), default=0.0)
-            total += best
-        return total
-    sentences.sort(key=lambda s: (-s["coverage"], -idf_sum(s),
-                                  -s["chunk_score"], s["chunk_id"],
-                                  s["sentence"]))
-    return sentences[:topk], result
+def detect_slot(text):
+    low = (text or "").lower()
+    if low.lstrip().startswith(("list", "列出", "列举")) or \
+            "list all" in low or "列出所有" in low:
+        return "list_items"
+    for slot, markers in SLOT_PATTERNS:
+        if any(m in low for m in markers):
+            return slot
+    if NUMBER_RE.search(text or ""):
+        return "numeric_value"
+    return "general_fact"
 
 
 def split_aspects(question):
-    """Split a multi-aspect question into aspect strings."""
-    parts = re.split(r"(?:,?\s+and\s+|;\s*|，?\s*以及\s*|，?\s*且\s*|、)",
-                     question)
-    aspects = [p.strip(" ?？") for p in parts if len(p.strip()) >= 6]
-    return aspects if len(aspects) > 1 else [question]
+    """Split a multi-aspect question into aspect strings (v4)."""
+    q = (question or "").strip()
+    parts = re.split(
+        r"(?:;\s*|；\s*|,\s+and\s+(?=(?:what|how|which|who|when|why|did|does|was|were)\b)"
+        r"|\s+and\s+(?=(?:what|how|which|who|when|why)\b)"
+        r"|，?\s*以及\s*|，?\s*并且\s*|，?\s*同时\s*|、|，\s*(?=[^，]{4,})"
+        r"|,\s+(?=[^,]{4,}))",
+        q, flags=re.I)
+    aspects = []
+    for p in parts:
+        p = p.strip(" ?？")
+        if len(p) >= 4 and p not in aspects:
+            aspects.append(p)
+    if len(aspects) <= 1:
+        return [q]
+    # Keep a leading shared subject with later fragments when the
+    # fragment is a bare slot phrase (e.g. "the p-value").
+    out = []
+    for i, a in enumerate(aspects):
+        if i and len(query_concepts(a)) <= 2 and len(a) < 30:
+            out.append(aspects[0].split(",")[0] + " — " + a)
+        else:
+            out.append(a)
+    return out
+
+
+def plan_question(question, index=None):
+    """Mechanical question plan: type, policies, aspects and slots."""
+    low = (question or "").lower()
+    version = "all" if _contains_marker(low, HISTORY_MARKERS) else "latest"
+    vm = re.search(r"\b(?:version|v)\s*(\d+(?:\.\d+)?)\b", low)
+    if vm and not _contains_marker(low, HISTORY_MARKERS):
+        version = vm.group(1)
+    asks_actual = _contains_marker(low, ACTUAL_QUESTION_MARKERS)
+    asks_planned = _contains_marker(low, PLANNED_QUESTION_MARKERS)
+    stage_policy = ("both" if asks_actual and asks_planned else
+                    "actual" if asks_actual else
+                    "planned" if asks_planned else "any")
+    comparative = _contains_marker(low, COMPARATIVE_MARKERS) or (
+        asks_actual and asks_planned)
+    completeness_sensitive = _contains_marker(low, COMPLETENESS_MARKERS) \
+        or comparative or version == "all"
+    aspects = []
+    for i, aspect in enumerate(split_aspects(question), 1):
+        slot = detect_slot(aspect if len(split_aspects(question)) > 1
+                           else question)
+        aspects.append({
+            "aspect_id": f"A{i}",
+            "aspect": aspect,
+            "slot": slot,
+            "concepts": [c["term"] for c in query_concepts(aspect)],
+        })
+    if comparative and len(aspects) == 1 and \
+            aspects[0]["slot"] == "general_fact":
+        aspects[0]["slot"] = "comparison"
+    qtype = ("comparison" if comparative else
+             "history_version" if version == "all" else
+             "multi_aspect" if len(aspects) > 1 else
+             "list_inventory" if aspects[0]["slot"] == "list_items" else
+             "direct")
+    return {
+        "question": question,
+        "question_type": qtype,
+        "version_policy": version,
+        "stage_policy": stage_policy,
+        "comparative": comparative,
+        "completeness_sensitive": completeness_sensitive,
+        "list_completeness": aspects[0]["slot"] == "list_items" or
+        _contains_marker(low, ("all ", "every", "complete list",
+                               "全部", "所有", "完整")),
+        "aspects": aspects,
+    }
+
+
+def extract_answer_values(sentence, slot, context=""):
+    """Candidate answer values carried by a sentence for a slot."""
+    values = []
+    ctx = (context or "").lower()
+    pvalue_context = any(m in ctx for m in ("p-value", "p value", "p值"))
+    if slot in ("numeric_value", "comparison", "general_fact"):
+        for m in PVAL_RE.finditer(sentence):
+            values.append({"value": m.group(1), "unit": "p-value",
+                           "kind": "p_value"})
+        if pvalue_context:
+            # A significance level (alpha = 0.05) is not a p-value;
+            # only an explicit p = ... settles a p-value slot.
+            return values
+        for m in FACT_RE.finditer(sentence):
+            unit = re.sub(r"\s+", " ", (m.group("unit") or "").strip())
+            qual = re.sub(r"\s+", " ", (m.group("qual") or "").strip())
+            values.append({"value": m.group("num"),
+                           "unit": (unit + (f" {qual}" if qual else "")).strip(),
+                           "kind": "numeric"})
+        if not values:
+            for n in sorted(claim_numbers(sentence)):
+                values.append({"value": n, "unit": "", "kind": "number"})
+    if slot == "date_time":
+        for d in DATE_RE.findall(sentence):
+            values.append({"value": d, "unit": "", "kind": "date"})
+        for y in re.findall(r"\b(19|20)\d{2}\b", sentence):
+            pass
+        for y in re.findall(r"\b(?:19|20)\d{2}\b", sentence):
+            if not any(v["value"] == y for v in values):
+                values.append({"value": y, "unit": "", "kind": "year"})
+    if slot == "boolean_status":
+        low = sentence.lower()
+        for marker, value in STATUS_VALUES.items():
+            if marker in low:
+                values.append({"value": value, "unit": "",
+                               "kind": "status"})
+                break
+        if not values and re.search(r"\b(yes|no|not|never)\b|没有|未|无",
+                                    low):
+            values.append({"value": "negated", "unit": "",
+                           "kind": "status"})
+    if slot == "entity_name":
+        stripped = sentence.lstrip()
+        for m in re.finditer(r"\b[A-Z][A-Za-z0-9._-]{2,30}\b", sentence):
+            name = m.group(0)
+            if name.lower() in STOP_EN:
+                continue
+            sentence_initial = sentence[:m.start()].strip() == ""
+            model_like = bool(re.search(r"\d", name)) or "-" in name \
+                or bool(re.search(r"[a-z][A-Z]", name)) \
+                or (name.isupper() and len(name) >= 2)
+            # A sentence-initial common word ("Centrifuge
+            # maintenance is budgeted...") is not an entity answer.
+            if sentence_initial and not model_like:
+                continue
+            if not model_like and not sentence_initial and \
+                    name.lower() in ("site", "protocol", "appendix",
+                                     "table", "figure", "section"):
+                continue
+            values.append({"value": name, "unit": "", "kind": "entity"})
+        mm = re.search(r"(?:model|型号)\s*(?:is|was|:|为)?\s*"
+                       r"([A-Za-z0-9._-]{2,30})", sentence, re.I)
+        if mm:
+            values.insert(0, {"value": mm.group(1), "unit": "",
+                              "kind": "entity"})
+    if slot == "method_procedure":
+        mm = re.search(r"(?:using|used|method|procedure|采用|使用)\s+"
+                       r"([^.;；。]{2,60})", sentence, re.I)
+        if mm:
+            values.append({"value": mm.group(1).strip(), "unit": "",
+                           "kind": "method"})
+    if slot == "reason_explanation":
+        mm = re.search(r"(?:because|due to|reason|因为|由于)\s+"
+                       r"([^.;；。]{2,80})", sentence, re.I)
+        if mm:
+            values.append({"value": mm.group(1).strip(), "unit": "",
+                           "kind": "reason"})
+    # Dedupe preserving order.
+    seen, out = set(), []
+    for v in values:
+        key = (v["value"], v["unit"], v["kind"])
+        if key not in seen:
+            seen.add(key)
+            out.append(v)
+    return out
+
+
+def sentence_polarity(sentence, concepts, values=None):
+    """affirmed / absence / negated, scoped to the value-bearing clause.
+
+    A negation in a subordinate clause ("148 processed; two could
+    not be replaced") does not negate the affirmed value clause.
+    """
+    clauses = re.split(r"[;；]|\bbut\b|\balthough\b|，但|但是", sentence)
+    scope = sentence
+    if values:
+        for clause in clauses:
+            if any(str(v.get("value")) in clause for v in values):
+                scope = clause
+                break
+    if is_absence_sentence(scope, concepts):
+        # Absence counts only when the scope carries no affirmed
+        # value for the slot (e.g. "no p-values yet" has none).
+        if not values:
+            return "absence"
+        low_scope = scope.lower()
+        if any(m in low_scope for m in ("no ", "not yet", "暂无",
+                                        "尚未", "没有")):
+            return "absence"
+        return "affirmed"
+    low = scope.lower()
+    if re.search(r"\b(not|no|never|did not|does not|failed to)\b|没有|未|无",
+                 low):
+        return "negated"
+    return "affirmed"
+
+
+_LIST_BOILERPLATE = {"list", "reported", "report", "knowledge", "base",
+                     "document", "documents", "mentioned", "mention",
+                     "all", "every", "kb"}
+
+
+def score_sentence_for_aspect(sent_text, aspect, plan, doc):
+    concepts = query_concepts(aspect["aspect"])
+    if not concepts:
+        concepts = query_concepts(plan.get("question", ""))
+    slot = aspect.get("slot", "general_fact")
+    if slot == "list_items":
+        effective = [c for c in concepts
+                     if c["term"] not in _LIST_BOILERPLATE]
+        if effective:
+            concepts = effective
+    stoks = set(tokenize(sent_text))
+    stoks |= {stem_token(t) for t in list(stoks)}
+    matched = [c["term"] for c in concepts if stoks & set(c["forms"])]
+    # Alias questions ("the current protocol"): a sentence in the
+    # alias-resolved document matches the alias concepts by
+    # provenance, since the document itself is the named entity.
+    q_low = (plan.get("question", "") or "").lower()
+    for alias in (doc or {}).get("aliases", []) or []:
+        alias_low = str(alias).lower()
+        if alias_low and alias_low in q_low:
+            alias_toks = set(tokenize(alias_low))
+            for c in concepts:
+                if c["term"] not in matched and \
+                        set(tokenize(c["term"])) <= alias_toks:
+                    matched.append(c["term"])
+            break
+    coverage = len(matched) / len(concepts) if concepts else 0.0
+    values = extract_answer_values(sent_text, slot,
+                                   context=aspect.get("aspect", ""))
+    if slot == "general_fact":
+        answer_bearing = bool(values) or bool(
+            stoks & RELATION_CUES) and coverage >= 0.5
+    elif slot == "list_items":
+        answer_bearing = coverage >= 0.5 and bool(
+            stoks & RELATION_CUES or values)
+    else:
+        answer_bearing = bool(values)
+    relation = bool(stoks & RELATION_CUES) or bool(values)
+    polarity = sentence_polarity(sent_text, concepts, values)
+    stage = fact_stage(sent_text)
+    stage_policy = plan.get("stage_policy", "any")
+    stage_ok = stage_policy in ("any", "both") or stage in (
+        stage_policy, "neutral")
+    version_policy = plan.get("version_policy", "latest")
+    version_ok = True
+    if version_policy == "latest" and doc.get("is_latest_version") is False:
+        version_ok = False
+    if version_policy not in ("latest", "all") and \
+            str(doc.get("version")) != str(version_policy):
+        version_ok = False
+    concept_ok = coverage >= 0.5 and (
+        len(matched) >= 2 or len(concepts) <= 1)
+    settling = bool(concept_ok and answer_bearing and relation
+                    and stage_ok and version_ok
+                    and polarity == "affirmed")
+    if slot == "boolean_status" and polarity in ("absence", "negated") \
+            and values:
+        settling = bool(concept_ok and stage_ok and version_ok)
+    reasons = []
+    if not concept_ok:
+        reasons.append("concept coverage below settling threshold")
+    if not answer_bearing:
+        reasons.append(f"no {slot} answer value in sentence")
+    if not relation:
+        reasons.append("no relation cue linking concepts to a value")
+    if not stage_ok:
+        reasons.append(f"stage mismatch: evidence is {stage}, "
+                       f"question asks {stage_policy}")
+    if not version_ok:
+        reasons.append("superseded or non-requested version")
+    if polarity != "affirmed" and slot != "boolean_status":
+        reasons.append(f"polarity is {polarity}, not an affirmed value")
+    score = coverage * 4 + (2 if answer_bearing else 0) \
+        + (1 if relation else 0) + (1 if stage_ok else -1) \
+        + (1 if version_ok else -2) + (1 if polarity == "affirmed" else -1)
+    return {
+        "matched_concepts": matched, "coverage": round(coverage, 3),
+        "slot": slot, "answer_values": values,
+        "answer_bearing": answer_bearing, "relation_cue": relation,
+        "polarity": polarity, "stage": stage, "stage_ok": stage_ok,
+        "version_ok": version_ok, "settling": settling,
+        "why_not_settle": reasons, "slot_score": round(score, 3),
+    }
+
+
+def _eligible_docs(index, version):
+    searched, excluded = [], []
+    docs = {d["doc_id"]: d for d in index["documents"]}
+    for d in index["documents"]:
+        reason = None
+        if not d["status"].startswith("indexed"):
+            reason = f"not_indexed:{d['status']}"
+        elif version == "latest" and d.get("is_latest_version") is False:
+            reason = "superseded_version"
+        elif version not in ("latest", "all") and \
+                str(d.get("version")) != str(version):
+            reason = "version_filter"
+        elif d.get("duplicate_of") and docs.get(
+                d["duplicate_of"], {}).get("status", "").startswith(
+                    "indexed"):
+            # A duplicate is excluded only while its canonical copy
+            # is actually searchable; if the canonical is unreadable
+            # (or this copy was recovered), this copy must be searched.
+            reason = f"duplicate_of:{d['duplicate_of']}"
+        if reason:
+            excluded.append({"doc_id": d["doc_id"], "reason": reason})
+        else:
+            searched.append(d["doc_id"])
+    return searched, excluded
+
+
+def sentence_evidence(index, query, version="latest", topk=8,
+                      aspect=None, plan=None):
+    """Exhaustive sentence-level evidence scored for answer slots.
+
+    Every sentence in every eligible chunk is scored (the fixed
+    libraries are small); a sentence settles an aspect only when it
+    carries the requested slot value with a relation cue, affirmed
+    polarity, and compatible stage/version. Returns
+    (sentences, search_record).
+    """
+    plan = plan or plan_question(query, index)
+    aspect = aspect or {"aspect_id": "A1", "aspect": query,
+                        "slot": detect_slot(query)}
+    searched, excluded = _eligible_docs(index, version)
+    searched_set = set(searched)
+    docs = {d["doc_id"]: d for d in index["documents"]}
+    concepts = query_concepts(aspect["aspect"])
+    qtokens = sorted({f for c in concepts for f in c["forms"]})
+    sentences = []
+    seen = set()
+    hits_by_chunk = {}
+    for c in index["chunks"]:
+        if c["doc_id"] not in searched_set:
+            continue
+        chunk_score, _matched = bm25_score(index, c, qtokens)
+        d = docs.get(c["doc_id"], {})
+        for sent in split_sentences(c["text"]):
+            key = (c["chunk_id"], sent)
+            if key in seen:
+                continue
+            seen.add(key)
+            scored = score_sentence_for_aspect(sent, aspect, plan, d)
+            if not scored["matched_concepts"]:
+                continue
+            locator = c.get("locator") or make_locator(
+                c["doc_id"], c["paragraph"], heading=c.get("heading", ""),
+                page=c.get("page"), sheet=c.get("sheet"),
+                slide=c.get("slide"), table=c.get("table"),
+                row=c.get("row"), line_start=c.get("line_start"),
+                line_end=c.get("line_end"), json_path=c.get("json_path"))
+            rec = {
+                "chunk_id": c["chunk_id"], "doc_id": c["doc_id"],
+                "path": d.get("path", c["doc_id"]),
+                "version": d.get("version"),
+                "is_latest_version": d.get("is_latest_version"),
+                "paragraph": c["paragraph"],
+                "page": c.get("page"), "sheet": c.get("sheet"),
+                "slide": c.get("slide"), "table": c.get("table"),
+                "row": c.get("row"), "json_path": c.get("json_path"),
+                "line_start": c.get("line_start"),
+                "line_end": c.get("line_end"),
+                "locator": locator,
+                "sentence": sent,
+                "matched_concepts": scored["matched_concepts"],
+                "coverage": scored["coverage"],
+                "chunk_score": round(chunk_score, 4),
+                "stage": scored["stage"],
+                "numbers": sorted(claim_numbers(sent)),
+                "base_name": d.get("base_name", c["doc_id"]),
+                "slot": scored["slot"],
+                "answer_values": scored["answer_values"],
+                "answer_bearing": scored["answer_bearing"],
+                "relation_cue": scored["relation_cue"],
+                "polarity": scored["polarity"],
+                "stage_ok": scored["stage_ok"],
+                "version_ok": scored["version_ok"],
+                "settling": scored["settling"],
+                "why_not_settle": scored["why_not_settle"],
+                "slot_score": scored["slot_score"],
+                "aspect_id": aspect.get("aspect_id", "A1"),
+            }
+            sentences.append(rec)
+            hits_by_chunk.setdefault(c["chunk_id"], []).append(rec)
+    sentences.sort(key=lambda s: (not s["settling"], -s["slot_score"],
+                                  -s["coverage"], -s["chunk_score"],
+                                  s["chunk_id"], s["sentence"]))
+    hits = []
+    for chunk_id, recs in hits_by_chunk.items():
+        best = max(recs, key=lambda r: (r["settling"], r["slot_score"]))
+        c = next(x for x in index["chunks"] if x["chunk_id"] == chunk_id)
+        d = docs[c["doc_id"]]
+        hits.append({
+            "chunk_id": chunk_id, "doc_id": c["doc_id"], "path": d["path"],
+            "version": d.get("version"),
+            "is_latest_version": d.get("is_latest_version"),
+            "paragraph": c["paragraph"], "heading": c.get("heading", ""),
+            "page": c.get("page"), "sheet": c.get("sheet"),
+            "slide": c.get("slide"), "table": c.get("table"),
+            "row": c.get("row"), "json_path": c.get("json_path"),
+            "locator": best["locator"],
+            "line_start": c.get("line_start"), "line_end": c.get("line_end"),
+            "score": best["chunk_score"],
+            "matched_terms": sorted({t for r in recs
+                                     for t in r["matched_concepts"]}),
+            "matched_concepts": best["matched_concepts"],
+            "query_term_coverage": best["coverage"],
+            "text": c["text"],
+        })
+    hits.sort(key=lambda h: (-h["score"], h["chunk_id"]))
+    if not sentences:
+        verdict, reason = "no_evidence", \
+            "no indexed sentence contains any query content term"
+    elif not any(s["settling"] for s in sentences):
+        verdict = "weak_evidence"
+        reason = ("sentences match the topic but none carries a "
+                  "settling answer slot (value/relation/polarity/"
+                  "stage/version); treat as insufficient evidence")
+    else:
+        verdict, reason = "evidence_found", ""
+    result = {
+        "query": query, "query_terms": qtokens,
+        "query_concepts": [c["term"] for c in concepts],
+        "verdict": verdict, "reason": reason, "hits": hits[:topk],
+        "coverage": {
+            "docs_total": len(index["documents"]),
+            "docs_searched": searched,
+            "docs_excluded": excluded,
+            "docs_with_hits": sorted({h["doc_id"] for h in hits}),
+            "chunks_searched": sum(1 for c in index["chunks"]
+                                   if c["doc_id"] in searched_set),
+            "sentences_scored": len(sentences),
+            "settling_sentences": sum(1 for s in sentences if s["settling"]),
+        },
+    }
+    return sentences[:topk], result
 
 
 def is_absence_sentence(sent, concepts):
@@ -1617,348 +2661,645 @@ def is_absence_sentence(sent, concepts):
     return any(stoks & set(c["forms"]) for c in concepts)
 
 
-def make_claim(qid, n, sent, layer="stated", text=None):
-    return {
+def make_claim(qid, n, sent, layer="stated", text=None, aspect_id=None):
+    values = sent.get("answer_values") or []
+    claim = {
         "claim_id": f"{qid}.c{n}",
         "text": text or sent["sentence"],
         "layer": layer,
+        "aspect_id": aspect_id or sent.get("aspect_id", "A1"),
         "citations": [{"chunk_id": sent["chunk_id"],
-                       "quote": sent["sentence"]}],
+                       "quote": sent["sentence"],
+                       "locator": sent.get("locator")}],
         "evidence": {
             "doc_id": sent["doc_id"], "path": sent["path"],
             "version": sent["version"], "paragraph": sent["paragraph"],
+            "page": sent.get("page"), "sheet": sent.get("sheet"),
+            "slide": sent.get("slide"), "table": sent.get("table"),
+            "row": sent.get("row"), "json_path": sent.get("json_path"),
             "line_start": sent["line_start"],
+            "line_end": sent.get("line_end"),
+            "locator": sent.get("locator"),
             "coverage": sent["coverage"],
             "matched_concepts": sent["matched_concepts"],
             "stage": sent["stage"],
+            "slot": sent.get("slot"),
+            "answer_values": values,
+            "polarity": sent.get("polarity"),
+            "settling": sent.get("settling"),
+            "why_not_settle": sent.get("why_not_settle", []),
         },
     }
+    if values:
+        claim["answer_value"] = values[0]["value"]
+        if values[0].get("unit"):
+            claim["answer_unit"] = values[0]["unit"]
+    return claim
+
+
+def _fact_matches_aspect(fact, aspect):
+    concepts = query_concepts(aspect["aspect"])
+    ftoks = set(tokenize(fact.get("snippet", "")))
+    ftoks |= {stem_token(t) for t in list(ftoks)}
+    matched = [c["term"] for c in concepts if ftoks & set(c["forms"])]
+    return matched, len(matched) >= 2 and len(matched) >= 0.5 * len(concepts)
+
+
+def _adjudicate_conflict(cand, plan, docs):
+    """Return (settled, governing_value, warrant, sides_presented)."""
+    facts = cand.get("facts", [])
+    live = [f for f in facts
+            if docs.get(f["doc_id"], {}).get("is_latest_version") is not False]
+    if len({f["value"] for f in live}) < 2:
+        live = facts
+    by_value = {}
+    for f in live:
+        by_value.setdefault(f["value"], []).append(f)
+    sides = "; ".join(
+        f"{sorted({f['doc_id'] for f in fs})} state {value} "
+        f"{cand['quantity_key']}"
+        + (f" ({fs[0].get('stage')} stage)"
+           if fs[0].get("stage") not in (None, "neutral") else "")
+        for value, fs in sorted(by_value.items()))
+    # Explicit correction/supersession marker on exactly one side.
+    marked = [v for v, fs in by_value.items()
+              if any(f.get("correction_marker") for f in fs)]
+    if len(marked) == 1:
+        return True, marked[0], (
+            f"Explicit correction/supersession marker settles the "
+            f"conflict: {sides}. The marked side governs; the other "
+            f"side is presented as superseded history."), sides
+    # Stage policy: actual governs performed, planned governs specified.
+    if cand.get("kind") == "stage_contrast":
+        stage_policy = plan.get("stage_policy", "any")
+        if stage_policy == "actual":
+            actual = [v for v, fs in by_value.items()
+                      if any(f.get("stage") == "actual" for f in fs)]
+            if len(actual) == 1:
+                return False, actual[0], (
+                    f"Planned-vs-actual contrast: {sides}. The "
+                    f"performed/actual value {actual[0]} answers what "
+                    f"happened; the planned value answers what was "
+                    f"specified. Presented as conflicting evidence "
+                    f"with stage labels, never blended."), sides
+        if stage_policy == "planned":
+            planned = [v for v, fs in by_value.items()
+                       if any(f.get("stage") == "planned" for f in fs)]
+            if len(planned) == 1:
+                return True, planned[0], (
+                    f"Planned-vs-actual contrast: {sides}. The "
+                    f"specified/planned value {planned[0]} governs "
+                    f"this specification question; the actual value "
+                    f"is outcome context."), sides
+    # Latest version governs current-value questions when sides are
+    # version-scoped within one base document.
+    bases = {f.get("base_name") or f["doc_id"] for f in live}
+    if len(bases) == 1 and plan.get("version_policy") == "latest":
+        latest_vals = {f["value"] for f in live
+                       if docs.get(f["doc_id"], {}).get(
+                           "is_latest_version")}
+        if len(latest_vals) == 1:
+            gov = next(iter(latest_vals))
+            return True, gov, (
+                f"Version discipline settles the conflict: {sides}. "
+                f"The latest version governs current-value "
+                f"questions; older values are history."), sides
+    return False, None, (
+        f"Sources disagree: {sides}. Both sides are cited; the "
+        f"corpus as indexed does not settle which value governs, "
+        f"so the conflict is presented unresolved."), sides
+
+
+def _direct_answer_text(record):
+    parts = []
+    for s in record.get("answer_sentences", []):
+        parts.append(s["text"])
+    return " ".join(parts).strip()
+
+
+def _build_answer_sentences(record):
+    sentences = []
+    claims = record.get("claims", [])
+    by_aspect = {}
+    for cl in claims:
+        by_aspect.setdefault(cl.get("aspect_id", "A1"), []).append(cl)
+    for aspect in record.get("aspect_results", []):
+        aid = aspect.get("aspect_id", "A1")
+        aclaims = by_aspect.get(aid, [])
+        if aspect.get("status") == "settled" and aclaims:
+            cl = next((c for c in aclaims if c.get("governing")),
+                      aclaims[0])
+            if cl.get("answer_value") is not None:
+                unit = cl.get("answer_unit", "")
+                text = (f"{aspect.get('aspect', aid)}: "
+                        f"{cl['answer_value']}"
+                        f"{(' ' + unit) if unit else ''}.")
+            else:
+                text = cl.get("text", "")
+            sentences.append({"text": text,
+                              "claim_ids": [c["claim_id"] for c in aclaims],
+                              "aspect_ids": [aid]})
+        elif aspect.get("status") == "conflicting" and aclaims:
+            vals = sorted({str(c.get("answer_value"))
+                           for c in aclaims
+                           if c.get("answer_value") is not None})
+            text = (f"Conflicting evidence for "
+                    f"{aspect.get('aspect', aid)}: "
+                    + " vs ".join(vals) + ".")
+            sentences.append({"text": text,
+                              "claim_ids": [c["claim_id"] for c in aclaims],
+                              "aspect_ids": [aid]})
+        elif aspect.get("status") in ("absent", "missing", "weak"):
+            text = (f"Not settled by the knowledge base: "
+                    f"{aspect.get('aspect', aid)}.")
+            sentences.append({"text": text,
+                              "claim_ids": [c["claim_id"] for c in aclaims],
+                              "aspect_ids": [aid]})
+    if record.get("verdict") == "not_in_kb" and not sentences:
+        sentences.append({"text": "Not in the knowledge base.",
+                          "claim_ids": [c["claim_id"] for c in claims],
+                          "aspect_ids": []})
+    return sentences
+
+
+def generate_follow_ups(index, answers, conflicts):
+    """Grounded follow-up suggestions from gaps/conflicts/coverage."""
+    docs = {d["doc_id"]: d for d in index["documents"]}
+    global_follow = []
+    for q in answers.get("questions", []):
+        follow = []
+        for aspect in q.get("aspect_results", []):
+            if aspect.get("status") in ("absent", "missing", "weak"):
+                follow.append({
+                    "question_id": q.get("question_id"),
+                    "basis": "missing_aspect",
+                    "suggestion": (f"Ask for or add a document reporting "
+                                   f"{aspect.get('aspect')}; it would "
+                                   f"settle aspect "
+                                   f"{aspect.get('aspect_id')}."),
+                    "evidence": aspect.get("nearest_evidence", [])[:2],
+                    "expected_settling_document": (
+                        "a primary record or completed analysis "
+                        "reporting the missing slot"),
+                })
+            if aspect.get("status") == "conflicting":
+                follow.append({
+                    "question_id": q.get("question_id"),
+                    "basis": "unresolved_conflict",
+                    "suggestion": (f"Confirm which source governs "
+                                   f"{aspect.get('aspect')} before "
+                                   f"using either value."),
+                    "evidence": aspect.get("evidence", [])[:4],
+                    "expected_settling_document": (
+                        "a correction, supersession note, or "
+                        "authoritative record naming the governing "
+                        "value"),
+                })
+        for doc_id in q.get("retrieval", {}).get("unreadable_relevant", []):
+            d = docs.get(doc_id, {})
+            follow.append({
+                "question_id": q.get("question_id"),
+                "basis": "unreadable_coverage_gap",
+                "suggestion": (f"Recover text from {doc_id} "
+                               f"({d.get('status')}) and re-ask "
+                               f"{q.get('question_id')}."),
+                "evidence": [{"chunk_id": None, "doc_id": doc_id,
+                              "path": d.get("path")}],
+                "expected_settling_document": (
+                    "OCR/extracted text for the unreadable file"),
+            })
+        q["follow_up_suggestions"] = follow
+        global_follow.extend(follow)
+    for vd in index.get("version_diffs", []):
+        if vd.get("changed_numeric_facts"):
+            global_follow.append({
+                "question_id": None, "basis": "version_diff",
+                "suggestion": (f"Ask how {vd['base_name']} changed "
+                               f"from v{vd.get('from_version')} to "
+                               f"v{vd.get('to_version')} and which "
+                               f"changed values govern current work."),
+                "evidence": [{"chunk_id": None,
+                              "doc_id": vd.get("to_doc")}],
+                "expected_settling_document": (
+                    "the latest version plus its revision note"),
+            })
+    return global_follow
+
+
+def _reformulation_terms(index, sentences, aspect):
+    """Corpus co-occurrence terms from top sentences for re-retrieval."""
+    df = index["bm25"]["df"]
+    qset = {f for c in query_concepts(aspect["aspect"]) for f in c["forms"]}
+    cand = {}
+    for s in sentences[:4]:
+        for t in tokenize(s["sentence"]):
+            if t not in qset and df.get(t, 0) > 0 and not t[0].isdigit():
+                cand[t] = cand.get(t, 0) + 1
+    return [t for t, _ in sorted(cand.items(),
+                                 key=lambda kv: (-kv[1], kv[0]))[:6]]
+
+
+def _alias_expansion_terms(index, question):
+    terms = []
+    low = question.lower()
+    for alias, doc_id in index.get("alias_map", {}).items():
+        if alias.lower() in low and alias.lower() != doc_id.lower():
+            terms.append(doc_id)
+    return sorted(set(terms))
 
 
 def draft_question(index, qid, question, conflicts):
-    """Mechanically draft one answer record + its search record."""
-    low_q = question.lower()
-    version = "all" if any(m in low_q for m in HISTORY_MARKERS) else "latest"
-    concepts = query_concepts(question)
-    sentences, search = sentence_evidence(index, question, version)
-    aspects = split_aspects(question)
-    aspect_results = []
-    for aspect in aspects:
-        a_concepts = query_concepts(aspect)
-        a_sents, _ = sentence_evidence(index, aspect, version, topk=4)
-        best_cov = a_sents[0]["coverage"] if a_sents else 0.0
-        strong = bool(a_sents) and is_strong_sentence(a_sents[0],
-                                                      len(a_concepts))
-        # Absence override: a sentence explicitly negating the head
-        # concept (e.g. "no p-values are available yet") beats generic
-        # topical evidence unless a sentence carries a concrete value
-        # for that concept (p = 0.03, or a number tied to it).
-        absent = False
-        if a_concepts:
-            head = a_concepts[0]
-            head_absence = [s for s in a_sents
-                            if head["term"] in s["matched_concepts"]
-                            and is_absence_sentence(s["sentence"],
-                                                    a_concepts)]
-            if head_absence:
-                if head["term"] in ("p-value", "p-values"):
-                    value_present = any(
-                        PVAL_RE.search(s["sentence"]) for s in a_sents)
-                else:
-                    value_present = any(
-                        s["numbers"] and head["term"] in
-                        s["matched_concepts"]
-                        and not is_absence_sentence(s["sentence"],
-                                                    a_concepts)
-                        for s in a_sents)
-                if not value_present:
-                    absent = True
-                    strong = False
-        aspect_results.append({"aspect": aspect, "best_coverage": best_cov,
-                               "strong": strong, "absent": absent,
-                               "sentences": a_sents})
-    strong_aspects = [a for a in aspect_results if a["strong"]]
-    weak_aspects = [a for a in aspect_results
-                    if not a["strong"] and a["best_coverage"] > 0]
-    missing_aspects = [a for a in aspect_results
-                       if a["best_coverage"] == 0]
-
-    absence = [s for s in sentences if is_absence_sentence(s["sentence"],
-                                                           concepts)]
-    # Conflict linkage (precision-gated): a candidate links only when
-    # at least two distinct live values each have a fact whose snippet
-    # matches >= 2 question concepts — one shared word (e.g. "site")
-    # or a value that merely appears in some retrieved sentence is
-    # not a conflict about this question. Stage contrasts link only
-    # when the question asks for the actual/performed value without
-    # comparative framing (comparative questions get the synthesized
-    # both-sides answer instead).
-    linked_conflicts = []
-    docs_map0 = {d["doc_id"]: d for d in index["documents"]}
-    asks_actual = any(m in low_q for m in
-                      ("performed", "actual", "actually", "实际", "实测"))
-    asks_compare = any(m in low_q for m in
-                       ("compare", "comparison", "对比", "比较", "相比"))
-    for cand in conflicts.get("conflict_candidates", []):
-        if cand.get("kind") == "stage_contrast" and not (
-                asks_actual and not asks_compare):
-            continue
-        qualifying_values = set()
-        for f in cand["facts"]:
-            if docs_map0.get(f["doc_id"], {}).get(
-                    "is_latest_version") is False:
-                continue
-            ftoks = set(tokenize(f["snippet"]))
-            ftoks |= {stem_token(t) for t in list(ftoks)}
-            matched = [c["term"] for c in concepts
-                       if ftoks & set(c["forms"])]
-            if len(matched) >= 2 and len(matched) >= 0.5 * len(concepts):
-                qualifying_values.add(f["value"])
-        if len(qualifying_values) >= 2:
-            linked_conflicts.append(cand)
-
-    claims, gap, adjudication, verdict, uncertainty = [], "", "", "", "none"
-    nearest = sentences[:2]
-    if linked_conflicts and sentences:
-        cand = linked_conflicts[0]
-        docs_map = {d["doc_id"]: d for d in index["documents"]}
-        live_facts = [f for f in cand["facts"]
-                      if docs_map.get(f["doc_id"], {}).get(
-                          "is_latest_version") is not False]
-        superseded_facts = [f for f in cand["facts"]
-                            if f not in live_facts]
-        if len({f["value"] for f in live_facts}) < 2:
-            live_facts, superseded_facts = cand["facts"], []
-        by_value = {}
-        for f in live_facts:
-            by_value.setdefault(f["value"], f)
-        n = 0
-        for value in sorted(by_value.keys()):
-            f = by_value[value]
-            sent = {"chunk_id": f["chunk_id"], "doc_id": f["doc_id"],
-                    "path": f["doc_id"], "version": f.get("version"),
-                    "paragraph": f.get("paragraph"), "line_start": None,
-                    "sentence": f["snippet"], "coverage": 1.0,
-                    "matched_concepts": [], "stage": f.get("stage",
-                                                            "neutral"),
-                    "numbers": [value]}
-            n += 1
-            claims.append(make_claim(qid, n, sent))
-        verdict = "conflicting_evidence"
-        uncertainty = "conflict"
-        sides = "; ".join(
-            f"{f['doc_id']} states {f['value']} {cand['quantity_key']}"
-            + (f" ({f['stage']} stage)" if f.get("stage") != "neutral"
-               else "")
-            for f in (by_value[v] for v in sorted(by_value.keys())))
-        if cand.get("kind") == "stage_contrast":
-            adjudication = ("Planned-vs-actual contrast, presented "
-                            f"labelled, never blended: {sides}. The "
-                            "performed/actual value answers what "
-                            "happened; the planned value answers what "
-                            "was specified.")
-        else:
-            adjudication = (f"Sources disagree: {sides}. Both sides are "
-                            "cited; confirm in review whether the corpus "
-                            "itself settles which value governs (e.g. a "
-                            "correction or supersession note).")
-        gap = (f"Quantity '{cand['quantity_key']}' carries conflicting "
-               f"values {sorted(by_value.keys())} across sources.")
-        if superseded_facts:
-            gap += (" Superseded versions state "
-                    + ", ".join(sorted({f['value']
-                                        for f in superseded_facts}))
-                    + " (history, not a live side).")
-    elif absence and not strong_aspects:
-        n = 0
-        for s in absence[:2]:
-            n += 1
-            claims.append(make_claim(qid, n, s))
-        verdict = "not_in_kb"
-        uncertainty = "retrieval"
-        missing_terms = [c["term"] for c in concepts
-                         if c["term"] not in
-                         {t for s in absence for t in s["matched_concepts"]}]
-        gap = ("The knowledge base records that this is not yet "
-               "available (see cited passage). Missing: "
-               + (", ".join(missing_terms) or "the requested result")
-               + "; the completed analysis or a document reporting it "
-               "would settle the question.")
-    elif strong_aspects and not missing_aspects and not weak_aspects:
-        picked, seen_docs = [], set()
-        for a in aspect_results:
-            for s in a["sentences"]:
-                if is_strong_sentence(s, len(query_concepts(a["aspect"]))) \
-                        and s["sentence"] not in \
-                        {p["sentence"] for p in picked}:
-                    picked.append(s)
-                    seen_docs.add(s["doc_id"])
-                    break
-        best_aspect_cov = max((a["best_coverage"]
-                               for a in aspect_results), default=0.0)
-        for s in sentences:
-            if len(picked) >= 3:
-                break
-            if is_strong_sentence(s, len(concepts)) \
-                    and s["coverage"] > best_aspect_cov \
-                    and s["sentence"] not in \
-                    {p["sentence"] for p in picked}:
-                picked.append(s)
-        n = 0
-        for s in picked[:3]:
-            n += 1
-            claims.append(make_claim(qid, n, s))
-        # Synthesized comparison when two numeric facts share a
-        # quantity across documents and the question is comparative
-        # (explicit comparison, or actual-vs-planned framing).
-        comparative = any(m in low_q for m in COMPARATIVE_MARKERS) or (
-            any(m in low_q for m in ("actual", "actually", "performed",
-                                     "实际"))
-            and any(m in low_q for m in ("planned", "计划", "specified",
-                                         "规定")))
-        if comparative:
-            facts_by_qty = {}
-            for s in picked:
-                for m in FACT_RE.finditer(s["sentence"]):
-                    unit = re.sub(r"\s+", " ",
-                                  (m.group("unit") or "").lower())
-                    qual = re.sub(r"\s+", " ",
-                                  (m.group("qual") or "").strip().lower())
-                    qty_key = unit + (f" {qual}" if qual else "")
-                    facts_by_qty.setdefault(qty_key, []).append(
-                        (s, m.group("num")))
-            for unit, entries in facts_by_qty.items():
-                docs_seen = {e[0]["doc_id"] for e in entries}
-                vals = {e[1] for e in entries}
-                if len(docs_seen) >= 2 and len(vals) >= 2:
-                    (s1, v1), (s2, v2) = entries[0], entries[1]
-                    try:
-                        diff = abs(float(v1) - float(v2))
-                    except ValueError:
-                        continue
-                    diff_s = str(int(diff)) if diff == int(diff) else \
-                        str(round(diff, 2))
-
-                    def _stage_word(sent):
-                        toks = set(tokenize(sent["sentence"]))
-                        for w in ("planned", "processed", "performed",
-                                  "collected", "actual", "specified"):
-                            if w in toks:
-                                return f" ({w})"
-                        return ""
-                    n += 1
-                    claims.append({
-                        "claim_id": f"{qid}.c{n}",
-                        "text": (f"{v1} {unit}{_stage_word(s1)} and "
-                                 f"{v2} {unit}{_stage_word(s2)} "
-                                 f"differ by {diff_s} {unit}."),
-                        "layer": "synthesized",
-                        "citations": [
-                            {"chunk_id": s1["chunk_id"],
-                             "quote": s1["sentence"]},
-                            {"chunk_id": s2["chunk_id"],
-                             "quote": s2["sentence"]}],
-                        "evidence": {"computed_from": [v1, v2],
-                                     "quantity": unit},
-                    })
-                    break
-        verdict = "answered"
-        uncertainty = "none"
-    elif strong_aspects:
-        n = 0
-        for a in strong_aspects:
-            s = a["sentences"][0]
-            n += 1
-            claims.append(make_claim(qid, n, s))
-        verdict = "partially_answered"
-        uncertainty = "coverage"
-        missing_names = [a["aspect"] for a in missing_aspects + weak_aspects]
-        gap = ("Covered: " + "; ".join(a["aspect"]
-                                        for a in strong_aspects)
-               + ". Not settled by the corpus: "
-               + "; ".join(missing_names)
-               + ". The nearest evidence is cited; a document "
-               "reporting the missing aspect would settle it.")
-    else:
-        n = 0
-        for s in nearest:
-            n += 1
-            claims.append(make_claim(qid, n, s))
-        verdict = "not_in_kb"
-        uncertainty = "retrieval"
-        uncovered = [c["term"] for c in concepts
-                     if c["term"] not in
-                     {t for s in sentences for t in s["matched_concepts"]}]
-        gap = ("No passage in the knowledge base settles this "
-               "question. Uncovered aspects: "
-               + (", ".join(uncovered) if uncovered
-                  else "the requested fact itself")
-               + ". Nearest evidence is cited where it exists; it "
-               "does not answer the question. A document reporting "
-               + (", ".join(uncovered[:3]) if uncovered
-                  else "the requested fact")
-               + " would settle it.")
+    """Mechanically draft one answer record + its search record (v4)."""
+    plan = plan_question(question, index)
+    plan["question"] = question
+    version = plan["version_policy"]
+    docs = {d["doc_id"]: d for d in index["documents"]}
     unreadable = [d["doc_id"] for d in index["documents"]
                   if not d["status"].startswith("indexed")]
-    if unreadable and verdict != "answered":
-        gap += (" Coverage note: unreadable files could not be "
-                "searched: " + ", ".join(unreadable) + ".")
+    aspect_results = []
+    searches_attempted = []
+    all_sentences = []
+    for aspect in plan["aspects"]:
+        sentences, search = sentence_evidence(
+            index, aspect["aspect"], version, topk=12,
+            aspect=aspect, plan=plan)
+        attempts = [{"attempt": "primary_exhaustive_sentence_scan",
+                     "version_policy": version,
+                     "settling": sum(1 for s in sentences if s["settling"]),
+                     "sentences_scored": search["coverage"].get(
+                         "sentences_scored", 0)}]
+        settling = [s for s in sentences if s["settling"]]
+        if not settling:
+            # Reformulation 1: alias + co-occurrence expansion.
+            extra = _alias_expansion_terms(index, question) + \
+                _reformulation_terms(index, sentences, aspect)
+            if extra:
+                q2 = aspect["aspect"] + " " + " ".join(extra)
+                s2, _search2 = sentence_evidence(
+                    index, q2, version, topk=12, aspect=aspect, plan=plan)
+                attempts.append({"attempt": "alias_cooccurrence_expansion",
+                                 "added_terms": extra,
+                                 "settling": sum(1 for s in s2
+                                                 if s["settling"])})
+                seen = {(s["chunk_id"], s["sentence"]) for s in sentences}
+                sentences.extend(s for s in s2
+                                 if (s["chunk_id"], s["sentence"]) not in seen)
+                sentences.sort(key=lambda s: (not s["settling"],
+                                              -s["slot_score"],
+                                              -s["coverage"],
+                                              s["chunk_id"], s["sentence"]))
+                settling = [s for s in sentences if s["settling"]]
+        if not settling and version != "all":
+            # Reformulation 2: all versions, labelled history fallback.
+            s3, _search3 = sentence_evidence(
+                index, aspect["aspect"], "all", topk=12,
+                aspect=aspect, plan=plan)
+            attempts.append({"attempt": "all_versions_fallback",
+                             "settling": sum(1 for s in s3 if s["settling"]),
+                             "note": "superseded evidence is history, "
+                                     "not a current-value settlement"})
+            seen = {(s["chunk_id"], s["sentence"]) for s in sentences}
+            sentences.extend(s for s in s3
+                             if (s["chunk_id"], s["sentence"]) not in seen)
+            sentences.sort(key=lambda s: (not s["settling"],
+                                          -s["slot_score"], -s["coverage"],
+                                          s["chunk_id"], s["sentence"]))
+            settling = [s for s in sentences if s["settling"]
+                        and s.get("version_ok")]
+        absence = [s for s in sentences if s["polarity"] == "absence"]
+        # Conflict linkage per aspect.
+        linked = []
+        for cand in conflicts.get("conflict_candidates", []):
+            qualifying = []
+            for f in cand["facts"]:
+                _matched, ok = _fact_matches_aspect(f, aspect)
+                if ok:
+                    qualifying.append(f)
+            if len({f["value"] for f in qualifying}) >= 2:
+                linked.append(cand)
+        status = "missing"
+        if linked:
+            status = "conflicting"
+        elif settling:
+            status = "settled"
+        elif absence:
+            status = "absent"
+        elif sentences:
+            status = "weak"
+        nearest = []
+        for s in sentences[:3]:
+            if s["settling"]:
+                continue
+            nearest.append({
+                "chunk_id": s["chunk_id"], "sentence": s["sentence"],
+                "coverage": s["coverage"], "locator": s.get("locator"),
+                "why_not_settle": s.get("why_not_settle", [])})
+        aspect_results.append({
+            "aspect_id": aspect["aspect_id"], "aspect": aspect["aspect"],
+            "slot": aspect["slot"], "status": status,
+            "best_coverage": sentences[0]["coverage"] if sentences else 0.0,
+            "settling_evidence": [
+                {"chunk_id": s["chunk_id"], "sentence": s["sentence"],
+                 "answer_values": s.get("answer_values", []),
+                 "locator": s.get("locator")} for s in settling[:3]],
+            "evidence": [
+                {"chunk_id": s["chunk_id"], "sentence": s["sentence"],
+                 "coverage": s["coverage"], "settling": s["settling"],
+                 "answer_values": s.get("answer_values", []),
+                 "locator": s.get("locator"),
+                 "why_not_settle": s.get("why_not_settle", [])}
+                for s in sentences[:5]],
+            "nearest_evidence": nearest,
+            "linked_conflicts": [c["quantity_key"] for c in linked],
+            "searches_attempted": attempts,
+            "_sentences": sentences,
+            "_settling": settling,
+            "_absence": absence,
+            "_linked": linked,
+        })
+        searches_attempted.extend(
+            {**a, "aspect_id": aspect["aspect_id"]} for a in attempts)
+        all_sentences.extend(sentences)
+    # Build claims aspect by aspect.
+    claims, adjudications = [], []
+    n = 0
+    unresolved_conflict = False
+    for ar in aspect_results:
+        aid = ar["aspect_id"]
+        if ar["_linked"]:
+            cand = ar["_linked"][0]
+            settled, governing, warrant, sides = _adjudicate_conflict(
+                cand, plan, docs)
+            adjudications.append(warrant)
+            live = [f for f in cand["facts"]
+                    if docs.get(f["doc_id"], {}).get(
+                        "is_latest_version") is not False]
+            if len({f["value"] for f in live}) < 2:
+                live = cand["facts"]
+            by_value = {}
+            for f in live:
+                by_value.setdefault(f["value"], f)
+            for value in sorted(by_value):
+                f = by_value[value]
+                sent = {"chunk_id": f["chunk_id"], "doc_id": f["doc_id"],
+                        "path": docs.get(f["doc_id"], {}).get(
+                            "path", f["doc_id"]),
+                        "version": f.get("version"),
+                        "paragraph": f.get("paragraph"),
+                        "page": (f.get("locator") or {}).get("page"),
+                        "sheet": (f.get("locator") or {}).get("sheet"),
+                        "slide": (f.get("locator") or {}).get("slide"),
+                        "table": (f.get("locator") or {}).get("table"),
+                        "row": (f.get("locator") or {}).get("row"),
+                        "json_path": (f.get("locator") or {}).get("json_path"),
+                        "line_start": (f.get("locator") or {}).get("line_start"),
+                        "line_end": (f.get("locator") or {}).get("line_end"),
+                        "locator": f.get("locator"),
+                        "sentence": f["snippet"], "coverage": 1.0,
+                        "matched_concepts": [], "stage": f.get("stage",
+                                                                "neutral"),
+                        "numbers": [value], "slot": ar["slot"],
+                        "answer_values": [{"value": value,
+                                           "unit": cand["quantity_key"],
+                                           "kind": cand.get("fact_type",
+                                                            "numeric")}],
+                        "polarity": "affirmed", "settling": settled,
+                        "why_not_settle": [] if settled else
+                        ["unresolved conflict side"]}
+                n += 1
+                claim = make_claim(qid, n, sent, aspect_id=aid)
+                claim["conflict_side"] = value
+                claim["governing"] = bool(settled and value == governing)
+                claims.append(claim)
+            if settled:
+                ar["status"] = "settled"
+                ar["adjudication"] = warrant
+                ar["governing_value"] = governing
+            else:
+                ar["status"] = "conflicting"
+                ar["adjudication"] = warrant
+                unresolved_conflict = True
+            continue
+        if ar["_settling"]:
+            # Prefer independent agreement: same value in >=2 bases.
+            best = ar["_settling"][0]
+            n += 1
+            claims.append(make_claim(qid, n, best, aspect_id=aid))
+            ar["status"] = "settled"
+            continue
+        if ar["_absence"]:
+            n += 1
+            claims.append(make_claim(qid, n, ar["_absence"][0],
+                                     aspect_id=aid))
+            ar["status"] = "absent"
+            continue
+        if ar["_sentences"]:
+            n += 1
+            claims.append(make_claim(qid, n, ar["_sentences"][0],
+                                     aspect_id=aid))
+            ar["status"] = "weak"
+    # Synthesized comparison across settled aspects / operands.
+    if plan.get("comparative"):
+        facts_by_qty = {}
+        for ar in aspect_results:
+            for s in ar["_settling"]:
+                for v in s.get("answer_values", []):
+                    if v.get("kind") in ("numeric", "p_value", "number"):
+                        key = (v.get("unit") or "value").lower()
+                        facts_by_qty.setdefault(key, []).append((s, v))
+        for unit, entries in facts_by_qty.items():
+            vals = []
+            seen_vals = set()
+            for s, v in entries:
+                if v["value"] not in seen_vals:
+                    vals.append((s, v))
+                    seen_vals.add(v["value"])
+            if len(vals) >= 2:
+                (s1, v1), (s2, v2) = vals[0], vals[1]
+                try:
+                    diff = abs(float(v1["value"]) - float(v2["value"]))
+                except ValueError:
+                    continue
+                diff_s = str(int(diff)) if diff == int(diff) else \
+                    str(round(diff, 4))
+                n += 1
+                claims.append({
+                    "claim_id": f"{qid}.c{n}",
+                    "text": (f"{v1['value']} {unit} ({s1['stage']}) and "
+                             f"{v2['value']} {unit} ({s2['stage']}) "
+                             f"differ by {diff_s} {unit}."),
+                    "layer": "synthesized",
+                    "aspect_id": aspect_results[0]["aspect_id"],
+                    "answer_value": diff_s, "answer_unit": unit,
+                    "citations": [
+                        {"chunk_id": s1["chunk_id"],
+                         "quote": s1["sentence"],
+                         "locator": s1.get("locator")},
+                        {"chunk_id": s2["chunk_id"],
+                         "quote": s2["sentence"],
+                         "locator": s2.get("locator")}],
+                    "evidence": {"computed_from": [v1["value"], v2["value"]],
+                                 "quantity": unit,
+                                 "formula": f"abs({v1['value']} - "
+                                            f"{v2['value']}) = {diff_s}"},
+                })
+                break
+    settled_aspects = [a for a in aspect_results if a["status"] == "settled"]
+    unsettled = [a for a in aspect_results if a["status"] != "settled"]
+    # Completeness-sensitive downgrade for relevant unreadable files.
+    q_concepts = {c["term"] for c in query_concepts(question)}
+    unreadable_relevant = []
+    for doc_id in unreadable:
+        d = docs.get(doc_id, {})
+        meta_text = " ".join(str(d.get(k, "")) for k in
+                             ("path", "provenance", "version_note")) + " " + \
+            str(d.get("metadata", {}).get("title", ""))
+        dterms = {c["term"] for c in query_concepts(meta_text)}
+        if plan.get("list_completeness"):
+            # A list/all question cannot prove an unreadable file
+            # irrelevant from its filename alone.
+            unreadable_relevant.append(doc_id)
+        elif plan.get("completeness_sensitive") and (
+                not dterms or dterms & q_concepts):
+            unreadable_relevant.append(doc_id)
+    if unresolved_conflict:
+        verdict, uncertainty = "conflicting_evidence", "conflict"
+    elif settled_aspects and not unsettled:
+        verdict, uncertainty = "answered", "none"
+    elif settled_aspects:
+        verdict, uncertainty = "partially_answered", "coverage"
+    else:
+        verdict, uncertainty = "not_in_kb", "retrieval"
+    if verdict == "answered" and unreadable_relevant:
+        verdict, uncertainty = "partially_answered", "coverage"
+    gap_parts = []
+    if unsettled:
+        gap_parts.append(
+            "Not settled: " + "; ".join(
+                f"{a['aspect_id']} ({a['aspect']}): {a['status']}"
+                + (f" — {a['nearest_evidence'][0]['why_not_settle'][0]}"
+                   if a.get("nearest_evidence")
+                   and a["nearest_evidence"][0].get("why_not_settle")
+                   else "")
+                for a in unsettled))
+    if verdict == "not_in_kb":
+        gap_parts.append(
+            "Exhaustive sentence scan plus reformulations found no "
+            "settling evidence; nearest evidence is cited with "
+            "why-not-settle reasons. A document reporting the "
+            "requested slot would settle the question.")
+    if unreadable_relevant:
+        gap_parts.append(
+            "Coverage limitation: relevant unreadable files could "
+            "not be searched: " + ", ".join(unreadable_relevant) + ".")
+    gap = " ".join(gap_parts)
+    adjudication = " ".join(adjudications)
+    clean_aspects = []
+    for ar in aspect_results:
+        clean = {k: v for k, v in ar.items() if not k.startswith("_")}
+        clean_aspects.append(clean)
     record = {
         "question_id": qid, "question": question, "verdict": verdict,
         "uncertainty": uncertainty, "gap": gap, "claims": claims,
         "draft": True, "review_status": "pending_agent_review",
+        "question_plan": {k: v for k, v in plan.items() if k != "question"},
+        "aspect_results": clean_aspects,
         "retrieval": {
             "version_policy": version,
-            "concepts": [c["term"] for c in concepts],
+            "stage_policy": plan.get("stage_policy"),
+            "concepts": [c["term"] for c in query_concepts(question)],
             "aspects": [{"aspect": a["aspect"],
+                         "aspect_id": a["aspect_id"],
+                         "slot": a["slot"], "status": a["status"],
                          "best_coverage": a["best_coverage"]}
-                        for a in aspect_results],
+                        for a in clean_aspects],
+            "searches_attempted": searches_attempted,
             "evidence_sentences": [
                 {"chunk_id": s["chunk_id"], "sentence": s["sentence"],
-                 "coverage": s["coverage"],
-                 "matched_concepts": s["matched_concepts"]}
-                for s in sentences[:5]],
+                 "coverage": s["coverage"], "settling": s["settling"],
+                 "answer_values": s.get("answer_values", []),
+                 "matched_concepts": s["matched_concepts"],
+                 "locator": s.get("locator")}
+                for s in sorted(all_sentences,
+                                key=lambda x: (not x["settling"],
+                                               -x["slot_score"]))[:8]],
             "nearest_evidence": [
-                {"chunk_id": s["chunk_id"], "sentence": s["sentence"],
-                 "coverage": s["coverage"]} for s in nearest],
-            "linked_conflicts": [c["quantity_key"]
-                                 for c in linked_conflicts],
+                ne for a in clean_aspects
+                for ne in a.get("nearest_evidence", [])][:4],
+            "linked_conflicts": sorted({
+                c for a in clean_aspects for c in a.get("linked_conflicts",
+                                                       [])}),
             "unreadable_docs": unreadable,
+            "unreadable_relevant": unreadable_relevant,
         },
     }
     if adjudication:
         record["adjudication"] = adjudication
+    record["answer_sentences"] = _build_answer_sentences(record)
+    record["direct_answer"] = _direct_answer_text(record)
+    # One search record per question (primary attempt) for qa-log compat.
+    _sents, primary_search = sentence_evidence(
+        index, question, version, topk=8,
+        aspect={"aspect_id": "A1", "aspect": question,
+                "slot": detect_slot(question)}, plan=plan)
     search_record = {
         "question_id": qid, "query": question,
-        "query_terms": search["query_terms"],
-        "query_concepts": search["query_concepts"],
-        "verdict": search["verdict"], "reason": search["reason"],
-        "filters": {"version": version, "draft_retrieval": True},
-        "coverage": search["coverage"],
-        "hit_chunk_ids": [h["chunk_id"] for h in search["hits"]],
+        "query_terms": primary_search["query_terms"],
+        "query_concepts": primary_search["query_concepts"],
+        "verdict": primary_search["verdict"],
+        "reason": primary_search["reason"],
+        "filters": {"version": version, "draft_retrieval": True,
+                    "slot_aware": True},
+        "coverage": primary_search["coverage"],
+        "hit_chunk_ids": [h["chunk_id"] for h in primary_search["hits"]],
+        "searches_attempted": searches_attempted,
     }
     return record, search_record
 
 
 # ------------------------------------------------- discovery (run-case)
 
+_QUESTION_KEYS = ("questions", "items", "queries", "tasks", "prompts",
+                  "searches", "search_questions", "qa", "requests")
+_QUESTION_FIELDS = ("question", "text", "query", "prompt", "task",
+                    "request", "search")
+_OPERATION_MARKERS = {
+    "recovery": ("recover", "recovery", "ocr", "extract text",
+                 "恢复", "提取文本"),
+    "index_rebuild": ("rebuild index", "rebuild the index", "reindex",
+                      "re-index", "rebuild", "重建索引", "重新索引"),
+    "alias": ("alias", "别名"),
+    "dedupe": ("dedupe", "duplicate", "去重", "重复"),
+    "version": ("version", "supersede", "版本"),
+}
+_IMPERATIVE_STARTERS = (
+    "list", "identify", "determine", "compare", "find", "check",
+    "verify", "answer", "summarize", "report", "state", "give",
+    "列出", "查找", "比较", "确定", "核查", "验证", "回答", "说明",
+    "给出", "判断",
+)
+
+
 def _collect_questions_from_obj(obj, out, depth=0):
-    if depth > 4:
+    if depth > 5:
         return
     if isinstance(obj, dict):
-        for key in ("questions", "items", "queries", "tasks"):
+        for key in _QUESTION_KEYS:
             val = obj.get(key)
             if isinstance(val, list):
                 for item in val:
                     if isinstance(item, str) and item.strip():
                         out.append({"id": None, "question": item.strip()})
                     elif isinstance(item, dict):
-                        q = item.get("question") or item.get("text") \
-                            or item.get("query") or item.get("prompt")
+                        q = next((item.get(f) for f in _QUESTION_FIELDS
+                                  if item.get(f)), None)
                         if q:
                             out.append({"id": item.get("id")
-                                        or item.get("question_id"),
+                                        or item.get("question_id")
+                                        or item.get("qid"),
                                         "question": str(q).strip()})
+            elif isinstance(val, str) and val.strip():
+                out.append({"id": None, "question": val.strip()})
         q = obj.get("question")
         if isinstance(q, str) and q.strip():
             out.append({"id": obj.get("id") or obj.get("question_id"),
@@ -1967,34 +3308,130 @@ def _collect_questions_from_obj(obj, out, depth=0):
             _collect_questions_from_obj(v, out, depth + 1)
     elif isinstance(obj, list):
         for v in obj:
-            _collect_questions_from_obj(v, out, depth + 1)
+            if isinstance(v, str) and ("?" in v or "？" in v):
+                out.append({"id": None, "question": v.strip()})
+            else:
+                _collect_questions_from_obj(v, out, depth + 1)
 
 
-def extract_questions(case_raw, task_text, extra_texts):
-    """Questions from case.json, task.md and question files, deduped."""
-    found = []
+def _operation_kind(text):
+    low = (text or "").lower()
+    for kind, markers in _OPERATION_MARKERS.items():
+        if any(m in low for m in markers):
+            return kind
+    return None
+
+
+def _collect_operations_from_text(text, out):
+    for line in (text or "").splitlines():
+        s = line.strip().lstrip("-*•0123456789.)、 ").strip()
+        if len(s) < 6:
+            continue
+        if "?" in s or "？" in s:
+            continue
+        low = s.lower()
+        for kind, markers in _OPERATION_MARKERS.items():
+            if any(m in low for m in markers):
+                out.append({"kind": kind, "text": s})
+
+
+def extract_questions_and_operations(case_raw, task_text, extra_texts):
+    """Questions + requested operations from case/task/question files."""
+    found, operations = [], []
     _collect_questions_from_obj(case_raw, found)
+    _collect_operations_from_text(task_text, operations)
+    in_task_section = False
     for text in [task_text] + extra_texts:
         if not text:
             continue
         for line in text.splitlines():
-            s = line.strip().lstrip("-*•0123456789.)、 ").strip()
-            if ("?" in s or "？" in s) and len(s) >= 8:
-                found.append({"id": None, "question": s})
-    questions, seen = [], set()
+            raw = line.strip()
+            if raw.startswith("#"):
+                low_h = raw.lower()
+                in_task_section = any(
+                    k in low_h for k in ("question", "search",
+                                         "问题", "检索"))
+                continue
+            s = raw.lstrip("-*•0123456789.)、 ").strip()
+            if len(s) < 6:
+                continue
+            is_question = "?" in s or "？" in s
+            imperative = s.lower().startswith(_IMPERATIVE_STARTERS)
+            numbered = bool(re.match(r"^\s*(?:[-*•]|\d+[.)、])\s+", line))
+            generic_instruction = any(
+                p in s.lower() for p in ("each question", "every question",
+                                         "answer each", "answer every"))
+            if is_question or (imperative and numbered
+                               and not generic_instruction) or (
+                    imperative and in_task_section
+                    and not generic_instruction):
+                if _operation_kind(s) and not is_question and \
+                        s.lower().startswith(("recover", "rebuild",
+                                              "reindex", "恢复", "重建")):
+                    operations.append({"kind": _operation_kind(s),
+                                       "text": s})
+                else:
+                    found.append({"id": None, "question": s})
+    questions, seen, used_ids = [], set(), set()
     for item in found:
         norm = re.sub(r"\s+", " ", item["question"].lower()).strip()
         if norm in seen or len(norm) < 6:
             continue
         seen.add(norm)
-        qid = item.get("id") or f"Q{len(questions) + 1}"
-        questions.append({"question_id": str(qid),
+        qid = str(item.get("id") or f"Q{len(questions) + 1}")
+        if qid in used_ids:
+            qid = f"{qid}-{len(questions) + 1}"
+        used_ids.add(qid)
+        questions.append({"question_id": qid,
                           "question": item["question"]})
+    dedup_ops, seen_ops = [], set()
+    for op in operations:
+        key = (op["kind"], op["text"].lower())
+        if key not in seen_ops:
+            seen_ops.add(key)
+            dedup_ops.append(op)
+    return questions, dedup_ops
+
+
+def extract_questions(case_raw, task_text, extra_texts):
+    """Questions from case.json, task.md and question files, deduped."""
+    questions, _ops = extract_questions_and_operations(
+        case_raw, task_text, extra_texts)
     return questions
 
 
+def _load_manifest_file(path, ext):
+    try:
+        if ext == ".json":
+            obj = load_json(path)
+            if isinstance(obj, dict) and ("documents" in obj
+                                          or "files" in obj):
+                if "files" in obj and "documents" not in obj:
+                    obj = {"documents": obj["files"]}
+                return _normalize_manifest(obj)
+            if isinstance(obj, list) and obj and isinstance(obj[0], dict) \
+                    and any(k in obj[0] for k in ("path", "file",
+                                                  "filename", "doc_id")):
+                return _normalize_manifest(obj)
+        if ext in (".csv", ".tsv"):
+            with open(path, encoding="utf-8", errors="replace") as f:
+                rows = list(csv.DictReader(
+                    f, delimiter="\t" if ext == ".tsv" else ","))
+            docs = {}
+            for row in rows:
+                key = row.get("path") or row.get("file") \
+                    or row.get("filename") or row.get("doc_id")
+                if key:
+                    docs[key] = {k: v for k, v in row.items() if v}
+            if docs:
+                return {"documents": docs}
+    except (OSError, json.JSONDecodeError, csv.Error):
+        return None
+    return None
+
+
 def discover_inputs(input_dir, case_path, task_path):
-    """Classify input files: instructions / manifest / questions / corpus."""
+    """Classify input files: instructions/manifest/questions/operations/corpus."""
     case_raw = {}
     try:
         case_raw = load_json(case_path)
@@ -2007,36 +3444,79 @@ def discover_inputs(input_dir, case_path, task_path):
     instruction_names = {"case.json", "task.md"}
     manifest, manifest_path = {}, None
     question_texts, corpus_files, classified = [], [], []
+    recovered_map, alias_decisions = {}, {}
+    operation_texts = []
     for root, dirs, files in os.walk(input_dir):
         dirs.sort()
         for fn in sorted(files):
             path = os.path.join(root, fn)
             rel = os.path.relpath(path, input_dir)
             low = fn.lower()
+            rel_low = rel.lower().replace(os.sep, "/")
             if low in instruction_names:
                 classified.append({"path": rel, "role": "instruction"})
                 continue
             ext = os.path.splitext(low)[1]
+            # Recovery inputs: recovered/ dirs or *_recovered text files.
+            if ("recovered/" in rel_low or "recovery/" in rel_low
+                    or "extracted_text/" in rel_low
+                    or low.endswith(("_recovered.txt", ".recovered.txt",
+                                     "_recovery.txt"))):
+                try:
+                    with open(path, encoding="utf-8",
+                              errors="replace") as f:
+                        text = f.read()
+                except OSError:
+                    text = ""
+                recovered_map[rel] = text
+                recovered_map[os.path.splitext(rel)[0]] = text
+                recovered_map[fn] = text
+                recovered_map[os.path.splitext(fn)[0]] = text
+                classified.append({"path": rel, "role": "recovery_input"})
+                continue
+            if ext == ".json" and "alias" in low:
+                try:
+                    obj = load_json(path)
+                    if isinstance(obj, dict):
+                        alias_decisions.update(
+                            {str(k): str(v) for k, v in obj.items()})
+                        classified.append({"path": rel,
+                                           "role": "alias_decisions"})
+                        continue
+                except (OSError, json.JSONDecodeError):
+                    pass
+            if ext in (".json", ".csv", ".tsv") and (
+                    "manifest" in low or "inventory" in low
+                    or "清单" in fn or ext == ".json"):
+                man = _load_manifest_file(path, ext)
+                if man is not None:
+                    manifest, manifest_path = man, rel
+                    classified.append({"path": rel, "role": "manifest"})
+                    continue
             if ext == ".json":
                 try:
                     obj = load_json(path)
                 except (OSError, json.JSONDecodeError):
                     obj = None
-                if isinstance(obj, dict) and isinstance(
-                        obj.get("documents"), dict):
-                    manifest, manifest_path = obj, rel
-                    classified.append({"path": rel, "role": "manifest"})
-                    continue
                 probe = []
                 _collect_questions_from_obj(obj, probe)
-                if probe and ("question" in low or len(probe) >= 2):
+                if probe and ("question" in low or "search" in low
+                              or "qa" in low or len(probe) >= 2):
                     question_texts.append(json.dumps(obj,
                                                      ensure_ascii=False))
                     classified.append({"path": rel,
                                        "role": "question_file"})
                     continue
+            if ext in (".md", ".txt", ".json") and (
+                    "operation" in low or "操作" in fn):
+                with open(path, encoding="utf-8", errors="replace") as f:
+                    operation_texts.append(f.read())
+                classified.append({"path": rel, "role": "operation_file"})
+                continue
             if ext in (".md", ".txt") and ("question" in low
-                                           or "问题" in fn):
+                                           or "search" in low
+                                           or "问题" in fn
+                                           or "检索" in fn):
                 with open(path, encoding="utf-8", errors="replace") as f:
                     question_texts.append(f.read())
                 classified.append({"path": rel, "role": "question_file"})
@@ -2046,6 +3526,9 @@ def discover_inputs(input_dir, case_path, task_path):
     return {"case_raw": case_raw, "task_text": task_text,
             "manifest": manifest, "manifest_path": manifest_path,
             "question_texts": question_texts,
+            "operation_texts": operation_texts,
+            "recovered_map": recovered_map,
+            "alias_decisions": alias_decisions,
             "corpus_files": corpus_files, "classified": classified}
 
 
@@ -2053,21 +3536,33 @@ def write_review_checklist(path, answers, index, check):
     check_by_id = {r["claim_id"]: r for r in check["results"]}
     lines = ["# Review checklist — draft answers need your judgement", "",
              "The draft in `answers.json` was produced mechanically "
-             "(extractive claims bound to verbatim evidence sentences). "
-             "Work through every MISSING item below, edit "
-             "`answers.json` where the draft is wrong or thin, then "
-             "run the assemble command. Keep every quote a verbatim "
-             "substring of its cited chunk and every number present "
-             "in a cited passage.", ""]
+             "(slot-aware claims bound to verbatim evidence sentences; "
+             "a sentence settles an aspect only with the requested "
+             "value, a relation cue, affirmed polarity, and compatible "
+             "stage/version). Work through every MISSING item below, "
+             "edit `answers.json` where the draft is wrong or thin, "
+             "then run the assemble command. Keep every quote a "
+             "verbatim substring of its cited chunk, every number "
+             "present in a cited passage, and every direct-answer "
+             "sentence mapped to claim_ids.", ""]
     for q in answers.get("questions", []):
         qid = q["question_id"]
         lines.append(f"## {qid} — {q['question']}")
         lines.append(f"- Draft verdict: **{q['verdict']}** "
                      f"(uncertainty: {q.get('uncertainty', 'none')})")
+        lines.append(f"- Direct answer: {q.get('direct_answer', '')}")
         ret = q.get("retrieval", {})
-        for a in ret.get("aspects", []):
-            lines.append(f"- Aspect `{a['aspect']}`: best evidence "
-                         f"coverage {a['best_coverage']}")
+        for a in q.get("aspect_results", []):
+            lines.append(f"- Aspect {a.get('aspect_id')} "
+                         f"`{a.get('aspect')}` [{a.get('slot')}]: "
+                         f"{a.get('status')} (best coverage "
+                         f"{a.get('best_coverage')})")
+            for ne in a.get("nearest_evidence", [])[:2]:
+                lines.append(f"  - nearest `{ne.get('chunk_id')}`: "
+                             f"{'; '.join(ne.get('why_not_settle', []))}")
+        for fu in q.get("follow_up_suggestions", []):
+            lines.append(f"- Follow-up ({fu.get('basis')}): "
+                         f"{fu.get('suggestion')}")
         for cl in q.get("claims", []):
             r = check_by_id.get(cl["claim_id"], {})
             lines.append(f"- Claim {cl['claim_id']} "
@@ -2132,11 +3627,16 @@ def cmd_run_case(args):
         shutil.copyfile(src, dst)
     index = build_index(corpus_dir, disc["manifest"])
     index["input_classification"] = disc["classified"]
+    questions, operations_requested = extract_questions_and_operations(
+        disc["case_raw"], disc["task_text"],
+        disc["question_texts"] + disc.get("operation_texts", []))
+    index["operations_requested"] = operations_requested
+    apply_repair_operations(
+        index, disc.get("recovered_map", {}),
+        disc.get("alias_decisions", {}), operations_requested)
     index_path = os.path.join(args.work_dir, "index.json")
     write_json(index_path, index)
     conflicts = find_conflicts(index)
-    questions = extract_questions(disc["case_raw"], disc["task_text"],
-                                  disc["question_texts"])
     answers = {"questions": []}
     searches = []
     for q in questions:
@@ -2144,6 +3644,7 @@ def cmd_run_case(args):
             index, q["question_id"], q["question"], conflicts)
         answers["questions"].append(record)
         searches.append(search_record)
+    generate_follow_ups(index, answers, conflicts)
     qa_log = {"searches": searches}
     answers_path = os.path.join(args.work_dir, "answers.json")
     write_json(answers_path, answers)
@@ -2173,6 +3674,9 @@ def cmd_run_case(args):
         "indexed": index["coverage"]["indexed"],
         "unreadable": index["coverage"]["unreadable_or_empty"],
         "conflict_candidates": len(conflicts["conflict_candidates"]),
+        "operations_requested": len(operations_requested),
+        "operations_executed": len(index.get("recovery_operations", [])),
+        "baseline_comparison": "baseline-comparison.json",
         "finalize_rc": rc, "verify_rc": vrc,
         "next": "read review_checklist.md, edit answers.json, "
                 "then run assemble",
@@ -2182,36 +3686,315 @@ def cmd_run_case(args):
 
 # ------------------------------------------------------------- finalize
 
-def compute_confidence(question, check_by_id, docs):
-    """Written grading rules; the script, not the agent, assigns grades.
+def _baseline_for_question(index, question):
+    """Naive baseline: top coverage sentence, no slot/version gates."""
+    plan = plan_question(question, index)
+    result = run_search(index, question, 5, None, "all", True, 0.0)
+    docs = {d["doc_id"]: d for d in index["documents"]}
+    best = None
+    for hit in result["hits"]:
+        for sent in split_sentences(hit["text"]):
+            concepts = query_concepts(question)
+            stoks = set(tokenize(sent))
+            matched = [c["term"] for c in concepts
+                       if stoks & set(c["forms"])]
+            cov = len(matched) / len(concepts) if concepts else 0.0
+            if best is None or cov > best["coverage"]:
+                d = docs.get(hit["doc_id"], {})
+                best = {"chunk_id": hit["chunk_id"], "doc_id": hit["doc_id"],
+                        "sentence": sent, "coverage": round(cov, 3),
+                        "version": d.get("version"),
+                        "is_latest_version": d.get("is_latest_version"),
+                        "stage": fact_stage(sent),
+                        "base_name": d.get("base_name", hit["doc_id"])}
+    return plan, best
 
-    high   answered, every claim supported, >=2 independent sources
-           (distinct base documents) agree
-    medium answered, every claim supported, single source
-    low    partially answered, any inferred claim, any partially
-           supported claim, or conflicting evidence
+
+def build_baseline_comparison(index, answers, conflicts, check):
+    """Same-input ablation: naive top-hit baseline vs the full pipeline."""
+    docs = {d["doc_id"]: d for d in index["documents"]}
+    check_by_id = {r["claim_id"]: r for r in check["results"]}
+    per_question = []
+    agg = {"baseline_version_errors": 0, "full_version_errors": 0,
+           "baseline_stage_errors": 0, "full_stage_errors": 0,
+           "baseline_conflict_sides": 0, "full_conflict_sides": 0,
+           "baseline_false_answered": 0, "baseline_absence_handled": 0,
+           "full_absence_handled": 0, "full_aspects_settled": 0,
+           "full_aspects_total": 0, "baseline_supported_claims": 0,
+           "full_supported_claims": 0}
+    for q in answers.get("questions", []):
+        plan, base = _baseline_for_question(index, q.get("question", ""))
+        base_verdict = "answered" if base else "not_in_kb"
+        base_supported = False
+        if base:
+            bcheck = check_claims(index, [{
+                "claim_id": "baseline", "text": base["sentence"],
+                "layer": "stated",
+                "citations": [{"chunk_id": base["chunk_id"],
+                               "quote": base["sentence"]}]}], 0.5)
+            base_supported = bcheck["results"][0]["verdict"] == "supported"
+        base_version_error = bool(
+            base and plan["version_policy"] == "latest"
+            and base.get("is_latest_version") is False)
+        base_stage_error = bool(
+            base and plan["stage_policy"] in ("actual", "planned")
+            and base.get("stage") not in (plan["stage_policy"], "neutral"))
+        linked = []
+        for cand in conflicts.get("conflict_candidates", []):
+            for aspect in plan["aspects"]:
+                _m, ok = _fact_matches_aspect(
+                    cand["facts"][0], aspect) if cand["facts"] else ([], False)
+                if ok:
+                    linked.append(cand)
+                    break
+        base_sides = 1 if base and linked else 0
+        full_sides = len({c.get("conflict_side")
+                          for c in q.get("claims", [])
+                          if c.get("conflict_side") is not None})
+        if linked and full_sides == 0:
+            full_sides = len({cite["chunk_id"].split("#")[0]
+                              for c in q.get("claims", [])
+                              for cite in c.get("citations", [])
+                              if isinstance(cite, dict)})
+        full_supported = sum(
+            1 for c in q.get("claims", [])
+            if check_by_id.get(c.get("claim_id"), {}).get("verdict")
+            == "supported")
+        full_version_error = any(
+            docs.get(cite["chunk_id"].split("#")[0], {}).get(
+                "is_latest_version") is False
+            and plan["version_policy"] == "latest"
+            and not c.get("conflict_side")
+            for c in q.get("claims", [])
+            for cite in c.get("citations", [])
+            if isinstance(cite, dict))
+        aspects = q.get("aspect_results", [])
+        settled = sum(1 for a in aspects if a.get("status") == "settled")
+        agg["baseline_version_errors"] += int(base_version_error)
+        agg["full_version_errors"] += int(full_version_error)
+        agg["baseline_stage_errors"] += int(base_stage_error)
+        agg["baseline_conflict_sides"] += base_sides
+        agg["full_conflict_sides"] += full_sides
+        agg["baseline_false_answered"] += int(
+            base_verdict == "answered"
+            and q.get("verdict") in ("not_in_kb", "conflicting_evidence",
+                                     "partially_answered"))
+        agg["baseline_absence_handled"] += int(
+            q.get("verdict") == "not_in_kb" and base_verdict == "not_in_kb")
+        agg["full_absence_handled"] += int(q.get("verdict") == "not_in_kb")
+        agg["full_aspects_settled"] += settled
+        agg["full_aspects_total"] += len(aspects)
+        agg["baseline_supported_claims"] += int(base_supported)
+        agg["full_supported_claims"] += full_supported
+        per_question.append({
+            "question_id": q.get("question_id"),
+            "baseline": {"verdict": base_verdict,
+                         "chunk_id": base["chunk_id"] if base else None,
+                         "doc_id": base["doc_id"] if base else None,
+                         "version": base.get("version") if base else None,
+                         "stage": base.get("stage") if base else None,
+                         "supported": base_supported,
+                         "version_error": base_version_error,
+                         "stage_error": base_stage_error,
+                         "conflict_sides_captured": base_sides},
+            "full_pipeline": {"verdict": q.get("verdict"),
+                              "supported_claims": full_supported,
+                              "version_error": full_version_error,
+                              "conflict_sides_captured": full_sides,
+                              "aspects_settled": settled,
+                              "aspects_total": len(aspects)},
+        })
+    return {
+        "method": ("same-input ablation: naive BM25 top-coverage "
+                   "sentence (all versions, duplicates included, no "
+                   "slot/stage/version/conflict/absence gates) vs "
+                   "the full slot-aware pipeline; internal evidence "
+                   "only, not a platform score"),
+        "aggregate": agg,
+        "per_question": per_question,
+    }
+
+
+def _refresh_answer_derivations(index, answers, conflicts, check):
+    """Derive v4 fields (plan/aspects/direct/follow-ups) for any answers.
+
+    Draft records already carry them; agent-supplied or legacy records
+    get them derived from their supported claims so the gates below
+    judge every record by the same standard.
+    """
+    docs = {d["doc_id"]: d for d in index["documents"]}
+    chunk_map = {c["chunk_id"]: c for c in index["chunks"]}
+    check_by_id = {r["claim_id"]: r for r in check["results"]}
+    for q in answers.get("questions", []):
+        plan = q.get("question_plan") or plan_question(
+            q.get("question", ""), index)
+        plan["question"] = q.get("question", "")
+        q["question_plan"] = {k: v for k, v in plan.items()
+                              if k != "question"}
+        # Enrich citations with locators.
+        for cl in q.get("claims", []):
+            for cite in cl.get("citations", []):
+                if isinstance(cite, dict) and cite.get("chunk_id"):
+                    chunk = chunk_map.get(cite["chunk_id"])
+                    if chunk is not None and not cite.get("locator"):
+                        cite["locator"] = chunk.get("locator")
+                    if cl.get("answer_value") is None and chunk is not None:
+                        vals = extract_answer_values(
+                            cite.get("quote") or chunk["text"],
+                            detect_slot(q.get("question", "")))
+                        if vals:
+                            cl["answer_value"] = vals[0]["value"]
+                            if vals[0].get("unit"):
+                                cl["answer_unit"] = vals[0]["unit"]
+        # Assign legacy claims (no aspect_id) to aspects by concept
+        # overlap with claim text + cited passages; synthesized
+        # comparison claims cover every aspect they cite operands for.
+        for cl in q.get("claims", []):
+            if cl.get("aspect_id"):
+                continue
+            cited_text = " ".join(
+                chunk_map[cite["chunk_id"]]["text"]
+                for cite in cl.get("citations", [])
+                if isinstance(cite, dict)
+                and cite.get("chunk_id") in chunk_map)
+            claim_text = (cl.get("text", "") + " " + cited_text).lower()
+            best_aid, best_score = None, -1
+            for aspect in plan["aspects"]:
+                score = sum(1 for c in query_concepts(aspect["aspect"])
+                            if any(f in claim_text for f in c["forms"]))
+                if score > best_score:
+                    best_aid, best_score = aspect["aspect_id"], score
+            cl["aspect_id"] = best_aid or "A1"
+        # Aspect statuses from supported claims.
+        aspects = []
+        for aspect in plan["aspects"]:
+            aid = aspect["aspect_id"]
+            aclaims = [c for c in q.get("claims", [])
+                       if c.get("aspect_id") == aid
+                       or c.get("layer") == "synthesized"]
+            if not aclaims and len(plan["aspects"]) == 1:
+                aclaims = q.get("claims", [])
+            supported = [c for c in aclaims
+                         if check_by_id.get(c.get("claim_id"), {}).get(
+                             "verdict") == "supported"]
+            existing = next((a for a in q.get("aspect_results", [])
+                             if a.get("aspect_id") == aid), {})
+            supported_settling = [c for c in supported
+                                  if c.get("evidence", {}).get(
+                                      "settling") is True
+                                  or c.get("governing")]
+            if q.get("verdict") == "not_in_kb":
+                # A supported absence claim evidences absence; it
+                # does not settle the requested slot.
+                status = "absent"
+            elif q.get("verdict") == "conflicting_evidence":
+                status = "conflicting"
+            elif existing.get("status") == "conflicting" and \
+                    q.get("verdict") == "conflicting_evidence":
+                status = "conflicting"
+            elif existing.get("status") in ("absent", "weak", "missing") \
+                    and not supported_settling:
+                # Checker presence alone does not settle a slot the
+                # draft judged absent/weak (e.g. polarity failure).
+                status = existing["status"]
+            elif supported and q.get("verdict") in ("answered",
+                                                    "partially_answered"):
+                status = "settled"
+            elif existing.get("status"):
+                status = existing["status"]
+            elif supported:
+                status = "settled"
+            else:
+                status = "missing"
+            aspects.append({**existing, "aspect_id": aid,
+                            "aspect": aspect["aspect"],
+                            "slot": aspect["slot"], "status": status,
+                            "best_coverage": existing.get(
+                                "best_coverage", 1.0 if supported else 0.0),
+                            "nearest_evidence": existing.get(
+                                "nearest_evidence", []),
+                            "linked_conflicts": existing.get(
+                                "linked_conflicts", []),
+                            "searches_attempted": existing.get(
+                                "searches_attempted", [])})
+        q["aspect_results"] = aspects
+        # Derived fields are always rebuilt from current claims so
+        # a repair that drops a claim cannot leave a stale direct
+        # answer citing a vanished number.
+        q["answer_sentences"] = _build_answer_sentences(q)
+        q["direct_answer"] = _direct_answer_text(q)
+    generate_follow_ups(index, answers, conflicts)
+    return answers
+
+
+def confidence_basis(question, check_by_id, docs):
+    """Written grading rules with an auditable basis (v4).
+
+    high   answered, every aspect settled, every claim supported,
+           and independent sources agree on a value/proposition (or
+           settle distinct aspects of a multi-hop answer)
+    medium answered, every claim supported, single source or an
+           adjudicated conflict with explicit warrant
+    low    partially answered, any inferred/partially-supported
+           claim, unresolved conflict, or relevant coverage gap
     none   not in knowledge base
     """
     verdict = question.get("verdict", "")
+    basis = []
     if verdict == "not_in_kb":
-        return "none"
+        return "none", ["verdict is not_in_kb: no settling evidence"]
     claims = question.get("claims", [])
     if verdict == "conflicting_evidence":
-        return "low"
+        return "low", ["unresolved conflicting evidence"]
     if verdict != "answered" or not claims:
-        return "low"
+        return "low", ["not fully answered or no claims"]
     bases = set()
+    values_by_base = {}
     for cl in claims:
         r = check_by_id.get(cl.get("claim_id"), {})
         if r.get("verdict") != "supported":
-            return "low"
+            return "low", [f"claim {cl.get('claim_id')} is not supported"]
         if cl.get("layer") == "inferred":
-            return "low"
+            return "low", [f"claim {cl.get('claim_id')} is inferred"]
         for c in cl.get("citations", []):
             cid = c["chunk_id"] if isinstance(c, dict) else c
             doc_id = cid.split("#")[0]
-            bases.add(docs.get(doc_id, {}).get("base_name", doc_id))
-    return "high" if len(bases) >= 2 else "medium"
+            base = docs.get(doc_id, {}).get("base_name", doc_id)
+            bases.add(base)
+            if cl.get("answer_value") is not None:
+                values_by_base.setdefault(base, set()).add(
+                    str(cl["answer_value"]))
+    aspects = question.get("aspect_results", [])
+    if aspects and any(a.get("status") != "settled" for a in aspects):
+        return "low", ["not every aspect is settled"]
+    if question.get("retrieval", {}).get("unreadable_relevant"):
+        return "low", ["relevant unreadable files limit coverage"]
+    agreement = False
+    all_values = [v for vals in values_by_base.values() for v in vals]
+    if len(values_by_base) >= 2 and all_values:
+        agreement = len(set(all_values)) == 1
+    multi_hop = len(aspects) > 1 and len(bases) >= 2
+    synthesized = any(c.get("layer") == "synthesized" for c in claims)
+    if len(bases) >= 2 and (agreement or multi_hop or synthesized):
+        basis.append(f"{len(bases)} independent base documents support "
+                     f"the answer")
+        if agreement:
+            basis.append("independent sources agree on the answer value")
+        if multi_hop:
+            basis.append("distinct aspects settled by distinct sources")
+        if synthesized:
+            basis.append("comparison operands each cited and recomputed")
+        return "high", basis
+    basis.append("single independent source" if len(bases) <= 1 else
+                 "multiple sources without same-value agreement")
+    if question.get("adjudication"):
+        basis.append("conflict adjudicated on textual warrant")
+    return "medium", basis
+
+
+def compute_confidence(question, check_by_id, docs):
+    grade, _basis = confidence_basis(question, check_by_id, docs)
+    return grade
 
 
 def validate_question(question, check_by_id, qa_searches, conflicts, docs):
@@ -2251,6 +4034,43 @@ def validate_question(question, check_by_id, qa_searches, conflicts, docs):
         if len(doc_ids) < 2 and not (question.get("adjudication") or "").strip():
             fails.append(f"{qid}: conflicting_evidence but citations cover "
                          f"<2 documents and no adjudication given")
+    # v4 aspect + direct-answer gates (derived for legacy records in
+    # finalize before validation).
+    aspects = question.get("aspect_results", [])
+    if aspects:
+        settled = [a for a in aspects if a.get("status") == "settled"]
+        if verdict == "answered" and len(settled) != len(aspects):
+            fails.append(f"{qid}: answered but aspect(s) "
+                         f"{[a['aspect_id'] for a in aspects if a.get('status') != 'settled']} "
+                         f"are not settled")
+        if verdict == "partially_answered" and not settled:
+            fails.append(f"{qid}: partially_answered but no aspect settled")
+        if verdict == "not_in_kb" and settled:
+            fails.append(f"{qid}: not_in_kb but aspect(s) "
+                         f"{[a['aspect_id'] for a in settled]} settled")
+    direct = question.get("direct_answer", "")
+    if claims and verdict in ("answered", "partially_answered",
+                              "conflicting_evidence"):
+        if not direct.strip():
+            fails.append(f"{qid}: direct_answer is empty")
+        else:
+            claim_nums = set()
+            for c in claims:
+                claim_nums |= claim_numbers(c.get("text", ""))
+                if c.get("answer_value") is not None:
+                    claim_nums.add(str(c["answer_value"]))
+                r = check_by_id.get(c.get("claim_id"), {})
+                claim_nums |= set(r.get("computed_numbers", []))
+                claim_nums |= set(r.get("claim_numbers", []))
+            direct_nums = claim_numbers(direct)
+            # Aspect labels in the direct answer may carry question
+            # numbers; only flag numbers absent from claims AND
+            # question text.
+            allowed = claim_nums | claim_numbers(question.get("question", ""))
+            stray = sorted(direct_nums - allowed)
+            if stray:
+                fails.append(f"{qid}: direct_answer carries number(s) "
+                             f"{stray} not present in claims")
     # Conflict presentation: a claim asserting one side of a conflict
     # candidate must cite both sides or carry an adjudication.
     # Superseded versions of a cited base document are exempt: version
@@ -2320,8 +4140,16 @@ def render_answers_md(answers, check, qa_log, conflicts, index,
         lines.append(f"## {qid} — {q.get('question', '')}")
         lines.append("")
         lines.append(f"- Verdict: **{q.get('verdict', '')}**")
-        lines.append(f"- Confidence: **{q.get('confidence', '')}**")
+        lines.append(f"- Confidence: **{q.get('confidence', '')}**"
+                     + (f" ({'; '.join(q.get('confidence_basis', []))})"
+                        if q.get("confidence_basis") else ""))
         lines.append(f"- Uncertainty: {q.get('uncertainty', 'none')}")
+        if q.get("direct_answer"):
+            lines.append(f"- Direct answer: {q['direct_answer']}")
+        for a in q.get("aspect_results", []):
+            lines.append(f"- Aspect {a.get('aspect_id')} "
+                         f"[{a.get('slot')}]: {a.get('status')} — "
+                         f"{a.get('aspect')}")
         recs = [s for s in qa_log.get("searches", [])
                 if s.get("question_id") == qid]
         for s in recs:
@@ -2354,6 +4182,9 @@ def render_answers_md(answers, check, qa_log, conflicts, index,
             lines.append(f"- Adjudication: {q['adjudication']}")
         if q.get("gap"):
             lines.append(f"- Gap: {q['gap']}")
+        for fu in q.get("follow_up_suggestions", []):
+            lines.append(f"- Follow-up ({fu.get('basis')}): "
+                         f"{fu.get('suggestion')}")
         nearest = q.get("retrieval", {}).get("nearest_evidence", [])
         if q.get("verdict") in ("not_in_kb", "partially_answered") \
                 and nearest:
@@ -2401,6 +4232,14 @@ def render_answers_md(answers, check, qa_log, conflicts, index,
     else:
         lines.append("- none")
     lines.append("")
+    lines.append("## Baseline comparison (same-input ablation)")
+    lines.append("")
+    lines.append("`baseline-comparison.json` compares a naive BM25 "
+                 "top-coverage baseline (all versions, duplicates "
+                 "included, no slot/stage/version/conflict/absence "
+                 "gates) with this pipeline on the same input. It is "
+                 "internal gain evidence, not a platform score.")
+    lines.append("")
     lines.append("## Conflict candidates in the corpus")
     lines.append("")
     cands = conflicts.get("conflict_candidates", [])
@@ -2416,6 +4255,15 @@ def render_answers_md(answers, check, qa_log, conflicts, index,
 
 
 FIELD_ALIASES = [
+    (("direct_answer", "direct answer", "直接答案"), "direct_answers"),
+    (("follow_up", "followup", "follow-up", "追问", "后续问题"),
+     "follow_up_suggestions"),
+    (("baseline", "ablation", "对照", "增益", "基线", "消融"),
+     "baseline_comparison"),
+    (("change_record", "change record", "变更记录", "修改记录"),
+     "change_records"),
+    (("aspect", "方面", "子问题"), "aspect_coverage"),
+    (("question_plan", "question plan", "问题计划"), "question_plan"),
     (("answer", "qa", "question", "答案", "问答", "问题"), "answers"),
     (("version", "版本"), "version_relations"),
     (("duplicate", "dedup", "重复", "去重"), "duplicates"),
@@ -2431,7 +4279,8 @@ FIELD_ALIASES = [
     (("operation", "log", "record", "日志", "操作", "记录"), "operations"),
     (("gap", "uncertaint", "missing", "limitation", "缺口", "不确定",
       "缺失"), "uncertainties"),
-    (("evidence", "source", "provenance", "证据", "来源"), "evidence"),
+    (("source", "来源", "出处"), "sources"),
+    (("evidence", "provenance", "证据"), "evidence"),
     (("status", "状态"), "status"),
     (("case",), "case_id"),
 ]
@@ -2632,14 +4481,31 @@ def _repair_answers(index, answers, qa_log, conflicts, min_overlap):
                                 f"'{cand['quantity_key']}'")
                             changed = True
                     if q.get("verdict") == "answered":
-                        q["verdict"] = "conflicting_evidence"
-                        q["uncertainty"] = "conflict"
-                        q["gap"] = (q.get("gap") or "") + (
-                            " Sources disagree on a cited quantity; "
-                            "both sides are now presented.")
-                        repairs.append(f"{qid}: answered -> "
-                                       f"conflicting_evidence "
-                                       f"(one-sided conflict repaired)")
+                        plan = q.get("question_plan") or plan_question(
+                            q.get("question", ""), index)
+                        settled_any = False
+                        for cand in conflicts.get("conflict_candidates",
+                                                  []):
+                            if qnums & set(cand["distinct_values"]):
+                                settled, _gov, warrant, _sides = \
+                                    _adjudicate_conflict(cand, plan, docs)
+                                if settled:
+                                    settled_any = True
+                                    q["adjudication"] = warrant
+                        if settled_any:
+                            repairs.append(
+                                f"{qid}: one-sided conflict repaired "
+                                f"with counter-side; adjudication "
+                                f"warrant keeps verdict answered")
+                        else:
+                            q["verdict"] = "conflicting_evidence"
+                            q["uncertainty"] = "conflict"
+                            q["gap"] = (q.get("gap") or "") + (
+                                " Sources disagree on a cited quantity; "
+                                "both sides are now presented.")
+                            repairs.append(f"{qid}: answered -> "
+                                           f"conflicting_evidence "
+                                           f"(one-sided conflict repaired)")
                         changed = True
             if q.get("verdict") == "conflicting_evidence" and not (
                     q.get("adjudication") or "").strip():
@@ -2660,6 +4526,8 @@ def _repair_answers(index, answers, qa_log, conflicts, min_overlap):
                     changed = True
         if not changed:
             break
+    final_check = check_claims(index, flatten_claims(answers), min_overlap)
+    _refresh_answer_derivations(index, answers, conflicts, final_check)
     return repairs
 
 
@@ -2738,15 +4606,24 @@ def _finalize_impl(args):
                                   args.min_overlap)
     claims = flatten_claims(answers)
     check = check_claims(index, claims, args.min_overlap)
+    if not answers_missing:
+        _refresh_answer_derivations(index, answers, conflicts, check)
+        claims = flatten_claims(answers)
+        check = check_claims(index, claims, args.min_overlap)
     check_by_id = {r["claim_id"]: r for r in check["results"]}
     gate_fails = []
     for q in answers.get("questions", []):
-        q["confidence"] = compute_confidence(q, check_by_id, docs)
+        grade, basis = confidence_basis(q, check_by_id, docs)
+        q["confidence"] = grade
+        q["confidence_basis"] = basis
         if q.get("draft"):
             q["review_status"] = q.get("review_status",
                                        "pending_agent_review")
         gate_fails.extend(validate_question(
             q, check_by_id, qa_log.get("searches", []), conflicts, docs))
+    baseline_comparison = build_baseline_comparison(
+        index, answers, conflicts, check)
+    follow_up_suggestions = generate_follow_ups(index, answers, conflicts)
     if answers_missing:
         gate_fails.append("answers file missing or unreadable; "
                           "no questions answered")
@@ -2850,9 +4727,39 @@ def _finalize_impl(args):
         "unanchored_claims": check.get("unanchored_claims", []),
         "gate_failures": gate_fails,
     }
+    aspect_coverage = {
+        "aspects_total": sum(len(q.get("aspect_results", []))
+                             for q in answers.get("questions", [])),
+        "aspects_settled": sum(
+            1 for q in answers.get("questions", [])
+            for a in q.get("aspect_results", [])
+            if a.get("status") == "settled"),
+        "per_question": [{
+            "question_id": q.get("question_id"),
+            "aspects": [{"aspect_id": a.get("aspect_id"),
+                         "aspect": a.get("aspect"),
+                         "slot": a.get("slot"),
+                         "status": a.get("status")}
+                        for a in q.get("aspect_results", [])],
+        } for q in answers.get("questions", [])],
+    }
     values = {
         "case_id": case["case_id"],
         "answers": answers.get("questions", []),
+        "direct_answers": [{
+            "question_id": q.get("question_id"),
+            "direct_answer": q.get("direct_answer", ""),
+            "answer_sentences": q.get("answer_sentences", []),
+        } for q in answers.get("questions", [])],
+        "sources": evidence_table,
+        "change_records": change_records,
+        "baseline_comparison": baseline_comparison,
+        "follow_up_suggestions": follow_up_suggestions,
+        "aspect_coverage": aspect_coverage,
+        "question_plan": [{
+            "question_id": q.get("question_id"),
+            "plan": q.get("question_plan", {}),
+        } for q in answers.get("questions", [])],
         "kb_index": index_summary,
         "version_relations": {
             "version_chains": index.get("version_chains", []),
@@ -2896,8 +4803,12 @@ def _finalize_impl(args):
             "change_records": change_records,
             "question_coverage": question_coverage,
             "evidence_table": evidence_table,
+            "aspect_coverage": aspect_coverage,
+            "baseline_comparison": baseline_comparison["aggregate"],
+            "follow_up_suggestions": follow_up_suggestions,
             "artifacts": ["answers.md", "kb-index.json", "qa-log.json",
-                          "citation-check.json", "conflicts.json"],
+                          "citation-check.json", "conflicts.json",
+                          "baseline-comparison.json"],
         },
         "uncertainties": uncertainties,
         "status": status,
@@ -2913,6 +4824,14 @@ def _finalize_impl(args):
     result["evidence"] = values["evidence"]
     result["uncertainties"] = uncertainties
     result["unfilled_contract_fields"] = unfilled
+    # Runtime-contract standard keys (present regardless of contract).
+    result.setdefault("answers", values["answers"])
+    result["sources"] = values["sources"]
+    result["change_records"] = change_records
+    result["operations"] = values["operations"]
+    result["baseline_comparison"] = baseline_comparison
+    result["follow_up_suggestions"] = follow_up_suggestions
+    result["aspect_coverage"] = aspect_coverage
     try:
         write_json(os.path.join(args.out_dir, "result.json"), result)
         with open(os.path.join(args.out_dir, "answers.md"), "w",
@@ -2924,6 +4843,8 @@ def _finalize_impl(args):
         write_json(os.path.join(args.out_dir, "citation-check.json"), check)
         write_json(os.path.join(args.out_dir, "conflicts.json"), conflicts)
         write_json(os.path.join(args.out_dir, "answers.json"), answers)
+        write_json(os.path.join(args.out_dir, "baseline-comparison.json"),
+                   baseline_comparison)
     except OSError as e:
         print(f"error: cannot write output: {e}", file=sys.stderr)
         return 2
@@ -3031,6 +4952,49 @@ def cmd_verify(args):
         record("confidence_honest", not conf_fails, "; ".join(conf_fails))
         record("questions_answered", len(answers.get("questions", [])) > 0,
                f"questions: {len(answers.get('questions', []))}")
+        # v4 gates: direct answers, aspects, locators, follow-ups,
+        # baseline artifact, operations.
+        direct_fails = []
+        for q in answers.get("questions", []):
+            if q.get("claims") and q.get("verdict") in (
+                    "answered", "partially_answered",
+                    "conflicting_evidence") and not (
+                    q.get("direct_answer") or "").strip():
+                direct_fails.append(q.get("question_id"))
+        record("direct_answers_present", not direct_fails,
+               f"missing: {direct_fails}")
+        aspect_fails = [q.get("question_id")
+                        for q in answers.get("questions", [])
+                        if not q.get("aspect_results")]
+        record("aspect_results_present", not aspect_fails,
+               f"missing: {aspect_fails}")
+        locator_fails = []
+        for q in answers.get("questions", []):
+            for cl in q.get("claims", []):
+                for cite in cl.get("citations", []):
+                    if isinstance(cite, dict) and not cite.get("locator"):
+                        locator_fails.append(cl.get("claim_id"))
+        record("citation_locators_present", not locator_fails,
+               f"missing: {locator_fails}")
+        follow_fails = [q.get("question_id")
+                        for q in answers.get("questions", [])
+                        if q.get("verdict") in ("not_in_kb",
+                                                "partially_answered",
+                                                "conflicting_evidence")
+                        and not q.get("follow_up_suggestions")]
+        record("followups_for_unresolved", not follow_fails,
+               f"missing: {follow_fails}")
+        baseline_ok = os.path.exists(
+            os.path.join(out, "baseline-comparison.json"))
+        record("baseline_comparison_present", baseline_ok)
+        classified = index.get("input_classification", [])
+        needs_ops = any(c.get("role") in ("recovery_input",
+                                          "alias_decisions")
+                        for c in classified)
+        record("operations_recorded",
+               (not needs_ops) or bool(index.get("recovery_operations")),
+               "recovery/alias inputs classified but no operations "
+               "recorded" if needs_ops else "")
     md_path = os.path.join(out, "answers.md")
     if os.path.exists(md_path):
         with open(md_path, encoding="utf-8") as f:

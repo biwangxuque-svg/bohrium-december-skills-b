@@ -145,7 +145,9 @@ def field_texts(item):
         "abstract": norm_text(item.get("abstract")),
         "body": body,
         "venue": norm_text(item.get("venue")),
-        "filename": norm_text(Path(item.get("filename") or "").stem),
+        # Filenames use _ and - as word separators; without splitting
+        # them, word-boundary term matching never fires on filenames.
+        "filename": norm_text(re.sub(r"[-_]+", " ", Path(item.get("filename") or "").stem)),
     }
 
 
@@ -545,8 +547,55 @@ def load_case_v2(case_path):
     return case
 
 
+def _pdf_unescape(bs):
+    out = bytearray()
+    i = 0
+    while i < len(bs):
+        c = bs[i:i + 1]
+        if c == b"\\" and i + 1 < len(bs):
+            n = bs[i + 1:i + 2]
+            if n in b"nrtbf":
+                out.extend({b"n": b"\n", b"r": b"\r", b"t": b"\t", b"b": b"\b", b"f": b"\f"}[n])
+                i += 2
+            elif n.isdigit():
+                j = i + 1
+                oct_digits = b""
+                while j < len(bs) and len(oct_digits) < 3 and bs[j:j + 1].isdigit():
+                    oct_digits += bs[j:j + 1]
+                    j += 1
+                out.append(int(oct_digits, 8) & 0xFF)
+                i = j
+            elif n in (b"\n", b"\r"):
+                i += 2
+                if n == b"\r" and bs[i:i + 1] == b"\n":
+                    i += 1
+            else:
+                out.extend(n)
+                i += 2
+        else:
+            out.extend(c)
+            i += 1
+    return bytes(out)
+
+
+def _pdf_decode_bytes(bs):
+    if bs.startswith(b"\xfe\xff"):
+        return bs[2:].decode("utf-16-be", errors="ignore")
+    if bs.startswith(b"\xff\xfe"):
+        return bs[2:].decode("utf-16-le", errors="ignore")
+    try:
+        return bs.decode("utf-8")
+    except UnicodeDecodeError:
+        return bs.decode("latin-1", errors="ignore")
+
+
 def _pdf_text(path):
-    """Best-effort text extraction for unencrypted PDFs (stdlib only)."""
+    """Best-effort text extraction for unencrypted PDFs (stdlib only).
+
+    Handles literal and hex strings in Tj/TJ operators of FlateDecode
+    streams. Font-encoded text without a ToUnicode map may decode to
+    glyph codes rather than characters; that failure stays visible as
+    low-quality text instead of being invented around."""
     try:
         raw = Path(path).read_bytes()
     except OSError:
@@ -559,17 +608,94 @@ def _pdf_text(path):
         except Exception:
             pass
         for s in re.findall(rb"\((?:\\.|[^\\)])*\)\s*Tj", blob):
-            texts.append(s[1:s.rfind(b")")])
+            texts.append(_pdf_decode_bytes(_pdf_unescape(s[1:s.rfind(b")")])))
         for arr in re.findall(rb"\[(.*?)\]\s*TJ", blob, re.S):
-            texts.extend(re.findall(rb"\((?:\\.|[^\\)])*\)", arr))
-    out = []
-    for t in texts:
-        try:
-            out.append(t.decode("utf-8", errors="ignore").replace("\\(", "(").replace("\\)", ")"))
-        except Exception:
-            continue
-    joined = " ".join(x for x in out if x.strip())
+            for s in re.findall(rb"\((?:\\.|[^\\)])*\)", arr):
+                texts.append(_pdf_decode_bytes(_pdf_unescape(s[1:-1])))
+            for h in re.findall(rb"<([0-9A-Fa-f\s]+)>", arr):
+                texts.append(_pdf_decode_bytes(bytes.fromhex(re.sub(rb"\s+", b"", h).decode("ascii"))))
+        for h in re.findall(rb"<([0-9A-Fa-f\s]+)>\s*Tj", blob):
+            texts.append(_pdf_decode_bytes(bytes.fromhex(re.sub(rb"\s+", b"", h).decode("ascii"))))
+    joined = " ".join(x.strip() for x in texts if x and x.strip())
     return joined, bool(joined.strip())
+
+
+def _pdf_is_encrypted(path):
+    try:
+        return b"/Encrypt" in Path(path).read_bytes()
+    except OSError:
+        return False
+
+
+def _pdf_metadata(path):
+    """Publisher metadata from the PDF Info dictionary and XMP stream.
+
+    Returns (meta, sources) with meta keys title/authors/year/keywords/doi
+    and per-field source names. Values are taken verbatim from the file;
+    nothing is repaired or inferred beyond the CreationDate year."""
+    try:
+        raw = Path(path).read_bytes()
+    except OSError:
+        return {}, {}
+    meta, sources = {}, {}
+
+    def info_value(key):
+        m = re.search(rb"/" + key + rb"\s*\((?:\\.|[^\\)])*\)", raw)
+        if m:
+            s = m.group(0)
+            return _pdf_decode_bytes(_pdf_unescape(s[s.index(b"(") + 1:s.rfind(b")")])).strip()
+        m = re.search(rb"/" + key + rb"\s*<([0-9A-Fa-f\s]+)>", raw)
+        if m:
+            return _pdf_decode_bytes(bytes.fromhex(re.sub(rb"\s+", b"", m.group(1)).decode("ascii"))).strip()
+        return None
+
+    for key, target in ((b"Title", "title"), (b"Author", "authors"), (b"Keywords", "keywords")):
+        v = info_value(key)
+        if v:
+            meta[target] = v
+            sources[target] = "pdf_info_dict"
+    created = info_value(b"CreationDate")
+    if created:
+        m = re.search(r"(19|20)\d{2}", created)
+        if m:
+            meta["year"] = int(m.group(0))
+            sources["year"] = "pdf_info_dict"
+    # XMP metadata stream (uncompressed XML in most publisher PDFs).
+    xmp = None
+    for m in re.finditer(rb"stream\r?\n(.*?)endstream", raw, re.S):
+        blob = m.group(1)
+        try:
+            blob = zlib.decompress(blob)
+        except Exception:
+            pass
+        if b"<x:xmpmeta" in blob or b"<rdf:RDF" in blob:
+            xmp = blob.decode("utf-8", errors="ignore")
+            break
+    if xmp:
+        def xmp_first(pattern):
+            m = re.search(pattern, xmp, re.S)
+            return html.unescape(re.sub(r"\s+", " ", m.group(1)).strip()) if m else None
+
+        t = xmp_first(r"<dc:title>.*?<rdf:li[^>]*>(.*?)</rdf:li>")
+        if t and "title" not in meta:
+            meta["title"], sources["title"] = t, "pdf_xmp"
+        creators = re.findall(r"<dc:creator>.*?</dc:creator>", xmp, re.S)
+        names = []
+        for c in creators:
+            names.extend(html.unescape(x.strip()) for x in re.findall(r"<rdf:li[^>]*>(.*?)</rdf:li>", c, re.S) if x.strip())
+        if names and "authors" not in meta:
+            meta["authors"], sources["authors"] = names, "pdf_xmp"
+        kw = xmp_first(r"<pdf:Keywords>(.*?)</pdf:Keywords>")
+        if kw and "keywords" not in meta:
+            meta["keywords"], sources["keywords"] = kw, "pdf_xmp"
+        doi = xmp_first(r"<prism:doi>(.*?)</prism:doi>") or xmp_first(r"<dc:identifier>(.*?)</dc:identifier>")
+        if doi and "doi" not in meta:
+            meta["doi"], sources["doi"] = doi, "pdf_xmp"
+    if isinstance(meta.get("authors"), str):
+        meta["authors"] = [a.strip() for a in re.split(r"[;；]| and ", meta["authors"]) if a.strip()]
+    if isinstance(meta.get("keywords"), str):
+        meta["keywords"] = [k.strip() for k in re.split(r"[;；,，]", meta["keywords"]) if k.strip()]
+    return meta, sources
 
 
 def _office_text(path):
@@ -590,18 +716,20 @@ def _parse_labeled_metadata(text):
     meta = {}
     if not text:
         return meta
+    # [ \t]* (not \s*) after the colon: \s crosses newlines, so an empty
+    # "Keywords:" line would swallow the following line as its value.
     patterns = {
-        "title": r"(?im)^\s*(?:title|标题)\s*[:：]\s*(.+)$",
-        "authors": r"(?im)^\s*(?:authors?|作者)\s*[:：]\s*(.+)$",
-        "year": r"(?im)^\s*(?:year|年份|date|日期)\s*[:：]\s*((?:19|20)\d{2})",
-        "venue": r"(?im)^\s*(?:venue|journal|期刊|conference|会议)\s*[:：]\s*(.+)$",
-        "doi": r"(?im)^\s*(?:doi)\s*[:：]\s*(\S+)",
-        "abstract": r"(?im)^\s*(?:abstract|摘要)\s*[:：]\s*(.+)$",
-        "keywords": r"(?im)^\s*(?:keywords?|关键词)\s*[:：]\s*(.+)$",
-        "doc_type": r"(?im)^\s*(?:doc[_ ]?type|type|类型)\s*[:：]\s*(.+)$",
-        "version_hint": r"(?im)^\s*(?:version|版本)\s*[:：]\s*(.+)$",
-        "category": r"(?im)^\s*(?:category|folder|分类|目录)\s*[:：]\s*(.+)$",
-        "project": r"(?im)^\s*(?:project|项目)\s*[:：]\s*(.+)$",
+        "title": r"(?im)^[ \t]*(?:title|标题)[ \t]*[:：][ \t]*(.+)$",
+        "authors": r"(?im)^[ \t]*(?:authors?|作者)[ \t]*[:：][ \t]*(.+)$",
+        "year": r"(?im)^[ \t]*(?:year|年份|date|日期)[ \t]*[:：][ \t]*((?:19|20)\d{2})",
+        "venue": r"(?im)^[ \t]*(?:venue|journal|期刊|conference|会议)[ \t]*[:：][ \t]*(.+)$",
+        "doi": r"(?im)^[ \t]*(?:doi)[ \t]*[:：][ \t]*(\S+)",
+        "abstract": r"(?im)^[ \t]*(?:abstract|摘要)[ \t]*[:：][ \t]*(.+)$",
+        "keywords": r"(?im)^[ \t]*(?:keywords?|关键词)[ \t]*[:：][ \t]*(.+)$",
+        "doc_type": r"(?im)^[ \t]*(?:doc[_ ]?type|type|类型)[ \t]*[:：][ \t]*(.+)$",
+        "version_hint": r"(?im)^[ \t]*(?:version|版本)[ \t]*[:：][ \t]*(.+)$",
+        "category": r"(?im)^[ \t]*(?:category|folder|分类|目录)[ \t]*[:：][ \t]*(.+)$",
+        "project": r"(?im)^[ \t]*(?:project|项目)[ \t]*[:：][ \t]*(.+)$",
     }
     for key, pat in patterns.items():
         m = re.search(pat, text)
@@ -820,7 +948,18 @@ def inventory_input(input_dir, case_path, case_raw):
                     entry["text_available"] = ok
                     entry["extraction"] = "pdf-stream-text" if ok else "pdf-no-text-layer"
                     entry["metadata"] = _parse_labeled_metadata(text)
+                    entry["metadata_sources"] = {k: "file_text" for k in entry["metadata"]}
+                    pdf_meta, pdf_sources = _pdf_metadata(p)
+                    for k, v in pdf_meta.items():
+                        if entry["metadata"].get(k) in (None, "", []):
+                            entry["metadata"][k] = v
+                            entry["metadata_sources"][k] = pdf_sources.get(k, "pdf_metadata")
                     entry["recovery_attempts"].append("pdf_stream_text_extraction")
+                    if pdf_meta:
+                        entry["recovery_attempts"].append("pdf_info_xmp_metadata_extraction")
+                    if not ok and _pdf_is_encrypted(p):
+                        entry["extraction"] = "pdf-encrypted-no-text"
+                        entry["recovery_attempts"].append("pdf_encrypted_no_text_extracted")
                 else:
                     entry["extraction"] = "unsupported_extension"
                     entry["recovery_attempts"].append("unsupported_extension_no_extractor")
@@ -870,7 +1009,7 @@ def entries_to_items(entries, records, admin_notes):
             continue
         rec, matched_by = _match_record(entry, records)
         meta = dict(entry.get("metadata") or {})
-        meta_sources = {k: "file_text" for k in meta}
+        meta_sources = dict(entry.get("metadata_sources") or {k: "file_text" for k in meta})
         if rec:
             for k, v in rec.items():
                 if k in ("id", "path", "filename"):
@@ -1127,7 +1266,7 @@ def derive_taxonomy(items, case_raw, input_dir):
         taxonomy["mode"] = raw_mode
     taxonomy["derived"] = not supplied
     digest = hashlib.sha256(json.dumps(taxonomy, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]
-    taxonomy["taxonomy_version"] = f"v3-{digest}"
+    taxonomy["taxonomy_version"] = f"v4-{digest}"
     taxonomy["change_log"] = [{"version": taxonomy["taxonomy_version"],
                                "change": "taxonomy fixed before classification",
                                "source": "supplied" if supplied else "derived_from_case_materials"}]
@@ -1158,7 +1297,7 @@ def _snippet_for_term(item, field, term):
     return "", f"{item['path']}#{field}"
 
 
-def evidence_anchors(item, cls):
+def evidence_anchors(item, cls, review_override=None):
     anchors = []
     for s in cls.get("scores") or []:
         if s["category_id"] not in (cls.get("labels") or []) and s["category_id"] != cls.get("primary_category"):
@@ -1173,6 +1312,12 @@ def evidence_anchors(item, cls):
         anchors.append({"category_id": cls["primary_category"], "term": str(item["category_hint"]),
                         "field": "supplied_category", "quote": str(item["category_hint"]),
                         "locator": f"{item['path']}#supplied_category"})
+    # A reviewer's quoted evidence is an anchor of its own kind, so a
+    # review-decided item never looks anchorless.
+    if review_override and review_override.get("evidence_quote") and cls.get("primary_category"):
+        anchors.append({"category_id": cls["primary_category"], "term": "reviewer_evidence",
+                        "field": "review", "quote": str(review_override["evidence_quote"])[:300],
+                        "locator": f"{item['path']}#review"})
     return anchors
 
 
@@ -1197,6 +1342,272 @@ def adjudication_for(item, cls, taxonomy):
                     "or approve a taxonomy change if this is a genuine new topic.")
     return {"competing_categories": competing, "margin": margin,
             "adjudication_reason": reason, "settling_evidence": settling}
+
+
+def _chain_category_entry(item, s, cat, verdict):
+    by_field = {}
+    hit_terms = {}
+    for field, terms in (s.get("evidence") or {}).items():
+        by_field[field] = by_field.get(field, 0) + FIELD_WEIGHTS.get(field, 0) * len(terms)
+        for term in terms:
+            quote, locator = _snippet_for_term(item, field, term)
+            hit_terms.setdefault(term, []).append(
+                {"field": field, "weight": FIELD_WEIGHTS.get(field, 0),
+                 "quote": quote, "locator": locator})
+    criteria_hit = [{"term": t, "fields": sorted(fs, key=lambda x: x["field"])}
+                    for t, fs in sorted(hit_terms.items())]
+    criteria_missed = [t for t in (cat.get("inclusion") or []) if t not in hit_terms]
+    vetoed_by = []
+    for v in s.get("vetoed_by") or []:
+        quote, locator = _snippet_for_term(item, v["field"], v["term"])
+        vetoed_by.append({"term": v["term"], "field": v["field"],
+                          "quote": quote, "locator": locator})
+    return {"category_id": s["category_id"], "score": s["score"], "verdict": verdict,
+            "score_by_field": dict(sorted(by_field.items())),
+            "evidence_fields": s.get("evidence_fields") or [],
+            "criteria_hit": criteria_hit, "criteria_missed": criteria_missed,
+            "vetoed_by": vetoed_by}
+
+
+def evidence_chain_for(item, cls, taxonomy, record_flags=None):
+    """Per-item auditable reasoning: which criteria hit/missed per
+    competing category, how the score decomposes by field, and the
+    ordered rule path that produced the filing. Mechanical — every
+    line is derived from the stored scores, never narrated."""
+    record_flags = record_flags or {}
+    cfg = taxonomy.get("confidence") or {}
+    assign_min = cfg.get("assign_min", 4)
+    high_min = cfg.get("high_min", 7)
+    high_margin = cfg.get("high_margin", 3)
+    cat_by_id = {c["id"]: c for c in taxonomy["categories"]}
+    scores = cls.get("scores") or []
+    by_id = {s["category_id"]: s for s in scores}
+    primary_id = cls.get("primary_category")
+    primary = by_id.get(primary_id) if primary_id else None
+    labels = cls.get("labels") or []
+    competitor = None
+    for s in scores:
+        if s["category_id"] != primary_id and not s.get("vetoed_by") and s["score"] > 0:
+            competitor = s
+            break
+    margin = (primary["score"] - competitor["score"]) if (primary and competitor) else (
+        primary["score"] if primary else 0)
+
+    def verdict(s):
+        if primary_id and s["category_id"] == primary_id:
+            return "primary"
+        if s["category_id"] in labels:
+            return "label"
+        if s.get("vetoed_by"):
+            return "vetoed"
+        if s["score"] >= assign_min:
+            return "competitor_passing"
+        if s["score"] > 0:
+            return "competitor_below_threshold"
+        return "no_evidence"
+
+    chosen = []
+    seen = set()
+    ordered = ([primary] if primary else []) + [s for s in scores if s is not primary]
+    for s in ordered:
+        if s is None or s["category_id"] in seen:
+            continue
+        keep = (s is primary or len(chosen) < 3
+                or (s.get("vetoed_by") and s["score"] >= assign_min))
+        if keep and len(chosen) < 5:
+            chosen.append(s)
+            seen.add(s["category_id"])
+    categories = [_chain_category_entry(item, s, cat_by_id.get(s["category_id"], {}), verdict(s))
+                  for s in chosen]
+
+    path = []
+    vetoed_passers = [s for s in scores if s.get("vetoed_by") and s["score"] >= assign_min]
+    for s in vetoed_passers:
+        v = s["vetoed_by"][0]
+        path.append(f"exclusion_veto: {s['category_id']} vetoed by '{v['term']}' in {v['field']} "
+                    f"despite score {s['score']}")
+    if primary:
+        if primary.get("vetoed_by"):
+            path.append(f"exclusion_veto_check: {primary_id} carries veto evidence "
+                        f"({primary['vetoed_by'][0]['term']}); filing rests on review/supplied decision")
+        else:
+            path.append(f"exclusion_veto_check: {primary_id} not vetoed")
+        rel = ">=" if primary["score"] >= assign_min else "<"
+        path.append(f"assign_threshold: {primary_id} score {primary['score']} {rel} assign_min {assign_min}")
+        fields = primary.get("evidence_fields") or []
+        title_only = set(fields) <= {"title", "filename"}
+        path.append(f"evidence_fields: {primary_id} matched in {fields or '[]'}"
+                    + (" (title/filename only)" if title_only else " (multi-field)"))
+        if competitor:
+            path.append(f"margin: {margin} over {competitor['category_id']} ({competitor['score']})")
+        else:
+            path.append("margin: no non-vetoed competitor with evidence")
+        reasons = cls.get("provisional_reasons") or []
+        if "ambiguous_tie_single_label" in reasons and competitor:
+            a, b = len(primary.get("evidence_fields") or []), len(competitor.get("evidence_fields") or [])
+            if a != b:
+                path.append(f"tiebreak: scores tie; {primary_id} has {a} evidence fields vs "
+                            f"{competitor['category_id']} {b}")
+            else:
+                path.append(f"tiebreak: scores and evidence fields tie; category id order selects {primary_id}")
+        if cls.get("status") == "decided":
+            if cls.get("confidence") == "high":
+                path.append(f"confidence: high (score {primary['score']} >= high_min {high_min}, "
+                            f"margin {margin} >= high_margin {high_margin}, {len(fields)} evidence fields)")
+            else:
+                failed = []
+                if primary["score"] < high_min:
+                    failed.append(f"score {primary['score']} < high_min {high_min}")
+                if margin < high_margin:
+                    failed.append(f"margin {margin} < high_margin {high_margin}")
+                if len(fields) < 2:
+                    failed.append(f"only {len(fields)} evidence field(s)")
+                path.append("confidence: medium (" + ("; ".join(failed) or "review/supplied decision") + ")")
+        elif cls.get("status") == "provisional":
+            path.append(f"confidence: provisional ({'; '.join(reasons) or 'weak evidence'}); "
+                        f"filed and flagged for review")
+        if "rescue_category_membership" in reasons:
+            path.append(f"rescue_category: {primary_id} derived from this item's own recurring "
+                        f"phrases; membership provisional by construction")
+    else:
+        path.append(f"disposition: no category filed ({'; '.join(cls.get('uncertain_reasons') or ['low_confidence'])})")
+    if cls.get("supplied_category_applied"):
+        path.append(f"supplied_category: case metadata names {primary_id}; applied after veto check")
+    override = record_flags.get("review_override")
+    if override:
+        path.append(f"review_override: {override.get('decision')} by reviewer"
+                    + (f" ({override.get('rationale')})" if override.get("rationale") else ""))
+    adj = record_flags.get("consistency_adjustment")
+    if adj:
+        path.append(f"cluster_consistency: primary aligned from {adj.get('from')} to "
+                    f"cluster canonical {adj.get('to')}")
+    return {"item_id": item["id"], "primary_category": primary_id,
+            "status": cls.get("status"), "confidence": cls.get("confidence"),
+            "margin": margin,
+            "competitor_category": competitor["category_id"] if competitor else None,
+            "decision_path": path, "categories": categories}
+
+
+def boundary_adjudication_for(item, cls, taxonomy, record_flags=None):
+    """Explicit record for boundary items: the competing candidates,
+    the mechanical factors that decided the filing, and the specific
+    evidence that would settle it. Returns None for clear-cut items."""
+    record_flags = record_flags or {}
+    cfg = taxonomy.get("confidence") or {}
+    assign_min = cfg.get("assign_min", 4)
+    high_margin = cfg.get("high_margin", 3)
+    scores = cls.get("scores") or []
+    by_id = {s["category_id"]: s for s in scores}
+    primary_id = cls.get("primary_category")
+    primary = by_id.get(primary_id) if primary_id else None
+    competitor = None
+    for s in scores:
+        if s["category_id"] != primary_id and not s.get("vetoed_by") and s["score"] > 0:
+            competitor = s
+            break
+    margin = (primary["score"] - competitor["score"]) if (primary and competitor) else (
+        primary["score"] if primary else 0)
+    vetoed_passers = [s for s in scores if s.get("vetoed_by") and s["score"] >= assign_min]
+    kinds = []
+    if cls.get("status") == "provisional":
+        kinds.append("provisional_filing")
+    if cls.get("status") == "decided" and competitor and margin < high_margin:
+        kinds.append("near_tie")
+    if len(cls.get("labels") or []) >= 2:
+        kinds.append("multi_label_overlap")
+    if vetoed_passers:
+        kinds.append("veto_decided_outcome")
+    if record_flags.get("consistency_adjustment"):
+        kinds.append("cluster_aligned")
+    if not kinds:
+        return None
+
+    def candidate(s):
+        terms = sorted({t for ts in (s.get("evidence") or {}).values() for t in ts})
+        return {"category_id": s["category_id"], "score": s["score"],
+                "evidence_fields": s.get("evidence_fields") or [],
+                "top_terms": terms[:4],
+                "vetoed_by": sorted({v["term"] for v in s.get("vetoed_by") or []})}
+
+    cand_ids = []
+    for s in ([primary] if primary else []) + ([competitor] if competitor else []) + vetoed_passers + scores[:3]:
+        if s and s["category_id"] not in cand_ids:
+            cand_ids.append(s["category_id"])
+    candidates = [candidate(by_id[c]) for c in cand_ids[:4]]
+
+    factors = []
+    reasons = cls.get("provisional_reasons") or []
+    if "ambiguous_tie_single_label" in reasons and primary and competitor:
+        a, b = len(primary.get("evidence_fields") or []), len(competitor.get("evidence_fields") or [])
+        factors.append(f"scores tie at {primary['score']}; deterministic tiebreak filed under "
+                       f"{primary_id} ({a} evidence fields vs {b}"
+                       + (")" if a != b else "; equal fields, category id order)"))
+    elif competitor and primary:
+        factors.append(f"margin {margin} ({primary_id} {primary['score']} vs "
+                       f"{competitor['category_id']} {competitor['score']})"
+                       + (f" below high_margin {high_margin}" if margin < high_margin else ""))
+        pf = set(primary.get("evidence_fields") or [])
+        cf = set(competitor.get("evidence_fields") or [])
+        if pf != cf:
+            factors.append(f"evidence fields differ: {primary_id} {sorted(pf)} vs "
+                           f"{competitor['category_id']} {sorted(cf)}")
+    if "below_assign_threshold" in reasons and primary:
+        factors.append(f"primary score {primary['score']} below assign_min {assign_min}; "
+                       f"filed provisionally on non-vetoed evidence instead of queued unfiled")
+    if any(r in reasons for r in ("title_only_evidence", "low_confidence_title_only")) and primary:
+        factors.append(f"primary evidence is title/filename only "
+                       f"({primary.get('evidence_fields')}); filed provisionally")
+    if "rescue_category_membership" in reasons:
+        factors.append(f"{primary_id} is a rescue category derived from stranded items' own "
+                       f"phrases; membership provisional by construction")
+    if len(cls.get("labels") or []) >= 2:
+        factors.append(f"multi-label taxonomy: {len(cls['labels'])} categories pass; primary by "
+                       f"score, the rest retained as labels")
+    for s in vetoed_passers:
+        v = s["vetoed_by"][0]
+        factors.append(f"{s['category_id']} excluded by veto term '{v['term']}' in {v['field']} "
+                       f"despite passing score {s['score']}")
+    adj = record_flags.get("consistency_adjustment")
+    if adj:
+        factors.append(f"primary aligned from {adj.get('from')} to cluster canonical "
+                       f"{adj.get('to')} for same-work consistency")
+
+    cat_by_id = {c["id"]: c for c in taxonomy["categories"]}
+
+    def missed_terms(s):
+        if not s:
+            return []
+        hit = {t for ts in (s.get("evidence") or {}).values() for t in ts}
+        return [t for t in (cat_by_id.get(s["category_id"], {}).get("inclusion") or []) if t not in hit]
+
+    if cls.get("status") == "provisional" and primary:
+        if "ambiguous_tie_single_label" in reasons and competitor:
+            settling = (f"any abstract/keyword/body evidence breaking the tie between {primary_id} "
+                        f"and {competitor['category_id']} (e.g. '{(missed_terms(primary) or ['<primary term>'])[0]}' "
+                        f"vs '{(missed_terms(competitor) or ['<competitor term>'])[0]}')")
+        elif competitor:
+            settling = (f"abstract/keyword/body evidence distinguishing {primary_id} from "
+                        f"{competitor['category_id']}: '{(missed_terms(primary) or ['<primary term>'])[0]}' "
+                        f"supports {primary_id}, '{(missed_terms(competitor) or ['<competitor term>'])[0]}' "
+                        f"supports {competitor['category_id']}")
+        else:
+            settling = (f"abstract/keyword/body evidence for {primary_id} beyond "
+                        f"{primary.get('evidence_fields')} (unmatched inclusion terms: "
+                        f"{', '.join(missed_terms(primary)[:3]) or 'none'})")
+    elif cls.get("status") != "decided" and vetoed_passers:
+        v = vetoed_passers[0]["vetoed_by"][0]
+        settling = (f"evidence the work is outside '{v['term']}' scope, or an approved taxonomy "
+                    f"change; every evidence-bearing category is currently vetoed")
+    elif cls.get("status") == "decided":
+        settling = (f"not required (decided, margin {margin}); competitor evidence preserved "
+                    f"in the evidence chain for audit")
+    else:
+        settling = ("provide abstract/full text or a metadata record with keywords; "
+                    "or approve a taxonomy change if this is a genuine new topic")
+    return {"item_id": item["id"], "boundary_kinds": kinds, "candidates": candidates,
+            "filing": {"primary_category": primary_id, "status": cls.get("status"),
+                       "disposition": record_flags.get("disposition")},
+            "deciding_factors": factors, "settling_evidence": settling}
 
 
 def _apply_review(items, taxonomy, review):
@@ -1425,7 +1836,7 @@ def build_records(items, taxonomy, review):
             "provisional": cls.get("status") == "provisional" and disposition == "classified",
             "type_axis": (item.get("doc_type") or "document").casefold(),
             "year_axis": item.get("year") if item.get("year") else "unknown-year",
-            "evidence_anchors": evidence_anchors(item, cls),
+            "evidence_anchors": evidence_anchors(item, cls, override),
             "adjudication": adjudication_for(item, cls, taxonomy),
             "review_override": override,
             "disposition": disposition, "disposition_reason": disposition_reason,
@@ -1464,6 +1875,9 @@ def build_records(items, taxonomy, review):
                     rec["provisional"] = False
                     rec["disposition"] = "classified"
                     rec["disposition_reason"] = None
+                    # Anchors must cover the aligned primary, not the
+                    # pre-alignment one.
+                    rec["evidence_anchors"] = evidence_anchors(by_id[m], cls, rec.get("review_override"))
         cl["canonical_primary"] = can_primary
         cl["needs_review"] = canonical is None or can_primary is None
         # Administrative-note conflicts: a member claimed "revised" whose
@@ -1492,6 +1906,25 @@ def build_records(items, taxonomy, review):
         if key not in deduped or (deduped[key]["item_id"] == canonical and c["item_id"] != canonical):
             deduped[key] = c
     conflicts = list(deduped.values())
+    # v4: per-item evidence chains and boundary adjudications, computed
+    # on the final classification state (post review/cluster alignment)
+    # so the recorded reasoning matches the delivered filing.
+    for rec in records.values():
+        flags = {"review_override": rec.get("review_override"),
+                 "consistency_adjustment": rec.get("consistency_adjustment"),
+                 "disposition": rec.get("disposition")}
+        rec["evidence_chain"] = evidence_chain_for(by_id[rec["id"]], rec["classification"], taxonomy, flags)
+        if rec.get("disposition") == "rejected":
+            # Rejected items (sidecar evidence files, unsupported,
+            # permission-denied) were never filed; a boundary record
+            # would claim a filing that did not happen. The chain
+            # stays for audit, marked as such.
+            rec["evidence_chain"]["decision_path"].append(
+                f"disposition: rejected ({rec.get('disposition_reason')}); "
+                f"classification shown for audit only, item not filed")
+            rec["boundary"] = None
+        else:
+            rec["boundary"] = boundary_adjudication_for(by_id[rec["id"]], rec["classification"], taxonomy, flags)
     # Directory hierarchy: topic category, then document type when the
     # category holds more than one type (deterministic, recorded).
     cat_types = defaultdict(set)
@@ -1550,7 +1983,7 @@ def build_records(items, taxonomy, review):
     return records, clusters, collisions, manifest, conflicts
 
 
-def consistency_checks(records, taxonomy, clusters):
+def consistency_checks(records, taxonomy, clusters, items=None):
     problems, notes = [], []
     decided = [r for r in records.values() if r["disposition"] == "classified"]
     per_cat = Counter(r["classification"]["primary_category"] for r in decided)
@@ -1592,9 +2025,95 @@ def consistency_checks(records, taxonomy, clusters):
     tag_counts = Counter(t["tag"] for r in records.values() for t in r.get("tags") or [])
     if tag_counts and max(tag_counts.values()) > max(3, len(records) * 0.8):
         notes.append("one tag covers >80% of items; check tag granularity")
+    # --- v4 self-verification: anchors and scores re-derived from source.
+    by_id = {it["id"]: it for it in (items or [])}
+    anchor_checked, anchor_mismatches = 0, []
+    score_mismatches = []
+    if by_id:
+        for rec in sorted(records.values(), key=lambda r: r["id"]):
+            item = by_id.get(rec["id"])
+            if item is None:
+                continue
+            fields = field_texts(item)
+            for a in rec.get("evidence_anchors") or []:
+                anchor_checked += 1
+                field = a.get("field")
+                if field in FIELD_WEIGHTS:
+                    if not term_in(a.get("term") or "", fields.get(field, "")):
+                        anchor_mismatches.append(f"{rec['id']}:{a.get('term')}@{field}")
+                elif field == "supplied_category":
+                    if norm_text(a.get("term")) != norm_text(item.get("category_hint")):
+                        anchor_mismatches.append(f"{rec['id']}:supplied_category")
+                elif field == "review":
+                    if not (a.get("quote") or "").strip():
+                        anchor_mismatches.append(f"{rec['id']}:review_quote_empty")
+                else:
+                    anchor_mismatches.append(f"{rec['id']}:unknown_anchor_field:{field}")
+            fresh = classify(item, taxonomy)
+            stored = [(s["category_id"], s["score"], bool(s.get("vetoed_by")))
+                      for s in rec["classification"].get("scores") or []]
+            recomputed = [(s["category_id"], s["score"], bool(s.get("vetoed_by")))
+                          for s in fresh.get("scores") or []]
+            if stored != recomputed:
+                score_mismatches.append(rec["id"])
+    for m in anchor_mismatches:
+        problems.append(f"anchor_field_mismatch:{m}")
+    for m in score_mismatches:
+        problems.append(f"score_recomputation_mismatch:{m}")
+    # --- v4 within-category feature consistency.
+    def primary_terms(rec):
+        s = next((x for x in rec["classification"].get("scores") or []
+                  if x["category_id"] == rec["classification"].get("primary_category")), None)
+        return {t for ts in (s.get("evidence") or {}).values() for t in ts} if s else set()
+
+    cohesion, isolated = {}, []
+    members_by_cat = defaultdict(list)
+    for rec in decided:
+        members_by_cat[rec["classification"]["primary_category"]].append(rec)
+    for cid in sorted(members_by_cat):
+        members = members_by_cat[cid]
+        if len(members) < 2:
+            continue
+        term_sets = {r["id"]: primary_terms(r) for r in members}
+        pair_sims = []
+        ids = sorted(term_sets)
+        for i, a in enumerate(ids):
+            for b in ids[i + 1:]:
+                pair_sims.append(jaccard(term_sets[a], term_sets[b]))
+        mean_sim = round(sum(pair_sims) / len(pair_sims), 4) if pair_sims else None
+        cohesion[cid] = {"members": len(members), "mean_pairwise_term_jaccard": mean_sim}
+        if len(members) >= 3:
+            if mean_sim is not None and mean_sim < 0.1:
+                notes.append(f"category {cid} cohesion low (mean pairwise term Jaccard {mean_sim}); "
+                             f"members share few evidence terms")
+            for r in members:
+                others_union = set()
+                for oid, oterms in term_sets.items():
+                    if oid != r["id"]:
+                        others_union |= oterms
+                if term_sets[r["id"]] and not (term_sets[r["id"]] & others_union):
+                    isolated.append({"item_id": r["id"], "category_id": cid,
+                                     "terms": sorted(term_sets[r["id"]])})
+                    notes.append(f"isolated_filing:{r['id']} in {cid} shares no evidence term with "
+                                 f"other members; verify the filing")
+    cooccur = Counter()
+    for rec in decided:
+        labs = sorted(set(rec["classification"].get("labels") or []))
+        for i, a in enumerate(labs):
+            for b in labs[i + 1:]:
+                cooccur[(a, b)] += 1
+    label_cooccurrence = [{"pair": [a, b], "items": n} for (a, b), n in sorted(cooccur.items()) if n >= 2]
+    for entry in label_cooccurrence:
+        notes.append(f"label co-occurrence {entry['pair']} on {entry['items']} items; "
+                     f"see taxonomy mutual-exclusivity audit")
     return {"problems": problems, "notes": notes,
             "per_category_primary": dict(sorted(per_cat.items())),
-            "tag_counts": dict(sorted(tag_counts.items()))}
+            "tag_counts": dict(sorted(tag_counts.items())),
+            "anchor_verification": {"checked": anchor_checked, "mismatches": anchor_mismatches},
+            "score_recomputation": {"checked": len(by_id), "mismatches": score_mismatches},
+            "category_cohesion": cohesion,
+            "isolated_filings": isolated,
+            "label_cooccurrence": label_cooccurrence}
 
 
 def new_category_proposals(records, items, taxonomy):
@@ -1660,6 +2179,28 @@ def extract_questions(case):
     return out[:20]
 
 
+def _search_tokens(text):
+    """Query/index tokens: latin words (len>2, non-stopword) plus CJK
+    bigrams, so spaceless Chinese queries and titles are searchable.
+    Returns (latin_tokens, cjk_bigrams) as sorted lists."""
+    normed = norm_text(text)
+    latin = sorted({t for t in normed.split()
+                    if len(t) > 2 and t not in STOPWORDS and not re.search(r"[\u4e00-\u9fff]", t)})
+    bigrams = set()
+    for run in re.findall(r"[\u4e00-\u9fff]+", normed):
+        if len(run) == 1:
+            bigrams.add(run)
+        else:
+            bigrams.update(run[i:i + 2] for i in range(len(run) - 1))
+    return latin, sorted(bigrams)
+
+
+def _token_matches(token, is_cjk, normed_text, normed_nospace):
+    if is_cjk:
+        return token in normed_nospace
+    return term_in(token, normed_text)
+
+
 def run_searches(items, records, questions):
     results = []
     docs = []
@@ -1669,17 +2210,20 @@ def run_searches(items, records, questions):
             continue
         text = " ".join(str(it.get(k) or "") for k in ("title", "abstract", "venue"))
         text += " " + " ".join(it.get("keywords") or []) + " " + (it.get("body_text") or "")
-        docs.append((it, rec, norm_text(text), text))
+        nt = norm_text(text)
+        docs.append((it, rec, nt, nt.replace(" ", ""), text))
     n = max(len(docs), 1)
     for q in questions:
-        qtoks = [t for t in norm_text(q).split() if len(t) > 2 and t not in STOPWORDS]
-        df = {t: sum(1 for _i, _r, nt, _x in docs if t in nt) for t in set(qtoks)}
+        latin_toks, cjk_toks = _search_tokens(q)
+        qtoks = [(t, False) for t in latin_toks] + [(t, True) for t in cjk_toks]
+        df = {t: sum(1 for _i, _r, nt, nns, _x in docs if _token_matches(t, is_cjk, nt, nns))
+              for t, is_cjk in qtoks}
         hits = []
-        for it, rec, nt, raw in docs:
+        for it, rec, nt, nns, raw in docs:
             score = 0.0
             matched = []
-            for t in qtoks:
-                if t in nt:
+            for t, is_cjk in qtoks:
+                if _token_matches(t, is_cjk, nt, nns):
                     score += math.log(1 + n / (1 + df.get(t, 0)))
                     matched.append(t)
             if matched:
@@ -1699,7 +2243,8 @@ def run_searches(items, records, questions):
                     score += 1.5
                 snippet = ""
                 for line in raw.splitlines() or [raw]:
-                    if any(t in norm_text(line) for t in matched):
+                    ln = norm_text(line)
+                    if any(_token_matches(t, is_cjk, ln, ln.replace(" ", "")) for t, is_cjk in qtoks):
                         snippet = line.strip()[:300]
                         break
                 hits.append({"item_id": it["id"], "score": round(score, 4),
@@ -1743,7 +2288,7 @@ def _file_types(records):
     by_type = Counter(r.get("type_axis") or "document" for r in records.values())
     unreadable = [r["id"] for r in records.values() if not r.get("readable")]
     no_text = [r["id"] for r in records.values()
-               if (r.get("extraction") or "").endswith(("no-text-layer", "empty", "unsupported_extension"))]
+               if (r.get("extraction") or "").endswith(("no-text-layer", "encrypted-no-text", "empty", "unsupported_extension"))]
     return {"by_extension": dict(sorted(by_ext.items())),
             "by_document_type": dict(sorted(by_type.items())),
             "unreadable_items": sorted(unreadable),
@@ -1762,8 +2307,156 @@ def _tag_vocabulary(records, taxonomy):
                     "per-item cap enforced with truncation recorded"}
 
 
+def taxonomy_justification(records, items, taxonomy):
+    """Why this category scheme, and how mutually exclusive it is.
+
+    Per category: derivation basis, inclusion-term discrimination over
+    the actual batch (a term matching most items cannot discriminate),
+    exclusion-term veto counts, and member counts. Across categories:
+    verbatim shared inclusion terms, term-subset overlaps, empirical
+    overlap (items actually scoring in both), and veto/inclusion
+    contradictions. All computed from the delivered scores."""
+    cfg = taxonomy.get("confidence") or {}
+    assign_min = cfg.get("assign_min", 4)
+    classifiable = [r for r in records.values() if r["disposition"] in ("classified", "needs_human")]
+    n_classifiable = max(len(classifiable), 1)
+
+    def term_hits(rec, cid):
+        s = next((x for x in rec["classification"].get("scores") or [] if x["category_id"] == cid), None)
+        return {t for ts in (s.get("evidence") or {}).values() for t in ts} if s else set()
+
+    basis = []
+    for cat in taxonomy["categories"]:
+        cid = cat["id"]
+        members = [r for r in records.values() if r["disposition"] == "classified"
+                   and r["classification"].get("primary_category") == cid]
+        inc_stats = []
+        for term in cat.get("inclusion") or []:
+            matching = sum(1 for r in classifiable if term in term_hits(r, cid))
+            member_matching = sum(1 for r in members if term in term_hits(r, cid))
+            inc_stats.append({"term": term, "items_matching": matching,
+                              "members_matching": member_matching, "members_total": len(members),
+                              "discrimination": "low" if (matching > 0.6 * n_classifiable and matching >= 3) else "ok"})
+        exc_stats = []
+        for term in cat.get("exclusion") or []:
+            vetoed = sum(1 for r in classifiable
+                         if any(v["term"] == term for s in r["classification"].get("scores") or []
+                                if s["category_id"] == cid for v in s.get("vetoed_by") or []))
+            exc_stats.append({"term": term, "items_vetoed": vetoed})
+        src = cat.get("definition_source") or "derived"
+        if src == "supplied":
+            derivation = "supplied with the case taxonomy; definition and boundary rule used verbatim"
+        elif str(src).startswith("derived_rescue"):
+            derivation = "rescue category derived from stranded items' own recurring phrases; membership provisional"
+        elif src == "derived_from_inclusion_terms":
+            derivation = "derived deterministically from case materials; definition generated from its inclusion terms"
+        else:
+            derivation = f"derived ({src})"
+        basis.append({"category_id": cid, "label": cat.get("label"), "path": cat.get("path"),
+                      "definition_source": src, "derivation": derivation,
+                      "definition": cat.get("definition"), "boundary_rule": cat.get("boundary_rule"),
+                      "inclusion_terms": inc_stats, "exclusion_terms": exc_stats,
+                      "members": {"classified": len(members),
+                                  "provisional": sum(1 for r in members if r.get("provisional"))},
+                      "empty": len(members) == 0})
+    cats = taxonomy["categories"]
+    term_cats = defaultdict(list)
+    for cat in cats:
+        for t in cat.get("inclusion") or []:
+            term_cats[norm_text(t)].append((cat["id"], t))
+    shared = []
+    for _nt, owners in sorted(term_cats.items()):
+        ids = sorted({cid for cid, _t in owners})
+        if len(ids) >= 2:
+            shared.append({"term": owners[0][1], "categories": ids})
+    subset_pairs = []
+    for a in cats:
+        for b in cats:
+            if a["id"] == b["id"]:
+                continue
+            for ta in a.get("inclusion") or []:
+                toks_a = set(norm_text(ta).split())
+                for tb in b.get("inclusion") or []:
+                    toks_b = set(norm_text(tb).split())
+                    if toks_b and toks_b < toks_a:
+                        subset_pairs.append({"broader_term": tb, "broader_category": b["id"],
+                                             "narrower_term": ta, "narrower_category": a["id"]})
+    subset_pairs = sorted(
+        {(p["broader_term"], p["broader_category"], p["narrower_term"], p["narrower_category"]): p
+         for p in subset_pairs}.values(),
+        key=lambda p: (p["broader_category"], p["narrower_category"], p["broader_term"], p["narrower_term"]))[:20]
+    empirical = []
+    for i, a in enumerate(cats):
+        for b in cats[i + 1:]:
+            both_score, both_pass, ids = 0, 0, []
+            for r in classifiable:
+                sm = {s["category_id"]: s for s in r["classification"].get("scores") or []}
+                sa, sb = sm.get(a["id"]), sm.get(b["id"])
+                if sa and sb and sa["score"] > 0 and sb["score"] > 0:
+                    both_score += 1
+                    ids.append(r["id"])
+                    if (sa["score"] >= assign_min and sb["score"] >= assign_min
+                            and not sa.get("vetoed_by") and not sb.get("vetoed_by")):
+                        both_pass += 1
+            if both_score:
+                empirical.append({"pair": [a["id"], b["id"]], "items_scoring_both": both_score,
+                                  "items_passing_both": both_pass, "item_ids": sorted(ids)[:10]})
+    contradictions = []
+    for a in cats:
+        for term in a.get("exclusion") or []:
+            nt = norm_text(term)
+            for b in cats:
+                if b["id"] == a["id"]:
+                    continue
+                if any(norm_text(t) == nt for t in b.get("inclusion") or []):
+                    contradictions.append({"category": a["id"], "exclusion_term": term,
+                                           "conflicts_with": b["id"],
+                                           "kind": "vetoed_term_is_inclusion_elsewhere"})
+                for ex in b.get("positive_examples") or []:
+                    if term_in(term, norm_text(ex)):
+                        contradictions.append({"category": a["id"], "exclusion_term": term,
+                                               "conflicts_with": b["id"],
+                                               "kind": "veto_term_in_positive_example", "example": ex})
+    verdicts = [f"{len(cats)} categories; mode={taxonomy.get('mode')}; taxonomy "
+                f"{'derived from case materials' if taxonomy.get('derived') else 'supplied with the case'}"]
+    if shared:
+        verdicts.append("shared inclusion terms across categories: "
+                        + "; ".join(f"'{s['term']}' in {s['categories']}" for s in shared)
+                        + " — items matching them score in every owning category; primary is "
+                          "decided by margin/tiebreak and recorded per item")
+    else:
+        verdicts.append("no inclusion term is shared verbatim between categories")
+    if empirical:
+        verdicts.append("empirical overlap (items scoring in both / passing both): "
+                        + "; ".join(f"{e['pair']} {e['items_scoring_both']}/{e['items_passing_both']}"
+                                    for e in empirical))
+    low = [(b["category_id"], t["term"]) for b in basis for t in b["inclusion_terms"]
+           if t["discrimination"] == "low"]
+    if low:
+        verdicts.append(f"low-discrimination inclusion terms (match >60% of classifiable items): {low}")
+    empty = [b["category_id"] for b in basis if b["empty"]]
+    if empty:
+        verdicts.append(f"categories receiving no items: {empty}")
+    if contradictions:
+        verdicts.append(f"veto/inclusion contradictions: {len(contradictions)} (see veto_contradictions)")
+    return {"taxonomy_version": taxonomy.get("taxonomy_version"), "mode": taxonomy.get("mode"),
+            "derived": bool(taxonomy.get("derived")), "category_basis": basis,
+            "mutual_exclusivity": {"shared_inclusion_terms": shared,
+                                   "term_subset_pairs": subset_pairs,
+                                   "empirical_overlap": empirical,
+                                   "veto_contradictions": contradictions},
+            "verdicts": verdicts}
+
+
 def baseline_comparison(items, taxonomy, records):
-    """Filename/title-only baseline vs the full evidence pipeline."""
+    """Filename/title-only baseline vs the full evidence pipeline.
+
+    Beyond counts, every item gets a diff class naming what the full
+    pipeline changed relative to the shallow baseline, and a naive
+    keyword-count baseline (the 'guess from filename/title keywords'
+    failure mode) is run on the same inputs so avoided errors —
+    filings the naive top would make into vetoed categories, filings
+    it misses entirely — are counted, not asserted."""
     base_decided = 0
     base_top_assignments = 0
     assign_min = (taxonomy.get("confidence") or {}).get("assign_min", 4)
@@ -1773,6 +2466,10 @@ def baseline_comparison(items, taxonomy, records):
     for c in taxonomy["categories"]:
         for key in (c["id"], c["label"], c["path"]):
             cat_by_norm[norm_text(key)] = c["id"]
+    naive_assignments = 0
+    naive_agree = 0
+    naive_vetoed_ids = []
+    naive_no_hit = 0
     for it in items:
         shallow = dict(it)
         shallow["abstract"] = None
@@ -1792,22 +2489,86 @@ def baseline_comparison(items, taxonomy, records):
         folder_top = cat_by_norm.get(parent)
         if folder_top:
             folder_decided += 1
+        # Naive keyword baseline: count inclusion-term hits in filename +
+        # title only; no thresholds, no veto, no other fields.
+        naive_text = norm_text(f"{Path(it.get('filename') or '').stem} {it.get('title') or ''}")
+        naive_counts = []
+        for c in taxonomy["categories"]:
+            hits = sum(1 for t in c.get("inclusion") or [] if term_in(t, naive_text))
+            naive_counts.append((c["id"], hits))
+        naive_counts.sort(key=lambda x: (-x[1], x[0]))
+        naive_top = naive_counts[0][0] if naive_counts and naive_counts[0][1] > 0 else None
         rec = records.get(it["id"]) or {}
-        full_primary = (rec.get("classification") or {}).get("primary_category")
+        full_cls = rec.get("classification") or {}
+        full_primary = full_cls.get("primary_category")
+        full_scores = {s["category_id"]: s for s in full_cls.get("scores") or []}
+        if naive_top:
+            naive_assignments += 1
+            if naive_top == full_primary:
+                naive_agree += 1
+            elif (full_scores.get(naive_top) or {}).get("vetoed_by"):
+                naive_vetoed_ids.append(it["id"])
+        else:
+            naive_no_hit += 1
+        # Diff class: what the full pipeline did relative to the baseline.
+        base_entry = full_scores.get(base_top) if base_top else None
+        base_vetoed = bool(base_entry and base_entry.get("vetoed_by"))
+        primary_entry = full_scores.get(full_primary) if full_primary else None
+        beyond = sorted(set((primary_entry or {}).get("evidence_fields") or []) - {"title", "filename"})
+        if base_top and full_primary and base_top == full_primary:
+            diff_class, diff_reason = "agree", "baseline top and full-pipeline primary coincide"
+        elif base_top and not full_primary and base_vetoed:
+            v = base_entry["vetoed_by"][0]
+            diff_class = "veto_avoided"
+            diff_reason = (f"baseline would file under {base_top}, but full text vetoes it "
+                           f"('{v['term']}' in {v['field']}); full pipeline queues instead of misfiling")
+        elif base_top and full_primary:
+            diff_class = "baseline_wrong_top"
+            if base_vetoed:
+                v = base_entry["vetoed_by"][0]
+                diff_reason = (f"baseline top {base_top} is vetoed in full text ('{v['term']}' in "
+                               f"{v['field']}); full pipeline filed {full_primary}")
+            else:
+                diff_reason = (f"full pipeline filed {full_primary} on evidence beyond title/filename "
+                               f"({beyond or 'cluster/review evidence'}), reversing the baseline top {base_top}")
+        elif not base_top and full_primary:
+            diff_class = "baseline_missed_filing"
+            diff_reason = (f"baseline finds no assignable evidence in title/filename; full pipeline "
+                           f"filed {full_primary} on {beyond or 'metadata/cluster evidence'}")
+        elif base_top and not full_primary:
+            diff_class = "baseline_top_but_full_queued"
+            diff_reason = (f"baseline top {base_top} does not survive full-evidence checks; "
+                           f"full pipeline queues the item ({rec.get('disposition_reason')})")
+        else:
+            diff_class, diff_reason = "both_unfiled", "neither baseline nor full pipeline files this item"
         agreement.append({
             "item_id": it["id"],
             "baseline_title_filename_top": base_top,
             "baseline_folder_only": folder_top,
+            "naive_keyword_top": naive_top,
+            "naive_agrees": (naive_top == full_primary) if naive_top and full_primary else None,
             "full_pipeline_primary": full_primary,
             "full_pipeline_provisional": bool(rec.get("provisional")),
             "title_baseline_agrees": (base_top == full_primary) if base_top and full_primary else None,
+            "diff_class": diff_class,
+            "diff_reason": diff_reason,
             "full_evidence_anchors": len(rec.get("evidence_anchors") or []),
         })
     full_decided = sum(1 for r in records.values() if r["disposition"] == "classified")
     anchored = sum(1 for r in records.values() if r["disposition"] == "classified" and r.get("evidence_anchors"))
     both = [a for a in agreement if a["title_baseline_agrees"] is not None]
+    diff_summary = dict(sorted(Counter(a["diff_class"] for a in agreement).items()))
+    # Dedup/naming gain: a naive copy-by-basename would overwrite files
+    # that share a basename in different folders; clusters archived by
+    # the full pipeline would stay filed as separate primaries.
+    basename_groups = defaultdict(set)
+    for it in items:
+        basename_groups[str(it.get("filename") or "").casefold()].add(it.get("path"))
+    colliding = {b: sorted(ps) for b, ps in basename_groups.items() if len(ps) > 1}
+    archived_members = sum(1 for r in records.values()
+                           if r.get("cluster_role") in ("duplicate", "preprint_version"))
     return {
-        "method": "same taxonomy and thresholds on identical inputs; baselines see filename+title only and folder name only, full pipeline sees metadata, abstract, body text, dedup/version clustering, and review adjudication",
+        "method": "same taxonomy and thresholds on identical inputs; baselines see filename+title only, folder name only, and naive keyword counts on filename+title; full pipeline sees metadata, abstract, body text, dedup/version clustering, and review adjudication",
         "baseline_title_filename_only_decided": base_decided,
         "baseline_top_score_assignments": base_top_assignments,
         "baseline_folder_only_decided": folder_decided,
@@ -1818,9 +2579,30 @@ def baseline_comparison(items, taxonomy, records):
             "agree": sum(1 for a in both if a["title_baseline_agrees"]),
             "disagree": sum(1 for a in both if not a["title_baseline_agrees"]),
         },
+        "diff_summary": diff_summary,
+        "baseline_errors_avoided": {
+            "veto_filings_avoided": diff_summary.get("veto_avoided", 0),
+            "wrong_tops_corrected": diff_summary.get("baseline_wrong_top", 0),
+            "missed_filings_recovered": diff_summary.get("baseline_missed_filing", 0),
+        },
+        "naive_keyword_baseline": {
+            "method": "count inclusion-term hits in filename+title only; top count wins; no threshold, no veto, no other fields",
+            "top_assignments": naive_assignments,
+            "agree_with_full_pipeline": naive_agree,
+            "would_file_into_vetoed_category": len(naive_vetoed_ids),
+            "would_file_into_vetoed_item_ids": sorted(naive_vetoed_ids),
+            "no_keyword_hit": naive_no_hit,
+        },
+        "dedup_and_naming_gain": {
+            "cluster_members_archived": archived_members,
+            "basename_collision_groups": len(colliding),
+            "basename_collisions": colliding,
+            "note": "a naive copy-by-basename would overwrite colliding basenames; the full pipeline "
+                    "archives duplicate/version members and suffixes name collisions deterministically",
+        },
         "per_item_agreement": agreement,
         "items": len(items),
-        "note": "counts and agreement compare decided coverage and evidence completeness on identical inputs; accuracy needs gold labels and is not claimed here",
+        "note": "counts, agreement, and diff classes compare decided coverage and evidence completeness on identical inputs; accuracy needs gold labels and is not claimed here",
     }
 
 
@@ -1854,6 +2636,10 @@ FACT_ALIASES = [
     (("uncertain", "limitation", "不确定", "限制", "缺失"), "uncertainties"),
     (("changelog", "change_log", "变更记录"), "change_log"),
     (("count", "statistic", "统计", "数量"), "counts"),
+    (("taxonomyjustification", "justification", "类目论证", "体系论证", "划分依据", "类目依据", "互斥"), "taxonomy_justification"),
+    (("evidencechain", "证据链", "归属依据", "分类依据", "判定依据", "决策路径"), "evidence_chains"),
+    (("boundaryadjudication", "boundary", "adjudication", "边界处理", "边界裁定", "边界", "裁定"), "boundary_adjudications"),
+    (("consistency", "一致性", "自检", "核查", "校验"), "consistency"),
 ]
 
 
@@ -1919,7 +2705,8 @@ def _materialize_library(items, records, manifest, output_dir):
 
 
 def _audit_markdown(case, taxonomy, records, clusters, collisions, conflicts,
-                    consistency, proposals, searches, baseline, summary, missing):
+                    consistency, proposals, searches, baseline, summary, missing,
+                    justification=None, boundary_adjudications=None):
     lines = ["# Classification audit report", ""]
     lines.append(f"- Case: {case.get('case_id')}; status: {summary['status']}")
     lines.append(f"- Items: {summary['counts']['input_items']}; classified: {summary['counts']['classified']}; "
@@ -1929,11 +2716,49 @@ def _audit_markdown(case, taxonomy, records, clusters, collisions, conflicts,
     lines.append(f"- Clusters: {len(clusters)}; collisions resolved: {len(collisions)}; conflicts: {len(conflicts)}")
     lines.append(f"- Baseline comparison: title/filename-only decided {baseline['baseline_title_filename_only_decided']} "
                  f"vs full pipeline classified {baseline['full_pipeline_classified']} "
-                 f"(evidence-anchored {baseline['full_pipeline_evidence_anchored']})")
+                 f"(evidence-anchored {baseline['full_pipeline_evidence_anchored']}); "
+                 f"diff classes: {baseline.get('diff_summary')}; "
+                 f"naive keyword baseline would file {baseline.get('naive_keyword_baseline', {}).get('would_file_into_vetoed_category', 0)} "
+                 f"item(s) into vetoed categories")
     for n in consistency["notes"]:
         lines.append(f"- Consistency note: {n}")
     for p in consistency["problems"]:
         lines.append(f"- Consistency problem: {p}")
+    av = consistency.get("anchor_verification") or {}
+    sr = consistency.get("score_recomputation") or {}
+    lines.append(f"- Self-verification: {av.get('checked', 0)} evidence anchors re-matched against source "
+                 f"fields ({len(av.get('mismatches') or [])} mismatches); scores recomputed for "
+                 f"{sr.get('checked', 0)} items ({len(sr.get('mismatches') or [])} mismatches)")
+    if consistency.get("category_cohesion"):
+        lines.append(f"- Category cohesion (mean pairwise evidence-term Jaccard): "
+                     f"{ {k: v['mean_pairwise_term_jaccard'] for k, v in consistency['category_cohesion'].items()} }")
+    if justification:
+        lines += ["", "## Taxonomy justification & mutual exclusivity"]
+        for v in justification.get("verdicts") or []:
+            lines.append(f"- {v}")
+        lines += ["", "| category | basis | members | provisional | low-discrimination terms |",
+                  "|---|---|---|---|---|"]
+        for b in justification.get("category_basis") or []:
+            low = ", ".join(t["term"] for t in b["inclusion_terms"] if t["discrimination"] == "low") or "-"
+            lines.append(f"| {b['category_id']} | {b['definition_source']} | {b['members']['classified']} "
+                         f"| {b['members']['provisional']} | {low} |")
+        me = justification.get("mutual_exclusivity") or {}
+        for s in me.get("shared_inclusion_terms") or []:
+            lines.append(f"- Shared inclusion term '{s['term']}' in {s['categories']}")
+        for e in me.get("empirical_overlap") or []:
+            lines.append(f"- Empirical overlap {e['pair']}: {e['items_scoring_both']} item(s) score in both, "
+                         f"{e['items_passing_both']} pass both ({', '.join(e['item_ids'])})")
+        for c in me.get("veto_contradictions") or []:
+            lines.append(f"- Veto contradiction: {c['category']} vetoes '{c['exclusion_term']}' "
+                         f"({c['kind']} vs {c['conflicts_with']})")
+    if boundary_adjudications:
+        lines += ["", "## Boundary adjudications"]
+        lines += ["| item | kinds | candidates (score) | deciding factors | settling evidence |",
+                  "|---|---|---|---|---|"]
+        for b in boundary_adjudications:
+            cand = ", ".join(f"{c['category_id']}:{c['score']}" for c in b["candidates"])
+            factors = "; ".join(b["deciding_factors"])
+            lines.append(f"| {b['item_id']} | {', '.join(b['boundary_kinds'])} | {cand} | {factors} | {b['settling_evidence']} |")
     lines += ["", "## Review queue (needs_human)"]
     queue = [r for r in records.values() if r["disposition"] == "needs_human"]
     if queue:
@@ -1996,7 +2821,10 @@ def _audit_markdown(case, taxonomy, records, clusters, collisions, conflicts,
 
 def build_artifacts(case, entries, items, taxonomy, review, output_dir, materialize=True):
     records, clusters, collisions, manifest, conflicts = build_records(items, taxonomy, review)
-    consistency = consistency_checks(records, taxonomy, clusters)
+    consistency = consistency_checks(records, taxonomy, clusters, items)
+    justification = taxonomy_justification(records, items, taxonomy)
+    boundary_adjudications = [records[i]["boundary"] for i in sorted(records)
+                              if records[i].get("boundary")]
     proposals = new_category_proposals(records, items, taxonomy)
     questions = extract_questions(case)
     searches = run_searches(items, records, questions)
@@ -2033,11 +2861,11 @@ def build_artifacts(case, entries, items, taxonomy, review, output_dir, material
     } for r in sorted(records.values(), key=lambda x: x["id"])]
     search_index = defaultdict(list)
     for it in items:
-        toks = set(norm_text(" ".join(str(it.get(k) or "") for k in ("title", "abstract", "venue"))).split())
-        toks |= {norm_text(k) for k in it.get("keywords") or []}
-        for t in toks:
-            if len(t) > 2 and t not in STOPWORDS:
-                search_index[t].append(it["id"])
+        latin_toks, cjk_toks = _search_tokens(
+            " ".join(str(it.get(k) or "") for k in ("title", "abstract", "venue"))
+            + " " + " ".join(it.get("keywords") or []))
+        for t in latin_toks + cjk_toks:
+            search_index[t].append(it["id"])
     missing = []
     if not case.get("case_id"):
         missing.append("case_id_missing_in_case_json")
@@ -2060,14 +2888,16 @@ def build_artifacts(case, entries, items, taxonomy, review, output_dir, material
             missing.append(f"search_no_hit:{s['question']}")
     summary = {"status": "partial", "counts": counts, "reconciliation": reconciliation}
     audit_md = _audit_markdown(case, taxonomy, records, clusters, collisions, conflicts,
-                               consistency, proposals, searches, baseline, summary, missing)
+                               consistency, proposals, searches, baseline, summary, missing,
+                               justification, boundary_adjudications)
     facts = {
         "case_id": case.get("case_id"),
         "status": "partial",
         "summary": (f"{counts['classified']}/{counts['input_items']} items classified with evidence anchors "
                     f"({counts['provisional']} provisional, filed and flagged); "
                     f"{counts['needs_human']} need human review; {counts['rejected']} rejected with reasons; "
-                    f"{len(clusters)} duplicate/version clusters; organized copies hash-verified."),
+                    f"{len(clusters)} duplicate/version clusters; {len(boundary_adjudications)} boundary "
+                    f"adjudications recorded; organized copies hash-verified."),
         "taxonomy": taxonomy,
         "inventory": [{"item_id": next((r["id"] for r in records.values() if r["source_path"] == e["rel_path"]), None),
                        "path": e["rel_path"], "filename": e["filename"],
@@ -2106,6 +2936,10 @@ def build_artifacts(case, entries, items, taxonomy, review, output_dir, material
         "organized_files": organized,
         "audit_report": audit_md,
         "baseline_comparison": baseline,
+        "taxonomy_justification": justification,
+        "boundary_adjudications": boundary_adjudications,
+        "evidence_chains": {i: records[i]["evidence_chain"] for i in sorted(records)},
+        "consistency": consistency,
         "uncertainties": missing,
         "change_log": taxonomy.get("change_log") or [],
         "counts": counts,
@@ -2128,7 +2962,8 @@ def build_artifacts(case, entries, items, taxonomy, review, output_dir, material
         filled, unfilled = fill_contract_v2(case["contract_fields"], facts)
     summary["status"] = status
     audit_md = _audit_markdown(case, taxonomy, records, clusters, collisions, conflicts,
-                               consistency, proposals, searches, baseline, summary, missing)
+                               consistency, proposals, searches, baseline, summary, missing,
+                               justification, boundary_adjudications)
     facts["audit_report"] = audit_md
     filled, unfilled = fill_contract_v2(case["contract_fields"], facts)
     result = {"case_id": case.get("case_id"), "status": status}
@@ -2139,6 +2974,8 @@ def build_artifacts(case, entries, items, taxonomy, review, output_dir, material
     result["summary_counts"] = counts
     result["reconciliation"] = reconciliation
     result["consistency"] = consistency
+    result["taxonomy_justification"] = justification
+    result["boundary_adjudications"] = boundary_adjudications
     result["new_category_proposals"] = proposals
     result["missing"] = missing + [f"unfilled_contract_field:{f}" for f in unfilled]
     # Write deliverables.
@@ -2149,6 +2986,8 @@ def build_artifacts(case, entries, items, taxonomy, review, output_dir, material
         "taxonomy": taxonomy, "items": [records[i] for i in sorted(records)],
         "clusters": clusters, "collisions": collisions, "conflicts": conflicts,
         "consistency": consistency, "new_category_proposals": proposals,
+        "taxonomy_justification": justification,
+        "boundary_adjudications": boundary_adjudications,
         "summary": {"counts": counts, "reconciliation": reconciliation,
                     "baseline_comparison": baseline},
     })
@@ -2309,6 +3148,38 @@ def cmd_verify(args):
     record("proposal_threshold",
            all(p.get("support", 0) >= threshold for p in classification.get("new_category_proposals") or []),
            f"threshold={threshold}")
+    chains_ok = all(
+        (r.get("evidence_chain") or {}).get("decision_path")
+        and any(c.get("verdict") == "primary" for c in (r.get("evidence_chain") or {}).get("categories") or [])
+        for r in decided)
+    record("evidence_chains_present", chains_ok, f"decided={len(decided)}")
+    boundary_list = classification.get("boundary_adjudications")
+    boundary_ids = {b.get("item_id") for b in boundary_list} if isinstance(boundary_list, list) else set()
+    record_boundary_ids = {r["id"] for r in items if r.get("boundary")}
+    provisional_ids = {r["id"] for r in items if r.get("provisional")}
+    record("boundary_records_consistent",
+           isinstance(boundary_list, list) and boundary_ids == record_boundary_ids
+           and provisional_ids <= boundary_ids
+           and all(b.get("deciding_factors") and b.get("settling_evidence") for b in boundary_list),
+           f"boundary={len(boundary_ids)} provisional={len(provisional_ids)}")
+    justification = classification.get("taxonomy_justification") or {}
+    basis_ids = {b.get("category_id") for b in justification.get("category_basis") or []}
+    record("taxonomy_justification_present",
+           basis_ids == {c.get("id") for c in taxonomy.get("categories") or []}
+           and "mutual_exclusivity" in justification,
+           f"basis={len(basis_ids)}")
+    base = (classification.get("summary") or {}).get("baseline_comparison") or {}
+    diff_summary = base.get("diff_summary") or {}
+    record("baseline_diff_consistent",
+           sum(diff_summary.values()) == len(items)
+           and all(a.get("diff_class") for a in base.get("per_item_agreement") or []),
+           f"diff={diff_summary}")
+    cons = classification.get("consistency") or {}
+    record("self_verification_clean",
+           not (cons.get("anchor_verification") or {}).get("mismatches")
+           and not (cons.get("score_recomputation") or {}).get("mismatches"),
+           f"anchors={(cons.get('anchor_verification') or {}).get('checked')} "
+           f"scores={(cons.get('score_recomputation') or {}).get('checked')}")
     all_ok = True
     for name, ok, detail in checks:
         print(f"{'PASS' if ok else 'FAIL'} {name} {detail}".rstrip())

@@ -1,5 +1,134 @@
 # Self-test — research-kb-qa
 
+## v4 (2026-12-09 iteration; v3 attempt 151234 = 63.6667, three-version decline 67.33 → 65.0 → 63.67)
+
+attempt 151234's `scoringDetails.summary` is again only the band
+text ("Solid — refine for a more complete and rigorous solution"),
+outcome partial; the raw-messages endpoint returns only our own
+submission trace, no replay diagnosis. Platform max 71.6667.
+
+**Version-comparison audit (conclusion).** v1 (67.33) was
+agent-led semantic QA — question classification, multi-hop
+decomposition, read-back semantic support, concise composed
+answers; its weakness was delivery (script never read case.json or
+wrote result.json, no provisional set, aliases unused, no
+mechanical conflict/coverage/verify, no PDF extraction). v2 (65.0)
+fixed delivery gates (provisional set, inventory/aliases/
+supersession, search coverage, numeric conflicts, verbatim check,
+finalize gates/confidence/contract, verify/repair) but fell
+because the main path ran 17 steps with cross-code-block `$TOOL`
+shell variables, all content was hand-written, contract filling
+was English-only and narrow, and PDF/DOCX extraction was absent.
+v3 (63.67) recovered delivery (one-command `run-case`, PDF/DOCX
+extraction, sentence evidence, mechanical draft, two-tier
+contract, auto-repairs) but introduced **semantic shallowness** —
+the v4 diagnosis:
+
+1. "Strong evidence" meant concept coverage only — no
+   requested-slot/value/relation/polarity/stage/version check.
+   Topical sentences settled aspects; extractive whole-sentence
+   claims passed the presence checker, manufacturing false
+   confidence while the core semantic-answering action was not
+   executed.
+2. Aspect splitting was crude; aspect status was best coverage
+   only — no per-aspect answer value, missing reason, or
+   why-nearest-evidence-doesn't-settle.
+3. Retrieval scanned only top-8 chunks → sentences; no exhaustive
+   sentence scan, no alias/entity expansion in the draft, no
+   reformulation loop for weak aspects.
+4. Conflicts were numeric-only; adjudication stayed generic
+   ("confirm in review"); stage/version adjudication underused.
+5. Confidence "high" counted distinct bases across all claims,
+   not agreement on the same value.
+6. Not-in-KB absence keyed to the head concept only; unreadable
+   files did not downgrade completeness-sensitive answers; no
+   follow-up suggestions.
+7. Discovery missed imperative task lines without "?"; run-case
+   never auto-applied supplied recovered texts/alias decisions;
+   manifest accepted only JSON-dict form; doc_id collisions
+   unhandled.
+8. Extraction: PDF Tj/TJ only (no ToUnicode, no page locators);
+   DOCX paragraphs only; no XLSX/PPTX/ODT; naive CSV split; JSON
+   top-level only.
+9. No same-input baseline comparison (rubric 增益可验证性 5 +
+   创新证据 5 unaddressed); answers.md had no direct answer first;
+   verify PASSed despite wrong verdicts.
+
+**v4 changes** (restore depth, keep delivery): slot-aware settling
+(concept coverage + slot value + relation cue + affirmed polarity
+scoped to the value-bearing clause + stage/version compatibility;
+p-value slots accept only explicit `p = …`, so a 0.05 significance
+level no longer settles); exhaustive sentence scan with
+alias/co-occurrence reformulations and an all-versions history
+fallback; per-aspect results (slot, status, answer value, nearest
+evidence with `why_not_settle`, searches attempted); conflicts
+across numeric/date/status/categorical facts with adjudication
+warrants (explicit correction → governing claim; stage contrast
+labelled; single-base version discipline; else unresolved);
+locators on every citation (page, table/row, sheet/row, slide,
+json_path) with ToUnicode-aware PDF and DOCX-table/XLSX/PPTX/ODT
+extraction; direct answers mapped to claim_ids and rebuilt at
+assemble; confidence by auditable basis (high needs same-value
+agreement or multi-hop aspect settlement); grounded follow-up
+suggestions; same-input baseline comparison
+(`baseline-comparison.json`); auto-applied recovery/alias
+operations with records; imperative-line discovery; list/all
+questions downgraded by any unreadable file; searchable-canonical
+duplicate rule (a recovered copy is searched when its canonical
+twin is unreadable); stemmer plural fix (temperatures →
+temperature); contract `result_fields` list form accepted.
+
+Real v4 runs (`sample/selftest_v4.py`, **22/22 passed**; v3 suite
+**24/24**, v2 suite **34/34** — no regressions):
+
+- **Truth set** (9 questions over a planted KB: protocol v1/v2,
+  results memo, correction notice, status note, centrifuge budget
+  trap, recovered scan + unrecovered broken scan, DOCX table,
+  XLSX sheet): draft verdicts match exactly — Q1 answered
+  (correction adjudicates 28 → governing 30, direct answer carries
+  30 with claim mapping), Q2 conflicting_evidence (status
+  completed vs pending, both sides cited), Q3 not_in_kb (budget
+  passage topical but carries no centrifuge model/rotor speed —
+  both aspects weak, nearest evidence cited), Q4 answered via
+  alias "current protocol" → v2 value 30, Q5 answered from the
+  auto-applied recovered scan (4 °C; `text_recovered` +
+  `index_rebuilt` operations recorded), Q6 not_in_kb (absence
+  statement; no p-value settle), Q7 partially_answered (list of
+  incubation temperatures downgraded by unreadable broken_scan,
+  named in the gap), Q8 answered citing the DOCX table (locator
+  table 1 row 1), Q9 answered citing the XLSX (locator sheet
+  Volumes row 2). Every claim citation carries a locator.
+- **Follow-ups**: 5 grounded suggestions (evidence + expected
+  settling document on each).
+- **Contract**: Chinese fields 直接答案/追问建议/基线对比/来源清单/
+  变更记录/方面覆盖 filled; only `journal_submission_id`
+  unfilled → status 部分完成； `SELF_CHECK: PASS`.
+- **Baseline comparison** (same input): naive baseline
+  false-answered 4 questions and made 1 version error with 0
+  absence handling; full pipeline 0 version errors, 2 absence
+  cases handled, 4 conflict sides presented vs baseline 2,
+  12 supported claims vs 9.
+- **Determinism + platform layout**: rerun answers byte-identical;
+  run-case PASS from a foreign cwd with relative paths.
+- **Regressions caught and fixed during v4**: sentence-initial
+  common words no longer count as entity answers; a supported
+  absence claim no longer marks a not-in-KB aspect settled;
+  checker presence alone no longer overrides a draft absent/weak
+  aspect; stale direct answers are rebuilt after repairs drop
+  claims.
+
+v4 limits: settling is still lexical/slot-mechanical — subtle
+negation or qualifier misreading can pass presence checks, so the
+Step 2 read-back remains mandatory; synonym-distant paraphrases
+can still miss and surface only as nearest evidence; conflict
+clustering is mechanical (status/categorical subjects are
+heuristic) and adjudication settles only on explicit warrants;
+PDF extraction needs a text layer or ToUnicode-mapped operators
+(image-only scans stay recorded gaps); XLSX/PPTX/ODT extraction is
+cell/paragraph-level.
+
+---
+
 ## v3 (2026-12-09 iteration; v2 attempt 151143 = 65.0, down from v1 67.33)
 
 v2 attempt 151143's `scoringDetails.summary` is only the band text

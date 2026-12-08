@@ -1,31 +1,37 @@
 {
   "questions": [
     {
-      "answer": "Yes: under condition C (80 degrees, pH 7) yield rises from 41% to 63% versus the uncatalyzed baseline (five replicates 63.1% sd 1.8 vs 41.2% sd 2.4); the effect disappears above pH 9.",
+      "answer": "mean yield is 63.4% (conditions: condition C) [n004, paper-a §Results ¶3]; yield decreases to 38% (conditions: pH 7) [n006, paper-b Results]; catalyst X: sources disagree on yield: 63% vs 38% [n009, paper-a Abstract]",
       "citations": [
-        "n001"
+        "n004",
+        "n006",
+        "n009"
       ],
+      "draft": true,
       "qid": "cq001",
       "reason": "",
       "status": "answered",
       "text": "Does catalyst X raise yield in batch reactors, and under what conditions?"
     },
     {
-      "answer": "Not yet determinable: flow yield is lower (38% vs 44%) and the flow paper attributes this to residence-time distribution, but no corrected comparison is reported.",
+      "answer": "Batch and flow results are therefore not directly comparable without a residence-time correction [n008, paper-b §(front matter) ¶2]; fouling not quantified - ask about reuse cycles [n002, paper-a Results, last paragraph]; mean yield is 63.4% (conditions: condition C) [n004, paper-a §Results ¶3]",
       "citations": [
+        "n008",
         "n002",
-        "n008"
+        "n004"
       ],
+      "draft": true,
       "qid": "cq002",
-      "reason": "residence-time correction framed by n008 but not computed in either source",
-      "status": "partial",
+      "reason": "",
+      "status": "answered",
       "text": "Do batch and flow results agree after residence-time correction?"
     },
     {
       "answer": "",
       "citations": [],
+      "draft": true,
       "qid": "cq003",
-      "reason": "neither source reports deactivation kinetics; fouling is noted but not quantified",
+      "reason": "no consolidated note matches this question; the provided material does not contain the answer",
       "status": "unanswerable",
       "text": "What is the catalyst deactivation rate constant?"
     }

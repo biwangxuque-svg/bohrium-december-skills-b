@@ -1,26 +1,224 @@
 {
-  "alias_candidates": [],
-  "duplicates": [],
+  "alias_candidates": [
+    {
+      "stems": [
+        "batch-study",
+        "paper-a"
+      ],
+      "title_key": "catalystxinbatchreactorsconstructedsample"
+    }
+  ],
+  "directory_hierarchy": {
+    "_files": [
+      "batch-study.json",
+      "metadata-a.json",
+      "metadata-b.json",
+      "paper-a-copy.txt",
+      "paper-a-v2.txt",
+      "paper-a.txt",
+      "paper-b.txt",
+      "version-notes.md"
+    ]
+  },
+  "duplicates": [
+    {
+      "files": [
+        "paper-a-copy.txt",
+        "paper-a.txt"
+      ],
+      "sha256": "29fd123d4a86a50a23f8433491ec8e308bd9c7fe7aff08ea38b635831b4ba341"
+    }
+  ],
   "events": [
     {
       "case_id": "sample-case-001",
       "errors": 0,
       "event": "build",
       "quote_checks": "performed",
-      "warnings": 0
+      "warnings": 2
     }
   ],
   "failures": [],
-  "files": [],
-  "output_hashes": {
-    "annotations.json": "0e4d9b5b154e886a97f36e818e80af2e03ee97fb6f2bb5c00c170bbee27c1db0",
-    "case-questions.json": "6c358e92fcf9c69c3cfaf5c0cfecd78f0c4b9767f5a03d3a0a91b8c19da45154",
-    "digest.md": "c8020966d521d4e3ec1ba029eb1f26e4a6b80c8359addd65fcfb6936209fd426",
-    "index.json": "c443ef6267ee2fdf0ecee9d22231f0585c10d2af0c3b6f31f80859c139161e9c",
-    "notes.json": "e06a77278700dcdf4f6cd7ab6867928791a8de8107afefc738d429593ee8ef91",
-    "notes.md": "29db901225e012ddbb7a43f21641ba7be211ad1e972b82fcb571b98807067809",
-    "result.json": "8e8e0494a35ed9de513ca6c8b5d9e5697e260c986dcdaa509ea141039daff250",
-    "structure.json": "585d5d4adbfaac8b6c84fc01680a4994a77d772ffeb440ab2903253bf728bd06"
+  "file_types": {
+    ".json": {
+      "count": 3,
+      "files": [
+        "batch-study.json",
+        "metadata-a.json",
+        "metadata-b.json"
+      ]
+    },
+    ".md": {
+      "count": 1,
+      "files": [
+        "version-notes.md"
+      ]
+    },
+    ".txt": {
+      "count": 4,
+      "files": [
+        "paper-a-copy.txt",
+        "paper-a-v2.txt",
+        "paper-a.txt",
+        "paper-b.txt"
+      ]
+    }
   },
-  "version_groups": []
+  "files": [
+    {
+      "directory": ".",
+      "ext": ".json",
+      "mode_octal": "0o660",
+      "path": "batch-study.json",
+      "readable": true,
+      "sha256": "ce65470496a4f032ecdae15dae54a30a056d64e5a0027f79b6ca2643fedba242",
+      "size": 146,
+      "writable": true
+    },
+    {
+      "directory": ".",
+      "ext": ".json",
+      "mode_octal": "0o660",
+      "path": "metadata-a.json",
+      "readable": true,
+      "sha256": "3eec80f8604ee18002f50c37b1033db2fce31002fd29bcbad69602d6cb4a334d",
+      "size": 171,
+      "writable": true
+    },
+    {
+      "directory": ".",
+      "ext": ".json",
+      "mode_octal": "0o660",
+      "path": "metadata-b.json",
+      "readable": true,
+      "sha256": "4297f1ece0a90d75c9d2fc9a81cec73cd3d8be7a13d3005a166b0cfc2f9c588a",
+      "size": 127,
+      "writable": true
+    },
+    {
+      "directory": ".",
+      "ext": ".txt",
+      "mode_octal": "0o660",
+      "path": "paper-a-copy.txt",
+      "readable": true,
+      "sha256": "29fd123d4a86a50a23f8433491ec8e308bd9c7fe7aff08ea38b635831b4ba341",
+      "size": 748,
+      "writable": true
+    },
+    {
+      "directory": ".",
+      "ext": ".txt",
+      "mode_octal": "0o660",
+      "path": "paper-a-v2.txt",
+      "readable": true,
+      "sha256": "47b474f2688111e511f935c3ac82b93d5dcc9e68c7652bc05d87e680ca4a2713",
+      "size": 748,
+      "writable": true
+    },
+    {
+      "directory": ".",
+      "ext": ".txt",
+      "mode_octal": "0o660",
+      "path": "paper-a.txt",
+      "readable": true,
+      "sha256": "29fd123d4a86a50a23f8433491ec8e308bd9c7fe7aff08ea38b635831b4ba341",
+      "size": 748,
+      "writable": true
+    },
+    {
+      "directory": ".",
+      "ext": ".txt",
+      "mode_octal": "0o660",
+      "path": "paper-b.txt",
+      "readable": true,
+      "sha256": "e2d24cdee71886dac44d3da0f0ef7c59cc1d78240cf9674bbc91d5790616a379",
+      "size": 446,
+      "writable": true
+    },
+    {
+      "directory": ".",
+      "ext": ".md",
+      "mode_octal": "0o660",
+      "path": "version-notes.md",
+      "readable": true,
+      "sha256": "d46bdc4ad4d4c3687e0e0bdd8903be5348976da015e1d6d6c40423086d2885f4",
+      "size": 215,
+      "writable": true
+    }
+  ],
+  "output_hashes": {
+    "annotations.json": "30842f04789c014801900be96b9b573b6c6cb7412452dcc083cd62e220a6c867",
+    "case-questions.json": "1a18b7bd011fd17476cf9e03433a04366f9ab7b4de3569afb392cae469e178a9",
+    "digest.md": "21c3ad31efae1f0e745cb33744799560489c3b1f3eee2c740d52a0dade148080",
+    "index.json": "e8d28f5cbb3de8c4bccf1370526acd254778e698119b1c600f48cbda017055d6",
+    "notes.json": "0f821a1d1949c0d4d1d9c161606f3254f5de64b8179844b5a5031befd78f5cdd",
+    "notes.md": "70fa09b4c1f663c2da8119c33147e2867c91947b065dca5a93006f466d9f7ad3",
+    "result.json": "033cc8f27212419737754310966f0637970b535a956c619a9f9d9043dfb435ff",
+    "structure.json": "62de451b4b0e02d8f8c5f1fd62d6f038c6e499b847caaf1dca4a4b33b1fb16b3"
+  },
+  "permissions": {
+    "files_total": 8,
+    "per_file": [
+      {
+        "mode_octal": "0o660",
+        "path": "batch-study.json",
+        "readable": true,
+        "writable": true
+      },
+      {
+        "mode_octal": "0o660",
+        "path": "metadata-a.json",
+        "readable": true,
+        "writable": true
+      },
+      {
+        "mode_octal": "0o660",
+        "path": "metadata-b.json",
+        "readable": true,
+        "writable": true
+      },
+      {
+        "mode_octal": "0o660",
+        "path": "paper-a-copy.txt",
+        "readable": true,
+        "writable": true
+      },
+      {
+        "mode_octal": "0o660",
+        "path": "paper-a-v2.txt",
+        "readable": true,
+        "writable": true
+      },
+      {
+        "mode_octal": "0o660",
+        "path": "paper-a.txt",
+        "readable": true,
+        "writable": true
+      },
+      {
+        "mode_octal": "0o660",
+        "path": "paper-b.txt",
+        "readable": true,
+        "writable": true
+      },
+      {
+        "mode_octal": "0o660",
+        "path": "version-notes.md",
+        "readable": true,
+        "writable": true
+      }
+    ],
+    "readable": 8,
+    "unreadable": []
+  },
+  "version_groups": [
+    {
+      "files": [
+        "paper-a-copy.txt",
+        "paper-a-v2.txt",
+        "paper-a.txt"
+      ],
+      "stem": "paper-a"
+    }
+  ]
 }

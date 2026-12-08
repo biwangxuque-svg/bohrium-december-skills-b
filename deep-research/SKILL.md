@@ -1,6 +1,6 @@
 ---
 name: deep-research-ledger
-description: Conduct deep research on a concrete scientific question as an auditable, re-runnable process — mechanically mine the provided materials into a full evidence ledger (facet decomposition with dependencies, per-sub-question screening protocol with reconciled counts, verbatim-anchored evidence graded against a fixed source-credibility standard, derived claim strengths, condition-difference conflict adjudication, gap inventory tied to retrieval basis, and a naive-baseline ablation), then review the provisional judgements and ship only through a hash-verified build gate. Use when a research task needs more than a one-shot answer and a reviewer must be able to re-run the path from question to conclusion.
+description: Conduct deep research on a concrete scientific question as an auditable, re-runnable process — mechanically mine the provided materials into a full evidence ledger (entity-aware facet decomposition with dependencies, per-sub-question screening protocol with retrieval order and marginal-gain stopping, verbatim-anchored evidence graded against a fixed source-credibility standard with per-entry strength scores, object-aware direction judging, cross-source numeric synthesis, condition-parameter conflict adjudication with scoped sub-claims, a main-answer inference over the sub-questions, gap inventory with next retrieval actions, and a naive-baseline ablation), then review the provisional judgements and ship only through a hash-verified build gate. Use when a research task needs more than a one-shot answer and a reviewer must be able to re-run the path from question to conclusion.
 ---
 
 # Deep Research — 深度研究（问题拆解 · 检索规划 · 证据台账）
@@ -18,21 +18,37 @@ PDF text layer, DOCX XML; unreadable files are registered, never
 skipped) and writes a complete provisional deliverable to `/app/output`
 plus `/app/work/ledger.json`, `/app/work/tool-log.jsonl` and
 `/app/work/review_checklist.md`. The driver itself performs:
-question decomposition into independently searchable sub-questions
-(explicit task questions when present, else facet decomposition:
-overall conclusion / mechanism & factors / conditions & boundary /
-comparison / evidence gaps, with declared dependencies); a screening
-protocol per sub-question (facet-bearing passages only for facet
-sub-questions — sub-questions never re-retrieve the same generic
-evidence under a new label); screening dispositions for every record
-(included / excluded / duplicate / unreadable, counts reconciled by
-construction); verbatim-anchored evidence extraction (quote = exact
-substring of the material, locator = file:line-range, direction and
-quality drafted from recorded signals); source credibility grading;
-claim drafting with derived strength labels; conflict adjudication
-skeletons built from extracted condition differences; a gap inventory
-derived from coverage states; and a naive-baseline ablation computed
-on the same evidence. `/app/output` is never empty after this step.
+entity-aware question decomposition into independently searchable
+sub-questions (explicit task questions when present, else facet
+decomposition: overall conclusion / mechanism & factors /
+conditions & boundary / comparison / evidence gaps, with declared
+dependencies and per-sub-question distinctive retrieval weights —
+facet terms mined from the corpus itself, never a hard-coded
+domain list); a screening protocol per sub-question (retrieval
+order by dependency, query variants, facet-bearing passages only
+for facet sub-questions, cross-sub-question evidence de-duplication
+so sub-questions never re-retrieve the same generic evidence under
+a new label, marginal-gain stopping rule); screening dispositions
+for every record (included / excluded / duplicate / unreadable,
+counts reconciled by construction); verbatim-anchored evidence
+extraction (quote = exact substring of the material, locator =
+file:line-range, direction judged object-aware — a target-substance
+decrease supports, an efficacy-metric decrease contradicts,
+negations flip, condition-dependent statements read mixed — quality
+from passage signals plus whole-source method signals and numeric
+completeness, and a 0–1 strength score per entry); source
+credibility grading; cross-source numeric synthesis per indicator
+(range / median / agreement across sources, from→to statements
+represented by their outcome value); claim drafting whose sentences
+state the synthesized values and cite exactly the sources behind
+them; conflict adjudication comparing numeric condition parameters
+(disjoint ranges scope the conflict), effect values and side
+strengths, producing condition-scoped sub-claims when the conflict
+is condition-explained; a main-answer inference claim over the
+sub-question claims; a gap inventory (including named conditions
+with no covering evidence) with next retrieval actions; and a
+naive-baseline ablation computed on the same evidence. `/app/output`
+is never empty after this step.
 
 **Step 2 — Review the provisional judgements.**
 
@@ -112,15 +128,32 @@ Deliverables in `/app/output`: `result.json` (case_id + every
    evidence ids; strength is derived (multi-source consistent /
    single source / conflicting / weak only / inference), and the
    established/contested/unknown label follows the ledger state.
+   Claim sentences state the cross-source numeric synthesis (range,
+   median, agreement) and cite exactly the sources behind each
+   number — never a conclusion citing sources it does not use. A
+   main-answer inference claim answers the research question over
+   the sub-question claims and inherits their weakest status.
 7. **Conflicts are adjudicated, not averaged.** Both sides stay in
    the ledger; a structured adjudication record (condition
    differences, quality, comparability, residual uncertainty,
-   settling evidence) is mandatory. The cross-source consistency
-   matrix names each pair's relation (consistent / conflicting /
-   conflicting under differing conditions).
-8. **Gaps carry their basis.** retrieval_gap / searched_empty /
-   weak_evidence_only / single_source / unresolved_conflict, each
-   with the evidence that would close it.
+   settling evidence) is mandatory, extended with a resolution
+   class: `condition_scoped` (numeric condition parameters are
+   disjoint, or condition sets differ — each side then becomes a
+   scope-bounded sub-claim stating its own values), `quality_leaning`
+   (same conditions, one side's summed strength dominates — the
+   leaning is named, the weaker side stays), or `unresolved`
+   (same conditions, even strength — settling evidence is named
+   concretely, e.g. replication at intermediate conditions). The
+   cross-source consistency matrix names each pair's relation
+   (consistent / conflicting / conflicting under differing
+   conditions) and its numeric value agreement.
+8. **Gaps carry their basis and next actions.**
+   retrieval_gap / searched_empty / weak_evidence_only /
+   single_source / unresolved_conflict / condition_not_covered
+   (a condition the sub-question names but no usable evidence
+   covers), each with the evidence that would close it and the
+   concrete next retrieval actions (query, target tier, settling
+   design).
 9. **The path is re-runnable.** Decomposition, protocol, tool log,
    screening ledger and every ledger edit are recorded; the driver
    re-derives coverage and verifies artifact integrity by hash.
@@ -142,7 +175,13 @@ Deliverables in `/app/output`: `result.json` (case_id + every
 Evidence quality (high/moderate/low/unrated) additionally grades fit
 for the sub-question: design fit, condition match, data
 completeness, reporting transparency — always with `quality_basis`.
-"Usable" evidence = quality ≥ moderate AND tier A/B.
+"Usable" evidence = quality ≥ moderate AND tier A/B. Each evidence
+entry also carries a `strength_score` (0–1: source credibility +
+quality grade + numeric completeness) and its extracted `values`
+(indicator, value, unit); claim-level `evidence_strength_total`
+sums the usable entries behind each claim, and adjudication side
+strengths sum the same scores — the weighting is declared, not
+hidden.
 
 ## Claim rules (enforced by the driver)
 
@@ -187,8 +226,15 @@ case (consistent A-tier papers, a condition-differing contradiction,
 a mechanism preprint, a vendor claim, an off-topic record, a
 duplicate, an unreadable PDF) and asserts mining, verbatim
 anchoring, adjudication, Chinese contract filling, ablation,
-repair, determinism and platform-layout execution end to end. See
-`self-test.md` for recorded real outputs.
+repair, determinism and platform-layout execution end to end. The
+v4 truth suite `sample/selftest_v4.py` additionally asserts
+object-aware direction judging (target-substance decrease supports,
+negation flips, condition-dependent statements read mixed),
+cross-source value synthesis, the three adjudication resolutions
+(numeric condition-disjoint / quality-leaning / unresolved),
+condition-scoped sub-claims, the main-answer inference, and
+condition-coverage gaps. See `self-test.md` for recorded real
+outputs.
 
 ## Failure handling
 
@@ -226,10 +272,15 @@ stopping,hits,screened,included,excluded,protocol_changes}),
 year, identifier, locator_scheme), `records[]` (id, source_id,
 title, disposition, reason_code, reason_note, sub_questions),
 `evidence[]` (id, sub_question, source_id, locator, quote, finding,
-direction, quality, quality_basis, conditions), `claims[]` (id,
+direction, quality, quality_basis, conditions, values,
+strength_score, shared_with), `claims[]` (id,
 text, sub_question, evidence, status, claim_kind, scope,
 scope_bounded, uncertainty, needed_evidence, premise_claims,
-reasoning), `conflicts[]`, `assertions[]`, `proposals[]`,
+parent_claim, reasoning), `conflicts[]` (sub_question, sides,
+condition_differences, quality_comparison, comparability,
+residual_uncertainty, settling_evidence, resolution,
+effect_comparison, leaning, condition_params), `assertions[]`,
+`proposals[]`,
 `limitations`, `uncovered_scope`, `contract_values` (explicit
 fills for contract fields the driver cannot derive), `change_log`.
 

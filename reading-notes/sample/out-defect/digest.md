@@ -2,7 +2,7 @@
 
 - Documents: 3 · Notes: 10 · Links: 4
 - Annotation coverage: 3/4 (0.75)
-- Validation: 13 errors, 7 warnings
+- Validation: 12 errors, 7 warnings
 
 ## Coverage by document
 
@@ -26,7 +26,8 @@
   - answer: Not yet determinable: flow yield is lower (38% vs 44%) and the flow paper attributes this to residence-time distribution, but no corrected comparison is reported.
   - citations: n002, n008
   - reason: residence-time correction framed by n008 but not computed in either source
-- cq003 [unanswered]: What is the catalyst deactivation rate constant?
+- cq003 [unanswerable]: What is the catalyst deactivation rate constant?
+  - reason: neither source reports deactivation kinetics; fouling is noted but not quantified
 
 ## Contradiction candidates
 
@@ -88,11 +89,16 @@
 - anchor_quotes_checked: 10
 - quotes_failing_verification: 1
 - quotes_machine_verified: 9
-- duplicate_files_merged: 1
+- duplicate_files_merged: 0
 - annotations_total: 4
 - anchor_corrections_applied: 0
 - notes_machine_drafted: 0
-- note: same-input baseline: keyword-overlap linking and unverified quote copying computed on this run's own notes; gated linking and quote verification are the skill's mechanisms
+- notes_with_derived_statements: 0
+- notes_total: 10
+- concept_relations_extracted: 0
+- numeric_conflicts_found: 0
+- retrieval_comparison: [{'qid': 'cq001', 'baseline_documents_matching': 1, 'skill_note_hits': 6, 'skill_false_positive_suspects': 4, 'skill_hits_carry_anchors': True}, {'qid': 'cq002', 'baseline_documents_matching': 1, 'skill_note_hits': 7, 'skill_false_positive_suspects': 0, 'skill_hits_carry_anchors': True}, {'qid': 'cq003', 'baseline_documents_matching': 0, 'skill_note_hits': 0, 'skill_false_positive_suspects': 10, 'skill_hits_carry_anchors': True}]
+- note: same-input baseline: keyword-overlap linking and unverified quote copying computed on this run's own notes; gated linking and quote verification are the skill's mechanisms; retrieval_comparison contrasts raw full-text token grep with the anchored note index on the same questions
 
 ## Errors
 
@@ -108,7 +114,6 @@
 - [synthesis_single_source] n010: synthesis note needs anchors from >=2 documents
 - [question_ungraded] q002: question must declare grade (self_answerable/needs_lookup/open)
 - [uncovered_annotation] a004: annotation has no note and no skip reason
-- [case_question_unresolved] cq003: case question must be answered/partial/unanswerable
 
 ## Warnings
 

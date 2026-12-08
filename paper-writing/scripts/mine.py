@@ -212,10 +212,39 @@ def _pdf_text(data):
             inner = s[1:s.rfind(b")")]
             texts.append(inner.replace(b"\\(", b"(").replace(b"\\)", b")")
                          .decode("latin-1", "ignore"))
+        for tm in re.finditer(rb"<([0-9A-Fa-f\s]+)>\s*Tj", dec):
+            hexs = re.sub(rb"\s+", b"", tm.group(1))
+            if len(hexs) % 2:
+                hexs += b"0"
+            try:
+                texts.append(bytes.fromhex(hexs.decode("ascii"))
+                             .decode("latin-1", "ignore"))
+            except (ValueError, UnicodeDecodeError):
+                pass
         for tm in re.finditer(rb"\[(.*?)\]\s*TJ", dec, re.DOTALL):
-            parts = re.findall(rb"\((?:[^()\\]|\\.)*\)", tm.group(1))
-            texts.append("".join(
-                p[1:-1].decode("latin-1", "ignore") for p in parts))
+            seg = tm.group(1)
+            out = []
+            for part in re.finditer(
+                    rb"\((?:[^()\\]|\\.)*\)|<([0-9A-Fa-f\s]+)>|(-?\d+\.?\d*)", seg):
+                tok = part.group(0)
+                if tok.startswith(b"("):
+                    out.append(tok[1:-1].decode("latin-1", "ignore"))
+                elif tok.startswith(b"<"):
+                    hexs = re.sub(rb"\s+", b"", part.group(1))
+                    if len(hexs) % 2:
+                        hexs += b"0"
+                    try:
+                        out.append(bytes.fromhex(hexs.decode("ascii"))
+                                   .decode("latin-1", "ignore"))
+                    except (ValueError, UnicodeDecodeError):
+                        pass
+                else:
+                    try:
+                        if float(tok) < -250:
+                            out.append(" ")
+                    except ValueError:
+                        pass
+            texts.append("".join(out))
     return "\n".join(t for t in texts if t.strip())
 
 
@@ -647,12 +676,19 @@ def mine_derived(quantities, docs):
         for base_cue, treat_cue in (("baseline", "treatment"),
                                     ("control", "treatment"),
                                     ("control", "intervention"),
-                                    ("对照", "实验"), ("基线", "实验")):
+                                    ("control", "experimental"),
+                                    ("baseline", "experimental"),
+                                    ("对照", "实验"), ("基线", "实验"),
+                                    ("对照", "处理"), ("基线", "处理"),
+                                    ("对照", "干预"), ("空白", "处理")):
             if base_cue in lab:
-                stem = lab.replace(base_cue, "").strip()
+                stem = re.sub(r"^(组|的|\s)+", "",
+                              lab.replace(base_cue, "").strip())
                 for q2 in quantities:
                     lab2 = q2["label"].lower()
-                    if treat_cue in lab2 and lab2.replace(treat_cue, "").strip() == stem \
+                    stem2 = re.sub(r"^(组|的|\s)+", "",
+                                   lab2.replace(treat_cue, "").strip())
+                    if treat_cue in lab2 and stem2 == stem \
                             and q2["unit"] == q["unit"] and q["value"]:
                         pairs.append((q, q2, stem))
     seen = set()
@@ -955,6 +991,8 @@ def mine_design(docs, task_text):
                     or re.search(r"\b(aim|objective|hypothes\w*|research question)\b",
                                  t, re.IGNORECASE)):
                 if len(t) <= 300:
+                    t = re.sub(r"^(研究问题|research question)\s*[:：]\s*",
+                               "", t, flags=re.IGNORECASE)
                     rqs.append(t)
             if len(rqs) >= 2:
                 break
@@ -1371,10 +1409,19 @@ def quantity_sentence(q, lang_zh, variant="was"):
     label = q["label"]
     val = q.get("value_text") or fmt_value(q["value"])
     unit = q.get("unit", "")
-    if q["form"] == "pvalue":
+    form = q.get("form", "value")  # derived quantities carry no form
+    if form == "pvalue":
         ctx = label[: -len("p value")].strip() if label.lower().endswith("p value") else ""
         if lang_zh:
-            base = f"{ctx}的差异" if ctx else "组间差异"
+            for phrase in ("具有统计学意义", "有统计学意义", "统计学意义",
+                           "显著", "不显著"):
+                ctx = ctx.replace(phrase, "").strip()
+            if not ctx:
+                base = "组间差异"
+            elif ctx.endswith("差异"):
+                base = ctx
+            else:
+                base = f"{ctx}的差异"
             if q["value"] < 0.05:
                 return f"{base}具有统计学意义（p = {val}）。"
             return f"{base}不显著（p = {val}）。"
@@ -1387,13 +1434,651 @@ def quantity_sentence(q, lang_zh, variant="was"):
         if q["value"] < 0.05:
             return f"{base} was statistically significant (p = {val})."
         return f"{base} was not significant (p = {val})."
-    if q["form"] == "count":
+    if form == "count":
         if lang_zh:
             return f"本研究共纳入{val}个{label}。"
         return f"The study included {val} {label}."
     if lang_zh:
         return f"{label}达到{val}{unit}。" if variant == "reached" else f"{label}为{val}{unit}。"
     return f"The {label} reached {val}{unit}." if variant == "reached" else f"The {label} was {val}{unit}."
+
+
+
+# ------------------------------------------------------------------ argument helpers (v4)
+
+COMPARATOR_CUES = ("baseline", "control", "placebo", "comparison group",
+                   "对照", "基线", "安慰剂", "未处理", "空白组", "unmodified")
+AGREE_CUES = ("consistent", "in line with", "similar", "agree", "一致",
+              "吻合", "相符", "支持")
+CONTRAST_CUES = ("contrary", "differ", "contrast", "however", "不一致",
+                 "不同", "差异", "相反", "然而")
+
+
+def _stem(token):
+    t = token.lower()
+    if t.endswith("ies") and len(t) > 4:
+        t = t[:-3] + "y"
+    elif t.endswith("es") and len(t) > 4:
+        t = t[:-2]
+    elif t.endswith("s") and len(t) > 3:
+        t = t[:-1]
+    return t[:5]
+
+
+def content_tokens(text):
+    toks = set()
+    for w in cm.EN_WORD_RE.findall(text.lower()):
+        if len(w) > 3 and w not in STOPWORDS:
+            toks.add(_stem(w))
+    for run in re.findall(r"[\u4e00-\u9fff]{2,}", text):
+        for i in range(len(run) - 1):
+            toks.add(run[i:i + 2])
+    return toks
+
+
+def token_overlap(a_text, b_text):
+    return len(content_tokens(a_text) & content_tokens(b_text))
+
+
+def _label_stem(label):
+    s = label.lower()
+    for c in COMPARATOR_CUES:
+        s = s.replace(c, " ")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def select_primary_block(manifest, evidence):
+    """Rank quantities so the abstract/results headline the study's
+    actual primary outcome (RQ-linked, derived-linked, p-paired),
+    not an alphabetical accident."""
+    quantities = manifest["quantities"]
+    derived = manifest.get("derived", [])
+    rqs = manifest["design"].get("research_questions", [])
+    rq_text = " ".join(r.get("text", "") + " " + " ".join(r.get("keywords", []))
+                       for r in rqs)
+    derived_inputs = set()
+    for d in derived:
+        derived_inputs.update(re.findall(r"[a-z0-9_]+", d.get("formula", "")))
+    pvals = [q for q in quantities if q["form"] == "pvalue"]
+    ev_mentions = {}
+    for ev in evidence:
+        if ev["section_guess"] == "results":
+            for qid in ev["qids"]:
+                ev_mentions[qid] = ev_mentions.get(qid, 0) + 1
+
+    def paired_p(q):
+        stem = _label_stem(q["label"])
+        for p in pvals:
+            pl = p["label"].lower()
+            if stem and stem in pl:
+                return p
+            if token_overlap(q["label"], p["label"]) >= 1:
+                return p
+        return pvals[0] if len(pvals) == 1 else None
+
+    def score(q):
+        s = 0
+        lab = q["label"].lower()
+        if q["id"] in derived_inputs:
+            s += 3
+        s += min(3, token_overlap(q["label"], rq_text))
+        if paired_p(q) is not None:
+            s += 2
+        s += min(3, ev_mentions.get(q["id"], 0))
+        if q.get("confidence") == "high":
+            s += 1
+        if any(c in lab for c in COMPARATOR_CUES):
+            s -= 4
+        if q.get("form") == "count":
+            s -= 2
+        return s
+
+    cands = [q for q in quantities if q["form"] != "pvalue"]
+    ranked = sorted(cands, key=lambda q: (-score(q), q["label"]))
+    primary = ranked[0] if ranked else None
+    comparator = None
+    if primary:
+        stem = _label_stem(primary["label"])
+        for q in cands:
+            if q["id"] == primary["id"]:
+                continue
+            lab = q["label"].lower()
+            if any(c in lab for c in COMPARATOR_CUES) and \
+                    (stem in lab or token_overlap(primary["label"], q["label"]) >= 1):
+                comparator = q
+                break
+        if comparator is None:
+            for q in cands:
+                if q["id"] in derived_inputs and q["id"] != primary["id"]:
+                    comparator = q
+                    break
+    return {"primary": primary, "comparator": comparator,
+            "derived": derived[0] if derived else None,
+            "pvalue": paired_p(primary) if primary else (pvals[0] if pvals else None),
+            "ranked": ranked,
+            "scores": {q["id"]: score(q) for q in cands}}
+
+
+def _qval(q):
+    return q.get("value_text") or fmt_value(q["value"])
+
+
+def comparison_sentence(block, lang_zh, include_p=True):
+    p, c, d, pv = (block["primary"], block["comparator"],
+                   block["derived"], block["pvalue"])
+    if not p:
+        return ""
+    pv_txt = ""
+    if pv and include_p:
+        pv_txt = (f"（p = {_qval(pv)}）" if lang_zh
+                  else f" (p = {_qval(pv)})")
+    if c:
+        higher = p["value"] >= c["value"]
+        if lang_zh:
+            rel = "高于" if higher else "低于"
+            sent = (f"{p['label']}为{_qval(p)}{p.get('unit','')}，{rel}"
+                    f"{c['label']}的{_qval(c)}{c.get('unit','')}")
+            if d:
+                sent += f"，{d['label']}为{fmt_value(d['value'])}%"
+            return sent + pv_txt + "。"
+        rel = "higher than" if higher else "lower than"
+        sent = (f"The {p['label']} was {_qval(p)}{p.get('unit','')}, {rel} the "
+                f"{c['label']} value of {_qval(c)}{c.get('unit','')}")
+        if d:
+            sent += f", a {d['label']} of {fmt_value(d['value'])}%"
+        return sent + pv_txt + "."
+    if d:
+        if lang_zh:
+            return (f"{p['label']}达到{_qval(p)}{p.get('unit','')}，"
+                    f"{d['label']}为{fmt_value(d['value'])}%{pv_txt}。")
+        return (f"The {p['label']} reached {_qval(p)}{p.get('unit','')}, "
+                f"a {d['label']} of {fmt_value(d['value'])}%{pv_txt}.")
+    base = quantity_sentence(p, lang_zh, "reached")
+    if pv:
+        base = base[:-1] + pv_txt + ("。" if lang_zh else ".")
+    return base
+
+
+def results_comparison_sentence(block, lang_zh):
+    comp = comparison_sentence(block, lang_zh, include_p=False)
+    if not comp:
+        return ""
+    if lang_zh:
+        return "结果显示，" + comp
+    return "The results show that " + comp[0].lower() + comp[1:]
+
+
+def conclusion_comparison_sentence(block, lang_zh):
+    comp = comparison_sentence(block, lang_zh)
+    if not comp:
+        return ""
+    if lang_zh:
+        return "综上，" + comp
+    return "In summary, " + comp[0].lower() + comp[1:]
+
+
+def principal_finding_sentence(block, manifest, lang_zh):
+    p = block["primary"]
+    if not p:
+        return ""
+    causal = manifest["design"].get("causal_claims_allowed")
+    comp = comparison_sentence(block, lang_zh)
+    if lang_zh:
+        lead = "主要发现是：" if causal else "主要发现提示："
+        return lead + comp
+    lead = "The principal finding is that " if causal else \
+        "The principal finding suggests that "
+    body = comp[0].lower() + comp[1:] if comp else ""
+    return lead + body
+
+
+def sample_size_quantity(manifest):
+    counts = [q for q in manifest["quantities"] if q["form"] == "count"]
+    for q in counts:
+        if any(c in q["label"].lower() for c in
+               ("sample", "样本", "participant", "subject", "patient",
+                "run", "case", "例", "人")):
+            return q
+    return counts[0] if counts else None
+
+
+def limitation_sentences(manifest, evidence, lang_zh):
+    """Limitations tied to mined facts (design, sample size, missing
+    validation), plus limitation evidence from the materials."""
+    out = []
+    for ev in evidence:
+        if ev["section_guess"] == "limitations":
+            out.append((ev["text"], [{"type": "material",
+                        "ref": f"{ev['source']} line {ev['line']}"}]))
+        if len(out) >= 3:
+            break
+    design = manifest["design"]
+    dtype = design.get("type", "")
+    if dtype == "observational":
+        out.append(("本研究为观察性设计，残余混杂与暴露—结局的时间顺序问题限制了因果解释，"
+                    "结果应理解为关联而非因果效应。" if lang_zh else
+                    "The observational design leaves residual confounding and "
+                    "temporal ambiguity, so the results are interpreted as "
+                    "associations rather than causal effects.",
+                    [{"type": "material", "ref": "design declaration"}]))
+    nq = sample_size_quantity(manifest)
+    if nq and nq["value"] < 50:
+        out.append((f"样本量为{_qval(nq)}，估计精度有限，结论的稳定性需在更大样本中验证。"
+                    if lang_zh else
+                    f"The sample size of {_qval(nq)} limits estimation "
+                    f"precision, and the stability of the conclusions needs "
+                    f"confirmation in a larger sample.",
+                    [{"type": "quantity", "ref": nq["id"]}]))
+    blob = " ".join(ev["text"] for ev in evidence).lower()
+    if not any(c in blob for c in ("external validation", "外部验证",
+                                   "independent cohort", "独立队列")):
+        out.append(("材料未报告外部验证，结论的外推范围限于本研究材料所覆盖的情形。"
+                    if lang_zh else
+                    "No external validation is reported in the materials, so "
+                    "generalization is bounded by the setting the materials cover.",
+                    [{"type": "material", "ref": "materials coverage"}]))
+    return out
+
+
+def literature_comparison(manifest, evidence, block, lang_zh):
+    """Discussion literature sentences: background evidence that
+    actually relates to the primary outcome, framed by the
+    agreement/contrast cues the materials themselves carry."""
+    p = block["primary"]
+    rqs = manifest["design"].get("research_questions", [])
+    topic = (p["label"] if p else "") + " " + " ".join(
+        r.get("text", "") for r in rqs)
+    prior_cues = ("previous", "prior", "reported", "literature", "known",
+                  "既往", "已有研究", "文献", "研究表明", "近年来")
+    rq_texts = {r.get("text", "").strip() for r in rqs}
+    scored = []
+    for ev in evidence:
+        if ev["section_guess"] != "background":
+            continue
+        if ev["text"].strip() in rq_texts or ev["text"].rstrip().endswith(("?", "？")):
+            continue
+        low = ev["text"].lower()
+        if not ev["refs"] and not any(c in low or c in ev["text"]
+                                      for c in prior_cues):
+            continue
+        ov = token_overlap(topic, ev["text"])
+        if ov >= 1 or ev["refs"]:
+            scored.append((ov + (2 if ev["refs"] else 0), ev))
+    scored.sort(key=lambda x: -x[0])
+    out = []
+    style = manifest.get("citation_style", "bracket_key")
+    refs = manifest["references"]
+    for _s, ev in scored[:3]:
+        text = ev["text"]
+        for key in ev["refs"]:
+            ref = next((r for r in refs if r["key"] == key), None)
+            if ref:
+                ct = citation_text(ref, style, refs)
+                if ct.strip("[]() ") not in text and key not in text:
+                    text = text[:-1] + ct + ("。" if lang_zh else ".")
+        low = ev["text"].lower()
+        if out:
+            frame = ""
+        elif any(c in low or c in ev["text"] for c in CONTRAST_CUES):
+            frame = "与既往报告存在差异：" if lang_zh else "This differs from prior reports: "
+        elif any(c in low or c in ev["text"] for c in AGREE_CUES):
+            frame = "与既往研究一致：" if lang_zh else "Consistent with prior work: "
+        else:
+            frame = "既往研究提供了相关背景：" if lang_zh else "Prior work provides relevant context: "
+        out.append((frame + text, ev))
+    return out
+
+
+DESIGN_DISPLAY_ZH = {"experimental": "实验性", "observational": "观察性",
+                     "qualitative": "质性", "review": "综述"}
+
+
+def design_display(design, lang_zh):
+    dtype = design.get("type", "")
+    return DESIGN_DISPLAY_ZH.get(dtype, dtype) if lang_zh else dtype
+
+
+def abstract_element_sentence(manifest, evidence, block, lang_zh, element):
+    design = manifest["design"]
+    nq = sample_size_quantity(manifest)
+    if element == "methods":
+        if lang_zh:
+            sent = f"本研究采用{design_display(design, True)}设计"
+            if nq:
+                sent += f"，共纳入{_qval(nq)}个{nq['label']}"
+            return sent + "。"
+        sent = f"This {design.get('type','')} study"
+        if nq:
+            sent += f" included {_qval(nq)} {nq['label']}"
+        return sent + "."
+    if element == "conclusion":
+        p = block["primary"]
+        if not p:
+            return ""
+        if lang_zh:
+            return (f"结果提示，{p['label']}（{_qval(p)}{p.get('unit','')}）"
+                    f"与研究问题所关注的结局相关，结论强度与设计相匹配。")
+        return (f"The results suggest that the {p['label']} "
+                f"({_qval(p)}{p.get('unit','')}) is relevant to the outcome "
+                f"of interest, at a strength matched to the design.")
+    return ""
+
+
+def conclusion_element_sentence(block, lang_zh):
+    p = block["primary"]
+    if not p:
+        return ""
+    if lang_zh:
+        return (f"由此可见，{p['label']}（{_qval(p)}{p.get('unit','')}）"
+                f"为研究问题提供了直接证据，解释范围以本研究材料为限。")
+    return (f"Taken together, the {p['label']} ({_qval(p)}{p.get('unit','')}) "
+            f"provides direct evidence on the research question, within the "
+            f"bounds of the materials studied.")
+
+
+def abstract_sentences(manifest, evidence, block, lang_zh, structured=False):
+    design = manifest["design"]
+    rqs = design.get("research_questions", [])
+    rq_text = rqs[0]["text"] if rqs else ""
+    gap = next((ev["text"] for ev in evidence
+                if ev["section_guess"] == "gap"), "")
+    parts = []
+    bg = (f"本研究旨在回答以下问题：{rq_text}" if lang_zh and rq_text
+          else (f"This study addresses the following question: {rq_text}"
+                if rq_text else gap))
+    if bg:
+        parts.append(("目的：" if structured and lang_zh else
+                      "Objective: " if structured else "") + bg)
+    meth = abstract_element_sentence(manifest, evidence, block, lang_zh, "methods")
+    nq = sample_size_quantity(manifest)
+    method_cues = ("采用", "方法", "样本", "纳入", "随机", "测定", "测量",
+                   "检测", "问卷", "访谈", "method", "sample", "measured",
+                   "assigned", "recruited", "performed", "protocol")
+    meth_ev = next((ev["text"] for ev in evidence
+                    if ev["section_guess"] == "methods"
+                    and len(ev["text"]) <= 220
+                    and any(c in ev["text"].lower() or c in ev["text"]
+                            for c in method_cues)
+                    and not (nq and _qval(nq) in ev["text"])), "")
+    if meth_ev and meth_ev not in meth:
+        meth = meth[:-1] + ("；" if lang_zh else "; ") + meth_ev
+    parts.append(("方法：" if structured and lang_zh else
+                  "Methods: " if structured else "") + meth)
+    comp = comparison_sentence(block, lang_zh)
+    if comp:
+        parts.append(("结果：" if structured and lang_zh else
+                      "Results: " if structured else "") + comp)
+    concl = abstract_element_sentence(manifest, evidence, block, lang_zh, "conclusion")
+    if concl:
+        parts.append(("结论：" if structured and lang_zh else
+                      "Conclusions: " if structured else "") + concl)
+    return parts
+
+
+def bind_citation_to_sentence(sentence, ref, style, refs, lang_zh):
+    ct = citation_text(ref, style, refs)
+    if ct.strip("[]() ") in sentence or ref["key"] in sentence:
+        return sentence
+    if sentence.endswith(("。", ".")):
+        return sentence[:-1] + ct + sentence[-1]
+    return sentence + ct
+
+
+def build_argument_map(manifest, evidence, block, claims, lang_zh):
+    design = manifest["design"]
+    p, c, d, pv = (block["primary"], block["comparator"],
+                   block["derived"], block["pvalue"])
+    results = []
+    if p:
+        results.append({"quantity": p["id"], "label": p["label"],
+                        "value": p["value"], "unit": p.get("unit", ""),
+                        "role": "primary outcome",
+                        "source": p.get("source", "")})
+    if c:
+        results.append({"quantity": c["id"], "label": c["label"],
+                        "value": c["value"], "unit": c.get("unit", ""),
+                        "role": "comparator", "source": c.get("source", "")})
+    if d:
+        results.append({"quantity": d["id"], "label": d["label"],
+                        "value": d["value"], "unit": "%",
+                        "role": "derived change", "formula": d.get("formula", ""),
+                        "source": d.get("source", "")})
+    if pv:
+        results.append({"quantity": pv["id"], "label": pv["label"],
+                        "value": pv["value"], "unit": "",
+                        "role": "significance", "source": pv.get("source", "")})
+    disc_claims = [cl for cl in claims.get("claims", [])
+                   if cl.get("section") in (section_name("Discussion", lang_zh),
+                                            "Discussion", "讨论")]
+    return {
+        "research_questions": design.get("research_questions", []),
+        "design": {"type": design.get("type"),
+                   "causal_claims_allowed": design.get("causal_claims_allowed")},
+        "methods_evidence": [
+            {"text": ev["text"], "source": ev["source"], "line": ev["line"]}
+            for ev in evidence if ev["section_guess"] == "methods"][:10],
+        "results": results,
+        "comparison_sentence": comparison_sentence(block, lang_zh),
+        "discussion_claims": [
+            {"id": cl["id"], "statement": cl["statement"],
+             "anchors": cl["anchors"], "strength": cl.get("strength")}
+            for cl in disc_claims],
+        "figures_tables": [
+            {"id": it["id"], "supports": it.get("supports", [])}
+            for it in manifest.get("figures", []) + manifest.get("tables", [])],
+        "primary_ranking_scores": block.get("scores", {}),
+    }
+
+
+def render_argument_map_md(amap, lang_zh):
+    lines = ["# Argument map — 论证结构图" if lang_zh else "# Argument map", ""]
+    for rq in amap["research_questions"]:
+        lines.append(f"- **{rq['id']}**: {rq['text']}")
+    lines.append(f"- Design: {amap['design'].get('type')} "
+                 f"(causal claims allowed: {amap['design'].get('causal_claims_allowed')})")
+    lines += ["", "## Results chain", ""]
+    for r in amap["results"]:
+        lines.append(f"- [{r['role']}] {r['label']} = {fmt_value(r['value'])}{r['unit']} "
+                     f"(source: {r['source']})")
+    if amap["comparison_sentence"]:
+        lines += ["", f"> {amap['comparison_sentence']}"]
+    lines += ["", "## Discussion claims", ""]
+    for cl in amap["discussion_claims"]:
+        anchors = ", ".join(f"{a['type']}:{a['ref']}" for a in cl["anchors"])
+        lines.append(f"- [{cl['id']}] {cl['statement']} (anchors: {anchors})")
+    lines += ["", "## Figures / tables", ""]
+    for ft in amap["figures_tables"]:
+        lines.append(f"- {ft['id']}: supports {', '.join(ft['supports']) or '—'}")
+    return "\n".join(lines) + "\n"
+
+
+def build_citation_audit(draft_text, manifest, evidence):
+    """Per-citation support audit: evidence-bound, title-overlap, or
+    unverified. Zero-overlap citations are the decorative/mismatched
+    citations the rubric penalizes."""
+    refs_list = manifest.get("references", [])
+    refs = {r.get("key"): r for r in refs_list}
+    style = manifest.get("citation_style", "bracket_key")
+    ev_bound = {}
+    for ev in evidence:
+        for key in ev["refs"]:
+            ev_bound.setdefault(key, []).append(ev)
+    lines = draft_text.splitlines()
+    sections = cm.split_sections(lines)
+    lws = [(ln, tx, sec) for sec, sl in sections for ln, tx in sl]
+    entries = []
+    for sent, section, lineno in cm.iter_sentences(lws):
+        keys = citation_keys_in_sentence(sent, refs_list, style)
+        for key in keys:
+            ref = refs.get(key, {})
+            title = ref.get("title", "")
+            ov = token_overlap(sent, title) if title else 0
+            bound = any(token_overlap(sent, ev["text"]) >= 3
+                        for ev in ev_bound.get(key, []))
+            if bound:
+                verdict, basis = "supported", "evidence-bound material sentence"
+            elif ov >= 2:
+                verdict, basis = "supported", f"title overlap {ov} tokens"
+            elif ov == 1:
+                verdict, basis = "weak", "title overlap 1 token"
+            elif title and bool(cm.CJK_RE.search(sent)) != bool(cm.CJK_RE.search(title)):
+                verdict, basis = "weak", "cross-language title; support judged by reading"
+            elif title:
+                verdict, basis = "unverified", "no title/evidence overlap"
+            else:
+                verdict, basis = "unverified", "reference has no title in materials"
+            entries.append({"citation": key, "section": section,
+                            "line": lineno, "sentence": sent[:240],
+                            "verdict": verdict, "basis": basis,
+                            "title_overlap": ov})
+    cited_keys = {e["citation"] for e in entries}
+    summary = {"total": len(entries),
+               "supported": sum(1 for e in entries if e["verdict"] == "supported"),
+               "weak": sum(1 for e in entries if e["verdict"] == "weak"),
+               "unverified": sum(1 for e in entries if e["verdict"] == "unverified"),
+               "uncited_references": [r["key"] for r in refs_list
+                                      if r["key"] not in cited_keys]}
+    return {"summary": summary, "entries": entries}
+
+
+SECTION_PURPOSES = {
+    "Abstract": ("目的、方法、主要结果（首要结局+对照+派生变化+p）、与设计匹配的结论",
+                 "objective, methods, principal result (primary outcome + comparator + derived change + p), design-matched conclusion"),
+    "Introduction": ("背景证据→研究空白→研究问题→本研究贡献预告；引用只放在真正支撑该句的位置",
+                     "background evidence -> gap -> research question -> contribution preview; citations only where they support the sentence"),
+    "Methods": ("设计、样本、分组、测量与统计步骤，与材料记载一致，不补写未做步骤",
+                "design, sample, grouping, measurement and analysis steps exactly as recorded; never invent steps"),
+    "Results": ("首要结局对照叙事在前，次要结果分组报告，阴性结果明示，图表与数值对应",
+                "primary-outcome comparison first, secondary results grouped, negative results explicit, figures tied to numbers"),
+    "Discussion": ("主要发现→与文献对照→解释→基于事实的局限→有界启示",
+                   "principal finding -> literature comparison -> interpretation -> fact-based limitations -> bounded implications"),
+    "Conclusion": ("逐条回答研究问题，给出首要数字，强度与设计匹配",
+                   "answer each research question with the primary numbers at design-matched strength"),
+}
+
+
+def build_section_briefs(manifest, evidence, block, claims, lang_zh):
+    required = [r["name"] if isinstance(r, dict) else r
+                for r in manifest["required_sections"]]
+    limits = manifest.get("limits", {})
+    target = limits.get("word_count_max")
+    lines = ["# Section briefs — rewrite the scaffold prose section by section",
+             "",
+             "The generated manuscript is an evidence-bound scaffold. Rewrite "
+             "each section in fluent academic prose using the briefs below: keep "
+             "every number verbatim from manifest.json, keep each claim's anchor "
+             "in its sentence, cite only references bound to the sentence's "
+             "content, and match claim strength to the design. Then run build + verify.",
+             ""]
+    claims_by_section = {}
+    for cl in claims.get("claims", []):
+        claims_by_section.setdefault(cl["section"], []).append(cl)
+    ev_by_guess = {}
+    for ev in evidence:
+        ev_by_guess.setdefault(ev["section_guess"], []).append(ev)
+    guess_for = {"Introduction": ["background", "gap"], "Methods": ["methods"],
+                 "Results": ["results"], "Discussion": ["conclusion", "limitations"],
+                 "Abstract": [], "Conclusion": ["conclusion"]}
+    for name in required:
+        if name == "References":
+            continue
+        disp = section_name(name, lang_zh)
+        lines.append(f"## {disp}")
+        purpose = SECTION_PURPOSES.get(name)
+        if purpose:
+            lines.append(f"- Purpose: {purpose[0] if lang_zh else purpose[1]}")
+        if target:
+            lines.append(f"- Length: total target ≈ {int(target * 0.75)} of "
+                         f"{target} max; this section should carry its share "
+                         f"with evidence, not filler.")
+        sec_claims = claims_by_section.get(disp, []) + claims_by_section.get(name, [])
+        if sec_claims:
+            lines.append("- Must-include claims (keep anchors in-sentence):")
+            for cl in sec_claims[:12]:
+                anchors = ", ".join(f"{a['type']}:{a['ref']}" for a in cl["anchors"])
+                lines.append(f"  - [{cl['id']}] {cl['statement']} ({anchors})")
+        evs = []
+        for g in guess_for.get(name, []):
+            evs.extend(ev_by_guess.get(g, []))
+        if evs:
+            lines.append("- Evidence available (source-anchored):")
+            for ev in evs[:8]:
+                lines.append(f"  - {ev['text']} ({ev['source']} line {ev['line']})")
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
+def detect_task(task_text, docs):
+    t = task_text.lower()
+    revision_cues = ["改写", "修改", "校对", "润色", "改稿", "修订",
+                     "revise", "revision", "proofread", "polish"]
+    bilingual = any(c in t for c in ("双语", "bilingual", "中英文",
+                                     "英文摘要", "english abstract", "中文摘要"))
+    structured = any(c in t for c in ("结构化摘要", "structured abstract"))
+    prior = None
+    if any(c in t for c in revision_cues):
+        canon_names = {n for n, _ in SECTION_CANON} | \
+            {a for _n, al in SECTION_CANON for a in al}
+        for doc in docs:
+            heads = 0
+            for line in doc["lines"]:
+                s = line.strip().lstrip("#").strip()
+                if re.match(r"^#{1,3}\s", line.strip()) or s in canon_names:
+                    heads += 1
+            if heads >= 3 and len(doc["text"]) >= 400:
+                prior = doc
+                break
+    return {"type": "revision" if prior else "drafting",
+            "bilingual_abstract": bilingual,
+            "structured_abstract": structured,
+            "prior_draft_source": prior["rel"] if prior else None,
+            "_prior_text": prior["text"] if prior else None}
+
+
+def build_claims_from_draft(draft_text, manifest, lang_zh):
+    """Revision mode: the ledger is built from the author's own draft
+    sentences, so the checker audits the draft's real claims instead
+    of forcing template sentences into it."""
+    claims = []
+    n = 0
+    quantities = manifest["quantities"]
+    q_by_id = {q["id"]: q for q in quantities}
+    _df = []
+    _checks, _derived_values = cm.compute_derived(manifest, _df)
+    style = manifest.get("citation_style", "bracket_key")
+    lines = draft_text.splitlines()
+    sections = cm.split_sections(lines)
+    lws = [(ln, tx, sec) for sec, sl in sections for ln, tx in sl]
+    for sent, section, lineno in cm.iter_sentences(lws):
+        cleaned = cm.CITATION_RE.sub(" ", cm.FIGURE_MENTION_RE.sub(" ", sent))
+        has_number = any(not YEAR_RE.match(m.group(0))
+                         for m in NUMBER_RE.finditer(cleaned))
+        keys = citation_keys_in_sentence(sent, manifest["references"], style)
+        factual = (has_number or keys or bool(cm.causal_hits(sent))
+                   or bool(cm.SIGNIFICANT_RE.search(sent))
+                   or bool(cm.REPORTING_RE.search(sent)))
+        if not factual:
+            continue
+        anchors = []
+        for q in quantities:
+            accepted = cm.accepted_values(q, _derived_values)
+            for val, _s, _l, _m, _b in cm.find_quantity_occurrences(
+                    [(0, sent, "")], q):
+                if any(cm.numbers_equal(val, av, atol)
+                       for av, _f, atol in accepted):
+                    anchors.append({"type": "quantity", "ref": q["id"]})
+                    break
+            if len(anchors) >= 2:
+                break
+        anchors += [{"type": "reference", "ref": k} for k in keys[:2]]
+        if not anchors:
+            anchors = [{"type": "material",
+                        "ref": f"prior draft line {lineno}"}]
+        n += 1
+        claims.append({"id": f"C{n}", "section": section,
+                       "statement": sent, "keywords": keywords_for(sent, 2),
+                       "anchors": anchors, "strength": "descriptive"})
+    return claims
 
 
 def build_claims(manifest, evidence, lang_zh):
@@ -1465,6 +2150,14 @@ def build_claims(manifest, evidence, lang_zh):
                         "ref": f"{ev['source']} line {ev['line']}"}]
         return anchors
 
+    _blk = select_primary_block(manifest, evidence)
+    _outcome_ids = {q["id"] for q in (_blk["primary"], _blk["comparator"]) if q}
+
+    def _is_outcome_ev(ev):
+        return any(qid in _outcome_ids
+                   or q_by_id.get(qid, {}).get("form") in ("pvalue", "derived")
+                   for qid in ev["qids"])
+
     covered_refs = set()
     for ev in evidence:
         guess = ev["section_guess"]
@@ -1472,6 +2165,9 @@ def build_claims(manifest, evidence, lang_zh):
             add(sec_intro, ev["text"], keywords_for(ev["text"], 2),
                 [{"type": "reference", "ref": k} for k in ev["refs"][:2]])
             covered_refs.update(ev["refs"])
+        elif guess == "methods" and _is_outcome_ev(ev):
+            add(sec_results, ev["text"], keywords_for(ev["text"], 2),
+                anchors_for(ev, "Results"))
         elif guess == "methods":
             add(sec_methods, ev["text"], keywords_for(ev["text"], 2),
                 anchors_for(ev, "Methods"))
@@ -1481,28 +2177,49 @@ def build_claims(manifest, evidence, lang_zh):
                      "conclusion": "Discussion",
                      "limitations": "Limitations" if "Limitations" in required_names
                      else "Discussion"}.get(guess, "Results")
+            ev_anchors = anchors_for(ev, canon)
+            if canon in ("Discussion", "Conclusion") and not any(
+                    a["type"] == "quantity" for a in ev_anchors):
+                blk = select_primary_block(manifest, evidence)
+                if blk["primary"]:
+                    ev_anchors.append({"type": "quantity",
+                                       "ref": blk["primary"]["id"]})
             add(section_for.get(guess, sec_results), ev["text"],
-                keywords_for(ev["text"], 2), anchors_for(ev, canon))
+                keywords_for(ev["text"], 2), ev_anchors)
             covered_refs.update(ev["refs"])
-    for ref in manifest["references"]:
-        if ref["key"] not in covered_refs:
-            ct = citation_text(ref, manifest.get("citation_style", "bracket_key"),
-                               manifest["references"])
-            stmt = (f"相关研究为本课题提供了背景依据{ct}。" if lang_zh
-                    else f"Related work provides background for this study {ct}.")
-            add(sec_intro, stmt, keywords_for(stmt, 2),
-                [{"type": "reference", "ref": ref["key"]}])
+    # v4: references with no evidence binding get NO claim. A claim
+    # whose only content is "related work provides background" is a
+    # decorative citation — the exact failure the rubric penalizes.
+    # Unbound references surface in the citation audit + checklist.
     causal = manifest["design"].get("causal_claims_allowed")
-    for q in quantities[:4]:
-        if q["form"] == "pvalue":
-            continue
-        stmt = (f"{q['label']}为{q.get('value_text') or fmt_value(q['value'])}{q.get('unit','')}，"
-                f"这一结果与研究问题直接相关。" if lang_zh else
-                f"The {q['label']} of {q.get('value_text') or fmt_value(q['value'])}{q.get('unit','')} "
-                f"is directly relevant to the research question.")
-        add(sec_discussion, stmt, keywords_for(stmt, 2) + [q.get("value_text") or fmt_value(q["value"])],
-            [{"type": "quantity", "ref": q["id"]}],
+    block = select_primary_block(manifest, evidence)
+    p = block["primary"]
+    if p:
+        comp = comparison_sentence(block, lang_zh)
+        anchors = [{"type": "quantity", "ref": p["id"]}]
+        if block["comparator"]:
+            anchors.append({"type": "quantity", "ref": block["comparator"]["id"]})
+        add(sec_discussion, principal_finding_sentence(block, manifest, lang_zh),
+            keywords_for(comp, 2) + [_qval(p)], anchors,
             strength="causal" if causal else "associational")
+        rcomp = results_comparison_sentence(block, lang_zh)
+        add(sec_results, rcomp, keywords_for(rcomp, 2) + [_qval(p)], anchors)
+        for text, ev in literature_comparison(manifest, evidence, block, lang_zh):
+            lit_anchors = [{"type": "quantity", "ref": p["id"]}] + \
+                [{"type": "reference", "ref": k} for k in ev["refs"][:2]]
+            add(sec_discussion, text, keywords_for(text, 2), lit_anchors)
+        for text, anchors in limitation_sentences(manifest, evidence, lang_zh):
+            lim_anchors = list(anchors)
+            if sec_limitations == sec_discussion and not any(
+                    a["type"] == "quantity" for a in lim_anchors):
+                lim_anchors.append({"type": "quantity", "ref": p["id"]})
+            add(sec_limitations, text, keywords_for(text, 2), lim_anchors)
+        concl = conclusion_element_sentence(block, lang_zh)
+        if concl:
+            add(section_name("Conclusion", lang_zh), concl,
+                keywords_for(concl, 2) + [_qval(p)],
+                [{"type": "quantity", "ref": p["id"]}],
+                strength="causal" if causal else "associational")
     return claims
 
 
@@ -1573,214 +2290,329 @@ def clean_caption(caption_text, quantities, derived, lang_zh):
     return text
 
 
+def _compose_caption(item, quantities, derived, lang_zh):
+    cap = clean_caption(item.get("caption_text", ""), quantities, derived, lang_zh)
+    sup = [q for q in quantities if q["id"] in item.get("supports", [])]
+    extra = []
+    for q in sup[:3]:
+        frag = f"{q['label']}（{_qval(q)}{q.get('unit','')}）" if lang_zh else \
+            f"{q['label']} ({_qval(q)}{q.get('unit','')})"
+        if _qval(q) not in cap:
+            extra.append(frag)
+    if extra:
+        joiner = "；" if lang_zh else "; "
+        cap = (cap + joiner + joiner.join(extra)) if cap else joiner.join(extra)
+    if not cap and str(item.get("id", "")).startswith("Table") and quantities:
+        labels = "、".join(q["label"] for q in quantities[:3]) if lang_zh else \
+            ", ".join(q["label"] for q in quantities[:3])
+        cap = f"主要指标汇总：{labels}" if lang_zh else f"Summary of key measures: {labels}"
+    if not cap:
+        cap = "材料中提供的图表" if lang_zh else "Chart provided in the materials"
+    if not cap.endswith((".", "。")):
+        cap += "。" if lang_zh else "."
+    return cap
+
+
+def _apply_abbrev_first_use(draft_text, manifest, lang_zh):
+    lines = draft_text.splitlines()
+    in_refs = False
+    for entry in manifest.get("abbreviations", []):
+        abbr = entry.get("abbr", "")
+        expansion = entry.get("expansion", "")
+        if not abbr or not expansion:
+            continue
+        rx = re.compile(r"(?<![A-Za-z0-9])" + re.escape(abbr) + r"(?![A-Za-z0-9])")
+        done = False
+        for i, line in enumerate(lines):
+            if line.startswith("## "):
+                in_refs = cm.is_references_section(line[3:].strip())
+            if in_refs or line.startswith("#"):
+                continue
+            m = rx.search(line)
+            if m:
+                before = line[:m.start()].rstrip()
+                if before.endswith(expansion) or f"({abbr})" in line or \
+                        f"（{abbr}）" in line:
+                    done = True
+                    break
+                repl = f"{expansion}（{abbr}）" if cm.CJK_RE.search(expansion) \
+                    else f"{expansion} ({abbr})"
+                lines[i] = line[:m.start()] + repl + line[m.end():]
+                done = True
+                break
+        if not done:
+            continue
+    return "\n".join(lines)
+
+
 def build_draft(manifest, claims, evidence, lang_zh, title):
     quantities = manifest["quantities"]
     derived = manifest.get("derived", [])
     refs = manifest["references"]
     style = manifest.get("citation_style", "bracket_key")
     design = manifest["design"]
+    task_meta = manifest.get("task", {})
     required = [r["name"] if isinstance(r, dict) else r
                 for r in manifest["required_sections"]]
     by_guess = {}
     for ev in evidence:
         by_guess.setdefault(ev["section_guess"], []).append(ev)
-    def _primary_rank(q):
-        lab = q["label"].lower()
-        penalty = 1 if any(c in lab for c in ("baseline", "control", "对照", "基线")) else 0
-        conf = 0 if q.get("confidence") == "high" else 1
-        return (penalty, conf, lab)
-    primary = sorted([q for q in quantities if q["form"] != "pvalue"],
-                     key=_primary_rank)[:3]
-    pvals = [q for q in quantities if q["form"] == "pvalue"]
+    block = select_primary_block(manifest, evidence)
+    primary_q = block["primary"]
     rqs = design.get("research_questions", [])
     rq_text = rqs[0]["text"] if rqs else ""
     topic = (title or "the research question")
     sections_text = {}
+    used_evidence = set()
+
+    def ev_text(ev):
+        used_evidence.add(ev["text"])
+        return ev["text"]
 
     def qsent(q):
         return quantity_sentence(q, lang_zh)
 
-    # Abstract
-    abs_sents = []
-    if lang_zh:
-        abs_sents.append(f"本研究采用{design.get('type','')}设计，围绕研究问题展开分析。")
-    else:
-        abs_sents.append(f"This {design.get('type','')} study examined the stated research question.")
-    for q in primary[:2]:
-        abs_sents.append(quantity_sentence(q, lang_zh, "reached"))
-    for q in pvals[:1]:
-        abs_sents.append(qsent(q))
-    if primary:
-        q = primary[0]
-        if lang_zh:
-            abs_sents.append(f"结果表明，{q['label']}为{q.get('value_text') or fmt_value(q['value'])}{q.get('unit','')}。")
-        else:
-            abs_sents.append(f"These results indicate a {q['label']} of {q.get('value_text') or fmt_value(q['value'])}{q.get('unit','')}.")
-    sections_text["Abstract"] = " ".join(abs_sents)
+    # ---- Abstract: background -> methods -> results -> conclusion
+    abs_parts = abstract_sentences(manifest, evidence, block, lang_zh,
+                                   structured=bool(task_meta.get("structured_abstract")))
+    sections_text["Abstract"] = " ".join(abs_parts)
+    if task_meta.get("bilingual_abstract"):
+        other_zh = not lang_zh
+        other = abstract_sentences(manifest, evidence, block, other_zh,
+                                   structured=bool(task_meta.get("structured_abstract")))
+        head = "**中文摘要**" if other_zh else "**Abstract (English)**"
+        sections_text["Abstract"] += "\n\n" + head + "\n\n" + " ".join(other)
 
-    # Introduction
-    intro = []
-    for ev in by_guess.get("background", [])[:6]:
-        intro.append(ev["text"])
+    # ---- Introduction: background (citation-bound) -> gap -> RQ -> preview
+    bg_evs = sorted(by_guess.get("background", []),
+                    key=lambda ev: (0 if ev["refs"] else 1,
+                                    -token_overlap(rq_text + " " + topic, ev["text"])))
+    intro_sents = []
     cited_keys = set()
-    for ev in by_guess.get("background", [])[:6]:
-        cited_keys.update(ev["refs"])
+    for ev in bg_evs[:5]:
+        if rq_text and (ev["text"].strip() == rq_text.strip()
+                        or ev["text"].rstrip().endswith(("?", "？"))):
+            continue
+        text = ev_text(ev)
+        for key in ev["refs"]:
+            ref = next((r for r in refs if r["key"] == key), None)
+            if ref:
+                text = bind_citation_to_sentence(text, ref, style, refs, lang_zh)
+                cited_keys.add(key)
+        intro_sents.append(text)
+    # Bind remaining references only where a sentence's content
+    # genuinely overlaps the reference title; otherwise leave the
+    # reference uncited for the checklist (never decorative).
+    unbound_refs = []
     for ref in refs:
-        if ref["key"] not in cited_keys:
-            ct = citation_text(ref, style, refs)
-            if lang_zh:
-                intro.append(f"相关研究为本课题提供了背景依据{ct}。")
-            else:
-                intro.append(f"Related work provides background for this study {ct}.")
+        if ref["key"] in cited_keys:
+            continue
+        best_i, best_ov = None, 0
+        for i, sent in enumerate(intro_sents):
+            ov = token_overlap(sent, ref.get("title", ""))
+            if ov > best_ov:
+                best_i, best_ov = i, ov
+        if best_i is not None and best_ov >= 2:
+            intro_sents[best_i] = bind_citation_to_sentence(
+                intro_sents[best_i], ref, style, refs, lang_zh)
             cited_keys.add(ref["key"])
-    for ev in by_guess.get("gap", [])[:2]:
-        intro.append(ev["text"])
-    if rq_text:
-        if lang_zh:
-            intro.append(f"本研究旨在回答以下问题：{rq_text}")
         else:
-            intro.append(f"This study addresses the following question: {rq_text}")
-    elif lang_zh:
-        intro.append(f"本研究探讨{topic}。")
+            unbound_refs.append(ref["key"])
+    manifest["_unbound_refs"] = unbound_refs
+    for ev in by_guess.get("gap", [])[:2]:
+        intro_sents.append(ev_text(ev))
+    if rq_text:
+        intro_sents.append(f"本研究旨在回答以下问题：{rq_text}" if lang_zh
+                           else f"This study addresses the following question: {rq_text}")
     else:
-        intro.append(f"This study examines {topic}.")
+        intro_sents.append(f"本研究探讨{topic}。" if lang_zh
+                           else f"This study examines {topic}.")
+    if primary_q:
+        intro_sents.append(
+            f"本研究的主要发现是{primary_q['label']}为{_qval(primary_q)}{primary_q.get('unit','')}，"
+            f"下文依次报告方法、结果与讨论。" if lang_zh else
+            f"The principal finding is a {primary_q['label']} of "
+            f"{_qval(primary_q)}{primary_q.get('unit','')}; methods, results "
+            f"and discussion follow.")
     sections_text["Introduction"] = "\n\n".join(
-        " ".join(intro[i:i + 3]) for i in range(0, len(intro), 3)) or intro[0] if intro else ""
+        " ".join(intro_sents[i:i + 3]) for i in range(0, len(intro_sents), 3))
 
-    # Methods
+    # ---- Methods: design + procedurally ordered evidence + sample
+    stage_cues = [
+        ("样本", "sample", "participant", "纳入", "recruit"),
+        ("分组", "随机", "random", "assign", "对照组", "实验组"),
+        ("处理", "干预", "treatment", "intervention", "制备", "培养"),
+        ("测量", "测定", "检测", "measur", "assay", "问卷", "访谈"),
+        ("统计", "分析", "statistic", "analysis", "回归", "检验"),
+    ]
+
+    def stage_idx(text):
+        low = text.lower()
+        for i, cues in enumerate(stage_cues):
+            if any(c in low or c in text for c in cues):
+                return i
+        return len(stage_cues)
+
     meth = []
     if lang_zh:
-        meth.append(f"本研究采用{design.get('type','')}设计。")
+        meth.append(f"本研究采用{design_display(design, True)}设计。")
     else:
         dtype = design.get('type', '')
         article = "an" if dtype[:1].lower() in "aeiou" else "a"
         meth.append(f"The study used {article} {dtype} design.")
-    for ev in by_guess.get("methods", [])[:10]:
-        meth.append(ev["text"])
+    q_by_id = {q["id"]: q for q in quantities}
+    outcome_ids = {q["id"] for q in (block["primary"], block["comparator"]) if q}
+    meth_evs = sorted(by_guess.get("methods", []),
+                      key=lambda ev: (stage_idx(ev["text"]), ev["line"]))
+    for ev in meth_evs[:10]:
+        if any(qid in outcome_ids
+               or q_by_id.get(qid, {}).get("form") in ("pvalue", "derived")
+               for qid in ev["qids"]):
+            continue  # results content misclassified by group-name cues
+        meth.append(ev_text(ev))
+    meth_text_so_far = " ".join(meth)
     for q in quantities:
         if q["form"] == "count" and ("sample" in q["label"] or "样本" in q["label"]):
-            meth.append(qsent(q))
-    if not by_guess.get("methods"):
+            if _qval(q) not in meth_text_so_far:
+                meth.append(qsent(q))
+    if not meth_evs:
         meth.append("研究材料与记录按其原始形式整理，分析步骤与材料记载一致。"
                     if lang_zh else
                     "Materials and records were organized as provided, and the analysis followed the recorded procedures.")
     sections_text["Methods"] = "\n\n".join(
         " ".join(meth[i:i + 3]) for i in range(0, len(meth), 3))
 
-    # Results
-    res = []
+    # ---- Results: comparison narrative first, then grouped quantities
+    res_paras = []
+    comp = comparison_sentence(block, lang_zh)
+    para1 = []
+    if comp:
+        para1.append(results_comparison_sentence(block, lang_zh))
+        if block["pvalue"]:
+            para1.append(qsent(block["pvalue"]))
     for q in quantities:
-        res.append(qsent(q))
         if q.get("conflicted"):
             vals = [q["value"]] + list(q.get("alt_values", []))
             val_str = (" vs ".join(fmt_value(v) for v in vals))
-            if lang_zh:
-                res.append(f"材料对{q['label']}的记载不一致：{val_str}{q.get('unit','')}，需作者核定。")
-            else:
-                res.append(f"The materials disagree on the {q['label']}: {val_str}{q.get('unit','')}; the author must adjudicate.")
+            para1.append(f"材料对{q['label']}的记载不一致：{val_str}{q.get('unit','')}，需作者核定。"
+                         if lang_zh else
+                         f"The materials disagree on the {q['label']}: {val_str}{q.get('unit','')}; the author must adjudicate.")
+    for q in quantities:
+        if q["form"] == "pvalue" and (not block["pvalue"] or q["id"] != block["pvalue"]["id"]):
+            para1.append(qsent(q))
+    if para1:
+        res_paras.append(" ".join(para1))
+    covered_ids = {q["id"] for q in (block["primary"], block["comparator"]) if q}
+    para2 = []
+    for q in block["ranked"]:
+        if q["id"] in covered_ids or q["form"] == "pvalue":
+            continue
+        para2.append(qsent(q))
     for d in derived:
-        res.append(f"{d['label']}为{fmt_value(d['value'])}%。" if lang_zh
-                   else f"The {d['label']} was {fmt_value(d['value'])}%.")
-    for ev in by_guess.get("results", [])[:8]:
-        if ev["text"] not in res:
-            res.append(ev["text"])
-    fig_mentions = []
+        if not block["derived"] or d["id"] != block["derived"]["id"]:
+            para2.append(f"{d['label']}为{fmt_value(d['value'])}%。" if lang_zh
+                         else f"The {d['label']} was {fmt_value(d['value'])}%.")
+    if para2:
+        res_paras.append(" ".join(para2))
+    res_evs = []
+    for ev in by_guess.get("results", []):
+        if ev["text"] in used_evidence:
+            continue
+        res_evs.append(ev_text(ev))
+        if len(res_evs) >= 6:
+            break
+    if res_evs:
+        res_paras.append(" ".join(res_evs))
+    fig_sents = []
     for item in manifest.get("figures", []) + manifest.get("tables", []):
+        sup = [q for q in quantities if q["id"] in item.get("supports", [])]
         if lang_zh:
-            zh_id = item['id'].replace('Figure', '图').replace('Table', '表')
-            zh_id = re.sub(r"(图|表)(\d+)", r"\1 \2", zh_id)
-            fig_mentions.append(f"相关结果汇总于下图（{zh_id}）。")
+            zh_id = re.sub(r"(图|表)(\d+)", r"\1 \2",
+                           item['id'].replace('Figure', '图').replace('Table', '表'))
+            if sup:
+                fig_sents.append(f"{sup[0]['label']}（{_qval(sup[0])}{sup[0].get('unit','')}）的结果见{zh_id}。")
+            else:
+                fig_sents.append(f"相关结果汇总于{zh_id}。")
         else:
-            fig_mentions.append(f"The corresponding results are summarized in {item['id']}.")
-    res.extend(fig_mentions)
-    res_text = "\n\n".join(" ".join(res[i:i + 3]) for i in range(0, len(res), 3))
+            if sup:
+                fig_sents.append(f"{item['id']} shows the {sup[0]['label']} ({_qval(sup[0])}{sup[0].get('unit','')}).")
+            else:
+                fig_sents.append(f"The corresponding results are summarized in {item['id']}.")
+    if fig_sents:
+        res_paras.append(" ".join(fig_sents))
+    res_text = "\n\n".join(res_paras)
     if quantities:
         if lang_zh:
             table_lines = ["| 指标 | 数值 | 单位 |", "| --- | --- | --- |"]
             for q in quantities:
-                table_lines.append(f"| {q['label']} | {q.get('value_text') or fmt_value(q['value'])} | {q.get('unit','')} |")
+                table_lines.append(f"| {q['label']} | {_qval(q)} | {q.get('unit','')} |")
         else:
             table_lines = ["| Measure | Value | Unit |", "| --- | --- | --- |"]
             for q in quantities:
-                table_lines.append(f"| {q['label']} | {q.get('value_text') or fmt_value(q['value'])} | {q.get('unit','')} |")
+                table_lines.append(f"| {q['label']} | {_qval(q)} | {q.get('unit','')} |")
         res_text += "\n\n" + "\n".join(table_lines)
     caption_lines = []
     for item in manifest.get("figures", []) + manifest.get("tables", []):
-        cap = clean_caption(item.get("caption_text", ""), quantities, derived, lang_zh)
-        sup = [q for q in quantities if q["id"] in item.get("supports", [])]
-        if not cap and sup:
-            q = sup[0]
-            cap = (f"{q['label']}（{q.get('value_text') or fmt_value(q['value'])}{q.get('unit','')}）"
-                   if lang_zh else
-                   f"{q['label']} ({q.get('value_text') or fmt_value(q['value'])}{q.get('unit','')})")
-        if not cap:
-            cap = "材料中提供的图表" if lang_zh else "Chart provided in the materials"
-        if not cap.endswith((".", "。")):
-            cap += "。" if lang_zh else "."
-        caption_lines.append(f"{item['id']}: {cap}")
+        caption_lines.append(f"{item['id']}: {_compose_caption(item, quantities, derived, lang_zh)}")
     if caption_lines:
         res_text += "\n\n" + "\n\n".join(caption_lines)
     sections_text["Results"] = res_text
 
-    # Discussion
-    disc = []
-    for q in primary:
-        if lang_zh:
-            disc.append(f"{q['label']}为{q.get('value_text') or fmt_value(q['value'])}{q.get('unit','')}，"
-                        f"这一结果与研究问题直接相关。")
-        else:
-            disc.append(f"The {q['label']} of {q.get('value_text') or fmt_value(q['value'])}{q.get('unit','')} "
-                        f"is directly relevant to the research question.")
-    for ev in by_guess.get("background", [])[6:10]:
-        disc.append(ev["text"])
-    for ev in by_guess.get("conclusion", [])[:2]:
-        disc.append(ev["text"])
-    lims = by_guess.get("limitations", [])
-    if "Limitations" not in required:
-        for ev in lims[:3]:
-            disc.append(ev["text"])
-    if not design.get("causal_claims_allowed"):
-        disc.append("本研究设计不支持因果结论，相关解释限于关联层面。"
-                    if lang_zh else
-                    "The study design does not support causal conclusions, and the interpretation is limited to associations.")
-    sections_text["Discussion"] = "\n\n".join(
-        " ".join(disc[i:i + 3]) for i in range(0, len(disc), 3)) if disc else ""
-
+    # ---- Discussion: finding -> literature -> interpretation -> limitations
+    disc_paras = []
+    pf = principal_finding_sentence(block, manifest, lang_zh)
+    if pf:
+        disc_paras.append(pf)
+    lit = literature_comparison(manifest, evidence, block, lang_zh)
+    if lit:
+        disc_paras.append(" ".join(t for t, _ev in lit))
+        for _t, ev in lit:
+            used_evidence.add(ev["text"])
+    interp = [ev_text(ev) for ev in by_guess.get("conclusion", [])[:3]]
+    if interp:
+        disc_paras.append(" ".join(interp))
+    lims = limitation_sentences(manifest, evidence, lang_zh)
     if "Limitations" in required:
-        lim_texts = [ev["text"] for ev in lims[:4]]
-        if not lim_texts:
-            lim_texts = ["材料未报告专门的局限性分析，本节结论以现有证据范围为限。"
-                         if lang_zh else
-                         "The materials report no dedicated limitations analysis, and the conclusions are bounded by the available evidence."]
-        sections_text["Limitations"] = " ".join(lim_texts)
+        sections_text["Limitations"] = " ".join(t for t, _a in lims) or (
+            "材料未报告专门的局限性分析，本节结论以现有证据范围为限。" if lang_zh else
+            "The materials report no dedicated limitations analysis, and the conclusions are bounded by the available evidence.")
+    else:
+        if lims:
+            disc_paras.append(" ".join(t for t, _a in lims))
+    disc_paras.append(
+        "后续研究可在更大样本与外部验证中检验上述结论的稳定性。" if lang_zh else
+        "Future work should test the stability of these conclusions in larger samples with external validation.")
+    sections_text["Discussion"] = "\n\n".join(disc_paras)
 
-    # Conclusion
+    # ---- Conclusion: answer the RQ with the primary numbers
     concl = []
     if rq_text:
-        if lang_zh:
-            concl.append(f"针对研究问题「{rq_text}」，本研究给出了基于材料的回答。")
-        else:
-            concl.append(f"In answer to the research question \"{rq_text}\", this study provides an evidence-based response.")
-    for q in primary[:2]:
-        concl.append(quantity_sentence(q, lang_zh, "reached"))
-    if lang_zh:
-        concl.append("结论仅基于所提供的材料，未超出证据范围。")
-    else:
-        concl.append("The conclusions rest only on the provided materials and do not exceed the evidence.")
+        concl.append(f"针对研究问题「{rq_text}」，本研究给出了基于材料的回答。"
+                     if lang_zh else
+                     f"In answer to the research question \"{rq_text}\", this study provides an evidence-based response.")
+    if comp:
+        concl.append(conclusion_comparison_sentence(block, lang_zh))
+    ce = conclusion_element_sentence(block, lang_zh)
+    if ce:
+        concl.append(ce)
+    concl.append("结论仅基于所提供的材料，未超出证据范围。" if lang_zh else
+                 "The conclusions rest only on the provided materials and do not exceed the evidence.")
     sections_text["Conclusion"] = " ".join(concl)
 
-    # Keywords
+    # ---- Keywords
     if "Keywords" in required:
         kws = []
         for rq in rqs:
             kws.extend(rq.get("keywords", []))
         for g in manifest.get("glossary", [])[:3]:
             kws.append(g["canonical"])
+        if primary_q:
+            kws.append(primary_q["label"])
         kws = list(dict.fromkeys(kws))[:6]
         sections_text["Keywords"] = ("；".join(kws) if lang_zh else "; ".join(kws)) \
             or ("研究材料" if lang_zh else "research materials")
 
-    # Declarations as sections
+    # ---- Declarations as sections
     for decl in manifest.get("declarations", []):
         field = decl["field"]
         if decl.get("status") == "provided" and decl.get("text"):
@@ -1790,7 +2622,42 @@ def build_draft(manifest, claims, evidence, lang_zh, title):
                                     if lang_zh
                                     else f"[AUTHOR: provide {field} information]")
 
-    # Assemble in required order
+    # ---- Length targeting: spend remaining evidence before accepting a stub
+    word_max = manifest.get("limits", {}).get("word_count_max")
+    if word_max:
+        target = int(word_max * 0.75)
+
+        def current_words():
+            return sum(cm.count_words(t) for t in sections_text.values())
+
+        pools = [("Results", by_guess.get("results", [])),
+                 ("Discussion", by_guess.get("background", [])),
+                 ("Introduction", by_guess.get("background", [])),
+                 ("Methods", by_guess.get("methods", [])),
+                 ("Discussion", by_guess.get("conclusion", []))]
+        for sec_name, pool in pools:
+            if current_words() >= target:
+                break
+            extra = []
+            for ev in pool:
+                if current_words() >= target:
+                    break
+                if ev["text"] in used_evidence:
+                    continue
+                if ev["text"].rstrip().endswith(("?", "？")) or \
+                        (rq_text and ev["text"].strip() == rq_text.strip()):
+                    continue
+                if sec_name == "Methods" and any(
+                        qid in outcome_ids
+                        or q_by_id.get(qid, {}).get("form") in ("pvalue", "derived")
+                        for qid in ev["qids"]):
+                    continue
+                extra.append(ev_text(ev))
+                sections_text[sec_name] = (sections_text.get(sec_name, "") +
+                                           " " + ev["text"]).strip()
+            # loop continues while evidence remains
+
+    # ---- Assemble in required order
     lines = [f"# {title}" if title else "# [AUTHOR: title]", ""]
     empty_sections = []
     for name in required:
@@ -1819,7 +2686,8 @@ def build_draft(manifest, claims, evidence, lang_zh, title):
     for ref in refs:
         lines.append(reference_entry(ref, style, refs))
         lines.append("")
-    return "\n".join(lines), empty_sections, sections_text
+    draft = _apply_abbrev_first_use("\n".join(lines), manifest, lang_zh)
+    return draft, empty_sections, sections_text
 
 
 # ------------------------------------------------------------------ coverage / checklist
@@ -1854,7 +2722,7 @@ def build_coverage(manifest, report, docs, index, evidence, skipped,
 
 
 def build_checklist(manifest, report, coverage, skipped, dropped_quantities,
-                    unfilled, design_meta):
+                    unfilled, design_meta, citation_audit=None):
     items = []
     for q in manifest["quantities"]:
         if q.get("confidence") == "low":
@@ -1893,6 +2761,24 @@ def build_checklist(manifest, report, coverage, skipped, dropped_quantities,
                  f"cue scores {design_meta.get('_scores', {})}")
     for f in unfilled:
         items.append(f"MISSING output_contract field '{f}' has no honest source in the artifacts")
+    if citation_audit:
+        for e in citation_audit.get("entries", []):
+            if e["verdict"] in ("weak", "unverified"):
+                items.append(
+                    f"MISSING citation [{e['citation']}] at {e['section']} line "
+                    f"{e['line']} has {e['verdict']} support ({e['basis']}); "
+                    f"read the source and keep, move, or remove it: "
+                    f"\"{e['sentence'][:90]}\"")
+        for key in citation_audit.get("summary", {}).get("uncited_references", []):
+            items.append(
+                f"MISSING reference [{key}] is provided but uncited; cite it "
+                f"where it genuinely supports a claim, or record why it is excluded")
+    word_max = manifest.get("limits", {}).get("word_count_max")
+    wc = report.get("summary", {}).get("word_count_excl_references")
+    if word_max and wc is not None and wc < word_max * 0.6:
+        items.append(
+            f"MISSING draft length {wc} is below 60% of the {word_max} limit; "
+            f"expand sections from the evidence in section_briefs.md instead of padding")
     warn_types = {}
     for f in report.get("findings", []):
         if f["severity"] == "warning":
@@ -1920,12 +2806,22 @@ def mine_all(input_dir, case, task_text):
     docs, index = load_documents(input_dir)
     blob = "\n".join(d["text"] for d in docs) + "\n" + task_text
     lang_zh = is_zh(blob)
+    task_meta = detect_task(task_text, docs)
+    prior_rel = task_meta.get("prior_draft_source")
+    # The prior draft is the object of revision, not evidence:
+    # mining its numbers would manufacture conflicts with the
+    # materials that are supposed to correct it.
+    docs_mine = [d for d in docs if d["rel"] != prior_rel] if prior_rel else docs
+    if prior_rel:
+        for entry in index:
+            if entry.get("path") == prior_rel or entry.get("rel") == prior_rel:
+                entry["role"] = "prior draft (revision base; excluded from evidence mining)"
     tables = []
-    for doc in docs:
+    for doc in docs_mine:
         tables.extend(parse_tables(doc))
-    quantities, dropped = mine_quantities(docs, tables)
-    derived = mine_derived(quantities, docs)
-    refs = mine_references(docs)
+    quantities, dropped = mine_quantities(docs_mine, tables)
+    derived = mine_derived(quantities, docs_mine)
+    refs = mine_references(docs_mine)
     required, limits, style = mine_sections(task_text, case, docs, lang_zh)
     design_meta = mine_design(docs, task_text)
     design = {k: v for k, v in design_meta.items() if not k.startswith("_")}
@@ -1940,8 +2836,8 @@ def mine_all(input_dir, case, task_text):
             kws = keywords_for(stmt, 2) or ["study"]
         design["research_questions"] = [{"id": "RQ1", "text": stmt, "keywords": kws}]
     declarations = mine_declarations(docs, task_text)
-    glossary, abbrevs = mine_glossary_abbrev(docs)
-    figures, tbls = mine_figures_tables(docs, tables, quantities, input_dir)
+    glossary, abbrevs = mine_glossary_abbrev(docs_mine)
+    figures, tbls = mine_figures_tables(docs_mine, tables, quantities, input_dir)
     allowed_extra = []
     if style == "numbered":
         allowed_extra.extend(float(i) for i in range(1, len(refs) + 1))
@@ -1953,6 +2849,7 @@ def mine_all(input_dir, case, task_text):
             if val is not None and not YEAR_RE.match(m.group(0)):
                 allowed_extra.append(val)
     manifest = {
+        "task": {k: v for k, v in task_meta.items() if not k.startswith("_")},
         "design": design,
         "quantities": quantities,
         "derived": derived,
@@ -1970,17 +2867,38 @@ def mine_all(input_dir, case, task_text):
                  for r in []],
     }
     evidence, skipped = build_evidence(
-        docs, quantities, derived, refs, style,
+        docs_mine, quantities, derived, refs, style,
         design.get("causal_claims_allowed"), allowed_extra, glossary)
-    claims = {"claims": build_claims(manifest, evidence, lang_zh)}
-    draft, empty_sections, sections_text = build_draft(
-        manifest, claims, evidence, lang_zh, title)
+    bindings = {}
+    for ev in evidence:
+        for key in ev["refs"]:
+            bindings.setdefault(key, []).append(ev["text"])
+    manifest["citation_bindings"] = bindings
+    if task_meta["type"] == "revision" and task_meta.get("_prior_text"):
+        draft = task_meta["_prior_text"].strip() + "\n"
+        claims = {"claims": build_claims_from_draft(draft, manifest, lang_zh)}
+        empty_sections = []
+        sections_text = {}
+        for sec_name, sec_lines in cm.split_sections(draft.splitlines()):
+            if sec_name != "(preamble)":
+                sections_text[sec_name] = "\n".join(
+                    t for _i, t in sec_lines if not t.lstrip().startswith("#")).strip()
+    else:
+        claims = {"claims": build_claims(manifest, evidence, lang_zh)}
+        draft, empty_sections, sections_text = build_draft(
+            manifest, claims, evidence, lang_zh, title)
     manifest["gaps"] = [f"no mined evidence for section '{s}'"
                         for s in empty_sections]
+    block = select_primary_block(manifest, evidence)
     return {
         "manifest": manifest, "claims": claims, "draft": draft,
         "evidence": evidence, "skipped": skipped, "docs": docs,
         "index": index, "lang_zh": lang_zh, "title": title,
         "empty_sections": empty_sections, "sections_text": sections_text,
         "dropped_quantities": dropped, "design_meta": design_meta,
+        "task_meta": task_meta, "block": block,
+        "argument_map": build_argument_map(manifest, evidence, block,
+                                           claims, lang_zh),
+        "section_briefs": build_section_briefs(manifest, evidence, block,
+                                               claims, lang_zh),
     }

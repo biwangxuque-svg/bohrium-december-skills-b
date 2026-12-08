@@ -47,12 +47,17 @@
 ### SQ1 — 在受控实验室条件下，磁性纳米颗粒吸附剂对磷酸盐的去除效率与吸附容量如何？
 
 - Coverage state: **sufficient** (3 entries; distinct usable sources: S1, S2, S3)
+- Value synthesis （数值综合）: 容量 28.4–35mg (median 31.7, 2 sources, agreement: consistent; per-source: S1=28.4, S3=35)
+- Value synthesis （数值综合）: 报告值 28.4–35mg (median 31.7, 2 sources, agreement: consistent; per-source: S1=28.4, S3=35)
+- Value synthesis （数值综合）: 去除率 92–92% (median 92, 1 sources, agreement: consistent; per-source: S2=92)
+- Value synthesis （数值综合）: 报告值 92–92% (median 92, 1 sources, agreement: consistent; per-source: S2=92)
+- Value synthesis （数值综合）: 报告值 1–1g/L (median 1, 1 sources, agreement: consistent; per-source: S2=1)
 
-| ID | Source (tier) | Locator | Finding | Direction | Quality |
-|---|---|---|---|---|---|
-| E1 | Batch study A: Fe3O4@SiO2 phosphate isotherms (synthetic sample) (A) | p-014 | Fe3O4@SiO2 最大吸附容量 28.4 mg P/g（pH 6.0，Langmuir 拟合） | supports | high |
-| E2 | Batch study B: magnetite nanoparticle kinetics (synthetic sample) (A) | p-009 | 1 g/L 投加量下 30 分钟内去除率 >92% | supports | moderate |
-| E3 | Review C: magnetic adsorbents for nutrient removal (synthetic sample) (C) | §3.2 | 综述汇总铁氧化物磁性吸附剂容量多在 10–35 mg P/g | supports | moderate |
+| ID | Source (tier) | Locator | Finding | Direction | Quality | Strength |
+|---|---|---|---|---|---|---|
+| E1 | Batch study A: Fe3O4@SiO2 phosphate isotherms (synthetic sample) (A) | p-014 | Fe3O4@SiO2 最大吸附容量 28.4 mg P/g（pH 6.0，Langmuir 拟合） | supports | high | 0.88 |
+| E2 | Batch study B: magnetite nanoparticle kinetics (synthetic sample) (A) | p-009 | 1 g/L 投加量下 30 分钟内去除率 >92% | supports | moderate | 0.76 |
+| E3 | Review C: magnetic adsorbents for nutrient removal (synthetic sample) (C) | §3.2 | 综述汇总铁氧化物磁性吸附剂容量多在 10–35 mg P/g | supports | moderate | 0.56 |
 
 > E1 (S1, p-014): “maximum adsorption capacity reached 28.4 mg P/g at pH 6.0”
 > E2 (S2, p-009): “removal exceeded 92% within 30 min at 1 g/L dosage”
@@ -61,11 +66,15 @@
 ### SQ2 — 在真实水体基质（共存离子、pH 波动、天然有机物）中，去除效果是否保持？
 
 - Coverage state: **conflicting** (2 entries; distinct usable sources: S4, S5)
+- Value synthesis （数值综合）: 报告值 8–91% (median 49.5, 2 sources, agreement: divergent; per-source: S4=91, S5=8)
+- Value synthesis （数值综合）: 去除率 91–91% (median 91, 1 sources, agreement: consistent; per-source: S4=91)
+- Value synthesis （数值综合）: 容量 8–8% (median 8, 1 sources, agreement: consistent; per-source: S5=8)
+- Value synthesis （数值综合）: 报告值 200–200mg/L (median 200, 1 sources, agreement: consistent; per-source: S5=200)
 
-| ID | Source (tier) | Locator | Finding | Direction | Quality |
-|---|---|---|---|---|---|
-| E4 | Pilot study D: real municipal effluent trial (synthetic sample) (A) | p-021 | 真实二级出水中去除率由合成水的 91% 降至 54% | contradicts | high |
-| E5 | Matrix study E: competing anions in lake water (synthetic sample) (A) | p-017 | 200 mg/L 碳酸氢盐使容量下降 <8%，湖水基质影响有限 | supports | moderate |
+| ID | Source (tier) | Locator | Finding | Direction | Quality | Strength |
+|---|---|---|---|---|---|---|
+| E4 | Pilot study D: real municipal effluent trial (synthetic sample) (A) | p-021 | 真实二级出水中去除率由合成水的 91% 降至 54% | contradicts | high | 0.88 |
+| E5 | Matrix study E: competing anions in lake water (synthetic sample) (A) | p-017 | 200 mg/L 碳酸氢盐使容量下降 <8%，湖水基质影响有限 | supports | moderate | 0.76 |
 
 > E4 (S4, p-021): “phosphate removal dropped from 91% in synthetic water to 54% in secondary effluent”
 > E5 (S5, p-017): “bicarbonate at 200 mg/L reduced capacity by less than 8%”
@@ -74,9 +83,9 @@
 
 - Coverage state: **thin_weak_only** (1 entries; distinct usable sources: —)
 
-| ID | Source (tier) | Locator | Finding | Direction | Quality |
-|---|---|---|---|---|---|
-| E6 | Vendor note F: product regeneration claim (synthetic sample) (D) | §2 | 厂商宣称可再生 10 个循环且损失极小（无数据表） | descriptive | low |
+| ID | Source (tier) | Locator | Finding | Direction | Quality | Strength |
+|---|---|---|---|---|---|---|
+| E6 | Vendor note F: product regeneration claim (synthetic sample) (D) | §2 | 厂商宣称可再生 10 个循环且损失极小（无数据表） | descriptive | low | 0.18 |
 
 > E6 (S6, §2): “regenerable for up to 10 cycles with minimal loss”
 
@@ -114,7 +123,10 @@
 ## Research gaps — 研究空白
 
 - **SQ2** [unresolved_conflict]: usable evidence on both sides; see adjudication Needed: 同批吸附剂在合成水、市政出水、及逐项添加共存组分的梯度基质中的平行实验，固定 pH 与投加量。
+  - Next action （后续检索）: 定论证据：同批吸附剂在合成水、市政出水、及逐项添加共存组分的梯度基质中的平行实验，固定 pH 与投加量。
 - **SQ3** [weak_evidence_only]: only low-credibility or low-quality evidence; treat as open Needed: ≥3 个再生循环的容量保持率数据：每循环容量数值与再生方法说明
+  - Next action （后续检索）: 以检索式「magnetic phosphate adsorbent regeneration cycles capacity retention」补充检索并按同一纳排规则筛选
+  - Next action （后续检索）: 优先寻求 A/B 级来源：≥3 个再生循环的容量保持率数据：每循环容量数值与再生方法说明
 
 ## Limitations — 局限与未覆盖范围
 
@@ -150,6 +162,10 @@
 - duplicate_retrieval_steps: 0
 - failed_tool_steps: 0
 - validation_problems_blocked: 0
+- shared_evidence_rate: 0.0
+- adjudication_resolutions: {"condition_scoped": 0, "quality_leaning": 0, "unresolved": 0}
+- main_answer_status: None
+- value_agreement: {"SQ1": "consistent", "SQ2": "divergent", "SQ3": null}
 - baseline_comparison: {"naive_single_passage": {"sub_questions_answered": 3, "distinct_sources": 3, "conflicts_detected": 0, "claims_with_backlink": 3, "screening_reconciled": false, "overclaimed_answers": 2}, "full_pipeline": {"sub_questions_answered": 2, "distinct_usable_sources": 5, "conflicts_detected": 1, "claims_with_backlink": 2, "screening_reconciled": true, "overclaimed_answers": 0}, "note": "Naive baseline = best single passage per sub-question from the same evidence pool, without screening, credibility gating or adjudication. It 'answers' more sub-questions only because it never detects conflicts or insufficiency: overclaimed_answers counts its answers on sub-questions whose full coverage state is not sufficient. Computed deterministically on this case's ledger."}
 
 ### 增益对照 (ablation vs naive single-passage baseline)

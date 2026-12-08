@@ -350,3 +350,194 @@ SELF_CHECK: PASS
   record cause and nearest vocabulary terms.
 - The sample and the synthetic library are constructed and
   labeled as such; they are not formal case answers.
+
+# v4 — restore depth, keep the delivery fixes (2026-12-09)
+
+## Why v4: version audit (v2 = 66.33 → v3 = 59.67)
+
+Platform scores: v1 65.6667, v2 66.3333, v3 (attempt 151222)
+59.6667; the attempt's `scoringDetails.summary` is only the
+generic tier text ("push your agent for a more complete,
+genuinely-derived solution") with no per-item diagnosis, so the
+audit below compares the two packages against the task brief.
+
+v2 had a rigorous validator and inventory, but every content
+item was hand-written by the replaying agent through a 9-step
+SKILL.md chained by a shell variable: annotation mining was
+prose guidance, quote verification ran only when the agent
+hand-wrote sources, contract filling was substring-only, there
+was no section coverage reconciliation and no case-answer
+drafts. Content depth existed (agent-written structured notes,
+real topics, card content, graded questions) but delivery
+friction was high.
+
+v3 fixed delivery (one-command `run-case`, absolute paths, zero
+shell variables, mechanical extraction, anchor correction,
+section coverage, two-level contract filling) but thinned the
+content layer in exactly the ways the brief names as failure
+modes:
+
+1. **Core action replaced by mechanical prefill.** Note bodies
+   were bare verbatim quotes — no problem/method/conclusion
+   structure, no "why this sentence matters" — i.e. the brief's
+   "笔记退化为摘抄" (notes degenerating into excerpts). The
+   review checklist even said "refining wording is optional",
+   actively discouraging Step-2 refinement. Case answers were
+   search-hit quote concatenations; library-repair questions
+   (duplicates/aliases/metadata/retrieval) could not be answered
+   at all. The forcing functions v2 had (empty scaffolds the
+   agent had to fill) were removed.
+2. **Silent failure points.** Annotation-note topics were
+   locators ("p.3"), polluting the topic index; the condition
+   cue list contained the bare character 在， so method-card
+   applicability was filled by arbitrary Chinese sentences;
+   concept `related_concepts` needed definition-sentence
+   co-occurrence and was near-always empty, and there were no
+   concept-relation triples at all; reader questions were never
+   mechanically answered; alias detection matched one English
+   phrasing and aliases were declared but never consolidated
+   (the recovery operation never actually ran); export records
+   whose document hint missed were dropped; cross-version
+   annotation merging was exact-fingerprint only; the contract
+   pool lacked metadata-completeness/permissions/directory/
+   file-type entries; notes embedded in `result.json` had their
+   bodies stripped; gain evidence was computed over polluted
+   topics with no retrieval comparison; section summaries were
+   arbitrary first sentences.
+3. **Key steps left to the replaying agent.** Synthesis
+   interpretation, case-answer judgment, concept application,
+   alias confirmation and OCR all sat in checklist CONFIRM
+   items; under a ~64-request replay budget the agent most
+   likely shipped the drafts as-is.
+
+## v4 changes (depth restored, delivery kept)
+
+- **Structured notes.** Every claim/annotation note carries
+  assertion slots (metric, value, unit, from-value, direction,
+  condition clauses, role) extracted mechanically; the body is a
+  derived reusable statement ("yield increases from 41% to 63%
+  (conditions: condition C)") plus its verbatim anchor. A body
+  that merely restates its quote raises `note_body_bare_quote`.
+  The headline number prefers %-values over condition numbers
+  (pH/temperature); the metric comes from a measurement-noun
+  lexicon (EN + ZH), never an arbitrary last word.
+- **Concept relations.** Subject–relation–object triples
+  (inhibits/promotes/causes/depends_on/used_for/affects, EN + ZH
+  patterns) with sentence anchors, emitted as
+  `concept_relations`; endpoints must resolve to concepts or
+  clean noun phrases (measurements are rejected). Concept cards
+  gain a definition clause, relations, evidence sentences and
+  to-verify items; method-card applicability comes from
+  condition clauses (the bare-在 bug is gone).
+- **Paragraph coverage.** Claim mining spreads across
+  paragraphs (each paragraph's strongest sentence plus globally
+  strong sentences); every paragraph ends with an anchored note
+  or a `paragraph_skip` with a mechanical reason; the build
+  reconciles paragraph coverage (`paragraph_uncovered`).
+- **Contradiction evidence.** Same metric with different
+  anchored values yields a `contradicts` link and a
+  `numeric_conflicts` record (both values, both quotes);
+  cross-paragraph condition additions yield `extends`;
+  cross-document synthesis states agreement/disagreement on the
+  shared metric.
+- **Reader questions answered.** When the material answers a
+  reader's doubt, the question is mechanically `answered` with
+  the answering statement and note cited; otherwise graded
+  `needs_lookup` with a concrete path, or `open`.
+- **Alias consolidation executed.** Administrative alias
+  statements (8 EN + ZH patterns, at least one side resolving
+  to a known document) merge alias documents into the canonical
+  one: annotations/sentences re-point with provenance, metadata
+  unions, `merged_into` + recovery-operation records; equal
+  titles merge only with real text overlap (≥ 0.5). Declared-
+  but-unmerged aliases raise `alias_not_consolidated`.
+- **Metadata recovery.** Missing DOI/year/title/authors are
+  recovered from values stated in the document text, with
+  provenance; never invented.
+- **Library-fact case answers computed** from inventory and
+  extraction records (duplicates with sha256, alias merges,
+  version relations, metadata completeness incl. recoveries,
+  permissions, inventory, coverage, conflicts, failures);
+  content answers are composed from derived statements, not
+  quote dumps.
+- **Contract pool extended** (metadata completeness,
+  permissions, directory hierarchy, file types, recovery
+  operations, concept relations, numeric conflicts, paragraph
+  coverage, with Chinese aliases); `result.json` embeds note
+  bodies and structured slots; gain evidence adds a retrieval
+  comparison (raw-text grep baseline vs notes index).
+- **Repairs found by self-test**: wrapped body lines starting
+  with a number ("80 degrees in flow, …") were misread as
+  headings and swallowed sentence starts — heading detection
+  now rejects comma-bearing/continuation-ending lines; plain-
+  text heading lines without blank-line separation now start
+  sections correctly; pure annotation-export files no longer
+  pose as documents; near-duplicate notes merge their content
+  instead of duplicating or dropping the richer draft.
+- The checklist header now states that synthesis, case answers
+  and alias consolidations MUST be verified; "optional" is gone.
+
+## Real v4 runs (`sample/selftest_v4.py`, 30/30 passed)
+
+Ground truth: a constructed library-repair case — main paper +
+byte-identical copy + Chinese administrative alias document +
+sidecar missing year/DOI + annotation export with a title-style
+document hint; case questions cover duplicates, metadata,
+content and an absent topic; the contract includes the new pool
+fields plus a `mystery_field`.
+
+- `run-case` exit 0, verify PASS; exact duplicate detected;
+  Chinese alias statement consolidated (`merged_into` =
+  catalyst-study) with recovery operations recorded; DOI
+  10.1234/cat.2024.001 and year 2024 recovered from text with
+  provenance; concept-relation triple extracted
+  ("Sulfur poisoning inhibits catalyst activity", anchored);
+  concept card carries definition clause + evidence + to-verify;
+  alias-document concept card survives consolidation; method
+  applicability from the condition clause ("the temperature
+  reached 220 °C"); numeric conflict 63.4% vs 58.2% detected
+  with a `contradicts` link carrying both values; paragraph
+  coverage reconciled with reasoned skips; reader question
+  answered from the material (63.4% cited), genuinely open
+  question stays open; export record associated by quote
+  fallback; all four case questions correct (duplicates and
+  metadata computed, content composed, absent topic
+  unanswerable); new contract fields filled, `mystery_field`
+  honestly unfilled; `result.json` embeds note bodies; gain
+  evidence includes the retrieval comparison; two runs
+  byte-identical; platform-layout simulation PASS.
+- Bundled sample via `run-case`: `BUILD status=成功 errors=0
+  warnings=2 unfilled=0 notes=9 coverage=1.0` — derived
+  statements ("yield increases from 41% to 63%"), relation
+  triples (catalyst X promotes/inhibits yield), numeric
+  conflicts (63% vs 38%; mean yield 63.4% vs 41.2%),
+  cross-document synthesis, case questions
+  answered/answered/unanswerable. The two warnings are honest:
+  paper-b metadata incomplete, and one annotation highlight
+  whose passage yields no derivable statement
+  (`note_body_bare_quote`, checklist-flagged for the agent).
+- Regressions: `sample/selftest_v2.py` 28/28,
+  `sample/selftest_v3.py` 25/25.
+
+## v4 boundaries (honest)
+
+- Relation extraction and slot derivation are pattern-based
+  (EN + ZH cue/relation patterns, measurement-noun lexicon).
+  Derived statements are slot-composed, not free paraphrase:
+  they state what the anchored sentence asserts (metric, value,
+  direction, conditions) but cannot capture nuance the patterns
+  miss; synthesis interpretation and case-answer judgment
+  remain Step-2 work, now explicitly mandatory in the
+  checklist.
+- A numeric conflict flags same-metric/different-value pairs
+  for review; it does not adjudicate whether differing
+  conditions explain the difference (both quotes are carried
+  so the reader can). 
+- Alias consolidation relies on administrative statements or
+  title equality plus text overlap; an alias with neither
+  signal stays a declared candidate for the agent's decision.
+- Metadata recovery only recognizes explicitly stated DOI /
+  year / title / author lines; anything else stays missing and
+  is reported as such.
+- All v3 boundaries still apply (PDF parser scope, cue-based
+  mining, token search, constructed samples labeled as such).

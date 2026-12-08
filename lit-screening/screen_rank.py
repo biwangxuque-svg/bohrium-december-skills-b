@@ -1,5 +1,28 @@
 #!/usr/bin/env python3
-"""Literature screening & ranking engine (stdlib only) — v4.
+"""Literature screening & ranking engine (stdlib only) — v5.
+
+v5 keeps the v4 screening/ranking core unchanged (v4 scored 67.0, +4 over
+v3) and adds three evidence artifacts that make the gain and every decision
+independently checkable:
+
+  - naive-baseline decision comparison: a title-keyword-hit include rule
+    with year-desc ordering (the naive screening this topic criticizes) is
+    run over the same candidate set and diffed record by record against
+    the evidence-based pipeline — baseline false includes （误纳）, baseline
+    missed includes （漏纳） and misranked records （误排）, each with its
+    reason, plus agreement rates (agreement with the pipeline, honestly
+    not with gold labels, which the case does not supply)
+  - decision audit table: one row per identified input row (canonical
+    decisions, merged duplicates, unprocessable rows) with the final
+    decision, the primary criterion that decided it, the quoted evidence
+    sentence, and the flip condition — what would have to change for the
+    decision to reverse
+  - ranking robustness: per-record rank ranges across the 8 weight
+    perturbations, top-k membership counts, per-perturbation top-k
+    Jaccard and Kendall tau against the base order, and the records that
+    enter/leave the top-k under perturbation
+
+v4 notes (kept):
 
 Takes candidate literature records + an explicit, frozen criteria file and
 produces a fully reconciled screening result in which EVERY record carries a
@@ -134,16 +157,34 @@ def _occurrence_negated(text, start):
         return True
     return any(window.rstrip().endswith(c) for c in _NEG_CJK)
 
+def _boundary_ok(text, idx, nk):
+    """Latin-edge boundary check for a substring occurrence: the chars
+    flanking the match must not be [a-z0-9] (a trailing plural 's' is
+    allowed). Without this, keyword 'rat' fires inside 'rate'/'strategy'
+    and 'back' inside 'background' — silent false rule hits. CJK edges
+    have no word boundaries and always pass."""
+    if nk and nk[0].isascii() and nk[0].isalnum():
+        if idx > 0 and text[idx - 1].isascii() and text[idx - 1].isalnum():
+            return False
+    if nk and nk[-1].isascii() and nk[-1].isalnum():
+        end = idx + len(nk)
+        if end < len(text) and text[end].isascii() and text[end].isalnum():
+            if not (text[end] == "s" and (end + 1 >= len(text)
+                    or not (text[end + 1].isascii() and text[end + 1].isalnum()))):
+                return False
+    return True
+
 def kw_match(keyword, text, text_stems):
     """True if keyword hits text with at least one NON-negated occurrence:
-    exact substring (covers CJK + phrases), else all keyword tokens present
-    by stem with a non-negated anchor occurrence."""
+    boundary-valid substring (covers CJK + phrases; latin keywords must
+    match at word boundaries), else all keyword tokens present by stem
+    with a non-negated anchor occurrence."""
     nk = norm_text(keyword).strip()
     if not nk:
         return False
     idx = text.find(nk)
     while idx != -1:
-        if not _occurrence_negated(text, idx):
+        if _boundary_ok(text, idx, nk) and not _occurrence_negated(text, idx):
             return True
         idx = text.find(nk, idx + 1)
     ktoks = _tokens(nk)
@@ -1309,6 +1350,362 @@ def screen_and_rank(raw_records, criteria, adjudications=None):
                                      "should not apply to this record (e.g. landmark "
                                      "pre-window paper, synonym the include rule missed)")})
 
+    # ------------------------------------------------------------------
+    # v5 artifact 1: naive-baseline decision comparison. The naive method
+    # this topic criticizes — "title contains a keyword -> include, order
+    # by year" — is run over the same candidate set and diffed record by
+    # record against the evidence-based pipeline: baseline false includes
+    # (误纳), missed includes (漏纳), misranked records (误排), each with
+    # its reason. Agreement rates are agreement with the pipeline, not
+    # with gold labels (the case supplies none) — stated in the artifact.
+    # ------------------------------------------------------------------
+    def _baseline_hits(rec):
+        tt = norm_text(rec.get("title") or "")
+        tstems = {stem(t) for t in _tokens(tt)}
+        return [kw for kw in q_terms if kw_match(kw, tt, tstems)]
+
+    baseline_inc_recs = [r for r in records if _baseline_hits(r)]
+    baseline_inc_sorted = sorted(
+        baseline_inc_recs,
+        key=lambda r: (-(r.get("year") or 0), -len(_baseline_hits(r)), str(r["id"])))
+    baseline_dec_rank = {r["id"]: i + 1 for i, r in enumerate(baseline_inc_sorted)}
+    baseline_inc_ids = {r["id"] for r in baseline_inc_recs}
+    canon_by_id = {r["id"]: r for r in canonical}
+
+    def _false_include_reason(d):
+        code = d["reason_code"]
+        if code in ("hard_exclusion", "soft_exclusion", "stage2_exclusion"):
+            return (f"pipeline excludes via {d['primary_exclusion_reason']}; the title "
+                    f"keyword hit does not survive the stated criterion "
+                    f"(grade {d['relevance_grade']}, relevance {d['relevance']})")
+        if code == "facet_gap":
+            missed = [fh["facet"] for fh in d["facet_hits"]
+                      if fh["core"] and fh["verdict"] == "missed"]
+            return (f"title keyword trap: core facet(s) {missed} not evidenced in the "
+                    f"record — keyword match without the study population/intervention "
+                    f"matching (provisional exclude pending adjudication)")
+        if code == "rule_conflict":
+            return (f"include and exclude rules both match ({d['exclude_rules_matched']}); "
+                    f"title hit alone cannot settle the conflict "
+                    f"(provisional {d['decision']})")
+        if code in ("below_relevance_threshold", "no_include_rule", "relevance_margin"):
+            return (f"title-only evidence is weak: relevance {d['relevance']} "
+                    f"(grade {d['relevance_grade']}) against threshold {rel_threshold}; "
+                    f"abstract does not substantiate the title hit")
+        return f"pipeline decision {d['decision']} via {code}: {d['deciding_factor']}"
+
+    def _missed_include_reason(d):
+        abs_hits = [fh["facet"] for fh in d["facet_hits"]
+                    if fh["core"] and fh["verdict"] == "hit"
+                    and any(m.get("field") == "abstract" for m in fh["matched"])]
+        if abs_hits:
+            return (f"no facet keyword in the title, but abstract evidences core "
+                    f"facet(s) {abs_hits} (grade {d['relevance_grade']}, "
+                    f"relevance {d['relevance']}) — title-only screening cannot see it")
+        return (f"pipeline includes via {d['reason_code']} (grade {d['relevance_grade']}, "
+                f"relevance {d['relevance']}); title carries no facet keyword")
+
+    false_includes, missed_includes, misranked, rank_deltas = [], [], [], []
+    n_agree_inc = n_agree_exc = 0
+    for d in decisions:
+        rid = d["id"]
+        b_inc = rid in baseline_inc_ids
+        p_inc = d["decision"] == "include"
+        b_rank = baseline_dec_rank.get(rid)
+        s_rank = rank_of.get(rid)
+        if b_inc and p_inc:
+            n_agree_inc += 1
+            delta = (b_rank - s_rank) if (b_rank is not None and s_rank is not None) else None
+            rank_deltas.append({"id": rid, "baseline_rank": b_rank,
+                                "screened_rank": s_rank, "rank_delta": delta})
+            if k and b_rank is not None and s_rank is not None:
+                if s_rank <= k < b_rank:
+                    misranked.append({
+                        "id": rid, "kind": "buried_by_baseline",
+                        "baseline_rank": b_rank, "screened_rank": s_rank,
+                        "reason": (f"screened into top-{k} on relevance {d['relevance']} "
+                                   f"(grade {d['relevance_grade']}, evidence type "
+                                   f"{d['score_breakdown']['evidence_type']}); baseline "
+                                   f"year-ordering with {len(_baseline_hits(canon_by_id[rid]))} "
+                                   f"title hit(s) buries it at {b_rank}")})
+                elif b_rank <= k < s_rank:
+                    misranked.append({
+                        "id": rid, "kind": "promoted_by_baseline",
+                        "baseline_rank": b_rank, "screened_rank": s_rank,
+                        "reason": (f"baseline year-ordering promotes it into top-{k}; "
+                                   f"screened relevance {d['relevance']} "
+                                   f"(grade {d['relevance_grade']}) places it at {s_rank}")})
+        elif b_inc and not p_inc:
+            false_includes.append({
+                "id": rid, "title": d["title"], "baseline_rank": b_rank,
+                "baseline_title_hits": _baseline_hits(canon_by_id[rid]),
+                "pipeline_decision": d["decision"],
+                "pipeline_reason_code": d["reason_code"],
+                "provisional": d["provisional"],
+                "reason": _false_include_reason(d)})
+        elif p_inc and not b_inc:
+            missed_includes.append({
+                "id": rid, "title": d["title"], "screened_rank": s_rank,
+                "pipeline_reason_code": d["reason_code"],
+                "provisional": d["provisional"],
+                "reason": _missed_include_reason(d)})
+        else:
+            n_agree_exc += 1
+    dup_baseline_inc = sorted(r for r in baseline_inc_ids if r in dropped_set)
+    n_b_inc_canon = n_agree_inc + len(false_includes)
+    naive_baseline = {
+        "baseline_method": ("include a record iff its TITLE matches >=1 facet keyword "
+                            "(keywords+synonyms, negation/proximity-aware); order included "
+                            "records by year desc, then title-hit count desc, then id asc. "
+                            "No dedup, no abstract evidence, no rules."),
+        "comparison_level": ("canonical (post-dedup) records; duplicate rows the baseline "
+                             "would also include are counted separately below"),
+        "baseline_included_canonical": n_b_inc_canon,
+        "pipeline_included": len(included),
+        "agree_include": n_agree_inc,
+        "agree_exclude": n_agree_exc,
+        "baseline_false_includes": false_includes,
+        "baseline_missed_includes": missed_includes,
+        "misranked": misranked,
+        "rank_deltas_both_included": rank_deltas,
+        "duplicates_baseline_would_also_include": [
+            {"id": r, "canonical": canon_of.get(r), "baseline_rank": baseline_dec_rank.get(r)}
+            for r in dup_baseline_inc],
+        "baseline_precision_proxy": (round(n_agree_inc / n_b_inc_canon, 4)
+                                     if n_b_inc_canon else None),
+        "baseline_recall_proxy": (round(n_agree_inc / len(included), 4)
+                                  if included else None),
+        "top_k": k,
+        "top_k_overlap_count": len(set(baseline_topk) & set(our_topk)),
+        "note": ("Precision/recall proxies measure agreement with the evidence-based "
+                 "pipeline on this candidate set, not accuracy against gold labels "
+                 "(none are supplied). False includes are records the title rule admits "
+                 "that facet/rule evidence rejects; missed includes are records only "
+                 "abstract evidence can find; misranked records are in both included "
+                 "sets but on opposite sides of the top-k boundary."),
+    }
+
+    # ------------------------------------------------------------------
+    # v5 artifact 2: decision audit table — one row per identified input
+    # row (canonical decisions + merged duplicates + unprocessable), each
+    # with the primary criterion, the quoted evidence sentence, and the
+    # flip condition (what would reverse the decision).
+    # ------------------------------------------------------------------
+    rule_desc = {r["id"]: r.get("description", "") for r in include_rules + exclude_rules}
+
+    def _evidence_sentence(d):
+        # Quote the DECIDING evidence first: the primary exclusion rule's
+        # matched keyword, else (facet_gap) the missed facet's negation,
+        # else the first matched rule / facet evidence.
+        pr = d.get("primary_exclusion_reason") or ""
+        if ":" in pr:
+            rid = pr.split(":", 1)[1]
+            for mr in d["criterion_matrix"]["rules"]:
+                if mr["rule_id"] != rid:
+                    continue
+                ev = mr.get("evidence") or {}
+                if ev.get("keyword") and ev.get("quote"):
+                    return f"{rid} keyword '{ev['keyword']}' [{ev.get('field')}]: \"{ev['quote']}\""
+                if ev.get("failed"):
+                    return f"{rid} condition: {ev['failed']}"
+                return f"{rid} matched (metadata condition; see criterion matrix)"
+        if d["reason_code"] == "facet_gap":
+            for fh in d["facet_hits"]:
+                if fh["core"] and fh["verdict"] == "missed" and fh["negated_by"]:
+                    return (f"facet {fh['facet']} explicitly negated: "
+                            f"{fh['negated_by']}")
+        for mr in d["criterion_matrix"]["rules"]:
+            ev = mr.get("evidence") or {}
+            if ev.get("keyword") and ev.get("quote"):
+                return f"{mr['rule_id']} keyword '{ev['keyword']}' [{ev.get('field')}]: \"{ev['quote']}\""
+        for mf in d["criterion_matrix"]["facets"]:
+            ev = mf.get("evidence") or {}
+            if ev.get("keyword") and ev.get("quote"):
+                return f"facet {mf['facet']} keyword '{ev['keyword']}' [{ev.get('field')}]: \"{ev['quote']}\""
+        for mr in d["criterion_matrix"]["rules"]:
+            ev = mr.get("evidence") or {}
+            if ev.get("failed"):
+                return f"{mr['rule_id']} failed condition: {ev['failed']}"
+        return d["deciding_factor"]
+
+    def _primary_criterion(d):
+        if d["reason_code"] == "adjudicated":
+            return (f"adjudicated to {d['decision']} "
+                    f"(raw pipeline decision: {d['adjudication']['from_decision']})")
+        if d["decision"] == "exclude" and d.get("primary_exclusion_reason"):
+            pr = d["primary_exclusion_reason"]
+            rid = pr.split(":", 1)[1] if ":" in pr else None
+            desc = rule_desc.get(rid, "")
+            return f"{pr}" + (f" — {desc}" if desc else "")
+        code = d["reason_code"]
+        if code == "facet_gap":
+            missed = [fh["facet"] for fh in d["facet_hits"]
+                      if fh["core"] and fh["verdict"] == "missed"]
+            return f"facet_gap: core facet(s) missed {missed} at relevance {d['relevance']}"
+        if code == "relevance_margin":
+            return (f"relevance_margin: relevance {d['relevance']} within ±{margin} "
+                    f"of threshold {rel_threshold}")
+        if code == "include_rule_gap":
+            return (f"include_rule_gap: no include rule matched but relevance "
+                    f"{d['relevance']} (grade {d['relevance_grade']}) meets the bar")
+        if code == "insufficient_info":
+            return "insufficient_info: abstract missing; title-only evidence"
+        if code == "rule_conflict":
+            return (f"rule_conflict: include {d['include_rules_matched']} vs "
+                    f"exclude {d['exclude_rules_matched']}")
+        if code == "stage2_inclusion":
+            return f"stage2_inclusion: {d.get('stage2')}"
+        if code == "included_relevance":
+            hit = [fh["facet"] for fh in d["facet_hits"]
+                   if fh["core"] and fh["verdict"] == "hit"]
+            return (f"included_relevance: relevance {d['relevance']} >= {rel_threshold}, "
+                    f"core facets hit {hit}")
+        return f"{code}: {d['deciding_factor']}"
+
+    def _flip_condition(d):
+        if d["reason_code"] == "adjudicated":
+            return ("adjudication stands until a new adjudication with a stated reason "
+                    "replaces it; the raw pipeline outcome is kept in the audit trail")
+        if d.get("provisional"):
+            cond = d.get("confirming_evidence_needed") or "adjudication with a stated reason"
+            ck = ((d.get("flip_analysis") or {}).get("cheapest_keyword_flip") or {})
+            if ck.get("keyword"):
+                cond += (f"; cheapest relevance flip: abstract evidence of "
+                         f"'{ck['keyword']}' (facet {ck.get('facet')}, "
+                         f"+{ck.get('relevance_gain_if_abstract_hit')} relevance)")
+            return cond
+        if d["decision"] == "exclude":
+            pr = d.get("primary_exclusion_reason") or ""
+            if pr.startswith(("hard_exclusion", "soft_exclusion")):
+                rid = pr.split(":", 1)[1] if ":" in pr else pr
+                return (f"exclusion rule {rid} would have to not apply (criteria change) "
+                        f"or an adjudication include with a stated reason; relevance "
+                        f"{d['relevance']} alone does not override a matched rule")
+            fa = flip_analysis(d["relevance"], rel_threshold, margin, d["facet_hits"],
+                               idf, facets, d["score"], weights, d["score_breakdown"])
+            ck = fa.get("cheapest_keyword_flip") or {}
+            if ck.get("keyword"):
+                return (f"relevance +{fa['delta_to_threshold']} to reach {rel_threshold}: "
+                        f"abstract evidence of '{ck['keyword']}' (facet {ck.get('facet')}) "
+                        f"would add +{ck.get('relevance_gain_if_abstract_hit')}; "
+                        f"or adjudication with a stated reason")
+            return (f"relevance +{fa['delta_to_threshold']} to reach {rel_threshold}, "
+                    f"or adjudication with a stated reason")
+        buffer = round(d["relevance"] - rel_threshold, 4)
+        return (f"confirmed include with relevance buffer +{buffer} above threshold "
+                f"{rel_threshold}; flips only if the threshold rises above "
+                f"{d['relevance']}, a hard exclusion is added to the criteria, or an "
+                f"adjudication excludes it with a stated reason")
+
+    decision_audit = []
+    for d in decisions:
+        decision_audit.append({
+            "id": d["id"], "title": d["title"],
+            "decision": d["decision"], "provisional": d["provisional"],
+            "tier": d["tier"], "relevance_grade": d["relevance_grade"],
+            "relevance": d["relevance"], "score": d["score"],
+            "rank": rank_of.get(d["id"]),
+            "primary_criterion": _primary_criterion(d),
+            "evidence_sentence": _evidence_sentence(d),
+            "flip_condition": _flip_condition(d),
+            "review_priority": d.get("review_priority"),
+        })
+    for rid in sorted(dropped_set):
+        decision_audit.append({
+            "id": rid, "title": None, "decision": "merged_duplicate",
+            "provisional": False, "tier": None, "relevance_grade": None,
+            "relevance": None, "score": None, "rank": None,
+            "primary_criterion": f"duplicate/version of {canon_of.get(rid)} (dedup cluster)",
+            "evidence_sentence": "see dedup_report cluster for the merge evidence",
+            "flip_condition": ("counts as its own record only if the dedup cluster is "
+                               "shown wrong (distinct DOI/title evidence); otherwise the "
+                               "canonical record carries the judgment"),
+            "review_priority": None,
+        })
+    for u in unprocessable:
+        decision_audit.append({
+            "id": u.get("id") if isinstance(u, dict) else None, "title": None,
+            "decision": "unprocessable", "provisional": False, "tier": None,
+            "relevance_grade": None, "relevance": None, "score": None, "rank": None,
+            "primary_criterion": f"unprocessable input row: {u}",
+            "evidence_sentence": "row could not be sanitized into a screenable record",
+            "flip_condition": "supply a title (and an id) for this row and re-run",
+            "review_priority": None,
+        })
+
+    # ------------------------------------------------------------------
+    # v5 artifact 3: ranking robustness — per-record rank ranges across
+    # the weight perturbations, top-k membership stability, and the
+    # records that enter/leave the top-k when weights move.
+    # ------------------------------------------------------------------
+    def _kendall_tau(order_a, order_b):
+        pos_b = {rid: i for i, rid in enumerate(order_b)}
+        seq = [pos_b[r] for r in order_a if r in pos_b]
+        conc = disc = 0
+        for i in range(len(seq)):
+            for j in range(i + 1, len(seq)):
+                if seq[i] < seq[j]:
+                    conc += 1
+                elif seq[i] > seq[j]:
+                    disc += 1
+        return round((conc - disc) / (conc + disc), 4) if (conc + disc) else 1.0
+
+    perts = sensitivity.get("perturbations", [])
+    rank_samples = {rid: [base_rank[rid]] for rid in base_order}
+    pert_rows = []
+    base_topk_set = set(base_order[:k]) if k else set()
+    for p in perts:
+        order2 = p["order"]
+        for i, rid in enumerate(order2):
+            rank_samples[rid].append(i + 1)
+        topk2 = set(order2[:k]) if k else set()
+        inter = len(base_topk_set & topk2)
+        union = len(base_topk_set | topk2)
+        pert_rows.append({
+            "weight": p["weight"], "delta": p["delta"],
+            "top_k_overlap": inter,
+            "top_k_jaccard": round(inter / union, 4) if union else 1.0,
+            "entered_top_k": sorted(topk2 - base_topk_set),
+            "left_top_k": sorted(base_topk_set - topk2),
+            "kendall_tau_vs_base": _kendall_tau(base_order, order2),
+            "mean_abs_rank_change": p["mean_abs_rank_change"],
+        })
+    n_runs = 1 + len(perts)
+    robustness_records = []
+    for rid in base_order:
+        rs = rank_samples[rid]
+        topk_hits = sum(1 for r in rs if k and r <= k)
+        rng = max(rs) - min(rs)
+        if rng == 0:
+            cls = "stable"
+        elif rng <= 1 and (topk_hits in (0, n_runs)):
+            cls = "near_stable"
+        else:
+            cls = "unstable"
+        robustness_records.append({
+            "id": rid, "base_rank": base_rank[rid],
+            "min_rank": min(rs), "max_rank": max(rs), "rank_range": rng,
+            "top_k_memberships": f"{topk_hits}/{n_runs}",
+            "stability": cls})
+    ranking_robustness = {
+        "method": ("each of the 4 factor weights perturbed ±0.1 (8 runs, renormalized); "
+                   "rank ranges and top-k membership counted over base + 8 perturbed orders"),
+        "k": k, "n_runs": n_runs,
+        "per_record": robustness_records,
+        "per_perturbation": pert_rows,
+        "mean_top_k_jaccard": (round(sum(p["top_k_jaccard"] for p in pert_rows) / len(pert_rows), 4)
+                               if pert_rows else None),
+        "min_top_k_jaccard": min((p["top_k_jaccard"] for p in pert_rows), default=None),
+        "always_in_top_k": [r["id"] for r in robustness_records
+                            if k and r["top_k_memberships"] == f"{n_runs}/{n_runs}"],
+        "boundary_records": [r for r in robustness_records
+                             if k and abs(r["base_rank"] - k) <= 2],
+        "unstable_ids": [r["id"] for r in robustness_records if r["stability"] == "unstable"],
+        "note": ("A record whose rank range straddles k is a boundary record: its top-k "
+                 "membership depends on the weight choice within ±0.1 and should be "
+                 "reported as interchangeable with its neighbours, not as a firm cut."),
+    }
+
     exc_by_code = Counter(d["reason_code"] for d in decisions if d["decision"] == "exclude")
     exc_by_rule = Counter()
     for d in decisions:
@@ -1378,6 +1775,9 @@ def screen_and_rank(raw_records, criteria, adjudications=None):
         "sensitivity": sensitivity,
         "threshold_sweep": sweep,
         "baseline_comparison": baseline_comparison,
+        "naive_baseline_decisions": naive_baseline,
+        "decision_audit": decision_audit,
+        "ranking_robustness": ranking_robustness,
         "recall_audit": recall_audit,
         "adjudications_applied": adjudication_log,
         "flow_counts": flow,
@@ -1458,6 +1858,51 @@ def self_check(result, raw_records=None):
                    "detail": {"k": bc.get("k"),
                               "rejected": len(bc.get("baseline_topk_rejected_by_evidence", [])),
                               "surfaced": len(bc.get("surfaced_by_screening", []))}})
+    # v5 gates: audit coverage, baseline-decision accounting, robustness
+    audit = result.get("decision_audit") or []
+    audit_ids = [a.get("id") for a in audit]
+    expected_ids = set(ids) | set(dropped)
+    audit_decisions = {a.get("id"): a.get("decision") for a in audit}
+    audit_ok = (
+        len(audit) == flow.get("identified")
+        and expected_ids <= set(audit_ids)
+        and all(audit_decisions.get(d["id"]) == d["decision"] for d in decisions)
+        and all(a.get("primary_criterion") and a.get("evidence_sentence")
+                and a.get("flip_condition") for a in audit))
+    checks.append({"check": "decision_audit_covers_every_row",
+                   "pass": bool(audit_ok),
+                   "detail": {"audit_rows": len(audit),
+                              "identified": flow.get("identified")}})
+    nb = result.get("naive_baseline_decisions") or {}
+    nb_ok = (
+        nb.get("agree_include", -1) + len(nb.get("baseline_false_includes", []))
+        == nb.get("baseline_included_canonical")
+        and nb.get("agree_include", -1) + len(nb.get("baseline_missed_includes", []))
+        == nb.get("pipeline_included") == flow.get("included")
+        and all(x.get("reason") for x in nb.get("baseline_false_includes", []))
+        and all(x.get("reason") for x in nb.get("baseline_missed_includes", []))
+        and all(x.get("reason") for x in nb.get("misranked", [])))
+    checks.append({"check": "baseline_decision_accounting_reconciles",
+                   "pass": bool(nb_ok),
+                   "detail": {"agree_include": nb.get("agree_include"),
+                              "false_includes": len(nb.get("baseline_false_includes", [])),
+                              "missed_includes": len(nb.get("baseline_missed_includes", [])),
+                              "misranked": len(nb.get("misranked", []))}})
+    rb = result.get("ranking_robustness") or {}
+    rank_by_id = {r["id"]: r["rank"] for r in result.get("ranking", [])}
+    # robustness uses positional ranks (1..n in order); compare against the
+    # positional order of the ranking list, not shared tie ranks
+    pos_by_id = {r["id"]: i + 1 for i, r in enumerate(result.get("ranking", []))}
+    rb_ok = (
+        {r["id"] for r in rb.get("per_record", [])} == set(rank_ids)
+        and all(r["base_rank"] == pos_by_id.get(r["id"])
+                and r["min_rank"] <= r["base_rank"] <= r["max_rank"]
+                for r in rb.get("per_record", [])))
+    checks.append({"check": "ranking_robustness_consistent",
+                   "pass": bool(rb_ok),
+                   "detail": {"records": len(rb.get("per_record", [])),
+                              "mean_top_k_jaccard": rb.get("mean_top_k_jaccard"),
+                              "unstable": rb.get("unstable_ids")}})
     return {"passed": all(c["pass"] for c in checks), "checks": checks}
 
 # --------------------------------------------------------------------------
@@ -1491,6 +1936,12 @@ _ZH_ALIASES = [
     ("标签", "tiers"), ("分层", "tiers"), ("不确定性", "uncertainty"),
     ("遗漏", "omission"), ("局限", "omission"), ("候选", "candidates"),
     ("文献", "ranking"), ("判据", "criterion"), ("矩阵", "criterion"),
+    ("决策审计", "decision_audit"), ("审计表", "decision_audit"),
+    ("审计", "decision_audit"), ("翻转条件", "decision_audit"),
+    ("基线误纳", "baseline_decisions"), ("误纳漏纳", "baseline_decisions"),
+    ("误纳", "baseline_decisions"), ("漏纳", "baseline_decisions"),
+    ("误排", "baseline_decisions"), ("基线决策", "baseline_decisions"),
+    ("稳健性", "robustness"), ("稳定性", "robustness"),
 ]
 
 def fill_contract(result, case):
@@ -1546,6 +1997,16 @@ def fill_contract(result, case):
         "comparison": result.get("baseline_comparison"),
         "gain": result.get("baseline_comparison"),
         "ablation": result.get("baseline_comparison"),
+        "baseline_decisions": result.get("naive_baseline_decisions"),
+        "naive_baseline": result.get("naive_baseline_decisions"),
+        "false_includes": (result.get("naive_baseline_decisions") or {}).get("baseline_false_includes", []),
+        "missed_includes": (result.get("naive_baseline_decisions") or {}).get("baseline_missed_includes", []),
+        "misranked": (result.get("naive_baseline_decisions") or {}).get("misranked", []),
+        "decision_audit": result.get("decision_audit"),
+        "audit_table": result.get("decision_audit"),
+        "robustness": result.get("ranking_robustness"),
+        "stability": result.get("ranking_robustness"),
+        "rank_stability": result.get("ranking_robustness"),
         "recall": result.get("recall_audit"),
         "topk": result["top_k"], "top_k": result["top_k"], "k": result["top_k"]["k"],
         "omission": result.get("omission_note", ""),
@@ -1608,7 +2069,15 @@ def build_case_result(result, case):
         f"would confirm them. Baseline comparison: {len(bc.get('baseline_topk_rejected_by_evidence', []))} "
         f"title-baseline top-{bc.get('k')} records rejected or demoted by facet evidence, "
         f"{len(bc.get('surfaced_by_screening', []))} records surfaced into the top-{bc.get('k')} "
-        f"that the title baseline buried. Criteria hash {result['criteria_hash']}; "
+        f"that the title baseline buried. "
+        f"Naive title-hit/year baseline decision diff: "
+        f"{len((result.get('naive_baseline_decisions') or {}).get('baseline_false_includes', []))} false includes, "
+        f"{len((result.get('naive_baseline_decisions') or {}).get('baseline_missed_includes', []))} missed includes, "
+        f"{len((result.get('naive_baseline_decisions') or {}).get('misranked', []))} misranked across the top-{bc.get('k')} boundary "
+        f"(agreement proxies in naive_baseline_decisions). "
+        f"Decision audit covers all {len(result.get('decision_audit', []))} identified rows "
+        f"with primary criterion, evidence sentence and flip condition. "
+        f"Criteria hash {result['criteria_hash']}; "
         f"weights {result['weights_used']}; top-k={result['top_k']['k']} "
         f"({result['top_k']['boundary_note']}).")
     result["omission_note"] = (
@@ -1625,6 +2094,10 @@ def build_case_result(result, case):
         f"recall-risk records: {flow['recall_risk_ids']}; "
         f"sensitivity-unstable ranks: {result['sensitivity']['unstable_ids']} "
         f"(max mean |rank change| {result['sensitivity'].get('max_mean_abs_rank_change')}); "
+        f"ranking robustness: mean top-k Jaccard "
+        f"{(result.get('ranking_robustness') or {}).get('mean_top_k_jaccard')} over 8 weight "
+        f"perturbations, boundary records "
+        f"{[r['id'] for r in (result.get('ranking_robustness') or {}).get('boundary_records', [])]}; "
         f"top-k boundary: {result['top_k']['boundary_note']}.")
     result["method_note"] = (
         "Frozen criteria (hash in output) -> sanitation -> study-type normalization/"
@@ -1635,6 +2108,9 @@ def build_case_result(result, case):
         "provisional lean with both-sides evidence for unresolved borderline records "
         "-> composite ranking with tie chain, per-weight sensitivity and "
         "relevance-threshold sweep -> title-keyword baseline comparison -> "
+        "naive title-hit/year baseline decision diff (false/missed includes, "
+        "misranked) -> per-row decision audit with flip conditions -> "
+        "ranking robustness (rank ranges, top-k Jaccard/Kendall tau) -> "
         "conservation self-check.")
     filled, unfilled = fill_contract(result, case)
     out = {"case_id": case.get("case_id") if isinstance(case, dict) else None,
@@ -1644,7 +2120,8 @@ def build_case_result(result, case):
     for k in ("question", "criteria_hash", "weights_used", "relevance_threshold",
               "threshold", "borderline_margin", "tie_break", "top_k", "dedup_report",
               "unprocessable_records", "decisions", "ranking", "sensitivity",
-              "threshold_sweep", "baseline_comparison", "recall_audit",
+              "threshold_sweep", "baseline_comparison", "naive_baseline_decisions",
+              "decision_audit", "ranking_robustness", "recall_audit",
               "adjudications_applied", "flow_counts", "self_check", "summary",
               "omission_note", "uncertainty_note", "method_note"):
         out.setdefault(k, result[k])
@@ -2215,6 +2692,55 @@ def to_markdown(result):
     for r in bc.get("surfaced_by_screening", []):
         lines.append(f"- {r['id']} (screened rank {r['screened_rank']}, baseline rank "
                      f"{r['baseline_rank']}): {r['evidence']}")
+    nb = result.get("naive_baseline_decisions") or {}
+    lines += ["", "## Naive baseline decision comparison (title-hit include + year order vs screened pipeline)", "",
+              f"Baseline method: {nb.get('baseline_method')}",
+              f"- baseline included (canonical): {nb.get('baseline_included_canonical')}; "
+              f"pipeline included: {nb.get('pipeline_included')}; agree-include: {nb.get('agree_include')}; "
+              f"agree-exclude: {nb.get('agree_exclude')}",
+              f"- baseline precision proxy (agreement): {nb.get('baseline_precision_proxy')}; "
+              f"baseline recall proxy (agreement): {nb.get('baseline_recall_proxy')}",
+              "", "### Baseline false includes （误纳： baseline includes, evidence rejects)"]
+    for r in nb.get("baseline_false_includes", []):
+        lines.append(f"- {r['id']} (baseline rank {r['baseline_rank']}, title hits "
+                     f"{r['baseline_title_hits']}): {r['reason']}")
+    if not nb.get("baseline_false_includes"):
+        lines.append("- none")
+    lines += ["", "### Baseline missed includes （漏纳： only abstract evidence finds them)"]
+    for r in nb.get("baseline_missed_includes", []):
+        lines.append(f"- {r['id']} (screened rank {r['screened_rank']}): {r['reason']}")
+    if not nb.get("baseline_missed_includes"):
+        lines.append("- none")
+    lines += ["", "### Misranked across the top-k boundary （误排）"]
+    for r in nb.get("misranked", []):
+        lines.append(f"- {r['id']} [{r['kind']}] baseline rank {r['baseline_rank']} vs "
+                     f"screened rank {r['screened_rank']}: {r['reason']}")
+    if not nb.get("misranked"):
+        lines.append("- none: no record sits on opposite sides of the top-k boundary")
+    lines += ["", "## Decision audit table (every identified row: decision, primary criterion, evidence, flip condition)", "",
+              "| ID | Decision | Rank | Primary criterion | Evidence sentence | Flip condition |",
+              "|---|---|---|---|---|---|"]
+    for a in result.get("decision_audit", []):
+        ev = str(a.get("evidence_sentence") or "").replace("|", "/")[:160]
+        pc = str(a.get("primary_criterion") or "").replace("|", "/")[:120]
+        fcnd = str(a.get("flip_condition") or "").replace("|", "/")[:200]
+        lines.append(f"| {a.get('id')} | {a.get('decision')}"
+                     f"{' (provisional)' if a.get('provisional') else ''} | {a.get('rank')} "
+                     f"| {pc} | {ev} | {fcnd} |")
+    rb = result.get("ranking_robustness") or {}
+    lines += ["", "## Ranking robustness (8 weight perturbations ±0.1)", "",
+              f"Mean top-{rb.get('k')} Jaccard: {rb.get('mean_top_k_jaccard')}; "
+              f"min: {rb.get('min_top_k_jaccard')}; always in top-k: {rb.get('always_in_top_k')}; "
+              f"unstable: {rb.get('unstable_ids')}",
+              "", "| ID | Base rank | Rank range | Top-k memberships | Stability |",
+              "|---|---|---|---|---|"]
+    for r in rb.get("per_record", []):
+        lines.append(f"| {r['id']} | {r['base_rank']} | {r['min_rank']}–{r['max_rank']} "
+                     f"| {r['top_k_memberships']} | {r['stability']} |")
+    for p in rb.get("per_perturbation", []):
+        lines.append(f"- {p['weight']} {p['delta']:+.1f}: top-k overlap {p['top_k_overlap']} "
+                     f"(Jaccard {p['top_k_jaccard']}), Kendall tau {p['kendall_tau_vs_base']}, "
+                     f"entered {p['entered_top_k']}, left {p['left_top_k']}")
     lines += ["", "## Recall audit (excluded but relevant)", ""]
     if result.get("recall_audit"):
         for r in result["recall_audit"]:
@@ -2485,6 +3011,9 @@ def verify_mode(path):
              "ranking": result.get("ranking", []),
              "dedup_report": result.get("dedup_report", {}),
              "baseline_comparison": result.get("baseline_comparison", {}),
+             "naive_baseline_decisions": result.get("naive_baseline_decisions", {}),
+             "decision_audit": result.get("decision_audit", []),
+             "ranking_robustness": result.get("ranking_robustness", {}),
              "unprocessable_records": result.get("unprocessable_records", [])}
     sc = self_check(probe)
     contract_ok = "case_id" in result

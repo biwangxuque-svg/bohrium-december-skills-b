@@ -1,116 +1,29 @@
 {
-  "alias_candidates": [
-    {
-      "stems": [
-        "batch-study",
-        "paper-a"
-      ],
-      "title_key": "catalystxinbatchreactorsconstructedsample"
-    }
-  ],
-  "duplicates": [
-    {
-      "files": [
-        "paper-a-copy.txt",
-        "paper-a.txt"
-      ],
-      "sha256": "29fd123d4a86a50a23f8433491ec8e308bd9c7fe7aff08ea38b635831b4ba341"
-    }
-  ],
+  "alias_candidates": [],
+  "directory_hierarchy": {},
+  "duplicates": [],
   "events": [
     {
       "case_id": "sample-case-001",
-      "errors": 13,
+      "errors": 12,
       "event": "build",
       "quote_checks": "performed",
       "warnings": 7
     }
   ],
   "failures": [],
-  "files": [
-    {
-      "directory": ".",
-      "ext": ".json",
-      "path": "batch-study.json",
-      "readable": true,
-      "sha256": "ce65470496a4f032ecdae15dae54a30a056d64e5a0027f79b6ca2643fedba242",
-      "size": 146
-    },
-    {
-      "directory": ".",
-      "ext": ".json",
-      "path": "metadata-a.json",
-      "readable": true,
-      "sha256": "3eec80f8604ee18002f50c37b1033db2fce31002fd29bcbad69602d6cb4a334d",
-      "size": 171
-    },
-    {
-      "directory": ".",
-      "ext": ".json",
-      "path": "metadata-b.json",
-      "readable": true,
-      "sha256": "4297f1ece0a90d75c9d2fc9a81cec73cd3d8be7a13d3005a166b0cfc2f9c588a",
-      "size": 127
-    },
-    {
-      "directory": ".",
-      "ext": ".txt",
-      "path": "paper-a-copy.txt",
-      "readable": true,
-      "sha256": "29fd123d4a86a50a23f8433491ec8e308bd9c7fe7aff08ea38b635831b4ba341",
-      "size": 748
-    },
-    {
-      "directory": ".",
-      "ext": ".txt",
-      "path": "paper-a-v2.txt",
-      "readable": true,
-      "sha256": "47b474f2688111e511f935c3ac82b93d5dcc9e68c7652bc05d87e680ca4a2713",
-      "size": 748
-    },
-    {
-      "directory": ".",
-      "ext": ".txt",
-      "path": "paper-a.txt",
-      "readable": true,
-      "sha256": "29fd123d4a86a50a23f8433491ec8e308bd9c7fe7aff08ea38b635831b4ba341",
-      "size": 748
-    },
-    {
-      "directory": ".",
-      "ext": ".txt",
-      "path": "paper-b.txt",
-      "readable": true,
-      "sha256": "e2d24cdee71886dac44d3da0f0ef7c59cc1d78240cf9674bbc91d5790616a379",
-      "size": 446
-    },
-    {
-      "directory": ".",
-      "ext": ".md",
-      "path": "version-notes.md",
-      "readable": true,
-      "sha256": "d46bdc4ad4d4c3687e0e0bdd8903be5348976da015e1d6d6c40423086d2885f4",
-      "size": 215
-    }
-  ],
+  "file_types": {},
+  "files": [],
   "output_hashes": {
     "annotations.json": "0e4d9b5b154e886a97f36e818e80af2e03ee97fb6f2bb5c00c170bbee27c1db0",
-    "case-questions.json": "1c5ab2c57eb82643bca40bd7de6a38f5f01726e32855c57ba237fa498ccaf253",
-    "digest.md": "4748390a59c4ab3a55591ae0a25a25188e5b90ba19e489f42909180ad5bed8f4",
+    "case-questions.json": "6c358e92fcf9c69c3cfaf5c0cfecd78f0c4b9767f5a03d3a0a91b8c19da45154",
+    "digest.md": "12494aef42d1874ad4aec69a42839f930ca52719b4e8673320b8402ceea1c84f",
     "index.json": "1d5f9ce0689a35a1254220c14f4150e8310ce29cebbddd58207a65a448256fd2",
     "notes.json": "11e503ad0683228248e7d90acc7f2dbe9acbbf827caad7a7d3455bc605512c39",
     "notes.md": "e07284f0e963936e2880c7881aa85ca85d107ea3968701f4b1d875c16407aa49",
-    "result.json": "7da0932e1573c096cd1dfbcd5f5176a740d3901797ddd7e2757eed60c4507c37",
+    "result.json": "36a68b3da42ca2396febb2cfa4ac6a37884d345855b6d595b96ec2a8669dcccc",
     "structure.json": "585d5d4adbfaac8b6c84fc01680a4994a77d772ffeb440ab2903253bf728bd06"
   },
-  "version_groups": [
-    {
-      "files": [
-        "paper-a-copy.txt",
-        "paper-a-v2.txt",
-        "paper-a.txt"
-      ],
-      "stem": "paper-a"
-    }
-  ]
+  "permissions": {},
+  "version_groups": []
 }

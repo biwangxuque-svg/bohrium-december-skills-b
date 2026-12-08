@@ -1,18 +1,54 @@
 {
   "annotation_skips": [],
-  "change_log": [],
-  "document_skips": [
+  "change_log": [
     {
-      "doc_id": "batch-study",
-      "reason": "alias copy of paper-a; its annotations are merged under paper-a"
+      "by": "notes_build.py extract",
+      "extract": {
+        "annotations": 4,
+        "documents": 2,
+        "failures": 0,
+        "notes_drafted": 9
+      }
     }
   ],
+  "concept_relations": [
+    {
+      "anchor": {
+        "doc_id": "paper-a",
+        "locator": "§Abstract ¶2",
+        "page": null,
+        "quote": "Under condition C (80 degrees, pH 7), catalyst X increases the yield from 41% to 63% relative to the uncatalyzed baseline.",
+        "section": "Abstract"
+      },
+      "basis": "relation pattern 'promotes' in anchored sentence",
+      "object": "yield",
+      "relation": "promotes",
+      "subject": "catalyst X"
+    },
+    {
+      "anchor": {
+        "doc_id": "paper-b",
+        "locator": "§(front matter) ¶2",
+        "page": null,
+        "quote": "At pH 7 and 80 degrees in flow, catalyst X decreases the yield relative to the empty reactor (38% versus 44%).",
+        "section": "(front matter)"
+      },
+      "basis": "relation pattern 'inhibits' in anchored sentence",
+      "object": "yield relative to the empty reactor",
+      "relation": "inhibits",
+      "subject": "catalyst X"
+    }
+  ],
+  "document_skips": [],
   "documents": [
     {
-      "aliases": [
-        "batch-study"
-      ],
+      "aliases": [],
       "doc_id": "paper-a",
+      "files": [
+        "paper-a-copy.txt",
+        "paper-a-v2.txt",
+        "paper-a.txt"
+      ],
       "metadata": {
         "authors": [
           "A. Sample"
@@ -22,49 +58,46 @@
         "year": 2026
       },
       "metadata_missing": [],
-      "sha256": "sample-hash-a",
-      "source_file": "paper-a.pdf",
+      "sha256": "29fd123d4a86a50a23f8433491ec8e308bd9c7fe7aff08ea38b635831b4ba341",
+      "source_file": "paper-a-copy.txt",
       "title": "Catalyst X in batch reactors (constructed sample)",
+      "version_notes": [
+        {
+          "note": "- v2: corrected mean yield for paper-a (63.1% -> 63.4%); v2 supersedes v1 for citation.",
+          "source": "version-notes.md",
+          "version": "v2"
+        },
+        {
+          "note": "- alias: the file batch-study.pdf is the same paper-a under a short name.",
+          "source": "version-notes.md",
+          "version": "alias"
+        }
+      ],
       "versions": [
-        "v1"
+        "v1",
+        "v2"
       ]
     },
     {
       "aliases": [],
       "doc_id": "paper-b",
+      "files": [
+        "paper-b.txt"
+      ],
       "metadata": {
         "authors": [
           "B. Sample"
         ],
-        "doi": "10.0000/sample-b",
-        "title": "Catalyst X in continuous flow (constructed sample)",
-        "year": 2026
+        "title": "Catalyst X in continuous flow (constructed sample)"
       },
-      "metadata_missing": [],
-      "sha256": "sample-hash-b",
-      "source_file": "paper-b.pdf",
-      "title": "Catalyst X in continuous flow (constructed sample)",
-      "versions": [
-        "v1"
-      ]
-    },
-    {
-      "aliases": [
-        "paper-a"
+      "metadata_missing": [
+        "year",
+        "doi"
       ],
-      "doc_id": "batch-study",
-      "metadata": {
-        "authors": [
-          "A. Sample"
-        ],
-        "doi": "10.0000/sample-a",
-        "title": "Catalyst X in batch reactors (constructed sample)",
-        "year": 2026
-      },
-      "metadata_missing": [],
-      "sha256": "sample-hash-a-copy",
-      "source_file": "batch-study.pdf",
-      "title": "Catalyst X in batch reactors (constructed sample)",
+      "sha256": "e2d24cdee71886dac44d3da0f0ef7c59cc1d78240cf9674bbc91d5790616a379",
+      "source_file": "paper-b.txt",
+      "title": "Catalyst X in continuous flow (constructed sample)",
+      "version_notes": [],
       "versions": [
         "v1"
       ]
@@ -78,70 +111,50 @@
           "doc_id": "paper-a",
           "locator": "Abstract",
           "page": 1,
-          "quote": "catalyst X increases the yield from 41% to 63%"
+          "quote": "catalyst X increases the yield from 41% to 63%",
+          "section": "Abstract"
         }
       ],
-      "body": "In batch reactors under condition C (80 degrees, pH 7), catalyst X increases yield from 41% to 63% versus the uncatalyzed baseline; five replicates gave 63.1% (sd 1.8) versus 41.2% (sd 2.4).",
+      "body": "yield increases from 41% to 63% (anchored: \"catalyst X increases the yield from 41% to 63%\")",
       "confidence": "high",
+      "drafted_by": "extract",
       "entities": [
-        "catalyst X"
+        "catalyst X",
+        "yield"
       ],
       "links": [
         {
-          "basis": "same catalyst and nominal condition (80 degrees, pH 7), opposite yield direction in flow vs batch",
+          "basis": "same metric 'yield' on catalyst X with different anchored values: 63% vs 38%",
           "relation": "contradicts",
-          "to": "n002"
+          "to": "n006"
         }
       ],
       "note_id": "n001",
       "origin": "paraphrase",
       "status": "active",
+      "structured": {
+        "conditions": [],
+        "direction": "increase",
+        "from_value": "41",
+        "metric": "yield",
+        "reader_comment": "",
+        "reusable_point": "yield increases from 41% to 63%",
+        "role": "evidence",
+        "unit": "%",
+        "value": "63"
+      },
       "tags": [
-        "catalysis",
-        "yield"
+        "annotation",
+        "key-claim"
       ],
-      "title": "Catalyst X raises batch yield 41% to 63% under condition C",
+      "title": "yield: 63%",
       "topics": [
-        "catalysis",
+        "Abstract",
+        "catalyst X",
         "yield"
       ],
-      "type": "claim"
-    },
-    {
-      "anchors": [
-        {
-          "annotation_id": "a003",
-          "doc_id": "paper-b",
-          "locator": "Results",
-          "page": 2,
-          "quote": "catalyst X decreases the yield relative to the empty reactor"
-        }
-      ],
-      "body": "In continuous flow at pH 7 and 80 degrees, catalyst X decreases yield versus the empty reactor (38% versus 44%); the authors attribute this to residence-time distribution and warn batch and flow are not directly comparable.",
-      "confidence": "high",
-      "entities": [
-        "catalyst X"
-      ],
-      "links": [
-        {
-          "basis": "flow interpretation requires the residence-time correction method",
-          "relation": "uses_method",
-          "to": "n008"
-        }
-      ],
-      "note_id": "n002",
-      "origin": "paraphrase",
-      "status": "active",
-      "tags": [
-        "catalysis",
-        "yield"
-      ],
-      "title": "Catalyst X lowers flow yield 44% to 38%",
-      "topics": [
-        "catalysis",
-        "yield"
-      ],
-      "type": "claim"
+      "type": "claim",
+      "verification_status": "verified"
     },
     {
       "anchors": [
@@ -150,117 +163,206 @@
           "doc_id": "paper-a",
           "locator": "Results, last paragraph",
           "page": 4,
-          "quote": "the reaction mixture darkens after 30 minutes"
+          "quote": "the reaction mixture darkens after 30 minutes",
+          "section": "Results"
         }
       ],
-      "body": "The mixture darkens after 30 minutes, which the authors say may indicate catalyst surface fouling; fouling was not quantified, so reuse-cycle stability is unknown.",
-      "confidence": "medium",
-      "entities": [
-        "catalyst X"
-      ],
-      "links": [
-        {
-          "basis": "question raised by the unquantified fouling observation",
-          "relation": "about",
-          "to": "paper-a"
-        }
-      ],
-      "note_id": "n003",
+      "body": "fouling not quantified - ask about reuse cycles — anchored claim: \"the reaction mixture darkens after 30 minutes\"",
+      "confidence": "high",
+      "drafted_by": "extract",
+      "entities": [],
+      "links": [],
+      "note_id": "n002",
       "origin": "paraphrase",
       "status": "active",
+      "structured": {
+        "conditions": [],
+        "direction": "",
+        "from_value": "",
+        "metric": "",
+        "reader_comment": "fouling not quantified - ask about reuse cycles",
+        "reusable_point": "",
+        "role": "evidence",
+        "unit": "min",
+        "value": "30"
+      },
       "tags": [
-        "stability"
+        "annotation",
+        "to-verify"
       ],
-      "title": "Possible fouling after 30 min, not quantified",
+      "title": "fouling not quantified - ask about reuse cycles",
       "topics": [
-        "catalysis",
-        "stability"
+        "Results"
       ],
-      "type": "critique",
-      "verification_status": "unverified"
+      "type": "question",
+      "verification_status": "verified"
     },
     {
       "anchors": [
         {
           "doc_id": "paper-a",
-          "locator": "Results",
-          "page": 4,
-          "quote": "this was not quantified"
+          "locator": "§Abstract ¶2",
+          "page": null,
+          "paragraph": 1,
+          "quote": "Catalyst X is prepared by impregnation of the support with the precursor solution, followed by drying at 120 degrees for 6 hours and calcination at 450 degrees for 3 hours.",
+          "section": "Abstract"
         }
       ],
-      "body": "Scale-up is not yet justified: fouling after 30 minutes is unquantified, so reuse-cycle stability must be measured before scale-up.",
-      "confidence": "low",
-      "entities": [
-        "catalyst X"
-      ],
-      "links": [],
-      "note_id": "n004",
-      "origin": "inference",
-      "status": "active",
-      "tags": [],
-      "title": "Scale-up needs reuse-cycle data first",
-      "topics": [
-        "scale-up"
-      ],
-      "type": "claim",
-      "verification_status": "unverified"
-    },
-    {
-      "anchors": [
-        {
-          "doc_id": "paper-a",
-          "locator": "Abstract",
-          "page": 1,
-          "quote": "Catalyst X is prepared by impregnation"
-        }
-      ],
-      "body": "Preparation: impregnate the support with precursor solution, dry at 120 degrees for 6 hours, calcine at 450 degrees for 3 hours.",
+      "body": "Method (2 steps): Catalyst X is prepared by impregnation of the support with the precursor solution (anchored: \"Catalyst X is prepared by impregnation of the support with the precursor solution, followed by drying at 120 degrees for 6 hours and\")",
       "card": {
-        "applicability": "preparing catalyst X as reported in paper-a",
+        "applicability": "condition C",
         "kind": "method",
-        "limitations": "single reported recipe; no parameter variation studied",
+        "limitations": "The effect disappears above pH 9.",
         "steps": [
-          "Impregnate the support with precursor solution",
-          "Dry at 120 degrees for 6 hours",
-          "Calcine at 450 degrees for 3 hours"
+          "Catalyst X is prepared by impregnation of the support with the precursor solution",
+          "drying at 120 degrees for 6 hours and calcination at 450 degrees for 3 hours"
         ]
       },
       "card_kind": "method",
       "confidence": "high",
-      "entities": [
-        "catalyst X"
-      ],
-      "links": [
-        {
-          "basis": "preparation used for the catalyst in the yield claim",
-          "relation": "supports",
-          "to": "n001"
-        }
-      ],
-      "note_id": "n005",
+      "drafted_by": "extract",
+      "entities": [],
+      "links": [],
+      "note_id": "n003",
       "origin": "paraphrase",
       "status": "active",
+      "structured": {
+        "conditions": [],
+        "direction": "",
+        "from_value": "",
+        "metric": "",
+        "reusable_point": "Method: Catalyst X is prepared by impregnation of the support with the precursor solution",
+        "role": "method",
+        "unit": "",
+        "value": "120"
+      },
       "tags": [
-        "preparation"
+        "method-step"
       ],
-      "title": "Catalyst X preparation by impregnation (PLANTED DEFECT: dangling link n999)",
+      "title": "Catalyst X is prepared by impregnation of the support with the precurs",
       "topics": [
-        "catalysis",
-        "preparation"
+        "Abstract"
       ],
-      "type": "method"
+      "type": "method",
+      "verification_status": "verified"
     },
     {
       "anchors": [
         {
           "doc_id": "paper-a",
-          "locator": "Abstract",
-          "page": 1,
-          "quote": "relative to the uncatalyzed baseline"
+          "locator": "§Results ¶3",
+          "page": null,
+          "paragraph": 2,
+          "quote": "Across five replicate batches, the mean yield with catalyst X under condition C was 63.4% (sd 1.7).",
+          "section": "Results"
         }
       ],
-      "body": "The abstract reports yield increasing from 41% to 63% under condition C.",
-      "confidence": "medium",
+      "body": "mean yield is 63.4% (conditions: condition C) (anchored: \"Across five replicate batches, the mean yield with catalyst X under condition C was 63.4% (sd 1.7).\")",
+      "confidence": "high",
+      "drafted_by": "extract",
+      "entities": [
+        "catalyst X",
+        "condition C",
+        "mean yield"
+      ],
+      "links": [
+        {
+          "basis": "same metric 'mean yield' on mean yield with different anchored values: 63.4% vs 41.2%",
+          "relation": "contradicts",
+          "to": "n005"
+        }
+      ],
+      "note_id": "n004",
+      "origin": "paraphrase",
+      "status": "active",
+      "structured": {
+        "conditions": [
+          "condition C"
+        ],
+        "direction": "",
+        "from_value": "",
+        "metric": "mean yield",
+        "reusable_point": "mean yield is 63.4% (conditions: condition C)",
+        "role": "evidence",
+        "unit": "%",
+        "value": "63.4"
+      },
+      "tags": [
+        "key-claim"
+      ],
+      "title": "mean yield: 63.4%",
+      "topics": [
+        "Results",
+        "catalyst X",
+        "condition C"
+      ],
+      "type": "claim",
+      "verification_status": "verified"
+    },
+    {
+      "anchors": [
+        {
+          "doc_id": "paper-a",
+          "locator": "§Results ¶3",
+          "page": null,
+          "paragraph": 2,
+          "quote": "Without catalyst the mean yield was 41.2% (sd 2.4).",
+          "section": "Results"
+        }
+      ],
+      "body": "mean yield is 41.2% (anchored: \"Without catalyst the mean yield was 41.2% (sd 2.4).\")",
+      "confidence": "high",
+      "drafted_by": "extract",
+      "entities": [
+        "mean yield"
+      ],
+      "links": [],
+      "note_id": "n005",
+      "origin": "paraphrase",
+      "status": "active",
+      "structured": {
+        "conditions": [],
+        "direction": "",
+        "from_value": "",
+        "metric": "mean yield",
+        "reusable_point": "mean yield is 41.2%",
+        "role": "evidence",
+        "unit": "%",
+        "value": "41.2"
+      },
+      "tags": [
+        "key-claim"
+      ],
+      "title": "mean yield: 41.2%",
+      "topics": [
+        "Results",
+        "mean yield"
+      ],
+      "type": "claim",
+      "verification_status": "verified"
+    },
+    {
+      "anchors": [
+        {
+          "annotation_id": "a003",
+          "doc_id": "paper-b",
+          "locator": "Results",
+          "page": 2,
+          "quote": "catalyst X decreases the yield relative to the empty reactor",
+          "section": "(front matter)"
+        },
+        {
+          "doc_id": "paper-b",
+          "locator": "§(front matter) ¶2",
+          "page": null,
+          "paragraph": 1,
+          "quote": "At pH 7 and 80 degrees in flow, catalyst X decreases the yield relative to the empty reactor (38% versus 44%).",
+          "section": "(front matter)"
+        }
+      ],
+      "body": "yield decreases to 38% (conditions: pH 7) (anchored: \"At pH 7 and 80 degrees in flow, catalyst X decreases the yield relative to the empty reactor (38% versus 44%).\")",
+      "confidence": "high",
+      "drafted_by": "extract",
       "entities": [
         "catalyst X"
       ],
@@ -268,42 +370,29 @@
       "note_id": "n006",
       "origin": "paraphrase",
       "status": "active",
+      "structured": {
+        "conditions": [
+          "pH 7"
+        ],
+        "direction": "decrease",
+        "from_value": "",
+        "metric": "yield",
+        "reusable_point": "yield decreases to 38% (conditions: pH 7)",
+        "role": "evidence",
+        "unit": "%",
+        "value": "38"
+      },
       "tags": [
-        "yield"
+        "annotation",
+        "key-claim"
       ],
-      "title": "Yield figure as reported in the abstract",
+      "title": "yield: 38%",
       "topics": [
-        "yield"
-      ],
-      "type": "claim"
-    },
-    {
-      "anchors": [
-        {
-          "annotation_id": "a001",
-          "doc_id": "paper-a",
-          "locator": "Abstract",
-          "page": 1,
-          "quote": "The effect disappears above pH 9"
-        }
-      ],
-      "body": "The yield effect of catalyst X disappears above pH 9.",
-      "confidence": "medium",
-      "entities": [
+        "(front matter)",
         "catalyst X"
       ],
-      "links": [],
-      "note_id": "n007",
-      "origin": "paraphrase",
-      "status": "active",
-      "tags": [
-        "catalysis"
-      ],
-      "title": "Effect disappears above pH 9",
-      "topics": [
-        "catalysis"
-      ],
-      "type": "summary"
+      "type": "claim",
+      "verification_status": "verified"
     },
     {
       "anchors": [
@@ -312,170 +401,200 @@
           "doc_id": "paper-b",
           "locator": "Results",
           "page": 2,
-          "quote": "part of the feed bypasses the catalyst bed"
+          "quote": "part of the feed bypasses the catalyst bed",
+          "section": "(front matter)"
         }
       ],
-      "body": "Correct flow yields for residence-time distribution before comparing with batch results, because part of the feed bypasses the catalyst bed in flow.",
-      "card": {
-        "applicability": "continuous-flow reactors where feed can bypass the catalyst bed",
-        "kind": "method",
-        "limitations": "requires a residence-time measurement; neither sample source reports one",
-        "steps": [
-          "Measure or model the residence-time distribution of the flow reactor",
-          "Compute the bypass fraction that does not contact the catalyst bed",
-          "Correct the observed flow yield for the bypass fraction",
-          "Compare corrected flow yield with batch yield under matched conditions"
-        ]
-      },
-      "card_kind": "method",
+      "body": "\"part of the feed bypasses the catalyst bed\"",
       "confidence": "high",
-      "entities": [
-        "catalyst X"
-      ],
+      "drafted_by": "extract",
+      "entities": [],
       "links": [],
-      "note_id": "n008",
-      "origin": "paraphrase",
+      "note_id": "n007",
+      "origin": "quotation",
       "status": "active",
+      "structured": {
+        "conditions": [],
+        "direction": "",
+        "from_value": "",
+        "metric": "",
+        "reader_comment": "",
+        "reusable_point": "",
+        "role": "statement",
+        "unit": "",
+        "value": ""
+      },
       "tags": [
-        "catalysis"
+        "annotation",
+        "key-claim"
       ],
-      "title": "Residence-time correction before comparing batch and flow yields",
+      "title": "part of the feed bypasses the catalyst bed",
       "topics": [
-        "catalysis",
-        "flow"
+        "(front matter)"
       ],
-      "type": "method"
+      "type": "claim",
+      "verification_status": "verified"
     },
     {
       "anchors": [
         {
           "doc_id": "paper-b",
-          "locator": "Results",
-          "page": 2,
-          "quote": "residence-time distribution"
+          "locator": "§(front matter) ¶2",
+          "page": null,
+          "paragraph": 1,
+          "quote": "Batch and flow results are therefore not directly comparable without a residence-time correction.",
+          "section": "(front matter)"
         }
       ],
-      "body": "Residence-time distribution is the spread of times fluid elements spend inside the reactor; in the flow study it explains why part of the feed bypasses the catalyst bed.",
-      "card": {
-        "applications": [
-          "correcting flow yields before comparing with batch results"
-        ],
-        "definition": "Spread of times fluid elements spend inside a reactor; a wide distribution means part of the feed has short catalyst contact.",
-        "kind": "concept",
-        "related_concepts": [
-          "catalyst bed bypass",
-          "batch vs flow comparability"
-        ],
-        "source_anchor": {
-          "doc_id": "paper-b",
-          "quote": "residence-time distribution"
-        }
-      },
-      "card_kind": "concept",
+      "body": "Batch and flow results are therefore not directly comparable without a residence-time correction (anchored: \"Batch and flow results are therefore not directly comparable without a residence-time correction.\")",
       "confidence": "high",
+      "drafted_by": "extract",
+      "entities": [],
+      "links": [],
+      "note_id": "n008",
+      "origin": "paraphrase",
+      "status": "active",
+      "structured": {
+        "conditions": [],
+        "direction": "",
+        "from_value": "",
+        "metric": "",
+        "reusable_point": "Batch and flow results are therefore not directly comparable without a residence-time correction",
+        "role": "conclusion",
+        "unit": "",
+        "value": ""
+      },
+      "tags": [
+        "key-claim"
+      ],
+      "title": "Batch and flow results are therefore not directly comparable without a",
+      "topics": [
+        "(front matter)"
+      ],
+      "type": "claim",
+      "verification_status": "verified"
+    },
+    {
+      "anchors": [
+        {
+          "annotation_id": "a001",
+          "doc_id": "paper-a",
+          "locator": "Abstract",
+          "page": 1,
+          "quote": "catalyst X increases the yield from 41% to 63%",
+          "section": "Abstract"
+        },
+        {
+          "annotation_id": "a003",
+          "doc_id": "paper-b",
+          "locator": "Results",
+          "page": 2,
+          "quote": "catalyst X decreases the yield relative to the empty reactor",
+          "section": "(front matter)"
+        }
+      ],
+      "body": "On catalyst X, paper-a reports: yield increases from 41% to 63% [n001]; paper-b reports: yield decreases to 38% (conditions: pH 7) [n006]. The two sources disagree on yield: 63% vs 38%.",
+      "confidence": "medium",
+      "drafted_by": "extract",
       "entities": [
-        "residence-time distribution"
+        "catalyst X"
       ],
       "links": [],
       "note_id": "n009",
       "origin": "paraphrase",
       "status": "active",
+      "structured": {
+        "reusable_point": "catalyst X: sources disagree on yield: 63% vs 38%",
+        "role": "synthesis"
+      },
       "tags": [
-        "catalysis"
+        "key-claim"
       ],
-      "title": "Concept: residence-time distribution",
+      "title": "Cross-document position on catalyst X",
       "topics": [
-        "flow"
-      ],
-      "type": "summary"
-    },
-    {
-      "anchors": [
-        {
-          "doc_id": "paper-a",
-          "locator": "Results",
-          "page": 3,
-          "quote": "Across five replicate batches"
-        },
-        {
-          "doc_id": "paper-b",
-          "locator": "Results",
-          "page": 2,
-          "quote": "Batch and flow results are therefore not directly comparable"
-        }
-      ],
-      "body": "Batch evidence supports catalyst X only under condition C (effect gone above pH 9), while flow evidence shows the opposite direction until residence-time effects are corrected.",
-      "confidence": "medium",
-      "entities": [
         "catalyst X"
       ],
-      "links": [
-        {
-          "basis": "synthesis records the batch/flow disagreement it reconciles",
-          "relation": "contradicts",
-          "to": "n002"
-        }
+      "type": "synthesis",
+      "verification_status": "verified"
+    }
+  ],
+  "numeric_conflicts": [
+    {
+      "entity": "catalyst X",
+      "metric": "yield",
+      "notes": [
+        "n001",
+        "n006"
       ],
-      "note_id": "n010",
-      "origin": "inference",
-      "status": "active",
-      "tags": [
-        "yield"
+      "quotes": [
+        "catalyst X increases the yield from 41% to 63%",
+        "catalyst X decreases the yield relative to the empty reactor"
       ],
-      "title": "Synthesis: batch helps under condition C, flow needs correction",
-      "topics": [
-        "catalysis",
-        "yield"
+      "values": [
+        "63%",
+        "38%"
+      ]
+    },
+    {
+      "entity": "mean yield",
+      "metric": "mean yield",
+      "notes": [
+        "n004",
+        "n005"
       ],
-      "type": "synthesis"
+      "quotes": [
+        "Across five replicate batches, the mean yield with catalyst X under condition C was 63.4% (sd 1.7).",
+        "Without catalyst the mean yield was 41.2% (sd 2.4)."
+      ],
+      "values": [
+        "63.4%",
+        "41.2%"
+      ]
+    }
+  ],
+  "paragraph_skips": [
+    {
+      "doc_id": "paper-a",
+      "locator": "§(front matter) ¶1",
+      "paragraph": 0,
+      "reason": "no claim-bearing cues (connective or background text); retained in the structure record",
+      "section": "(front matter)"
+    },
+    {
+      "doc_id": "paper-b",
+      "locator": "§(front matter) ¶1",
+      "paragraph": 0,
+      "reason": "no claim-bearing cues (connective or background text); retained in the structure record",
+      "section": "(front matter)"
     }
   ],
   "questions": [
     {
+      "answer_note_refs": [],
       "grade": "needs_lookup",
-      "lookup_path": "run reuse-cycle experiment or find cycling data in follow-up literature",
+      "lookup_path": "re-check paper-a Results, last paragraph and the data it cites",
       "note_refs": [
-        "n003"
+        "n002"
       ],
       "qid": "q001",
       "status": "open",
-      "text": "How many reuse cycles does catalyst X survive before fouling reduces yield?"
-    },
-    {
-      "grade": "needs_lookup",
-      "lookup_path": "compute the residence-time correction (n008) and compare corrected yields",
-      "note_refs": [
-        "n001",
-        "n002"
-      ],
-      "qid": "q002",
-      "status": "open",
-      "text": "After residence-time correction, do batch and flow yields agree?"
-    },
-    {
-      "answer_note_refs": [
-        "n001"
-      ],
-      "grade": "self_answerable",
-      "note_refs": [
-        "n001"
-      ],
-      "qid": "q003",
-      "status": "answered",
-      "text": "Under what condition was the batch yield gain measured?"
+      "text": "fouling not quantified - ask about reuse cycles"
     }
   ],
   "section_skips": [
     {
       "doc_id": "paper-a",
-      "reason": "no annotations in the reference list",
-      "section": "References"
+      "reason": "front matter (title/authors); metadata recorded on the document record",
+      "section": "(front matter)"
     }
   ],
   "tag_registry": {
-    "catalysis": "catalyst-related notes",
-    "preparation": "preparation methods",
-    "stability": "stability and fouling",
-    "yield": "yield measurements"
+    "annotation": "note derived from a reader annotation",
+    "definition": "term definition anchored to its defining sentence",
+    "key-claim": "numeric, polarity or conclusion claim sentence",
+    "limitation": "stated limitation, failure mode or caveat",
+    "method-step": "procedure or preparation step from the source",
+    "summary": "section-level summary anchored to its lead sentence",
+    "to-verify": "reader doubt or open point needing verification"
   }
 }

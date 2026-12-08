@@ -1,1 +1,164 @@
-{"assertions":[{"evidence":["E1"],"id":"A1","text":"<factual assertion destined for the report>"}],"change_log":[],"claims":[{"claim_kind":"direct","evidence":["E1"],"id":"C1","needed_evidence":"<what would settle it>","scope":"<conditions the claim is bounded to>","scope_bounded":false,"status":"unknown","sub_question":"SQ1","text":"<one conclusion sentence>","uncertainty":"<remaining uncertainty>"}],"conflicts":[{"adjudication":"<attempted resolution, never vote-counting>","comparability":"<units/baselines/denominators comparable?>","condition_differences":"<do conditions differ?>","contradicting_evidence":[],"id":"CF1","quality_comparison":"<which side fits the sub-question better, why>","residual_uncertainty":"<what remains unresolved>","settling_evidence":"<specific evidence that would settle it>","sub_question":"SQ1","supporting_evidence":["E1"]}],"contract_values":{},"evidence":[{"conditions":"<conditions the finding holds under>","direction":"supports","finding":"<what the passage shows, numbers/units/conditions attached>","id":"E1","locator":"p-014","quality":"high","quality_basis":"<design fit / condition match / completeness / transparency>","quote":"<short verbatim fragment>","source_id":"S1","sub_question":"SQ1"}],"limitations":["<explicit limitation>"],"proposals":[{"constraints":["<constraint respected>"],"id":"P1","risks":["<risk if premises weaken>"],"supporting_claims":["C1"],"text":"<bounded recommendation>"}],"records":[{"disposition":"included","id":"R1","reason_code":"included","reason_note":"","source_id":"S1","sub_questions":["SQ1"],"title":"<record title>"}],"research_question":"<verbatim research question>","scope":{"in":["<object/setting/time/evidence types in scope>"],"out":["<explicitly out of scope>"]},"sources":[{"credibility_basis":"<why this tier>","identifier":"<DOI or stable id as provided>","locator_scheme":"paragraph","source_id":"S1","source_type":"peer_reviewed_primary","title":"<as provided>","year":2024}],"sub_questions":[{"depends_on":[],"evidence_requirement":"<what evidence would answer this, e.g. controlled comparisons under stated conditions>","id":"SQ1","needed_evidence":"<the specific evidence still missing if this stays open>","question":"<independently searchable sub-question: object/mechanism/comparison + conditions>","search":{"excluded":null,"exclusion_rules":["<decidable from a record's fields>"],"executed":false,"hits":null,"included":null,"inclusion_rules":["<decidable from a record's fields>"],"protocol_changes":[],"queries":["<exact query strings>"],"screened":null,"sources":["<corpus sections / databases>"],"stopping":"<stopping rule fixed before searching>"}}],"uncovered_scope":["<scope not covered, with reason>"]}
+{
+  "assertions": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "id": "A1",
+      "text": "<factual assertion destined for the report>"
+    }
+  ],
+  "change_log": [],
+  "claims": [
+    {
+      "claim_kind": "direct",
+      "evidence": [
+        "E1"
+      ],
+      "id": "C1",
+      "needed_evidence": "<what would settle it>",
+      "parent_claim": "",
+      "premise_claims": [],
+      "reasoning": "",
+      "scope": "<conditions the claim is bounded to>",
+      "scope_bounded": false,
+      "status": "unknown",
+      "sub_question": "SQ1",
+      "text": "<one conclusion sentence>",
+      "uncertainty": "<remaining uncertainty>"
+    }
+  ],
+  "conflicts": [
+    {
+      "adjudication": "<attempted resolution, never vote-counting>",
+      "comparability": "<units/baselines/denominators comparable?>",
+      "condition_differences": "<do conditions differ?>",
+      "condition_params": {
+        "contradicting": {},
+        "disjoint": [],
+        "supporting": {}
+      },
+      "contradicting_evidence": [],
+      "effect_comparison": "<both sides' stated values>",
+      "id": "CF1",
+      "leaning": "",
+      "quality_comparison": "<which side fits the sub-question better, why>",
+      "residual_uncertainty": "<what remains unresolved>",
+      "resolution": "unresolved",
+      "settling_evidence": "<specific evidence that would settle it>",
+      "sub_question": "SQ1",
+      "supporting_evidence": [
+        "E1"
+      ]
+    }
+  ],
+  "contract_values": {},
+  "evidence": [
+    {
+      "conditions": "<conditions the finding holds under>",
+      "direction": "supports",
+      "finding": "<what the passage shows, numbers/units/conditions attached>",
+      "id": "E1",
+      "locator": "p-014",
+      "quality": "high",
+      "quality_basis": "<design fit / condition match / completeness / transparency>",
+      "quote": "<short verbatim fragment>",
+      "shared_with": [],
+      "source_id": "S1",
+      "strength_score": 0.0,
+      "sub_question": "SQ1",
+      "values": [
+        {
+          "indicator": "<metric>",
+          "raw": "<as stated>",
+          "unit": "<unit>",
+          "value": 0.0
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "<explicit limitation>"
+  ],
+  "proposals": [
+    {
+      "constraints": [
+        "<constraint respected>"
+      ],
+      "id": "P1",
+      "risks": [
+        "<risk if premises weaken>"
+      ],
+      "supporting_claims": [
+        "C1"
+      ],
+      "text": "<bounded recommendation>"
+    }
+  ],
+  "records": [
+    {
+      "disposition": "included",
+      "id": "R1",
+      "reason_code": "included",
+      "reason_note": "",
+      "source_id": "S1",
+      "sub_questions": [
+        "SQ1"
+      ],
+      "title": "<record title>"
+    }
+  ],
+  "research_question": "<verbatim research question>",
+  "scope": {
+    "in": [
+      "<object/setting/time/evidence types in scope>"
+    ],
+    "out": [
+      "<explicitly out of scope>"
+    ]
+  },
+  "sources": [
+    {
+      "credibility_basis": "<why this tier>",
+      "identifier": "<DOI or stable id as provided>",
+      "locator_scheme": "paragraph",
+      "source_id": "S1",
+      "source_type": "peer_reviewed_primary",
+      "title": "<as provided>",
+      "year": 2024
+    }
+  ],
+  "sub_questions": [
+    {
+      "depends_on": [],
+      "evidence_requirement": "<what evidence would answer this, e.g. controlled comparisons under stated conditions>",
+      "id": "SQ1",
+      "needed_evidence": "<the specific evidence still missing if this stays open>",
+      "question": "<independently searchable sub-question: object/mechanism/comparison + conditions>",
+      "search": {
+        "excluded": null,
+        "exclusion_rules": [
+          "<decidable from a record's fields>"
+        ],
+        "executed": false,
+        "hits": null,
+        "included": null,
+        "inclusion_rules": [
+          "<decidable from a record's fields>"
+        ],
+        "protocol_changes": [],
+        "queries": [
+          "<exact query strings>"
+        ],
+        "screened": null,
+        "sources": [
+          "<corpus sections / databases>"
+        ],
+        "stopping": "<stopping rule fixed before searching>"
+      }
+    }
+  ],
+  "uncovered_scope": [
+    "<scope not covered, with reason>"
+  ]
+}

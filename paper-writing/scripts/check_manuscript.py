@@ -68,7 +68,7 @@ PLACEHOLDER_RES = [
     re.compile(r"\bXX+\b"),
     re.compile(r"\?\?"),
 ]
-FIGURE_MENTION_RE = re.compile(r"\b(Figure|Fig\.|Table|图|表)\s*(\d+)\b")
+FIGURE_MENTION_RE = re.compile(r"(Figure|Fig\.|Table|图|表)\s*(\d+)\b")
 CAPTION_RE = re.compile(
     r"^\s*(?:\*\*)?\s*(Figure|Fig\.|Table|图|表)\s*(\d+)\s*(?:\*\*)?\s*[:.：、．]"
 )
@@ -225,7 +225,7 @@ def split_sentences(text):
     protected = text
     for ab in SENTENCE_PROTECT:
         protected = protected.replace(ab, ab.replace(".", "\u0001"))
-    parts = re.split(r"(?<=[.!?])\s+|(?<=[。！？])", protected)
+    parts = re.split(r"(?<=[.!?])\s+|(?<=[。！？])|(?<=[.!?])(?=[\u4e00-\u9fff])", protected)
     out = []
     for p in parts:
         s = p.replace("\u0001", ".").strip()
@@ -451,6 +451,9 @@ def find_quantity_occurrences(lines_with_section, quantity):
             val = norm_number(m.group(0))
             if val is None:
                 continue
+            if re.search(r"(图|表|Figure|Fig\.?|Table)\s*$",
+                         text[max(0, m.start() - 12):m.start()]):
+                continue  # figure/table identifier, not a quantity value
             bridge = 10 ** 9
             for a in hit_aliases:
                 pos = low.find(a.lower())
@@ -1861,6 +1864,209 @@ def check_claims(lines_with_section, manifest, claims_data, cited,
 
 # ---------------------------------------------------------------- driver glue
 
+
+
+# ---------------------------------------------------------------- argument quality (v4)
+
+DECORATIVE_CITATION_RES = [
+    re.compile(r"相关研究为本课题提供了背景依据"),
+    re.compile(r"已有研究为本(研究|课题)提供了(背景|参考)"),
+    re.compile(r"Related work provides background for this study", re.IGNORECASE),
+    re.compile(r"provides (useful )?background for this (study|work)", re.IGNORECASE),
+    re.compile(r"为本(研究|课题)提供了(背景|理论)依据"),
+]
+
+ABSTRACT_METHOD_CUES = [
+    "method", "design", "sample", "participant", "runs", "measured",
+    "assay", "survey", "interview", "方法", "设计", "样本", "纳入",
+    "采用", "测定", "测量", "问卷", "访谈", "实验组", "对照组",
+]
+ABSTRACT_CONCLUSION_CUES = [
+    "conclude", "conclusion", "indicate", "suggest", "show that",
+    "demonstrate", "结论", "表明", "提示", "说明", "证实",
+]
+DISCUSSION_INTERPRETATION_CUES = [
+    "compar", "consistent", "previously", "prior", "mechanism",
+    "limitation", "implication", "future", "suggest", "remains",
+    "对比", "一致", "既往", "机制", "解释", "局限", "提示", "未来",
+    "差异", "原因", "可能",
+]
+RESULTS_COMPARISON_CUES = [
+    "compar", "relative", "higher", "lower", "increase", "decrease",
+    "improvement", "versus", "vs", "对照", "相对", "高于", "低于",
+    "提高", "降低", "相比", "差异",
+]
+
+
+def _stem_token(token):
+    t = token.lower()
+    if t.endswith("ies") and len(t) > 4:
+        t = t[:-3] + "y"
+    elif t.endswith("es") and len(t) > 4:
+        t = t[:-2]
+    elif t.endswith("s") and len(t) > 3:
+        t = t[:-1]
+    return t[:5]
+
+
+def _content_token_set(text):
+    toks = set()
+    for w in EN_WORD_RE.findall(text.lower()):
+        if len(w) > 3:
+            toks.add(_stem_token(w))
+    for run in re.findall(r"[\u4e00-\u9fff]{2,}", text):
+        for i in range(len(run) - 1):
+            toks.add(run[i:i + 2])
+    return toks
+
+
+def _sentence_citation_keys(sentence, manifest):
+    refs = {r.get("key"): r for r in manifest.get("references", [])}
+    ref_list = list(manifest.get("references", []))
+    style = str(manifest.get("citation_style", "")).lower()
+    keys = []
+    for m in CITATION_RE.finditer(sentence):
+        if m.group(1) in refs and m.group(1) not in keys:
+            keys.append(m.group(1))
+    if style == "numbered":
+        for m in NUMBERED_CITATION_RE.finditer(sentence):
+            for part in re.split(r"\s*,\s*", m.group(1)):
+                if "-" in part:
+                    lo, hi = part.split("-", 1)
+                    nums = range(int(lo), int(hi) + 1)
+                else:
+                    nums = [int(part)]
+                for n in nums:
+                    if 1 <= n <= len(ref_list):
+                        k = ref_list[n - 1].get("key")
+                        if k not in keys:
+                            keys.append(k)
+    ay_index = {}
+    for key, ref in refs.items():
+        surname = ref_surname(ref)
+        year = ref.get("year")
+        if surname and year:
+            ay_index[(surname.lower(), int(year))] = key
+    for m in re.finditer(r"([A-Z][A-Za-z'’-]+)(?:\s+et\s+al\.)?\s*\((\d{4})\)",
+                         sentence):
+        k = ay_index.get((m.group(1).lower(), int(m.group(2))))
+        if k and k not in keys:
+            keys.append(k)
+    for pm in re.finditer(r"\(([^()]*\d{4}[^()]*)\)", sentence):
+        for m in re.finditer(r"([A-Z][A-Za-z'’-]+)(?:\s+et\s+al\.)?,\s*(\d{4})",
+                             pm.group(1)):
+            k = ay_index.get((m.group(1).lower(), int(m.group(2))))
+            if k and k not in keys:
+                keys.append(k)
+    for m in re.finditer(r"([\u4e00-\u9fff]{2,4})(?:等)?\s*[（(](\d{4})[)）]",
+                         sentence):
+        name, year = m.group(1), int(m.group(2))
+        for key, ref in refs.items():
+            if name in str(ref.get("authors", "")) and int(ref.get("year") or 0) == year:
+                if key not in keys:
+                    keys.append(key)
+                break
+    return keys
+
+
+def check_argument_quality(lines_with_section, manifest, findings):
+    """v4 gates: decorative citations, citation support, abstract
+    elements, discussion interpretation, results comparison. These
+    catch the failure mode where a draft passes numeric checks but
+    reads as material stacking with citations that do not support
+    their sentences."""
+    refs = {r.get("key"): r for r in manifest.get("references", [])}
+    section_texts = {}
+    for _ln, text, section in lines_with_section:
+        section_texts.setdefault(section, []).append(text)
+
+    def section_blob(canon_names):
+        for name, texts in section_texts.items():
+            if any(find_section({"name": cn, "aliases": []}, [name])
+                   for cn in canon_names) or name in canon_names:
+                return "\n".join(texts), name
+        return "", None
+
+    for sent, section, lineno in iter_sentences(lines_with_section):
+        keys = _sentence_citation_keys(sent, manifest)
+        if not keys:
+            continue
+        decorative = any(rx.search(sent) for rx in DECORATIVE_CITATION_RES)
+        for key in keys:
+            if decorative:
+                findings.append(Finding(
+                    "warning", "decorative_citation",
+                    f"Citation [{key}] sits in a generic filler sentence that "
+                    f"states nothing the reference could support; replace it "
+                    f"with a content-bearing claim or remove the citation",
+                    section, lineno))
+                continue
+            ref = refs.get(key, {})
+            title = str(ref.get("title", "")).strip()
+            if not title:
+                continue
+            bound_texts = manifest.get("citation_bindings", {}).get(key, [])
+            sent_tokens = _content_token_set(sent)
+            if any(len(sent_tokens & _content_token_set(bt)) >= 3
+                   for bt in bound_texts):
+                continue  # evidence-bound in the materials themselves
+            if bool(CJK_RE.search(sent)) != bool(CJK_RE.search(title)):
+                continue  # cross-language: token overlap cannot judge support
+            overlap = len(sent_tokens & _content_token_set(title))
+            has_number = any(not YEAR_RE.match(m.group(0))
+                             for m in NUMBER_RE.finditer(
+                                 CITATION_RE.sub(" ", sent)))
+            if overlap == 0 and not has_number:
+                findings.append(Finding(
+                    "warning", "citation_support_weak",
+                    f"Citation [{key}] shares no content term with the "
+                    f"reference title '{title}'; verify the reference "
+                    f"actually supports this sentence",
+                    section, lineno))
+
+    abstract_blob, abstract_name = section_blob(["Abstract", "摘要"])
+    if abstract_blob:
+        low = abstract_blob.lower()
+        if not any(c in low or c in abstract_blob for c in ABSTRACT_METHOD_CUES):
+            findings.append(Finding(
+                "warning", "abstract_missing_element",
+                "Abstract states no method/design element (design, sample, "
+                "or measurement); add one sentence from the Methods facts",
+                abstract_name))
+        if not any(c in low or c in abstract_blob for c in ABSTRACT_CONCLUSION_CUES):
+            findings.append(Finding(
+                "warning", "abstract_missing_element",
+                "Abstract states no conclusion element; close with a "
+                "design-matched conclusion sentence",
+                abstract_name))
+
+    discussion_blob, discussion_name = section_blob(["Discussion", "讨论"])
+    if discussion_blob:
+        low = discussion_blob.lower()
+        if not any(c in low or c in discussion_blob
+                   for c in DISCUSSION_INTERPRETATION_CUES):
+            findings.append(Finding(
+                "warning", "discussion_no_interpretation",
+                "Discussion contains no comparison, interpretation, or "
+                "limitation content; interpret the principal finding "
+                "against prior work and state fact-based limitations",
+                discussion_name))
+
+    if manifest.get("derived"):
+        results_blob, results_name = section_blob(["Results", "结果"])
+        if results_blob:
+            low = results_blob.lower()
+            if not any(c in low or c in results_blob
+                       for c in RESULTS_COMPARISON_CUES):
+                findings.append(Finding(
+                    "warning", "results_no_comparison",
+                    "Results reports derived change values but no sentence "
+                    "compares the primary outcome with its comparator; add "
+                    "the comparison narrative (values + derived change + p)",
+                    results_name))
+    return findings
+
+
 def run_checks(draft_text, manifest, claims_data=None, draft_name="draft",
                manifest_name="manifest"):
     lines = draft_text.splitlines()
@@ -1885,6 +2091,7 @@ def run_checks(draft_text, manifest, claims_data=None, draft_name="draft",
     claim_audit = check_claims(
         lines_with_section, manifest, claims_data, cited, derived_values, findings
     )
+    check_argument_quality(lines_with_section, manifest, findings)
 
     severity_order = {"error": 0, "warning": 1, "info": 2}
     findings.sort(

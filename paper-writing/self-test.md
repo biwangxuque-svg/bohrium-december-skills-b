@@ -309,3 +309,108 @@ protocol with a reference list, BibTeX file, figure caption, a PDF
 - Design detection prefers explicit statements, else cue scoring;
   with no signal it defaults to observational (conservative
   gating) and the checklist asks for confirmation.
+
+## v4 verification (2026-12-09) — argument structure, citation support, revision mode
+
+### Version audit (v1 64.0 → v2 61.67 → v3 60.33)
+
+- **v1** was agent-authored: the agent read the materials,
+  hand-wrote the manifest and claim ledger, wrote the prose
+  itself, and judged citation support by reading (claim map).
+  Depth was real; delivery friction was the weakness
+  (author-year citations unchecked, contract filling manual).
+- **v2** kept agent authorship and added the case driver, derived
+  recomputation, design gating, three citation styles, reference
+  detail checks, and the hash verify gate — but lengthened the
+  path (init → transcribe materials into a manifest → validate →
+  write → check → finalize). Under a bounded replay budget the
+  transcription burden consumed the writing budget.
+- **v3** replaced authorship with mechanical mining + template
+  draft generation. Delivery friction vanished and the checker
+  passed by construction, but the manuscript became material
+  stacking: formulaic abstract, one "X was Y" sentence per
+  quantity, discussion restating numbers, and — worst — every
+  uncited reference received an identical filler sentence
+  ("related work provides background for this study [ref]"),
+  a decorative citation by construction. Primary quantities were
+  ranked alphabetically, background sentences were dumped into
+  the Discussion, revision/bilingual/length-targeted tasks were
+  unhandled, and PDF text extraction covered only plain
+  FlateDecode Tj/TJ. The v3 self-test celebrated "0 checker
+  errors" on a draft the checker was guaranteed to pass.
+
+### v4 changes
+
+Primary-outcome ranking (RQ linkage, derived involvement,
+p-pairing, evidence mentions); Results as comparison narrative;
+Discussion as principal finding → literature comparison →
+interpretation → fact-based limitations; citations bound only
+where content overlaps or evidence binds (unbound references
+stay uncited and are checklist items); `argument_map.json/.md`
+and `citation_audit.json` deliverables; `section_briefs.md`
+rewrite briefs for Step 2; revision mode (prior draft as base,
+excluded from evidence mining, ledger built from the draft's own
+sentences); bilingual abstracts; word-limit evidence spending;
+checker gates `decorative_citation`, `citation_support_weak`,
+`abstract_missing_element`, `discussion_no_interpretation`,
+`results_no_comparison`; abbreviation first-use insertion;
+mixed-language sentence splitting; PDF hex-string TJ extraction
+with kerning spaces. A latent crash was found and fixed:
+derived quantities carry no `form` field, and the
+quantity-not-reported repair crashed on them (exposed by the
+revision case, where the prior draft legitimately lacks the
+derived value).
+
+### Real runs
+
+`python3 sample/selftest_v4.py` — **44 passed, 0 failed**:
+
+- Case A (Chinese observational, bracket citations): lazy-agent
+  `run-case` reaches 0 errors; Results opens with the comparison
+  sentence (87.3% vs 61%, derived 43.11%, p = 0.003); no
+  decorative or weak-support findings; argument map carries
+  primary/comparator/derived/significance roles; citation audit
+  supported ≥ 1, unverified = 0; the unbound park2021 reference
+  is not decoratively cited; observational limitations cite
+  residual confounding from the design fact; verify PASS;
+  two runs byte-identical.
+- Case B (revision): the author's sentence "具有应用前景" survives,
+  the planted 83.7 is repaired to the manifest 87.3, the phantom
+  [wang2022] is stripped, errors = 0, change records name the
+  revision mode, the ledger contains the draft's own 83.7 claim,
+  and the prior draft's numbers create no quantity conflict.
+- Case C (bilingual + 1200-word cap): both abstracts present and
+  carrying 87.3; word count lands between 720 and 1200 (length
+  targeting spends evidence instead of stubbing); errors = 0.
+- Case D (checker gates): the planted draft triggers all five v4
+  gates; the fixed draft clears all five with 0 errors.
+- Case E (primary selection): with "absorbance" alphabetically
+  first, the argument map still headlines degradation efficiency
+  and the abstract carries 87.3 with the 43.11% derived change.
+- Platform layout (skill at `skills/weekly-skill`, fresh shells,
+  cwd `/`): run-case + verify PASS.
+
+Regressions: `sample/selftest_v2.py` 63/63, `sample/selftest_v3.py`
+61/61. The v2 sample reports were regenerated: the flawed draft
+now shows 10 errors / 20 warnings (the new
+`abstract_missing_element` gate catches its missing methods
+element); the corrected draft is unchanged at 0 errors /
+1 warning / 1 placeholder. The English end-to-end case reaches
+status=complete with 17/17 claims anchored and 1 warning.
+
+### Honest boundaries (v4)
+
+- The mechanical draft is an argument-structured scaffold, not
+  finished prose; Step 2's brief-guided rewrite is where voice
+  is won, and a lazy replay that skips it delivers plain but
+  correct, comparison-led text.
+- Citation support is machine-verified for evidence binding and
+  title overlap; semantic support beyond that — and all
+  cross-language support — remains a reading judgment, surfaced
+  per citation in `citation_audit.json`.
+- Literature comparison framing follows agreement/contrast cues
+  in the materials; without cues it stays neutral and the
+  checklist asks for a full-text judgment.
+- Mining remains pattern-based (PDF: FlateDecode text streams
+  incl. hex strings; figure-image numbers are not OCR'd);
+  misses surface in coverage and the checklist.

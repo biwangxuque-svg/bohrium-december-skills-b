@@ -1,6 +1,6 @@
 ---
 name: research-kb-qa
-description: Answer questions from a research knowledge base (a file collection with duplicates, historical versions, aliases and mixed formats incl. PDF/DOCX) with quote-level grounding. One command (run-case) inventories and indexes the corpus, mechanically drafts per-question answers whose every claim is bound to a verbatim evidence sentence with document/version/paragraph anchors, grades verdicts (answered / partially answered / not in knowledge base / conflicting evidence), and writes a review checklist naming every MISSING item; the agent then reviews the draft and runs assemble, which repairs fixable gate failures and verifies the deliverable. Use when answers must be verifiable against a specific corpus rather than plausible.
+description: Answer questions from a research knowledge base (a file collection with duplicates, historical versions, aliases and mixed formats incl. PDF/DOCX/XLSX/PPTX) with quote-level grounding. One command (run-case) inventories and indexes the corpus, auto-applies supplied recovered texts and alias decisions, and mechanically drafts slot-aware per-question answers - a sentence settles an aspect only when it carries the requested value with a relation cue, affirmed polarity, and compatible stage/version - with document/version/locator anchors (page, table/row, sheet/row, slide), per-aspect status, direct answers mapped to claims, conflict adjudication with warrants, grounded follow-up suggestions, and a same-input baseline comparison. The agent then reviews the draft against a MISSING-item checklist and runs assemble, which repairs fixable gate failures and verifies the deliverable. Use when answers must be verifiable against a specific corpus rather than plausible.
 ---
 
 # Research Knowledge-Base QA — 科研知识库问答
@@ -16,67 +16,114 @@ python3 /skills/weekly-skill/kb_qa.py run-case --case /input/case.json --task /i
 This single command does all mechanical work and leaves a complete,
 verified deliverable in `/app/output` even if you stop here:
 
-- Discovers the corpus, manifest and questions under `/input`
-  (case.json / task.md are instructions; everything else is corpus
-  unless classified as manifest or question file — the classification
-  is recorded in the index).
+- Discovers the corpus, manifest, questions and requested operations
+  under `/input` (case.json / task.md are instructions; questions may
+  be imperative task lines without "?", and operation requests such
+  as "recover the scan and rebuild the index" are extracted as
+  operations, not questions — the classification is recorded in the
+  index).
 - Inventories every file across six dimensions (file type, metadata
   fields with sources, directory hierarchy, duplicates by SHA-256 +
   normalized text, version chains with supersession edges and
   mechanical version diffs, permissions + provenance), extracts text
-  from plain-text formats, HTML/XML, CSV/JSON (record-level chunks),
-  PDF content streams and DOCX paragraphs, and chunks text with
-  stable anchors (`doc_id#pNNN`, heading, paragraph, line range).
-  Unreadable files are recorded with reasons, never silently skipped.
-- Scans for numeric conflicts (same quantity, different values;
-  planned-vs-actual stage contrasts kept separate; duplicate copies
-  never count as independent sources).
-- For every question: expands the query into concepts (stemming +
-  EN/ZH synonyms), retrieves sentence-level evidence with a coverage
-  record (docs searched / excluded with reasons), and drafts an
-  answer whose claims are verbatim evidence sentences bound to
-  anchors. Verdicts are mechanical: **answered** (every aspect has
-  strong evidence), **partially_answered** (some aspects settled,
-  the gap names the rest), **not_in_kb** (no settling passage —
-  nearest evidence cited, missing aspects named; a passage stating
-  the value is not yet available is cited as positive absence
-  evidence), **conflicting_evidence** (both sides cited with
-  provenance). Comparative questions gain a synthesized claim whose
+  from plain-text formats, HTML/XML, CSV (header=value rows), JSON
+  (recursive records), PDF (ToUnicode-aware, page-ordered), DOCX
+  (paragraphs, tables, footnotes, headers/footers), XLSX
+  (sheet/row), PPTX (slide) and ODT, and chunks text with stable
+  anchors (`doc_id#pNNN`) plus locators (page, table/row, sheet/row,
+  slide, json_path, line range). Unreadable files are recorded with
+  reasons, never silently skipped. A duplicate copy is excluded from
+  retrieval only while its canonical copy is actually searchable.
+- Auto-applies supplied recovery inputs (`recovered/` texts,
+  `*_recovered.txt`) and alias decisions, recording every operation
+  (`recovery_attempted`, `text_recovered`, `alias_resolved`,
+  `index_rebuilt`) in the index and `result.json`.
+- Scans for conflicts across numeric, date, status and categorical
+  facts (same quantity, different values; planned-vs-actual stage
+  contrasts kept separate; duplicate copies never count as
+  independent sources; each conflict carries sides and adjudication
+  hints).
+- For every question: plans it (type, version/stage policy,
+  completeness sensitivity, aspects each with a requested slot —
+  numeric value, status, entity, date, method, reason, list,
+  comparison), then scores **every** sentence of every eligible
+  document for each aspect. A sentence **settles** an aspect only
+  with concept coverage ≥ 0.5 (≥ 2 concepts), an answer-bearing
+  value for the slot, a relation cue, affirmed polarity (scoped to
+  the value-bearing clause), and compatible stage/version. Topical
+  sentences without the requested value never settle — they are
+  cited as nearest evidence with `why_not_settle` reasons. Weak
+  aspects trigger alias/co-occurrence reformulations, then an
+  all-versions fallback labelled as history. Alias questions
+  ("the current protocol") match the alias-resolved document by
+  provenance. Verdicts are mechanical: **answered** (every aspect
+  settled), **partially_answered** (some aspects settled, the gap
+  names the rest), **not_in_kb** (no settling evidence — nearest
+  evidence cited with why-not-settle reasons; a passage stating the
+  value is not yet available is positive absence evidence),
+  **conflicting_evidence** (both sides cited with provenance).
+  List/all questions are downgraded when any file is unreadable,
+  since an unreadable file cannot be proven irrelevant from its
+  filename. Comparative questions gain a synthesized claim whose
   arithmetic the checker re-derives.
+- Adjudicates conflicts only with a warrant the materials supply:
+  an explicit correction/supersession marker settles it (governing
+  claim flagged, warrant in `adjudication`); a stage contrast is
+  presented with stage labels; single-base version discipline
+  settles current-value questions; anything else stays unresolved
+  and both sides are presented.
+- Emits per question: a direct answer first (each sentence mapped
+  to `claim_ids`), the aspect table (slot, status, answer value,
+  nearest evidence), claims bound to verbatim quotes + locators,
+  searches attempted, and grounded follow-up suggestions (each
+  names the missing/conflicting aspect, the evidence seen, and the
+  document that would settle it).
 - Writes `/app/work/review_checklist.md` naming every MISSING item,
   then finalizes and verifies: `result.json` carries `case_id` +
   every `output_contract` field (filled from real artifact content;
   unfillable fields stay `null`, are listed in
   `unfilled_contract_fields`, and force status 部分完成）, plus
   `answers.md`, `answers.json`, `kb-index.json`, `qa-log.json`,
-  `citation-check.json`, `conflicts.json`.
+  `citation-check.json`, `conflicts.json` and
+  `baseline-comparison.json` (a naive all-versions top-coverage
+  baseline on the same input vs the full pipeline: version/stage
+  errors, conflict sides, false-answered, absence handling).
 
 ### Step 2 — Review the draft against the checklist
 
 1. Read `/app/work/review_checklist.md` and `/app/work/answers.json`.
    Work through every MISSING item.
-2. For each question, read the cited sentences against their claims:
-   the checker verifies presence (anchors resolve, quotes verbatim,
-   numbers present, computed arithmetic), you verify support
-   (negation scope, planned-vs-actual, version). A claim the passage
-   contradicts is a defect even if every number matches.
+2. For each question, read the cited sentences against their claims
+   and aspect slots: the checker verifies presence (anchors
+   resolve, quotes verbatim, numbers present, computed arithmetic),
+   you verify support — the value really answers the requested
+   slot (a significance level is not a p-value), polarity/negation
+   scope, planned-vs-actual stage, version. A claim the passage
+   contradicts is a defect even if every number matches. Check the
+   aspect table: a `weak`/`absent` aspect must stay unsettled
+   unless you find settling evidence the scan missed (cite it).
+   Check each adjudication warrant: governing claims need the
+   correction/supersession passage actually cited. Check follow-up
+   suggestions are grounded in the aspect table, not generic.
 3. Edit `/app/work/answers.json` only where the draft is wrong or
    thin. Rules that keep the deliverable honest:
    - **Quotes stay verbatim** substrings of their cited chunks;
      every number in a claim must occur in a cited passage (or be
      arithmetically derivable from cited numbers, layer
-     `synthesized`).
+     `synthesized`). Keep each citation's locator.
    - **Layers**: `stated` = passage says it; `synthesized` =
      combined/computed from ≥2 cited passages; `inferred` =
      reasoning beyond the text, premises cited, wording not
      outrunning them.
+   - **Direct answers are derived**: `direct_answer` and
+     `answer_sentences` are rebuilt from claims at assemble time —
+     fix the claims, not the derived text.
    - **Versions never blend**: cite the latest version by default;
      history questions cite each version labelled. Two copies of one
      document are never two independent sources.
    - **Conflicts are shown**: both sides with provenance; adjudicate
-     only where the materials themselves settle it (a memo stating
-     it supersedes/corrects an earlier value) and put the warrant in
-     `adjudication`.
+     only where the materials themselves settle it and put the
+     warrant in `adjudication`.
    - **Not in KB is an answer**: keep `verdict: not_in_kb`, name what
      is missing, cite the nearest evidence and say why it does not
      settle the question. Name unreadable files that could have
@@ -111,24 +158,31 @@ Assemble re-checks every claim, repairs fixable gate failures
 honestly (drops unsupported claims, downgrades verdicts to what the
 remaining evidence supports, adds counter-side claims to one-sided
 conflicts, backfills missing search records by actually searching —
-every repair is recorded), computes confidence by written rules
-(**high** = answered, all claims supported, ≥2 independent base
-documents agree; **medium** = answered, single source; **low** =
-partial, inferred/partially-supported claim, or conflicting
-evidence; **none** = not in KB), records your edits against the
-mechanical draft (`change_records`), fills the contract, renders
-`answers.md`, and runs the independent verify gate. It must print
+every repair is recorded), rebuilds derived fields (aspect table,
+direct answers, follow-ups, baseline comparison) from the current
+claims, computes confidence by written rules with an auditable
+basis (**high** = answered, every aspect settled, every claim
+supported, and independent sources agree on the same value or
+settle distinct aspects of a multi-hop answer; **medium** =
+answered, single source, or an adjudicated conflict with explicit
+warrant; **low** = partially answered, inferred/partially-supported
+claim, unresolved conflict, or relevant coverage gap; **none** =
+not in KB), records your edits against the mechanical draft
+(`change_records`), fills the contract, renders `answers.md`, and
+runs the independent verify gate (incl. direct-answer, aspect,
+locator, follow-up, baseline and operations gates). It must print
 `SELF_CHECK: PASS`. Any FAIL names the exact defect; fix it in
-`answers.json` and re-run assemble. If a FAIL is genuinely unfixable
-(a contract field the corpus cannot fill), the honest state is
-already recorded via `unfilled_contract_fields` and status 部分完成 —
-deliver that, with the limit named.
+`answers.json` and re-run assemble. If a FAIL is genuinely
+unfixable (a contract field the corpus cannot fill), the honest
+state is already recorded via `unfilled_contract_fields` and status
+部分完成 — deliver that, with the limit named.
 
 ## Failure handling
 
 - **Scan without text layer / unsupported binary** → inventoried with
   its status, excluded from retrieval visibly, named in affected
   answers; recover via Step 2.4 when extraction is possible.
+  Supplied recovered texts are applied automatically in Step 1.
 - **Permission denied** → path + error recorded; never work around
   access controls; answers state the file was not searchable.
 - **Empty corpus** → inventory + not-in-KB verdicts with the empty
@@ -155,26 +209,32 @@ scan stub without a text layer. Four questions cover direct,
 multi-hop, not-in-KB and conflicting evidence.
 
 ```bash
-mkdir -p /tmp/kbqa-v3/input/corpus
-cp /skills/weekly-skill/sample/corpus/* /tmp/kbqa-v3/input/corpus/
-python3 -c "open('/tmp/kbqa-v3/input/corpus/scanned_report.pdf','wb').write(b'%PDF-1.4\n% stub scan, no text layer\n')"
-cp /skills/weekly-skill/sample/case.json /tmp/kbqa-v3/input/case.json
-cp /skills/weekly-skill/sample/manifest.json /tmp/kbqa-v3/input/manifest.json
-printf '# Task\n\n## Questions\n\n1. What sample size does the current protocol specify?\n2. How many samples were actually processed, and how does that compare with the planned sample size?\n3. What was the p-value for the site comparison?\n4. At what temperature was incubation performed?\n' > /tmp/kbqa-v3/input/task.md
-python3 /skills/weekly-skill/kb_qa.py run-case --case /tmp/kbqa-v3/input/case.json --task /tmp/kbqa-v3/input/task.md --input-dir /tmp/kbqa-v3/input --out-dir /tmp/kbqa-v3/out --work-dir /tmp/kbqa-v3/work
-cat /tmp/kbqa-v3/work/review_checklist.md
-python3 /skills/weekly-skill/kb_qa.py assemble --case /tmp/kbqa-v3/input/case.json --index /tmp/kbqa-v3/work/index.json --answers /tmp/kbqa-v3/work/answers.json --draft /tmp/kbqa-v3/work/draft-answers.json --out-dir /tmp/kbqa-v3/out
+mkdir -p /tmp/kbqa-v4/input/corpus
+cp /skills/weekly-skill/sample/corpus/* /tmp/kbqa-v4/input/corpus/
+python3 -c "open('/tmp/kbqa-v4/input/corpus/scanned_report.pdf','wb').write(b'%PDF-1.4\n% stub scan, no text layer\n')"
+cp /skills/weekly-skill/sample/case.json /tmp/kbqa-v4/input/case.json
+cp /skills/weekly-skill/sample/manifest.json /tmp/kbqa-v4/input/manifest.json
+printf '# Task\n\n## Questions\n\n1. What sample size does the current protocol specify?\n2. How many samples were actually processed, and how does that compare with the planned sample size?\n3. What was the p-value for the site comparison?\n4. At what temperature was incubation performed?\n' > /tmp/kbqa-v4/input/task.md
+python3 /skills/weekly-skill/kb_qa.py run-case --case /tmp/kbqa-v4/input/case.json --task /tmp/kbqa-v4/input/task.md --input-dir /tmp/kbqa-v4/input --out-dir /tmp/kbqa-v4/out --work-dir /tmp/kbqa-v4/work
+cat /tmp/kbqa-v4/work/review_checklist.md
+python3 /skills/weekly-skill/kb_qa.py assemble --case /tmp/kbqa-v4/input/case.json --index /tmp/kbqa-v4/work/index.json --answers /tmp/kbqa-v4/work/answers.json --draft /tmp/kbqa-v4/work/draft-answers.json --out-dir /tmp/kbqa-v4/out
 ```
 
 Expected: run-case indexes 5 of 6 files (scan logged
 `no_text_layer`), drafts Q1 answered (150, v2), Q2 answered with a
 synthesized "differ by 2" claim, Q3 not_in_kb citing "no p-values
-are available yet", Q4 conflicting_evidence (30 planned vs 28
+are available yet" (the 0.05 significance level does not settle a
+p-value slot), Q4 conflicting_evidence (30 planned vs 28
 performed); finalize fills 6 of 7 contract fields
 (`journal_submission_id` is deliberately unfillable → status
 部分完成）; assemble prints `SELF_CHECK: PASS`. Confidences: Q1
-medium (single source), Q2 high (protocol + memo agree), Q3 none,
-Q4 low (conflicting evidence).
+medium (single source), Q2 high (protocol + memo settle distinct
+aspects), Q3 none, Q4 low (unresolved conflict). The v4 truth
+suite (`sample/selftest_v4.py`) additionally plants a correction
+adjudication, a status conflict, a topical trap, a recovered scan,
+DOCX/XLSX locators and a list downgrade, and asserts the baseline
+comparison shows the naive baseline false-answering where the full
+pipeline refuses.
 
 ## Tool reference
 
@@ -198,45 +258,51 @@ python3 kb_qa.py verify   --case case.json --out-dir DIR
 Exit codes: 0 = ok/complete; 1 = checks failed or partial deliverable
 written; 2 = bad input / output unwritable. The tool does the
 mechanical layer (discovery, inventory, extraction, dedup,
-versioning, aliases, BM25 + concept expansion, sentence evidence,
-draft verdicts, conflict candidates, citation checking, contract
-filling, repairs, gates); judging semantic support remains the
-agent's job — the draft is evidence, not the final answer.
+versioning, aliases, BM25 + concept expansion, slot-aware sentence
+evidence, draft verdicts, conflict detection + adjudication,
+citation checking, contract filling, repairs, baseline comparison,
+gates); judging semantic support remains the agent's job — the
+draft is evidence, not the final answer.
 
 ## Configuration
 
 Adaptable per run, recorded in `result.json` evidence: chunk
-granularity (paragraph default; CSV/JSON record-level), evidence
-thresholds (strong = concept coverage ≥ 0.5 with ≥ 2 concepts
-matched), version policy (latest-only default; history questions
-use all versions), duplicate handling (canonical-cite default),
-answer language (match the question; claims stay quote-anchored in
-the corpus language), checker overlap floor (`--min-overlap`).
+granularity (paragraph default; CSV/JSON/XLSX record-level),
+settling thresholds (concept coverage ≥ 0.5 with ≥ 2 concepts
+matched, plus slot value + relation cue + affirmed polarity +
+stage/version compatibility), version policy (latest-only default;
+history questions use all versions), duplicate handling
+(canonical-cite default, searchable-canonical rule), answer
+language (match the question; claims stay quote-anchored in the
+corpus language), checker overlap floor (`--min-overlap`).
 Configuration may tune retrieval but never relaxes anchoring,
-verbatim quotes, the not-in-KB rule, or the verify gate.
+verbatim quotes, slot settling, the not-in-KB rule, or the verify
+gate.
 
 ## Honest limits
 
-- Draft claims are extractive: they quote the best evidence
-  sentences. The checker verifies presence and arithmetic, not
-  semantic support — a claim can pass while misreading negation
-  scope if numbers and quotes coincide. Step 2's read-back pass is
-  therefore mandatory, and draft verdicts are provisional until
-  reviewed.
+- Draft claims are extractive: they quote the best settling
+  sentences. Slot settling (value + relation + polarity +
+  stage/version) removes the common false-settle traps, but the
+  checker still verifies presence and arithmetic, not full semantic
+  support — a claim can pass while misreading a subtle negation or
+  qualifier. Step 2's read-back pass is therefore mandatory, and
+  draft verdicts are provisional until reviewed.
 - Retrieval is lexical (BM25 + stemming + a finite EN/ZH synonym
-  table): paraphrase-heavy questions can still miss passages.
-  Expansion harvests corpus terms, but recall on synonym-distant
-  corpora is a real limit; weak hits are surfaced as nearest
-  evidence rather than hidden.
-- Conflict candidates are mechanical (unit + context signature +
-  stage markers) and precision-gated per question; candidates
-  require reading confirmation, and absence of a candidate is not
-  proof of consistency.
-- PDF extraction covers FlateDecode content streams with Tj/TJ text
-  operators; image-only scans and exotic encodings (custom font
-  maps without ToUnicode) yield recorded coverage gaps, not text.
-  DOCX extraction reads paragraph text only (no tracked changes or
-  comments).
+  table): paraphrase-heavy questions can still miss passages. The
+  exhaustive sentence scan plus reformulations reduce the miss
+  rate, but recall on synonym-distant corpora is a real limit; weak
+  hits are surfaced as nearest evidence rather than hidden.
+- Conflict detection covers numeric, date, status and categorical
+  facts with mechanical clustering; candidates require reading
+  confirmation, and absence of a candidate is not proof of
+  consistency. Adjudication settles only on explicit
+  correction/supersession, stage, or single-base version warrants.
+- PDF extraction covers FlateDecode content streams with Tj/TJ
+  operators and ToUnicode CMaps, page-ordered; image-only scans
+  yield recorded coverage gaps, not text. DOCX reads paragraphs,
+  tables, footnotes and headers/footers (no tracked changes);
+  XLSX/PPTX/ODT extraction is cell/paragraph-level.
 - Version detection from filenames is a heuristic; manifest
   declarations override it, and chains the tool cannot justify are
   left unmerged for the agent to record as conflicts.

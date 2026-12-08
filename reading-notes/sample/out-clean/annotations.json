@@ -1,6 +1,7 @@
 {
   "annotations": [
     {
+      "anchor_correction": "",
       "anchor_status": "verified",
       "annotation_id": "a001",
       "color": "#FFFF00",
@@ -14,6 +15,7 @@
       "version": "v1"
     },
     {
+      "anchor_correction": "",
       "anchor_status": "verified",
       "annotation_id": "a002",
       "color": "#FFC0CB",
@@ -27,6 +29,7 @@
       "version": "v1"
     },
     {
+      "anchor_correction": "",
       "anchor_status": "verified",
       "annotation_id": "a003",
       "color": "#FFFF00",
@@ -40,6 +43,7 @@
       "version": "v1"
     },
     {
+      "anchor_correction": "",
       "anchor_status": "verified",
       "annotation_id": "a004",
       "color": "#FFFF00",

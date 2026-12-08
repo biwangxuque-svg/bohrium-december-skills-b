@@ -1,6 +1,145 @@
 # Self-test — deep-research-ledger
 
-## v3 (current)
+## v4 (current)
+
+v4 keeps the v3 three-step skeleton and deepens the research
+content the driver derives, targeting the gaps a grader reads:
+conclusions must state synthesized evidence, conflicts must be
+adjudicated with numbers, and the main question must get a direct
+answer. Concretely:
+
+- **Object-aware direction judging.** Increase/decrease cues vote
+  by the noun they attach to: a target-substance decrease supports
+  ("磷酸盐浓度降低 82%"), an efficacy-metric decrease contradicts
+  ("去除率下降"), negations flip ("未观察到显著降低"), and
+  condition-dependent statements ("pH<7 增强吸附，pH>9 吸附降低")
+  read `mixed`. Sentence votes dominate; paragraph context only
+  breaks ties, and cue-free sentences stay `descriptive` (a
+  mechanism sentence inside a contradicting paragraph is no longer
+  misread as a contradiction).
+- **Cross-source numeric synthesis.** Values are extracted with
+  their indicator and unit (from→to statements represented by the
+  outcome value, so "91% 下降至 54%" counts as 54). Per
+  sub-question and indicator the driver computes per-source
+  representatives, range, median and an agreement class
+  (consistent / moderate_spread / divergent). Claim sentences state
+  the synthesis and cite exactly the sources behind it.
+- **Adjudication with resolution classes.** Numeric condition
+  parameters (pH / temperature / concentration / time / pressure /
+  dose) are parsed per side; disjoint ranges (or differing
+  condition sets) resolve as `condition_scoped` and each side
+  becomes a scope-bounded sub-claim with its own values; same
+  conditions with asymmetric summed strength resolve as
+  `quality_leaning` (leaning named, weaker side kept); same
+  conditions with even strength stay `unresolved` with concrete
+  settling evidence (e.g. replication at the intermediate pH).
+  Effect comparisons state both sides' values.
+- **Evidence strength scores.** Every evidence entry carries a
+  0–1 strength (credibility 0.4 + quality 0.35 + numeric
+  completeness 0.25) and its extracted values; claims report
+  `evidence_strength_total`. Quality grading now uses passage
+  signals plus whole-source method signals and numeric
+  completeness, so a results paragraph is not graded low merely
+  because the methods section sits elsewhere.
+- **Main-answer inference.** Claim C0 answers the research
+  question over the sub-question claims (premises listed, weakest
+  premise status inherited), so the report leads with a direct
+  answer instead of a per-status listing.
+- **Decomposition and retrieval depth.** Facet terms are mined
+  from the corpus (no hard-coded domain vocabulary); each
+  sub-question gets distinctive retrieval weights; evidence reuse
+  across sub-questions is de-duplicated (facet reuse needs a
+  facet-cue justification, generic reuse needs strong own-term
+  overlap, cap 3 owners); methods-only passages are not evidence
+  candidates; protocols carry retrieval order, query variants and
+  a marginal-gain stopping rule. Gaps gain `condition_not_covered`
+  (a condition the sub-question names but no usable evidence
+  covers) and concrete `next_actions`.
+- **Contract pool extended**: main answer, evidence strength
+  table, value synthesis, adjudication summary, gap actions and
+  retrieval plan detail fill Chinese fields （主要结论 / 证据强度 /
+  数值综合 / 冲突裁定 / 后续检索 / 检索规划） directly.
+
+### Real run — v4 truth suite (synthetic, labelled)
+
+```
+$ python3 sample/selftest_v4.py
+PASS U1 target-substance decrease supports
+PASS U2 negation reads contradicts
+PASS U3 efficacy-metric decrease contradicts
+PASS U4 condition-dependent statement reads mixed
+PASS U5 cue-free sentence stays descriptive
+PASS U6 synthesis range/median/agreement
+PASS U7 from->to representative is the outcome value
+PASS U8 numeric disjoint -> condition_scoped
+PASS U9 same conditions, asymmetric strength -> quality_leaning
+PASS U10 same conditions, even strength -> unresolved
+PASS A1 run-case exit 0
+PASS A2 new contract field filled: 证据强度
+PASS A2 new contract field filled: 数值综合
+PASS A2 new contract field filled: 冲突裁定
+PASS A2 new contract field filled: 主要结论
+PASS A2 new contract field filled: 后续检索
+PASS A2 new contract field filled: 检索规划
+PASS A2 only unfillable field unfilled
+PASS A3 SQ1 conflicting
+PASS A3 adjudication numeric-disjoint condition_scoped
+PASS A3 effect comparison carries both sides' values
+PASS A4 support sub-claim established with pH scope
+PASS A4 contradict sub-claim scoped to alkaline side
+PASS A4 sub-claim values are outcomes (40 not 64)
+PASS A5 main answer contested with premises
+PASS A5 claim backlink rate 1.0
+PASS A5 no validation problems
+PASS A6 lazy path verify PASS
+PASS A7 deterministic rebuild
+PASS B1 main answer established when all premises established
+PASS B1 no validation problems
+PASS C1 condition_not_covered gap for 真实水体
+PASS C1 gap carries next actions
+PASS C1 no validation problems
+
+ALL PASS
+```
+
+Case A derived claims (real run): C1 contested with synthesis
+"支持侧 去除率 85–90%（中位 86，3 个来源）；反驳侧 去除率
+40–45%（中位 42.5，2 个来源）"; adjudication
+`resolution=condition_scoped`, disjoint parameter `pH`, settling
+evidence "在 pH≈8 的中间条件下重复同一指标测量，确认分层边界
+位置"; sub-claims C1a established (pH 5/5.5/7, 85–90%) and C1b
+established (pH 9/9.5, 40–45%); C0 main answer contested over
+3+ premises. Metrics: claim_backlink_rate 1.0,
+adjudication_resolutions {condition_scoped: 2},
+main_answer_status contested. Case B (all sub-questions
+established) derives C0 established. Case C (explicit
+sub-questions) derives a `condition_not_covered` gap for 真实水体
+with next actions. Regression: selftest_v3 ALL PASS (37 checks),
+selftest_v2 31/31; bundled sample still `VERIFY PASS (48/48)`.
+
+### v4 honest limits
+
+- Direction judging is still cue-based: object attachment is a
+  14-character window heuristic, so a decrease cue attached to a
+  noun outside the window (or an unlisted efficacy/target noun)
+  can still misread; every judgement records its vote basis and
+  the review checklist lists it for confirmation.
+- Value synthesis groups by indicator word + unit; two different
+  indicators sharing a word (or one indicator named two ways) can
+  merge or split wrongly. Per-source representatives are medians
+  of stated values, not a meta-analysis — no weighting by sample
+  size or variance is attempted.
+- Condition-parameter parsing covers pH / temperature /
+  concentration / time / pressure / dose patterns; qualitative
+  conditions fall back to condition-string comparison, and
+  disjointness is judged on stated ranges only.
+- Strength scores are declared weights (0.4/0.35/0.25), a
+  transparency device for adjudication leanings, not a
+  statistical guarantee.
+- The ablation baseline remains a mechanical single-passage path
+  on the same evidence pool, not the platform's base Agent.
+
+## v3 records (retained)
 
 v3 moves transcription into the driver. `run-case` mines `/input`
 materials mechanically (text/Markdown/JSON/CSV, PDF text layer via

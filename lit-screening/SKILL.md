@@ -1,6 +1,6 @@
 ---
 name: literature-screening-ranking
-description: Screen and rank a candidate literature set against explicit, frozen, checkable criteria — decompose the question into population/intervention/outcome/design facets (bilingual, so a Chinese question can screen English records), transcribe task-stated inclusion/exclusion standards into mechanical rules, judge every record criterion by criterion (met/not-met/cannot-judge with quoted evidence), let relevance — not a composite score — decide inclusion, give borderline records a provisional decision with two-sided evidence and a review priority instead of an undecided bucket, rank by a transparent weighted score with per-factor breakdown, and prove the gain over a title-keyword baseline (records the baseline promotes but evidence rejects, relevant records it buries, duplicates it double-counts) with threshold-sweep and weight-perturbation stability reports and PRISMA-style conserved flow counts. Use when a candidate set must be screened and ordered reproducibly rather than by title-keyword impression.
+description: Screen and rank a candidate literature set against explicit, frozen, checkable criteria — decompose the question into population/intervention/outcome/design facets (bilingual, so a Chinese question can screen English records), transcribe task-stated inclusion/exclusion standards into mechanical rules, judge every record criterion by criterion (met/not-met/cannot-judge with quoted evidence), let relevance — not a composite score — decide inclusion, give borderline records a provisional decision with two-sided evidence and a review priority instead of an undecided bucket, rank by a transparent weighted score with per-factor breakdown, and prove the gain over naive title-keyword screening with a per-record baseline decision diff (false includes, missed includes, misranked records, each with its reason), a decision audit table covering every input row (primary criterion, evidence sentence, flip condition), ranking robustness ranges (top-k Jaccard/Kendall tau under weight perturbations), threshold-sweep reports and PRISMA-style conserved flow counts. Use when a candidate set must be screened and ordered reproducibly rather than by title-keyword impression.
 ---
 
 # Literature Screening & Ranking — 文献筛选与智能排序
@@ -87,8 +87,9 @@ mean, the decision ladder, and failure handling.
   conversion, criteria drafting (dimension facets, bilingual concepts,
   transcribed task standards), sanitation, dedup, type inference,
   criterion-matrix rule matching with quoted evidence, relevance-first
-  decisions, weighted ranking, baseline comparison, threshold sweep,
-  sensitivity analysis, conservation checks and contract filling
+  decisions, weighted ranking, baseline comparison, naive-baseline
+  decision diff, decision audit table, ranking robustness, threshold
+  sweep, sensitivity analysis, conservation checks and contract filling
   deterministically. Run it; do not hand-simulate its arithmetic.
 - Never fabricate records, abstracts, scores, or full-text findings.
   Missing metadata is reported as missing.
@@ -193,6 +194,33 @@ type: clinical → relevance 0.45 / evidence type 0.30 / method quality 0.15
   demoted), relevant records screening surfaces that the baseline buries
   (with their facet evidence), and duplicates the baseline would
   double-count.
+- **Naive-baseline decision diff (`naive_baseline_decisions`)**: the naive
+  screening rule itself — title matches ≥1 facet keyword → include, order
+  by year desc — is run over the same set and diffed record by record:
+  baseline false includes （误纳： admitted by title, rejected by facet/rule
+  evidence, reason named), baseline missed includes （漏纳： no title
+  keyword, found only in the abstract), misranked records （误排： in both
+  included sets but on opposite sides of the top-k boundary), per-record
+  rank deltas, and agreement proxies (precision/recall of the baseline
+  *against this pipeline* — honestly not against gold labels, which the
+  case does not supply). Accounting reconciles: agree-include + false
+  includes = baseline included; agree-include + missed includes =
+  pipeline included (verify-enforced).
+- **Decision audit table (`decision_audit`)**: one row per identified
+  input row — canonical decisions, merged duplicates, unprocessable rows
+  — each with the final decision, the primary criterion that decided it,
+  the quoted deciding evidence sentence, and the flip condition (what
+  would reverse it: the cheapest relevance flip keyword and its gain, the
+  rule that would have to not apply, the relevance buffer above threshold,
+  or the confirming evidence a provisional decision awaits). A third
+  party can re-check every row without reading the engine.
+- **Ranking robustness (`ranking_robustness`)**: across the base order +
+  8 weight perturbations, each included record's rank range, top-k
+  membership count and stability class (stable / near-stable / unstable);
+  per perturbation, top-k overlap, Jaccard, Kendall tau vs base, and the
+  records entering/leaving the top-k. Records whose range straddles k are
+  named as boundary records — report them as interchangeable with their
+  neighbours, not as a firm cut.
 - **Threshold sweep**: the relevance threshold is shifted ±0.05/±0.10
   with rules held fixed; records whose include/exclude class flips are
   named — the decision's fragility is measured, not asserted.
@@ -214,6 +242,7 @@ cd /skills/weekly-skill
 python3 screen_rank.py sample/records.json sample/criteria.json --out /tmp/out.json --md /tmp/ledger.md
 python3 screen_rank.py run --case sample/case.json --records sample/v2_edge_records.json --criteria sample/criteria.json --out-dir /tmp/edge_out
 python3 screen_rank.py verify /tmp/edge_out/result.json
+python3 sample/selftest_v5.py
 python3 sample/selftest_v4.py
 python3 sample/selftest_v3.py
 ```
@@ -244,7 +273,18 @@ synonym-gap recall protection, DOI duplicate, same-study second report,
 editorial, margin-band review; plus lazy-agent path with Chinese contract
 fields and task-stated standards transcription, adjudication audit trail,
 determinism, verify tamper detection, platform-layout simulation).
-`sample/selftest_v3.py` remains as the regression suite.
+`sample/selftest_v5.py` covers the v5 artifacts on the same truth set plus
+V16 (abstract-only relevant RCT with no facet keyword in its title — a
+baseline missed include): baseline false/missed/misranked accounting,
+decision-audit coverage of all 16 identified rows with flip conditions,
+robustness rank ranges and top-k Jaccard, Chinese contract fields for the
+new artifacts on the lazy path, verify tamper detection on audit and
+baseline accounting. `sample/selftest_v3.py` remains as the regression
+suite. On the bundled 12-record sample the naive-baseline diff names R06
+(cooking trap) and R07 (negated intervention) as false includes and R03/R08
+as buried by year-ordering; the audit table covers all 12 rows; top-k
+Jaccard is 1.0 across perturbations while R03/R05/R09 swap ranks 3–5
+(named unstable).
 
 ## Failure handling
 
@@ -339,6 +379,11 @@ worked example.
   disclosed via the threshold sweep and sensitivity report, and the gain
   over title-keyword ranking shown via the baseline comparison — claimed
   improvements carry their evidence artifact.
+- Every identified row appears in the decision audit with its primary
+  criterion, evidence sentence and flip condition; the naive-baseline
+  decision diff accounts for every canonical record (agree / false
+  include / missed include / agree-exclude); robustness rank ranges
+  bracket the base ranks. Verify enforces all three before `completed`.
 - The pending layer is delivered, not hidden: provisional records carry
   their deciding factor, flip analysis where applicable, and the evidence
   that would confirm them.

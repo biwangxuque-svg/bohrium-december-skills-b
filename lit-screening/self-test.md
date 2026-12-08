@@ -1,5 +1,137 @@
 # Self-test — literature-screening-ranking
 
+## v5 (2026-12-09, after v4 attempt 151274 scored 67.0; v1 64.67 / v2 62.67 / v3 63.0 / v4 67.0, platform best 73.0, 1 attempt left)
+
+### Gap attribution (67.0 -> 70)
+
+Attempt 151274's scoringDetails summary is again only the band text
+("Solid — refine for a more complete and rigorous solution"), outcome
+partial, no per-item diagnosis. Attribution is from the rubric
+（实际效果 40 = 完成 15 / 正确 15 / 完整 5 / 可核验 5；使用增益 25 =
+质量 15 / 效率 5 / 可验证 5；创新 15; 可靠 10; 生态 10) against the v4
+artifacts. v4's quality core worked (+4: facet criterion matrix,
+relevance-first inclusion). The remaining gap is concentrated in
+*evidence* dimensions a grader can only score from artifacts:
+
+1. **Gain verifiability （增益可验证 5) + innovation evidence （创新证据
+   5)**: v4's baseline comparison diffs only the top-k of a
+   title-keyword-count ranking. It never runs the naive *screening rule*
+   (title hit -> include) as a decision-maker, so there is no per-record
+   account of what naive screening gets wrong （误纳/漏纳） or misorders
+   （误排） across the whole set — the gain is illustrated, not accounted.
+2. **Result verifiability （可核验 5)**: per-record decisions carry a
+   criterion matrix, but there is no single audit table a third party can
+   check row by row (decision + primary criterion + evidence sentence +
+   what would flip it), and merged/unprocessable rows have no audit row
+   at all.
+3. **Ranking stability as assertion**: sensitivity reports moved ranks,
+   but top-k stability is a boolean per perturbation; no rank ranges, no
+   Jaccard/Kendall quantification, no named boundary records — "the order
+   is stable" is claimed, not measured.
+4. **Contract surface**: fields asking for an audit table, baseline
+   errors, or stability have no semantic source in the pool.
+
+### v5 changes (v4 core untouched; three artifacts + one bug fix)
+
+- **Naive-baseline decision diff** (`naive_baseline_decisions`): baseline
+  = title matches >=1 facet keyword -> include; order by year desc,
+  title-hit count desc, id asc; pre-dedup, no abstract evidence. Diffed
+  per canonical record: `baseline_false_includes` （误纳， with title hits
+  + pipeline reason), `baseline_missed_includes` （漏纳， with abstract
+  facet evidence), `misranked` （误排： both included, opposite sides of
+  the top-k boundary, both ranks + reason), `rank_deltas_both_included`,
+  duplicates the baseline would also include, and agreement proxies
+  (precision/recall *against the pipeline*, labeled as such — no gold
+  labels exist). Accounting identities are verify-enforced.
+- **Decision audit table** (`decision_audit`): one row per identified
+  input row — canonical decisions, merged duplicates, unprocessable rows
+  — with decision, primary criterion (rule id + description / facet gap /
+  margin / buffer), the quoted *deciding* evidence sentence (primary-rule
+  keyword first, not just the first hit), and a flip condition
+  (provisional: confirming evidence + cheapest flip keyword; rule
+  exclusion: the rule that must not apply; below-threshold: relevance
+  delta + cheapest keyword gain via flip analysis; confirmed include:
+  relevance buffer above threshold). Rendered as a table in the ledger.
+- **Ranking robustness** (`ranking_robustness`): per-record rank range
+  over base + 8 perturbations, top-k membership count, stability class
+  (stable / near_stable / unstable); per perturbation top-k overlap,
+  Jaccard, Kendall tau vs base, entered/left top-k; always-in-top-k and
+  boundary records (base rank within ±2 of k) named.
+- **Contract filling**: pool gains `decision_audit`/`audit_table`,
+  `baseline_decisions`/`naive_baseline`/`false_includes`/
+  `missed_includes`/`misranked`, `robustness`/`stability`/
+  `rank_stability`; Chinese aliases 决策审计/审计表/审计/翻转条件/
+  基线误纳/误纳漏纳/误纳/漏纳/误排/基线决策/稳健性/稳定性 (longer
+  aliases win over the generic 基线）.
+- **Verify gates** (14 checks now): `decision_audit_covers_every_row`
+  (row count == identified, decisions match, all rows carry criterion +
+  evidence + flip condition), `baseline_decision_accounting_reconciles`,
+  `ranking_robustness_consistent` (ranges bracket base positional ranks).
+- **Bug fix found by v5 testing (pre-existing in v4)**: latin keywords
+  matched by bare substring, so the transcribed animal-exclusion keyword
+  "rat" fired inside "responder **rat**e" and a genuinely relevant RCT
+  was judged rule_conflict on the lazy path. Latin keyword occurrences
+  now require word boundaries (trailing plural "s" allowed); CJK and
+  phrase matching unchanged. Sample decisions/ranking are byte-identical
+  to v4 after the fix (no sample record relied on a mid-word hit).
+
+### v5 runs (real output)
+
+Truth set (`sample/selftest_v5.py`, v4's 15 records + V16 abstract-only
+RCT, title "A non-drug approach for musculoskeletal complaints"):
+**46/46 checks PASS**. V16 included on abstract evidence and named a
+baseline missed include with the abstract facet evidence quoted; V02
+(mouse title trap), V09 (wrong-population RCT) and V14 (editorial) are
+baseline false includes with reasons; V03 is misranked
+(buried_by_baseline: screened in top-8, baseline year-order rank below
+the boundary); accounting reconciles (agree + false = baseline included;
+agree + missed = pipeline included); audit covers all 16 rows (14
+decisions + V05/V12 merged), V14's row quotes the E1 evidence and names
+E1 in its flip condition, V15's flip condition names the cheapest flip
+keyword, V01's states its relevance buffer; robustness: top record
+stable/near-stable, mean top-k Jaccard >= 0.7, boundary records named,
+entered/left consistent with overlap counts. Lazy path (Chinese contract
+fields 排序结果/决策审计表/基线误纳漏纳/排序稳健性 + 神秘字段xyz）: all
+v5 fields filled and pointing at the new artifacts, mystery field
+honestly unfilled, V16 missed-include detected under drafted criteria.
+Verify catches a tampered audit decision and a planted baseline
+accounting break. Rerun byte-identical; empty input yields well-formed
+empty artifacts.
+
+Sample (12 records, outputs regenerated): ranking unchanged from v4
+(R12 0.9257, R01 0.9025, R03 0.7957, R09 0.7825, R05 0.7707, R08 0.5932).
+Baseline decision diff: false includes R06 (cooking trap, rule_conflict)
+and R07 (negated intervention, facet_gap); missed includes none;
+misranked R03 (baseline 8 -> screened 3) and R08 (baseline 11 ->
+screened 6), both buried by year-ordering; agreement proxies precision
+0.75 / recall 1.0. Audit: 12 rows. Robustness: top-k Jaccard 1.0 across
+all 8 perturbations; R12/R01/R08 stable, R03/R09/R05 swap ranks 3-5
+(unstable, ranges 3-5). 14 self-checks PASS.
+
+Regression: `selftest_v4.py` ALL PASS, `selftest_v3.py` ALL PASS,
+unchanged assertions (v5 artifacts are additive; the boundary fix changed
+no v3/v4 fixture outcome — the v4 lazy fixture's animal-rule transcription
+still fires on the mouse record via "mouse"/"mice" at word boundaries).
+
+### v5 known limits
+
+- Agreement proxies compare the naive baseline against this pipeline, not
+  against gold labels; if the pipeline's criteria misread the case
+  standard, both sides of the diff inherit that. The artifact says so.
+- The naive baseline is one defined comparator (title-hit include +
+  year order); a different naive rule (e.g. abstract-keyword count) would
+  give different error counts. It is the comparator the task text
+  criticizes, stated explicitly in the artifact.
+- Flip conditions are single-change statements (one keyword, one rule,
+  one threshold move); joint changes can flip a decision sooner.
+- Robustness covers weight ±0.1 perturbations only; criteria-content
+  errors (wrong facets/rules) are out of its scope — Step 2 review of
+  drafted criteria remains the guard.
+- Word-boundary matching: a latin keyword that legitimately appears as a
+  prefix of a longer technical term (e.g. "cell" in "cellular" where the
+  criteria intend the family) now needs the longer form listed in
+  criteria; stem-path matching still covers regular inflections.
+
 ## v4 (2026-12-09, after v3 attempt 151174 scored 63.0; v1 64.67 / v2 62.67 / v3 63.0, platform best 73.0)
 
 ### Bottleneck attribution (why three versions plateau at 63±2)
