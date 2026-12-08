@@ -1,3 +1,161 @@
+# Self-test — trend_analysis.py v3 (mining + evidence blocks)
+
+## Why v3 (v2 attempt 151144 = 65.0, outcome partial)
+
+The platform summary is band text only ("Solid — refine for a more
+complete and rigorous solution"), no per-item diagnosis. The gap
+audit against the topic rubric found the delivery layer at fault,
+not the statistics engine:
+
+1. **Hand-transcription delivery layer (main cause)**: v2's SKILL.md
+   required the replay agent to hand-write `records.json` (8 fields
+   × every record) across nine steps before any computation could
+   run; `init` wrote only an empty skeleton. Under the 64-request
+   budget the transcription is easily incomplete or malformed, and
+   the attempt outcome was `partial`.
+2. **Cross-code-block shell variable**: v2 commands used
+   `$SKILL_DIR` set in Step 0; each block may run in a fresh shell.
+3. **Chinese contract fields could not fill**: v2 tokenization
+   treated a whole CJK string as one token and the alias table had
+   no Chinese entries, so fields like 时间趋势/研究空白 fell to
+   unfilled → partial.
+4. **Evidence depth**: no term×year matrix artifact, no per-term
+   growth/inflection scan, no early-vs-recent migration对照, no
+   per-period representatives, forecasts ungraded, gap exclusion
+   evidence entirely manual, and the real cases are small
+   (~10 records) where v2's small-n mode only lowered thresholds.
+
+## v3 changes
+
+- **Mechanical mining in `init`**: JSON record objects, CSV/TSV
+  (EN+CN headers), BibTeX (brace-balanced scan), RIS, Markdown
+  tables and reference lists (unmarked prose lines need
+  author-year or DOI evidence), PDF text layers (FlateDecode
+  Tj/TJ; the PDF itself becomes a paper record with full text,
+  reference entries mined only after a references heading).
+  Every record carries a verbatim quote + file locator; every
+  unmined file names a repair action; case/config files are
+  recognized as non-record sources. Terms mined for records
+  lacking them (EN n-grams + CJK sequences, document-frequency
+  gated, `term_source` marked). Protocol lines and
+  limitation/future-work sentences mined with quotes.
+- **Three-step main path**: init (mine + full compute + review
+  checklist) → adjudicate checklist (corpus repairs, rename
+  confirmations, gap exclusion evidence, drivers, deviations) →
+  build + verify. Absolute paths, zero shell variables.
+- **New evidence blocks**: term×year matrix (counts/shares/YoY/
+  CAGR/per-term inflections), three-window hotspot migration,
+  cooling signals, method evolution with successor candidates,
+  stage periods with per-period representatives, term lifecycle,
+  per-record timeline with role flags, counter-records per term,
+  rename candidates (complementary lifetimes + similarity
+  evidence; early term must die as the late one is born),
+  protocol adherence criterion-by-criterion.
+- **Claims bind evidence**: topic-stage claims carry
+  `data_anchor` (matrix row), verbatim `evidence_quotes`, and
+  named `counter_records`; gap claims carry a protocol scaffold
+  prefilled verbatim from the materials; forecasts are graded
+  (data_supported_extrapolation / qualitative_scenario /
+  indeterminable) with uncertainty sources.
+- **Overrides merge**: `overrides.json` completes gap exclusion
+  evidence (upgrade only when complete), attaches evolution
+  drivers, logs protocol deviations — deterministically, with
+  change records. Verify exempts gap claims from record-anchor
+  requirements (their evidence is the documented search) and adds
+  checks: data anchors present, forecast grades present, mining
+  files accounted, v3 blocks present, matrix recompute, small-n
+  timeline completeness (21 checks on the init path).
+- **Contract filling**: CJK bigram tokenization, Chinese alias
+  table, longest-alias-first tier, expanded fact pool (timeline,
+  hotspot_migration, method_evolution, stage_periods,
+  term_year_matrix, mining_report, protocol_adherence,
+  open_questions, cooling_signals, term_lifecycle).
+
+## v3 truth suite (`sample/selftest_v3.py`, real run)
+
+35/35 assertions passed; v2 suite still 30/30. Planted truth:
+'rising topic' share 2%→~30% over 2018–2025, 'fading topic'
+declining with recent stragglers, 'cooling topic' peaking 2022,
+rename pair 'old method name' (2018–2021) → 'new method name'
+(2022–2025) sharing a co-term; materials mixed across CSV,
+BibTeX, Markdown (protocol + references), a text-layer PDF with
+a limitation sentence, and an unminable .docx placeholder.
+
+- **T1 mining**: init mines all four record sources (145 records
+  incl. 132 CSV + 12 BibTeX + 2 Markdown references + 1 PDF paper
+  record); .docx reported unmined with a repair action; protocol
+  scaffold found.
+- **T2 trend truth**: rising staged growing/emerging with a data
+  anchor whose counts sum to the term total and verbatim evidence
+  quotes; fading staged declining with named counter-records.
+- **T3 cooling**: migration reads rose_then_cooling; a cooling
+  claim is registered.
+- **T4 rename**: candidate surfaced with similarity evidence;
+  after config-alias merge the line stages growing (no fabricated
+  birth/death) and alias sensitivity reports both readings.
+- **T5 small-n (10 records)**: descriptive mode, timeline
+  complete with role flags, lifecycle positions present,
+  forecasts graded scenario/indeterminable with no numeric
+  predictions, repeated open question detected, verify PASS.
+- **T6 gaps**: open question mined from the PDF limitation
+  sentence; completing exclusion evidence via overrides upgrades
+  the gap candidate to supported (protocol scaffold prefilled
+  sources/query/date verbatim; agent supplied near-misses +
+  boundary); evolution driver attached; verify PASS.
+- **T7 lazy agent**: init alone produces the full artifact set,
+  verify PASS, review checklist written.
+- **T8 determinism**: two init runs byte-identical (after fixing
+  Counter tie-order nondeterminism in period top-terms,
+  concentration, and term candidates).
+- **T9 platform layout**: package copied to an isolated
+  weekly-skill directory, init+verify run from cwd=/ — PASS.
+- **T10 Chinese contract**: 时间趋势/主题演化/代表性工作/研究空白/
+  证据矩阵/不确定性/热点迁移/阶段划分/方法演进/预测/反例/时间线
+  all filled; deliberately unfillable field stays null +
+  declared, status partial.
+- **T11 v2 regression**: sample stages unchanged (QML emerging
+  burst +0.1412, expert systems declining, automl merged
+  mature/stable); claims 66 → 94 with the new evidence claims.
+
+Defects found and fixed during v3 testing: BibTeX single-line
+entries missed by a newline-anchored regex (now brace-balanced);
+protocol lines matching only one field kind (a databases+date
+line lost its date); PDF reference mining creating records from
+body lines while starving the paper record of its text (now:
+paper record always carries full text, references mined only
+after a references heading); unmarked prose lines becoming fake
+records (now require author-year or DOI evidence); rename
+candidates pairing coexisting topics (now the early term must
+die as the late one is born); supported gap claims failing the
+record-anchor check (gap evidence is the documented search).
+
+## v3 honest boundaries
+
+- Mining is pattern-based: unconventional layouts, scanned PDFs
+  without a text layer, and non-FlateDecode PDF encodings may be
+  missed or misread. Every record carries a verbatim quote +
+  locator and every unmined file a repair action, but mined
+  years/terms still need the checklist verification pass.
+- Term mining from titles/abstracts is frequency-based phrase
+  extraction, not semantic topic modelling; mined terms are
+  marked `term_source=mined_title_text` for review.
+- Rename candidates and method-successor candidates are
+  mechanical candidates with stated evidence, not semantic
+  proofs; merging/succession requires reading.
+- Open-question mining is cue-based (limitation/future-work
+  phrasing, EN+CN); paraphrased limitations can be missed, and a
+  raised question may be answered by a later record — the
+  checklist requires checking before any gap claim.
+- Stage/signal thresholds, window splits, and periodization
+  bases remain stated conventions echoed in every output;
+  forecasts assume unchanged coverage/composition and do not
+  cover regime change; qualitative scenarios bound direction
+  only, never magnitude.
+- Gap surprise assumes record-level independence as the null;
+  exclusion evidence remains the agent's documented-search job.
+
+---
+
 # Self-test — trend_analysis.py v2 (driver) + v1 regression
 
 ## v2 truth suite (`sample/selftest_v2.py`, real run)

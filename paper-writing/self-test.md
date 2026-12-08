@@ -212,3 +212,100 @@ hash-bound consistency summary, one declared unfilled field.
 - Quantity matching prefers manifest `pattern`s; a quantity
   reported in a phrasing its pattern does not bridge is caught
   only by the untraceable-number scan if the value differs.
+
+## v3 verification (2026-12-09) — mining pipeline, three-step path
+
+v3 replaces v2's hand-written manifest/claims workflow with a
+deterministic mining pass (`scripts/mine.py`) and a three-step main
+path (`run-case` → checklist via `overrides.json` or direct
+manuscript edits → `build` + `verify`). `scripts/check_manuscript.py`
+is unchanged from v2; `finalize` remains as a thin wrapper over the
+shared assembly. All numbers below are from real runs of
+`python3 sample/selftest_v3.py` (61 passed, 0 failed) plus the v2
+regression (`python3 sample/selftest_v2.py`: 63 passed, 0 failed).
+
+### Chinese end-to-end case (observational, numbered citations)
+
+Synthetic case: 8 required sections including 基金信息， numbered
+citations, 3000-word cap; materials = CSV results table, Markdown
+protocol with a reference list, BibTeX file, figure caption, a PDF
+(with a FlateDecode text stream), and a DOCX.
+
+- **Lazy-agent path**: one `run-case` call produced the complete
+  deliverable set with **0 checker errors**; claims 32/32 written,
+  32/32 anchored, 0 unanchored sentences. Status is an honest
+  `partial`: three declarations (funding/ethics/conflicts) are
+  absent from the materials and stay `[AUTHOR: ...]` placeholders;
+  one contract field (`journal_submission_id`) has no honest source
+  and is listed unfilled. Contract fields given in Chinese
+  （稿件/摘要/事实来源映射/章节结构/覆盖对账） are filled by the
+  two-level matcher.
+- **Mining hits**: 16 quantities (12 high / 4 medium confidence)
+  including the CSV table values, `p = 0.003`, `n = 120` runs,
+  mean ± SD split into mean and SD quantities, a 95% CI pair,
+  ranged endpoints, PDF-extracted 180 °C, DOCX-extracted 42 mg/L;
+  1 derived relative change (43.11%, formula-recomputed); the
+  prose-vs-table conflict on degradation efficiency (87.3 vs 85.1)
+  is surfaced as a conflicted quantity with both values reported
+  in the draft; 4 references (3 BibTeX + 1 reference-list line)
+  with DOI mining; 1 figure + 1 table with supports; design
+  detected as observational from the explicit statement, causal
+  evidence sentences softened （提高了→高出， 证明→表明）, and the
+  one over-strong significance sentence corrected because p = 0.12.
+- **Overrides**: a quantity patch (42 → 45 mg/L) plus a section
+  append produced a rebuilt draft with 45 mg/L, 0 errors, and both
+  changes in `change_records`.
+- **Agent-edit repair**: a hand-edited manuscript containing a
+  wrong number (999), a phantom citation ([nonexistent2020]), and
+  an absence overclaim was repaired by `build` to 0 errors with
+  the phantom citation stripped and every repair recorded.
+- **Determinism**: two `run-case` runs produce byte-identical
+  `result.json` and `manuscript.md`.
+- **Platform layout**: skill copied to `skills/weekly-skill`,
+  commands run via `bash -c` from cwd `/` with fresh shells (no
+  shell variables), `verify` PASS.
+
+### English end-to-end case (experimental, author-year citations)
+
+- One `run-case` call reached **status=complete** (0 errors, no
+  unfilled fields, no placeholders — all four declarations mined
+  from the materials), claims 16/16 written and anchored,
+  0 unanchored sentences, author-year citation "(Chen et al.,
+  2021)" resolved, derived relative change present, `verify` PASS.
+
+### Defects found by the v3 tests and fixed during development
+
+- Checker claim keywords generated from CJK labels produced
+  keywords absent from the draft (e.g. 温度）; keywords now derive
+  from the generated sentence itself.
+- Prose mining double-counted CSV table values; table files are
+  excluded from prose mining.
+- Numbered citations ([1]) were counted as untraceable numbers;
+  citation ordinals are whitelisted under the numbered style.
+- BibTeX last-field regex missed entries without trailing newline;
+  DOI regex missed DOIs ending at line end.
+- P-value pattern bridge (40 chars) failed on natural sentences;
+  widened to 80 and the significance wording is stripped from the
+  mined label.
+- Declaration sentences and reference-list lines leaked into the
+  evidence index (duplicate sentences); both are now excluded.
+- Grant-number fragments (SRC-2024-118) were mined as quantities;
+  identifier fragments and declaration sentences are skipped.
+- The repair loop could append the same quantity sentence twice;
+  guarded.
+
+### Honest boundaries (v3)
+
+- Mining is pattern-based: quantities phrased unusually, numbers
+  existing only inside figure images, scanned PDFs without a text
+  layer, and implicit definitions can be missed. The coverage
+  reconciliation accounts for every material file and mined
+  quantity, and misses surface in `review_checklist.md`.
+- PDF extraction covers FlateDecode text streams (Tj/TJ); DOCX
+  covers `word/document.xml` text. Images are registered as
+  figures, not OCR'd.
+- Causal softening is a word-list rewrite; it is recorded in
+  `evidence.json` changes and the checklist for review.
+- Design detection prefers explicit statements, else cue scoring;
+  with no signal it defaults to observational (conservative
+  gating) and the checklist asks for confirmation.

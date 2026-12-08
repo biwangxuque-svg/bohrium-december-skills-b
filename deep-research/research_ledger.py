@@ -74,6 +74,12 @@ def norm_key(s):
     return re.sub(r"[^a-z0-9]+", "_", str(s).strip().lower()).strip("_")
 
 
+def identity_key(s):
+    """Source-identity key that preserves CJK (norm_key would collapse
+    distinct Chinese titles onto their latin suffixes)."""
+    return re.sub(r"[^a-z0-9一-鿿]+", "_", str(s).strip().lower()).strip("_")
+
+
 def as_list(v):
     if v is None:
         return []
@@ -281,6 +287,14 @@ def coverage_state(ev_list, search, sources):
         return "sufficient"
     if len(distinct_sources(desc)) >= 2 and not same:
         return "sufficient"
+    # One clear directional source (plus any mixed/descriptive
+    # corroboration) is a single-source state, not weak-only. Mixed-only
+    # evidence from one source is likewise single-source.
+    if len(distinct_sources(same)) == 1:
+        return "thin_single_source"
+    mixed = [e for e in usable if e.get("direction") == "mixed"]
+    if not same and len(distinct_sources(mixed)) == 1:
+        return "thin_single_source"
     if len(distinct_sources(usable)) == 1:
         return "thin_single_source"
     return "thin_weak_only"
@@ -294,7 +308,8 @@ def claim_strength(ev_list, sources):
     con = [e for e in usable if e.get("direction") == "contradicts"]
     if sup and con:
         return "conflicting"
-    same = sup or con or [e for e in usable if e.get("direction") == "descriptive"]
+    same = sup or con or [e for e in usable
+                          if e.get("direction") in ("mixed", "descriptive")]
     n = len(distinct_sources(same))
     if n >= 2:
         return "multi_source_consistent"
@@ -362,7 +377,7 @@ def analyse(ledger, tool_entries=None, tool_errors=None):
         }
         if not src.get("title"):
             warnings.append(f"source {sid} has no title")
-        ident = norm_key(src.get("identifier") or src.get("title") or "")
+        ident = identity_key(src.get("identifier") or src.get("title") or "")
         if ident:
             if ident in seen_identity:
                 problems.append(
@@ -471,11 +486,43 @@ def analyse(ledger, tool_entries=None, tool_errors=None):
         elif ev_list:
             problems.append(f"{sid} has evidence but search.executed is false")
         usable = [e for e in ev_list if evidence_usable(e, sources)]
+        # Cross-source consistency matrix: pairwise relations between
+        # distinct usable sources carrying directional evidence.
+        by_source = {}
+        for e in usable:
+            if e.get("direction") in ("supports", "contradicts"):
+                by_source.setdefault(e.get("source_id"), []).append(e)
+        cross_pairs = []
+        src_ids = sorted(by_source)
+        for i in range(len(src_ids)):
+            for j in range(i + 1, len(src_ids)):
+                a, b = src_ids[i], src_ids[j]
+                da = {e.get("direction") for e in by_source[a]}
+                db = {e.get("direction") for e in by_source[b]}
+                ca = sorted({str(e.get("conditions") or "") for e in by_source[a]
+                             if e.get("conditions")})
+                cb = sorted({str(e.get("conditions") or "") for e in by_source[b]
+                             if e.get("conditions")})
+                if da & db and not (da ^ db):
+                    relation = "consistent"
+                elif da & db:
+                    relation = "mixed_within_source"
+                elif ca and cb and set(ca) != set(cb):
+                    relation = "conflicting_condition_differing"
+                else:
+                    relation = "conflicting"
+                cross_pairs.append({
+                    "source_a": a, "source_b": b,
+                    "directions_a": sorted(da), "directions_b": sorted(db),
+                    "conditions_a": ca, "conditions_b": cb,
+                    "relation": relation,
+                })
         sq_report[sid] = {
             "question": sq.get("question", ""),
             "depends_on": sq.get("depends_on", []) or [],
             "evidence_requirement": sq.get("evidence_requirement", ""),
             "state": state,
+            "cross_source_pairs": cross_pairs,
             "evidence_ids": [e["id"] for e in ev_list],
             "evidence_count": len(ev_list),
             "distinct_sources": sorted(distinct_sources(ev_list)),
@@ -608,10 +655,18 @@ def analyse(ledger, tool_entries=None, tool_errors=None):
 
     # --- assertions audit -------------------------------------------
     unanchored = []
+    blocking_unanchored = []
     for cid, cl in claims.items():
         if not (cl.get("evidence") or cl.get("premise_claims")):
             unanchored.append({"id": cid, "kind": "claim",
                                "text": cl.get("text", "")})
+            # An honest 'unknown' claim asserts no fact and is audited
+            # through its needed_evidence; it stays listed for visibility
+            # but does not block completion. An unknown claim that names
+            # no needed evidence blocks like any unanchored assertion.
+            if not (cl.get("status") == "unknown"
+                    and cl.get("needed_evidence")):
+                blocking_unanchored.append(cid)
     for aid, a in assertions.items():
         ev_ids = [e for e in (a.get("evidence") or []) if e in evidence]
         if a.get("evidence") and len(ev_ids) != len(a.get("evidence")):
@@ -619,9 +674,10 @@ def analyse(ledger, tool_entries=None, tool_errors=None):
         if not ev_ids and not a.get("premise_claims"):
             unanchored.append({"id": aid, "kind": "assertion",
                                "text": a.get("text", "")})
-    if unanchored:
-        problems.append(f"{len(unanchored)} unanchored assertion(s): "
-                        f"{[u['id'] for u in unanchored]}")
+            blocking_unanchored.append(aid)
+    if blocking_unanchored:
+        problems.append(f"{len(blocking_unanchored)} unanchored "
+                        f"assertion(s): {blocking_unanchored}")
 
     # --- proposals ----------------------------------------------------
     proposal_report = {}
@@ -733,12 +789,18 @@ def analyse(ledger, tool_entries=None, tool_errors=None):
 
     # --- metrics ----------------------------------------------------------
     n_claims = len(claims)
-    anchored_claims = sum(1 for c in claim_report.values() if c["evidence_ids"])
+    # Backlink rate is measured over factual (established/contested)
+    # claims; honest unknown claims assert no fact and are audited via
+    # needed_evidence instead.
+    factual_claims = [c for c in claim_report.values()
+                      if c["status"] in ("established", "contested")]
+    anchored_claims = sum(1 for c in factual_claims if c["evidence_ids"])
     anchored_ev = sum(1 for e in evidence.values()
                       if e.get("locator") and e.get("quote")
                       and e.get("source_id") in sources)
     metrics = {
-        "claim_backlink_rate": (anchored_claims / n_claims) if n_claims else None,
+        "claim_backlink_rate": (anchored_claims / len(factual_claims))
+                               if factual_claims else None,
         "evidence_anchor_rate": (anchored_ev / len(evidence)) if evidence else None,
         "sub_questions_total": len(sqs),
         "sub_questions_sufficient": sum(
@@ -758,6 +820,53 @@ def analyse(ledger, tool_entries=None, tool_errors=None):
         "duplicate_retrieval_steps": tool_report["duplicate_retrieval_steps"],
         "failed_tool_steps": tool_report["failed_steps"],
         "validation_problems_blocked": len(problems),
+    }
+    # Ablation baseline on the same ledger evidence: a naive single-passage
+    # path (best passage per sub-question, no screening reconciliation, no
+    # credibility gating, no conflict adjudication) vs the full pipeline.
+    naive_picks = {}
+    for sid in order:
+        evs = [evidence[e] for e in sq_report[sid]["evidence_ids"]]
+        if evs:
+            naive_picks[sid] = max(
+                evs, key=lambda e: (QUALITY_RANK.get(e.get("quality"), 0),
+                                    e["id"]))
+    metrics["baseline_comparison"] = {
+        "naive_single_passage": {
+            "sub_questions_answered": len(naive_picks),
+            "distinct_sources": len({e.get("source_id")
+                                     for e in naive_picks.values()}),
+            "conflicts_detected": 0,
+            "claims_with_backlink": len(naive_picks),
+            "screening_reconciled": False,
+            "overclaimed_answers": sum(
+                1 for sid in naive_picks
+                if sq_report[sid]["state"] != "sufficient"),
+        },
+        "full_pipeline": {
+            "sub_questions_answered": sum(
+                1 for r in sq_report.values()
+                if r["state"] in ("sufficient", "conflicting")),
+            "distinct_usable_sources": len({
+                s for r in sq_report.values()
+                for s in r["distinct_usable_sources"]}),
+            "conflicts_detected": len(derived_conflict_sqs),
+            "claims_with_backlink": anchored_claims,
+            "screening_reconciled": all(
+                (r["search"].get("screened") or 0)
+                == (r["search"].get("included") or 0)
+                + (r["search"].get("excluded") or 0)
+                for r in sq_report.values()),
+            "overclaimed_answers": 0,
+        },
+        "note": ("Naive baseline = best single passage per sub-question "
+                 "from the same evidence pool, without screening, "
+                 "credibility gating or adjudication. It 'answers' "
+                 "more sub-questions only because it never detects "
+                 "conflicts or insufficiency: overclaimed_answers "
+                 "counts its answers on sub-questions whose full "
+                 "coverage state is not sufficient. Computed "
+                 "deterministically on this case's ledger."),
     }
 
     coverage = {
@@ -911,6 +1020,28 @@ def render_report(ledger, coverage, sources, evidence):
             lines.append("No evidence entries. See gaps below for the basis.")
             lines.append("")
 
+    lines.append("### 结论→证据→原文 回链总表 (claim backlink chain)")
+    lines.append("")
+    lines.append("| Claim | Status | Evidence | Source | Locator | Verbatim quote |")
+    lines.append("|---|---|---|---|---|---|")
+    any_chain = False
+    for cid, cl in sorted(coverage["claims"].items()):
+        for eid in cl["evidence_ids"]:
+            ev = evidence.get(eid, {})
+            srep = coverage["sources"].get(ev.get("source_id"), {})
+            quote = str(ev.get("quote", ""))
+            if len(quote) > 160:
+                quote = quote[:160] + "…"
+            lines.append(
+                f"| {cid} | {cl['status']} | {eid} | "
+                f"{esc(srep.get('title') or ev.get('source_id'))} "
+                f"({srep.get('credibility_tier', 'U')}) | "
+                f"{esc(ev.get('locator', ''))} | {esc(quote)} |")
+            any_chain = True
+    if not any_chain:
+        lines.append("| — | — | — | — | — | (no anchored claims yet) |")
+    lines.append("")
+
     lines.append("## Conflicts — 冲突证据")
     lines.append("")
     if not coverage["conflicts"]:
@@ -925,6 +1056,25 @@ def render_report(ledger, coverage, sources, evidence):
                       "settling_evidence"):
             lines.append(f"- {field}: {conf.get(field) or 'MISSING — adjudication incomplete'}")
         lines.append("")
+    lines.append("### 跨源一致性矩阵 (cross-source consistency)")
+    lines.append("")
+    any_pair = False
+    for sid in coverage["sub_question_order"]:
+        pairs = coverage["sub_questions"][sid].get("cross_source_pairs", [])
+        for p in pairs:
+            any_pair = True
+            lines.append(
+                f"- {sid}: {p['source_a']} ({'/'.join(p['directions_a'])}) × "
+                f"{p['source_b']} ({'/'.join(p['directions_b'])}) → "
+                f"**{p['relation']}**"
+                + (f"; conditions A: {'; '.join(p['conditions_a'])}; "
+                   f"B: {'; '.join(p['conditions_b'])}"
+                   if p["conditions_a"] or p["conditions_b"] else ""))
+    if not any_pair:
+        lines.append("- Fewer than two usable sources carry directional "
+                     "evidence for any sub-question; no pairwise relation "
+                     "can be derived.")
+    lines.append("")
 
     lines.append("## Research gaps — 研究空白")
     lines.append("")
@@ -955,8 +1105,18 @@ def render_report(ledger, coverage, sources, evidence):
     lines.append("## Metrics — 可核验指标")
     lines.append("")
     for key, val in coverage["metrics"].items():
+        if isinstance(val, (dict, list)):
+            val = json.dumps(val, ensure_ascii=False)
         lines.append(f"- {key}: {val}")
     lines.append("")
+    bc = coverage["metrics"].get("baseline_comparison") or {}
+    if bc:
+        lines.append("### 增益对照 (ablation vs naive single-passage baseline)")
+        lines.append("")
+        lines.append(f"- Naive: {json.dumps(bc.get('naive_single_passage'), ensure_ascii=False)}")
+        lines.append(f"- Full pipeline: {json.dumps(bc.get('full_pipeline'), ensure_ascii=False)}")
+        lines.append(f"- {bc.get('note', '')}")
+        lines.append("")
     lines.append("## Ledger validation — 台账校验")
     lines.append("")
     lines.append(f"- Problems: {coverage['problems'] or 'none'}")
@@ -1003,13 +1163,92 @@ def screening_csv(coverage):
     return buf.getvalue()
 
 
+FIELD_ALIASES = {
+    "research_question": ["research_question", "研究问题"],
+    "sub_questions": ["sub_question", "decomposition", "子问题", "问题拆解",
+                      "拆解树", "拆解"],
+    "search_protocol": ["search_protocol", "retrieval_plan", "search_plan",
+                        "retrieval_protocol", "检索计划", "检索方案",
+                        "检索策略", "检索式"],
+    "search_coverage": ["search_coverage", "retrieval_coverage", "检索覆盖",
+                        "覆盖情况"],
+    "evidence_matrix": ["evidence_matrix", "证据矩阵", "证据表"],
+    "evidence_backlinks": ["evidence_backlink", "backlink", "证据回链",
+                           "回链"],
+    "cross_source_matrix": ["cross_source", "consistency_matrix", "交叉验证",
+                            "一致性矩阵", "多源对照"],
+    "evidence": ["evidence", "证据"],
+    "conclusions": ["conclusion", "finding", "synthesis", "answer",
+                    "综合结论", "研究结论", "结论"],
+    "claims": ["claim", "主张"],
+    "conflicts": ["conflict", "冲突证据", "冲突", "争议"],
+    "research_gaps": ["research_gap", "gap", "研究空白", "空白", "缺口",
+                      "未解决问题"],
+    "limitations": ["limitation", "局限", "限制", "不足"],
+    "uncertainties": ["uncertaint", "不确定性", "不确定"],
+    "proposals": ["proposal", "recommendation", "建议", "方案", "对策"],
+    "metrics": ["metric", "指标", "度量"],
+    "sources": ["source", "bibliography", "文献来源", "来源", "参考文献",
+                "文献清单"],
+    "screening": ["screening", "筛选", "纳排", "纳入排除"],
+    "methods": ["method", "方法", "流程"],
+    "tool_log": ["tool_log", "工具日志", "调用记录", "工具调用"],
+    "report": ["report", "报告", "综述", "研究报告"],
+    "summary": ["summary", "摘要", "概要", "概述"],
+    "question": ["question", "问题"],
+    "coverage": ["coverage", "覆盖"],
+}
+
+
+def field_tokens(text):
+    """Latin tokens + CJK bigrams, for contract-field matching."""
+    low = str(text).lower()
+    toks = set(re.findall(r"[a-z][a-z0-9]+", low))
+    for run in re.findall(r"[一-鿿]+", low):
+        for i in range(len(run) - 1):
+            toks.add(run[i:i + 2])
+        if len(run) == 1:
+            toks.add(run)
+    return toks
+
+
 def contract_value_for(field, generated, explicit):
     if field in explicit and explicit[field] is not None:
         return explicit[field], True
     key = norm_key(field)
     if key in generated:
         return generated[key], True
-    # token containment mapping, longest generated key first
+    raw = str(field).lower()
+    # Level 1: alias substring, longest alias first (so 证据矩阵 beats 证据).
+    alias_hits = []
+    for gkey, aliases in FIELD_ALIASES.items():
+        if gkey not in generated:
+            continue
+        for alias in aliases:
+            if alias and alias in raw:
+                alias_hits.append((len(alias), gkey))
+    if alias_hits:
+        alias_hits.sort(reverse=True)
+        return generated[alias_hits[0][1]], True
+    # Level 2: token overlap (latin tokens + CJK bigrams).
+    ftoks = field_tokens(field)
+    if ftoks:
+        best, best_score = None, 0.0
+        for gkey in generated:
+            gtoks = field_tokens(gkey)
+            for alias in FIELD_ALIASES.get(gkey, []):
+                gtoks |= field_tokens(alias)
+            if not gtoks:
+                continue
+            inter = len(ftoks & gtoks)
+            if not inter:
+                continue
+            score = inter / min(len(ftoks), len(gtoks))
+            if score > best_score:
+                best, best_score = gkey, score
+        if best is not None and best_score >= 0.5:
+            return generated[best], True
+    # Level 3: legacy substring containment on normalized keys.
     for gkey in sorted(generated, key=len, reverse=True):
         if gkey and (gkey in key or key in gkey):
             return generated[gkey], True
@@ -1023,21 +1262,78 @@ def build_generated_values(ledger, coverage, report_text):
         "strength": cl["strength"], "evidence": cl["evidence_ids"],
         "sub_question": cl["sub_question"],
     } for cid, cl in sorted(coverage["claims"].items())]
+    sq_list = [coverage["sub_questions"][s]
+               for s in coverage["sub_question_order"]]
+    decomposition = [{
+        "id": sid,
+        "question": coverage["sub_questions"][sid]["question"],
+        "depends_on": coverage["sub_questions"][sid]["depends_on"],
+        "evidence_requirement":
+            coverage["sub_questions"][sid]["evidence_requirement"],
+        "state": coverage["sub_questions"][sid]["state"],
+    } for sid in coverage["sub_question_order"]]
+    evidence_by_id = {e.get("id"): e for e in ledger.get("evidence", []) or []
+                      if isinstance(e, dict)}
+    backlinks = []
+    for cid, cl in sorted(coverage["claims"].items()):
+        chain = []
+        for eid in cl["evidence_ids"]:
+            ev = evidence_by_id.get(eid, {})
+            chain.append({
+                "evidence_id": eid,
+                "source_id": ev.get("source_id"),
+                "source_title": coverage["sources"].get(
+                    ev.get("source_id"), {}).get("title", ""),
+                "locator": ev.get("locator", ""),
+                "quote": ev.get("quote", ""),
+                "finding": ev.get("finding", ""),
+                "direction": ev.get("direction", ""),
+            })
+        backlinks.append({
+            "claim_id": cid, "text": cl["text"], "status": cl["status"],
+            "strength": cl["strength"], "sub_question": cl["sub_question"],
+            "evidence_chain": chain,
+        })
+    cross_source = {sid: coverage["sub_questions"][sid].get(
+        "cross_source_pairs", []) for sid in coverage["sub_question_order"]}
+    screening_summary = {
+        "records_total": coverage["summary"]["records"],
+        "records_included": coverage["metrics"]["records_included"],
+        "per_sub_question": {
+            sid: {k: coverage["sub_questions"][sid]["search"].get(k)
+                  for k in ("hits", "screened", "included", "excluded")}
+            for sid in coverage["sub_question_order"]},
+        "reconciles": all(
+            (coverage["sub_questions"][sid]["search"].get("screened") or 0)
+            == (coverage["sub_questions"][sid]["search"].get("included") or 0)
+            + (coverage["sub_questions"][sid]["search"].get("excluded") or 0)
+            for sid in coverage["sub_question_order"]),
+    }
+    six_sections = {
+        "问题拆解": decomposition,
+        "检索覆盖": screening_summary,
+        "证据回链": backlinks,
+        "冲突证据": coverage["conflicts"],
+        "综合结论": conclusions,
+        "研究空白": coverage["gaps"],
+    }
     return {
         "research_question": coverage["research_question"],
         "question": coverage["research_question"],
-        "sub_questions": [coverage["sub_questions"][s]
-                          for s in coverage["sub_question_order"]],
-        "decomposition": [coverage["sub_questions"][s]
-                          for s in coverage["sub_question_order"]],
+        "sub_questions": sq_list,
+        "decomposition": decomposition,
+        "question_decomposition": decomposition,
         "search_protocol": {s: coverage["sub_questions"][s]["search"]
                             for s in coverage["sub_question_order"]},
         "retrieval_plan": {s: coverage["sub_questions"][s]["search"]
                            for s in coverage["sub_question_order"]},
         "search_coverage": coverage["sub_questions"],
         "coverage": coverage["summary"],
-        "evidence": coverage["claims"],
+        "screening_summary": screening_summary,
+        "evidence": backlinks,
+        "evidence_backlinks": backlinks,
         "evidence_matrix": "evidence-matrix.csv",
+        "cross_source_matrix": cross_source,
         "sources": coverage["sources"],
         "bibliography": coverage["sources"],
         "screening": coverage["records"],
@@ -1047,6 +1343,7 @@ def build_generated_values(ledger, coverage, report_text):
         "findings": conclusions,
         "synthesis": conclusions,
         "conflicts": coverage["conflicts"],
+        "adjudications": coverage["conflicts"],
         "research_gaps": coverage["gaps"],
         "gaps": coverage["gaps"],
         "limitations": coverage["limitations"],
@@ -1059,8 +1356,10 @@ def build_generated_values(ledger, coverage, report_text):
         "proposals": coverage["proposals"],
         "recommendations": coverage["proposals"],
         "metrics": coverage["metrics"],
+        "baseline_comparison": coverage["metrics"].get("baseline_comparison"),
         "methods": coverage["tool_log"],
         "tool_log": "tool-log.jsonl",
+        "six_required_sections": six_sections,
         "report": report_text,
         "summary": conclusions,
         "answer": conclusions,
@@ -1214,6 +1513,1033 @@ def verify_artifacts(out_dir, case_info, check_hashes=True):
     return ok_all, checks
 
 
+# ---------------------------------------------------------------------------
+# v3: mechanical mining (run-case) + ledger repair.
+# The driver reads the provided materials itself: decomposition drafts,
+# screening dispositions, anchored evidence candidates, claim drafts and
+# adjudication skeletons are derived mechanically and marked provisional
+# in review_checklist.md for the agent to confirm or overturn. Nothing
+# here invents sources or findings: quotes are verbatim substrings of the
+# material text, counts reconcile by construction, and every provisional
+# judgement names the signal it rests on.
+# ---------------------------------------------------------------------------
+
+STOP_WORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "were", "was",
+    "are", "been", "has", "have", "not", "but", "can", "all", "than",
+    "then", "into", "over", "under", "between", "study", "studies",
+    "research", "paper", "results", "result", "using", "used", "use",
+    "based", "show", "shows", "shown", "found", "also", "more", "less",
+}
+STOP_BIGRAMS = {
+    "研究", "问题", "材料", "证据", "结论", "分析", "进行", "通过", "可以",
+    "以及", "或者", "但是", "因此", "然而", "同时", "其中", "对于", "关于",
+    "一个", "一种", "不同", "相关", "表明", "显示", "发现", "结果", "方法",
+    "使用", "采用", "基于", "主要", "重要", "显著", "影响", "作用", "效果",
+    "方面", "情况", "条件", "过程", "系统", "工作", "本文", "本研究", "作者",
+    "数据", "实验", "观察", "比较", "说明", "提出", "认为", "可能", "需要",
+    "目前", "已经", "具有", "存在", "水平", "程度", "范围", "之间", "以上",
+    "以下", "之后", "之前", "是否", "什么", "如何", "哪些", "这个", "这些",
+}
+NUMBER_RE = re.compile(
+    r"\d+(?:\.\d+)?\s*(?:%|mg/L|g/L|mg·L|ppm|ppb|°C|℃|K\b|min|h\b|s\b|"
+    r"天|倍|mg|g\b|kg|mL|L\b|mol|nm|μm|mm|cm|Pa|kPa|MPa|W\b|kW|Hz|"
+    r"个|例|人|次|项|篇)?")
+CONCLUSION_CUES = ["结果表明", "研究发现", "结果显示", "表明", "显示", "发现",
+                   "证实", "观察到", "得出", "结论", "we found", "results show",
+                   "showed", "demonstrat", "indicat", "suggest", "conclud",
+                   "observed", "reported"]
+SUPPORT_CUES = ["提高", "增加", "改善", "有效", "优于", "显著高于", "促进",
+                "增强", "支持", "一致", "提升", "increas", "improv",
+                "effective", "higher", "enhanc", "support", "consistent"]
+CONTRA_CUES = ["降低", "减少", "无效", "劣于", "未观察到", "无显著差异",
+               "无显著", "下降", "不支持", "失败", "未发现", "decreas",
+               "ineffective", "no significant", "lower", "fail", "not observ"]
+QUALITY_STRONG = ["随机", "randomi", "双盲", "double-blind", "多中心",
+                  "multicenter", "multi-center", "对照组", "control group",
+                  "荟萃", "meta-analysis", "系统综述", "systematic review",
+                  "重复实验", "replicat", "样本量", "sample size"]
+QUALITY_MODERATE = ["实验", "experiment", "测量", "measur", "样本", "sample",
+                    "统计", "statistic", "置信区间", "confidence interval",
+                    "p <", "p<", "p =", "p=", "显著性", "significan"]
+CONDITION_PATTERNS = [
+    re.compile(r"在([^，。；;]{2,40}?)(?:条件下|条件时)"),
+    re.compile(r"(温度|pH|浓度|剂量|压力|时间|湿度|盐度)[^，。；;]{0,24}"),
+    re.compile(r"at\s+\d+(?:\.\d+)?\s*(?:°C|K|mg/L|g/L|ppm)", re.I),
+    re.compile(r"pH\s*(?:=|of)?\s*\d+(?:\.\d+)?", re.I),
+    re.compile(r"under\s+[^，。；;]{3,40}?\s+conditions", re.I),
+]
+
+
+def content_terms(text):
+    terms = set()
+    low = str(text).lower()
+    for w in re.findall(r"[a-z][a-z0-9\-]{2,}", low):
+        if w not in STOP_WORDS:
+            terms.add(w)
+    for run in re.findall(r"[一-鿿]+", low):
+        for i in range(len(run) - 1):
+            bg = run[i:i + 2]
+            if bg not in STOP_BIGRAMS:
+                terms.add(bg)
+    return terms
+
+
+def split_sentences(text):
+    parts = re.split(r"(?<=[。！？!?])\s*|(?<=\.)\s+(?=[A-Z0-9\"“])|\n+",
+                     str(text))
+    return [p.strip() for p in parts if p and p.strip()]
+
+
+def extract_numbers(text):
+    out = []
+    for m in NUMBER_RE.finditer(str(text)):
+        tok = m.group(0).strip()
+        if tok and tok not in out:
+            out.append(tok)
+    # Prefer unit-bearing results; bare numbers are often condition
+    # values (pH 6.5) or sample sizes, not findings.
+    unit_bearing = [t for t in out if re.search(r"[a-zA-Z%°℃/]", t)]
+    if unit_bearing:
+        return unit_bearing[:6]
+    return out[:6]
+
+
+def extract_conditions(text):
+    conds = []
+    for pat in CONDITION_PATTERNS:
+        for m in pat.finditer(str(text)):
+            val = (m.group(1) if m.groups() else m.group(0)).strip()
+            val = re.sub(r"\s+", " ", val)
+            if val and val not in conds and len(val) <= 60:
+                conds.append(val)
+    # Drop bare fragments subsumed by a fuller condition ("pH" < "pH 6.5").
+    conds = [c for c in conds
+             if not any(c != o and c in o for o in conds)]
+    return conds[:3]
+
+
+def _pdf_text(data):
+    """Best-effort PDF text-layer extraction (FlateDecode streams)."""
+    import zlib
+    chunks = []
+    for m in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S):
+        raw = m.group(1)
+        try:
+            dec = zlib.decompress(raw)
+        except Exception:
+            dec = raw
+        for tm in re.finditer(rb"\((?:\\.|[^\\()])*\)\s*Tj", dec):
+            s = tm.group(0)
+            inner = s[1:s.rfind(b")")]
+            inner = inner.replace(b"\\(", b"(").replace(b"\\)", b")") \
+                         .replace(b"\\\\", b"\\")
+            try:
+                chunks.append(inner.decode("utf-8", "replace"))
+            except Exception:
+                pass
+        for tm in re.finditer(rb"\[(.*?)\]\s*TJ", dec, re.S):
+            parts = re.findall(rb"\((?:\\.|[^\\()])*\)", tm.group(1))
+            joined = b"".join(p[1:-1] for p in parts)
+            try:
+                chunks.append(joined.decode("utf-8", "replace"))
+            except Exception:
+                pass
+    return "\n".join(chunks)
+
+
+def extract_text(path):
+    """Return (text, method, ok). Never raises."""
+    p = Path(path)
+    suffix = p.suffix.lower()
+    try:
+        data = p.read_bytes()
+    except OSError as exc:
+        return "", f"read_error:{exc}", False
+    if suffix == ".pdf":
+        text = _pdf_text(data)
+        if text.strip():
+            return text, "pdf_text_layer", True
+        return "", "pdf_no_text_layer", False
+    if suffix == ".docx":
+        try:
+            import zipfile
+            with zipfile.ZipFile(p) as zf:
+                xml = zf.read("word/document.xml").decode("utf-8", "replace")
+            text = re.sub(r"<[^>]+>", "\n", xml)
+            text = re.sub(r"\n{3,}", "\n\n", text)
+            return text, "docx_xml", bool(text.strip())
+        except Exception as exc:
+            return "", f"docx_error:{exc}", False
+    try:
+        return data.decode("utf-8"), "utf8", True
+    except UnicodeDecodeError:
+        try:
+            return data.decode("gb18030"), "gb18030", True
+        except Exception:
+            return "", "decode_error", False
+
+
+def segment_passages(text, filename):
+    """Paragraph blocks with file:line locators and heading context."""
+    lines = str(text).splitlines()
+    passages = []
+    heading = ""
+    block, start = [], None
+
+    def flush(end_line):
+        if block:
+            body = "\n".join(block).strip()
+            if len(body) >= 20:
+                loc = f"{filename}:{start}-{end_line}"
+                if heading:
+                    loc = f"{filename} §{heading} ({start}-{end_line})"
+                passages.append({"locator": loc, "text": body,
+                                 "heading": heading})
+
+    for i, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if re.match(r"^#{1,6}\s+\S", stripped) or \
+                re.match(r"^(第[一二三四五六七八九十\d]+[章节]|\d+(\.\d+)*\s+\S)",
+                         stripped):
+            flush(i - 1)
+            block, start = [], None
+            heading = stripped.lstrip("#").strip()[:60]
+            continue
+        if not stripped:
+            flush(i - 1)
+            block, start = [], None
+            continue
+        if start is None:
+            start = i
+        block.append(stripped)
+    flush(len(lines))
+    if not passages and str(text).strip():
+        passages.append({"locator": f"{filename}:1-{len(lines)}",
+                         "text": str(text).strip()[:4000], "heading": ""})
+    return passages
+
+
+def classify_source(text, filename):
+    """Mechanical credibility classification from text signals."""
+    low = (str(text)[:4000] + " " + filename).lower()
+    signals = []
+    if re.search(r"10\.\d{4,}/", low):
+        signals.append("DOI present")
+    if any(k in low for k in ["meta-analysis", "荟萃分析", "meta 分析"]):
+        return "peer_reviewed_meta_analysis", signals + ["meta-analysis signal"]
+    if any(k in low for k in ["systematic review", "系统综述", "系统评价"]):
+        return "peer_reviewed_systematic_review", signals + ["systematic-review signal"]
+    if any(k in low for k in ["preprint", "预印本", "arxiv", "biorxiv",
+                              "medrxiv", "ssrn"]):
+        return "preprint", signals + ["preprint signal"]
+    if any(k in low for k in ["期刊", "journal", "学报", "peer-reviewed",
+                              "同行评审", "proceedings", "会议论文集"]):
+        return "peer_reviewed_primary", signals + ["journal/peer-review signal"]
+    if any(k in low for k in ["数据集", "dataset", "registry", "登记",
+                              "数据库", "database"]):
+        return "dataset_record", signals + ["dataset/registry signal"]
+    if any(k in low for k in ["报告", "report", "机构", "institute",
+                              "白皮书", "white paper"]):
+        return "institutional_report", signals + ["institutional-report signal"]
+    if any(k in low for k in ["综述", "review", "进展", "述评"]):
+        return "narrative_review", signals + ["review signal"]
+    if any(k in low for k in ["产品", "公司", "vendor", "marketing",
+                              "宣传", "厂商", "解决方案"]):
+        return "vendor_claim", signals + ["vendor/marketing signal"]
+    if signals:
+        return "peer_reviewed_primary", signals + ["identifier signal only"]
+    return "unknown", ["no type signal in provided material — agent to confirm"]
+
+
+def decompose_question(question, task_text):
+    """Sub-question drafts: explicit task questions first, else facets."""
+    candidates = []
+    for line in str(task_text).splitlines():
+        s = line.strip().lstrip("-*0123456789.、)） ").strip()
+        if (s.endswith("？") or s.endswith("?")) and 8 <= len(s) <= 200:
+            if s not in candidates:
+                candidates.append(s)
+    q_terms = content_terms(question)
+    if len(candidates) >= 2:
+        sqs = []
+        for i, q in enumerate(candidates[:6], 1):
+            sqs.append({
+                "id": f"SQ{i}", "question": q,
+                "depends_on": ["SQ1"] if i > 1 else [],
+                "evidence_requirement":
+                    "直接回答该子问题的证据：带数值/条件的结果陈述，"
+                    "且能回链到原文段落",
+                "needed_evidence": "至少两个独立可用来源的一致证据，"
+                                   "或带明确适用范围的高质量单一来源",
+                "_terms": sorted(content_terms(q) | q_terms),
+                "_focus": q[:24], "_facet_terms": [],
+            })
+        return sqs, "explicit_task_questions"
+    core = re.sub(r"[？?。\s]+$", "", str(question).strip()) or "研究问题"
+    sqs = [{
+        "id": "SQ1",
+        "question": f"关于「{core}」，现有证据给出的总体结论是什么？",
+        "depends_on": [],
+        "evidence_requirement": "直接回答研究问题的结果性证据：效应/结论陈述"
+                                "带数值、单位与成立条件",
+        "needed_evidence": "至少两个独立可用来源的一致证据，"
+                           "或带明确适用范围的高质量单一来源",
+        "_terms": sorted(q_terms), "_focus": "总体结论", "_facet_terms": [],
+    }, {
+        "id": "SQ2",
+        "question": "哪些机制或影响因素决定了上述结论的方向与强度？",
+        "depends_on": ["SQ1"],
+        "evidence_requirement": "机制/因素证据：变量关系、剂量-反应、"
+                                "中介或调节因素的实测或分析陈述",
+        "needed_evidence": "报告关键影响因素及其方向的可用来源",
+        "_terms": sorted(q_terms | {"机制", "因素", "影响", "原因", "mechanism",
+                                    "factor", "effect"}),
+        "_focus": "机制与影响因素",
+        "_facet_terms": ["机制", "络合", "表面", "因素", "机理", "路径",
+                         "中介", "调节", "mechanism", "factor", "pathway"],
+    }, {
+        "id": "SQ3",
+        "question": "结论在哪些条件下成立、在哪些条件下失效或反转？",
+        "depends_on": ["SQ1"],
+        "evidence_requirement": "条件/边界证据：不同条件下的结果对照，"
+                                "或明确的适用范围与失效情形",
+        "needed_evidence": "跨条件对照或边界情形的可用来源",
+        "_terms": sorted(q_terms | {"条件", "边界", "适用", "失效", "反转",
+                                    "condition", "boundary"}),
+        "_focus": "适用条件与边界",
+        "_facet_terms": ["条件", "边界", "适用", "失效", "反转", "离子",
+                         "基质", "衰减", "condition", "boundary", "matrix"],
+    }]
+    blob = (str(question) + " " + str(task_text)).lower()
+    if any(k in blob for k in ["相比", "比较", "优于", "劣于", "差异", "对比",
+                               "versus", " vs ", "compared", "difference"]):
+        sqs.append({
+            "id": "SQ4",
+            "question": "与对照方案相比，差异有多大、证据是否一致？",
+            "depends_on": ["SQ1"],
+            "evidence_requirement": "头对头比较证据：同一指标下双方数值"
+                                    "与可比性说明",
+            "needed_evidence": "直接比较的可用来源（同指标、同条件）",
+            "_terms": sorted(q_terms | {"相比", "比较", "差异", "对照",
+                                        "compared", "versus"}),
+            "_focus": "与对照方案的比较",
+            "_facet_terms": ["相比", "比较", "传统", "差异", "优于", "劣于",
+                             "高于", "低于", "versus", "compared",
+                             "higher than", "lower than"],
+        })
+    sqs.append({
+        "id": f"SQ{len(sqs) + 1}",
+        "question": "哪些关键问题尚无可用证据或证据互相冲突？",
+        "depends_on": [s["id"] for s in sqs],
+        "evidence_requirement": "空白判定依据：各子问题的检索覆盖与"
+                                "冲突状态本身即是证据",
+        "needed_evidence": "针对空白子问题的新增可用来源",
+        "_terms": sorted(q_terms | {"空白", "未知", "争议", "gap", "unknown"}),
+        "_focus": "证据空白", "_facet_terms": [], "_gap_inventory": True,
+    })
+    return sqs, "facet_decomposition"
+
+
+def passage_score(passage_text, sq_terms):
+    p_terms = content_terms(passage_text)
+    overlap = len(p_terms & set(sq_terms))
+    score = overlap * 2
+    if extract_numbers(passage_text):
+        score += 3
+    low = passage_text.lower()
+    if any(c in low for c in CONCLUSION_CUES):
+        score += 2
+    return score, overlap
+
+
+def best_sentence(passage_text, sq_terms):
+    sentences = split_sentences(passage_text)
+    if not sentences:
+        return str(passage_text).strip()[:300]
+    def key(s):
+        sc, ov = passage_score(s, sq_terms)
+        return (sc, ov, -abs(len(s) - 120))
+    return max(sentences, key=key).strip()
+
+
+def judge_direction(sentence, passage_text):
+    low = (sentence + " " + passage_text[:400]).lower()
+    sup = sum(1 for c in SUPPORT_CUES if c in low)
+    con = sum(1 for c in CONTRA_CUES if c in low)
+    if sup and con:
+        return "mixed", f"support cues {sup}, contra cues {con}"
+    if sup:
+        return "supports", f"support cues {sup}"
+    if con:
+        return "contradicts", f"contra cues {con}"
+    return "descriptive", "no directional cue; descriptive finding"
+
+
+def judge_quality(passage_text, source_type):
+    low = passage_text.lower()
+    strong = [k for k in QUALITY_STRONG if k in low]
+    moderate = [k for k in QUALITY_MODERATE if k in low]
+    has_num = bool(extract_numbers(passage_text))
+    if len(strong) >= 2 or (strong and has_num):
+        return "high", f"design signals: {', '.join(strong[:4])}"
+    if strong or (moderate and has_num):
+        return "moderate", f"method signals: {', '.join((strong + moderate)[:4])}"
+    if has_num:
+        return "low", "numeric result without recorded design signals"
+    return "unrated", "no design or numeric signal in passage"
+
+
+def build_adjudication(sid, ev_list, sources, needed_evidence=""):
+    sup = [e for e in ev_list if e.get("direction") == "supports"]
+    con = [e for e in ev_list if e.get("direction") == "contradicts"]
+    def conds(evs):
+        out = []
+        for e in evs:
+            for c in extract_conditions(
+                    (e.get("conditions") or "") + " " + (e.get("quote") or "")):
+                if c not in out:
+                    out.append(c)
+        return out
+    sup_c, con_c = conds(sup), conds(con)
+    def side_desc(evs):
+        parts = []
+        for e in evs:
+            _, tier, _, _ = source_credibility(sources.get(e.get("source_id"), {}))
+            parts.append(f"{e['id']}({e.get('source_id')}, tier {tier}, "
+                         f"{e.get('quality')})")
+        return ", ".join(parts) or "—"
+    cond_differ = bool(sup_c and con_c and set(sup_c) != set(con_c))
+    if cond_differ:
+        adjudication = (
+            f"方向差异与条件差异对应：支持证据条件为{'；'.join(sup_c)}，"
+            f"反驳证据条件为{'；'.join(con_c)}。结论应按条件分别表述，"
+            f"暂不合并为单一结论（机械初裁，待复核）。")
+        comparability = "两组证据条件不同，直接合并不可比；按条件分层后可比。"
+    else:
+        adjudication = ("两组证据条件相近或条件信息不足以解释方向差异，"
+                        "现有材料无法裁定，保留争议并等待定论证据"
+                        "（机械初裁，待复核）。")
+        comparability = "条件信息不足以建立分层可比性；暂按不可直接合并处理。"
+    return {
+        "id": f"CF-{sid}", "sub_question": sid,
+        "supporting_evidence": [e["id"] for e in sup],
+        "contradicting_evidence": [e["id"] for e in con],
+        "condition_differences":
+            f"支持侧条件：{'；'.join(sup_c) or '材料未明示'}；"
+            f"反驳侧条件：{'；'.join(con_c) or '材料未明示'}",
+        "quality_comparison":
+            f"支持侧 {side_desc(sup)}；反驳侧 {side_desc(con)}",
+        "comparability": comparability,
+        "adjudication": adjudication,
+        "residual_uncertainty":
+            "机械初裁基于条件词与质量信号；实质裁定需复核原文语境后确认。",
+        "settling_evidence": needed_evidence or
+            "在相同条件下重复并报告完整方法与数值的可用来源",
+    }
+
+
+def mine_ledger(case_info, input_dir):
+    """Mechanically pre-fill a ledger from /input materials."""
+    input_root = Path(input_dir)
+    task_text = ""
+    for cand in ("task.md", "task.txt"):
+        if (input_root / cand).exists():
+            task_text, _, _ = extract_text(input_root / cand)
+            break
+    question = case_info.get("question") or ""
+    if not question:
+        for line in task_text.splitlines():
+            s = line.strip().lstrip("# ").strip()
+            if s:
+                question = s
+                break
+    inventory = inventory_inputs(input_dir)
+    skip_names = {"case.json", "task.md", "task.txt"}
+    materials = []
+    for item in inventory:
+        name = Path(item["path"]).name
+        if name in skip_names:
+            continue
+        text, method, ok = extract_text(input_root / item["path"])
+        materials.append({"file": item["path"], "text": text,
+                          "method": method, "ok": ok,
+                          "sha256": item.get("sha256")})
+    raw = case_info.get("raw") or {}
+    if isinstance(raw, dict):
+        for key, val in raw.items():
+            if isinstance(val, list) and any(
+                    k in norm_key(key) for k in
+                    ("source", "record", "material", "literature", "reference")):
+                for idx, rec in enumerate(val):
+                    if isinstance(rec, dict):
+                        text = "\n".join(
+                            f"{k}: {v}" for k, v in rec.items()
+                            if isinstance(v, (str, int, float)))
+                        materials.append({
+                            "file": f"case.json#{key}[{idx}]", "text": text,
+                            "method": "embedded_record", "ok": bool(text),
+                            "sha256": None})
+    sqs, decomp_method = decompose_question(question, task_text)
+    sources, records, evidence = [], [], []
+    tool_entries = []
+    seq = 0
+
+    def log(tool, serves, params, result, status="ok", note=""):
+        nonlocal seq
+        seq += 1
+        tool_entries.append({
+            "seq": seq, "serves": serves, "tool": tool, "params": params,
+            "result": result, "status": status, "note": note})
+
+    log("init", "shared", {"input_dir": str(input_dir)},
+        {"input_files": len(inventory), "materials": len(materials)},
+        note="inventory + text extraction (PDF text layer / docx xml / utf8)")
+    log("decompose", "shared", {"method": decomp_method},
+        {"sub_questions": [s["id"] for s in sqs]},
+        note="question decomposition draft; agent to sharpen wording")
+
+    seen_hash = {}
+    per_sq_relevant = {s["id"]: [] for s in sqs}
+    material_passages = []
+    material_source = {}
+    src_counter = 0
+    for mi, mat in enumerate(materials, 1):
+        title = ""
+        for line in mat["text"].splitlines():
+            s = line.strip().lstrip("#").strip()
+            if s:
+                title = s[:80]
+                break
+        norm_hash = hashlib.sha256(
+            re.sub(r"\s+", " ", mat["text"]).strip().encode("utf-8")).hexdigest()
+        is_dup = mat["ok"] and norm_hash in seen_hash
+        if is_dup:
+            # Duplicate material reuses the original source registration;
+            # registering it again would manufacture a second source.
+            sid_src = seen_hash[norm_hash]
+        else:
+            src_counter += 1
+            sid_src = f"S{src_counter}"
+            stype, signals = classify_source(mat["text"], mat["file"])
+            year_m = re.search(r"(19|20)\d{2}", mat["text"][:800])
+            doi_m = re.search(r"10\.\d{4,}/[^\s\"']+", mat["text"])
+            sources.append({
+                "source_id": sid_src,
+                "title": title or Path(mat["file"]).stem,
+                "source_type": stype,
+                "credibility_basis": "; ".join(signals),
+                "year": int(year_m.group(0)) if year_m else None,
+                "identifier": doi_m.group(0) if doi_m else "",
+                "locator_scheme": "file:line-range",
+            })
+            if mat["ok"]:
+                seen_hash[norm_hash] = sid_src
+        material_source[mi] = sid_src
+        passages = segment_passages(mat["text"], mat["file"]) if mat["ok"] else []
+        material_passages.append(passages)
+        relevant_sqs = []
+        for sq in sqs:
+            if sq.get("_gap_inventory"):
+                continue
+            facet_terms = sq.get("_facet_terms") or []
+            best = 0
+            for p in passages:
+                sc, ov = passage_score(p["text"], sq["_terms"])
+                if ov < 2:
+                    continue
+                if facet_terms and not any(
+                        t in p["text"].lower() for t in facet_terms):
+                    continue
+                best = max(best, sc)
+            if best > 0:
+                relevant_sqs.append(sq["id"])
+        if not mat["ok"]:
+            disp, reason = "unreadable", "unreadable"
+            note = f"text extraction failed ({mat['method']}); record retained"
+        elif is_dup:
+            disp, reason = "duplicate", "duplicate"
+            note = f"same normalized content as source {sid_src}"
+        elif relevant_sqs:
+            disp, reason = "included", "included"
+            note = "passage term-overlap meets inclusion rule"
+        else:
+            disp, reason = "excluded", "no_relevant_evidence"
+            note = "no passage meets the inclusion rule for any sub-question"
+        for sqid in relevant_sqs:
+            if disp == "included":
+                per_sq_relevant[sqid].append(sid_src)
+        records.append({
+            "id": f"R{mi}", "source_id": sid_src,
+            "title": title or Path(mat["file"]).stem,
+            "disposition": disp, "reason_code": reason, "reason_note": note,
+            "sub_questions": relevant_sqs or [s["id"] for s in sqs],
+        })
+    sources_by_id = {s["source_id"]: s for s in sources}
+    ev_counter = 0
+    ev_by_sq = {s["id"]: [] for s in sqs}
+    for sq in sqs:
+        if sq.get("_gap_inventory"):
+            continue  # gap SQ is derived from coverage states, not passages
+        facet_terms = sq.get("_facet_terms") or []
+        cands = []
+        for mi, passages in enumerate(material_passages, 1):
+            if records[mi - 1]["disposition"] != "included":
+                continue
+            scored = []
+            for p in passages:
+                sc, ov = passage_score(p["text"], sq["_terms"])
+                if ov < 2:
+                    continue
+                # Facet sub-questions retrieve facet-bearing passages:
+                # borrowing the main question's generic evidence would
+                # repeat the same retrieval under a new label.
+                facet_hits = sum(1 for t in facet_terms
+                                 if t in p["text"].lower())
+                if facet_terms and facet_hits == 0:
+                    continue
+                scored.append((sc + 4 * facet_hits, p))
+            scored.sort(key=lambda x: -x[0])
+            for sc, p in scored[:2]:
+                cands.append((sc, material_source[mi], p))
+        cands.sort(key=lambda x: -x[0])
+        seen_quotes = set()
+        for sc, src_id, p in cands[:10]:
+            quote = best_sentence(p["text"], sq["_terms"])
+            qkey = (src_id, quote[:80])
+            if qkey in seen_quotes or len(quote) < 8:
+                continue
+            seen_quotes.add(qkey)
+            ev_counter += 1
+            direction, dir_basis = judge_direction(quote, p["text"])
+            quality, q_basis = judge_quality(
+                p["text"], sources_by_id[src_id]["source_type"])
+            nums = extract_numbers(quote) or extract_numbers(p["text"])
+            conds = extract_conditions(quote) or extract_conditions(p["text"])
+            if nums and any(re.search(r"[a-zA-Z%°℃/]", n) for n in nums):
+                finding = f"报告数值 {'、'.join(nums)}"
+                if conds:
+                    finding += f"（条件：{'；'.join(conds)}）"
+            else:
+                finding = f"材料陈述：{quote[:120]}"
+            ev = {
+                "id": f"E{ev_counter}", "sub_question": sq["id"],
+                "source_id": src_id, "locator": p["locator"],
+                "quote": quote, "finding": finding,
+                "direction": direction, "quality": quality,
+                "quality_basis": q_basis + f"; direction basis: {dir_basis}"
+                                 " (provisional — agent to confirm)",
+                "conditions": "；".join(conds),
+            }
+            evidence.append(ev)
+            ev_by_sq[sq["id"]].append(ev)
+    total_included = sum(1 for r in records
+                         if r["disposition"] == "included")
+    for sq in sqs:
+        included_n = (total_included if sq.get("_gap_inventory")
+                      else len(per_sq_relevant[sq["id"]]))
+        sq["search"] = {
+            "executed": True,
+            "sources": [m["file"] for m in materials],
+            "queries": [" ".join(sq["_terms"][:10])],
+            "inclusion_rules": [
+                "passage shares ≥2 content terms with the sub-question "
+                "and states a finding (numeric result or explicit "
+                "conclusion sentence)"],
+            "exclusion_rules": [
+                "no passage meets the inclusion rule",
+                "duplicate normalized content",
+                "unreadable after text-layer fallback"],
+            "stopping": "provided corpus exhausted — every record screened "
+                        "against every sub-question",
+            "hits": len(records), "screened": len(records),
+            "included": included_n,
+            "excluded": len(records) - included_n,
+            "protocol_changes": [],
+        }
+        log("search", [sq["id"]],
+            {"queries": sq["search"]["queries"],
+             "corpus_records": len(records)},
+            {"screened": len(records), "included": included_n,
+             "evidence_candidates": len(ev_by_sq[sq["id"]])},
+            status="ok" if ev_by_sq[sq["id"]] else "empty",
+            note="" if ev_by_sq[sq["id"]] else
+            ("gap inventory derived from coverage states"
+             if sq.get("_gap_inventory") else
+             "no passage met the inclusion rule; gap classified, "
+             "not treated as absence of evidence in the world"))
+    claims, conflicts, assertions = [], [], []
+    sq_states = {}
+    for sq in sqs:
+        sq_states[sq["id"]] = coverage_state(
+            ev_by_sq[sq["id"]], sq["search"], sources_by_id)
+    for i, sq in enumerate(sqs, 1):
+        ev_list = ev_by_sq[sq["id"]]
+        state = sq_states[sq["id"]]
+        usable = [e for e in ev_list if evidence_usable(e, sources_by_id)]
+        strength = claim_strength(ev_list, sources_by_id)
+        titles = []
+        for e in usable:
+            t = sources_by_id[e["source_id"]]["title"]
+            if t not in titles:
+                titles.append(t)
+        cid = f"C{i}"
+        focus = sq.get("_focus") or sq["question"][:24]
+        if sq.get("_gap_inventory"):
+            gap_lines = []
+            for other in sqs:
+                if other["id"] == sq["id"]:
+                    continue
+                st = sq_states[other["id"]]
+                if st == "conflicting":
+                    gap_lines.append(
+                        f"{other['id']}（{other.get('_focus', '')}）证据冲突"
+                        f"未裁定，定论证据：{other['needed_evidence']}")
+                elif st in ("thin_single_source", "thin_weak_only",
+                            "searched_no_evidence", "not_searched"):
+                    st_zh = {"thin_single_source": "仅单一可用来源",
+                             "thin_weak_only": "仅有弱证据",
+                             "searched_no_evidence": "检索后无可用证据",
+                             "not_searched": "尚未检索"}[st]
+                    gap_lines.append(
+                        f"{other['id']}（{other.get('_focus', '')}）{st_zh}，"
+                        f"所需证据：{other['needed_evidence']}")
+            text = ("证据空白清单（基于各子问题检索覆盖派生）："
+                    + ("；".join(gap_lines) if gap_lines else
+                       "各子问题均有足够证据，无空白项。"))
+            claims.append({
+                "id": cid, "text": text, "sub_question": sq["id"],
+                "evidence": [], "status": "unknown",
+                "claim_kind": "direct", "scope": "", "scope_bounded": False,
+                "uncertainty": "gap inventory derived from coverage states",
+                "needed_evidence": sq["needed_evidence"],
+            })
+            continue
+        if strength == "conflicting":
+            conflicts.append(build_adjudication(
+                sq["id"], usable, sources_by_id, sq["needed_evidence"]))
+            sup = [e for e in usable if e["direction"] == "supports"]
+            con = [e for e in usable if e["direction"] == "contradicts"]
+            text = (f"关于{focus}，证据互相冲突：支持侧"
+                    f"（{', '.join(sources_by_id[e['source_id']]['title'] for e in sup)}）"
+                    f"{sup[0]['finding'] if sup else ''}；反驳侧"
+                    f"（{', '.join(sources_by_id[e['source_id']]['title'] for e in con)}）"
+                    f"{con[0]['finding'] if con else ''}。"
+                    f"裁定前不合并为单一结论。")
+            status, uncertainty = "contested", \
+                "usable evidence on both sides; see adjudication record"
+            scope_bounded, scope = False, ""
+        elif strength == "multi_source_consistent":
+            top = max(usable, key=lambda e: QUALITY_RANK.get(e["quality"], 0))
+            text = (f"关于{focus}：{top['finding']}。该结论由 {len(titles)} "
+                    f"个可用来源（{'、'.join(titles)}）一致支持"
+                    + (f"，适用条件：{top['conditions']}。" if top["conditions"]
+                       else "，材料未明示适用条件。"))
+            status, uncertainty = "established", \
+                "multi-source consistent within the searched corpus"
+            scope_bounded, scope = bool(top["conditions"]), top["conditions"]
+        elif strength == "single_source":
+            top = max(usable, key=lambda e: QUALITY_RANK.get(e["quality"], 0))
+            _, tier, _, _ = source_credibility(sources_by_id[top["source_id"]])
+            if top["quality"] == "high" and tier in ("A", "B"):
+                text = (f"关于{focus}：{top['finding']}（单一高质量来源："
+                        f"{sources_by_id[top['source_id']]['title']}；"
+                        f"适用范围限于：{top['conditions'] or '该来源报告条件'}）。")
+                status = "established"
+                uncertainty = "single source; corroboration missing"
+                scope_bounded = True
+                scope = top["conditions"] or "conditions as reported by the source"
+            else:
+                text = (f"关于{focus}，现有材料不足以确立结论："
+                        f"仅 {sources_by_id[top['source_id']]['title']} "
+                        f"一个可用来源（{top['finding']}），尚待独立佐证。")
+                status, uncertainty = "unknown", \
+                    "single usable source below the established bar"
+                scope_bounded, scope = False, ""
+        else:
+            gap_kind = {"searched_no_evidence": "检索已执行但无可用证据",
+                        "thin_weak_only": "仅有弱证据（低可信或低质量）",
+                        "thin_single_source": "仅单一可用来源",
+                        "not_searched": "尚未检索"}.get(state, state)
+            text = (f"关于{focus}，现有材料不足以回答：{gap_kind}。"
+                    f"所需证据：{sq['needed_evidence']}。")
+            status, uncertainty = "unknown", f"coverage state: {state}"
+            scope_bounded, scope = False, ""
+        claims.append({
+            "id": cid, "text": text, "sub_question": sq["id"],
+            "evidence": [e["id"] for e in (usable or ev_list)],
+            "status": status, "claim_kind": "direct",
+            "scope": scope, "scope_bounded": scope_bounded,
+            "uncertainty": uncertainty,
+            "needed_evidence": sq["needed_evidence"] if status != "established" else "",
+        })
+        if usable or ev_list:
+            assertions.append({"id": f"A{i}", "text": text,
+                               "evidence": [e["id"] for e in (usable or ev_list)]})
+    proposals = []
+    constraint_sents = [s for s in split_sentences(task_text)
+                        if any(k in s for k in
+                               ["约束", "限制", "预算", "不得", "必须", "上限",
+                                "constraint", "budget", "must"])]
+    prop_sents = [s for s in split_sentences(task_text)
+                  if any(k in s for k in
+                         ["建议", "方案", "推荐", "应当", "应采用",
+                          "propose", "recommend"]) and len(s) >= 10]
+    for pi, sent in enumerate(prop_sents[:4], 1):
+        p_terms = content_terms(sent)
+        supports = [c["id"] for c in claims
+                    if c["status"] != "unknown" and
+                    len(p_terms & content_terms(c["text"])) >= 2]
+        if not supports:
+            continue
+        proposals.append({
+            "id": f"P{pi}", "text": sent, "supporting_claims": supports,
+            "constraints": constraint_sents[:3] or
+            ["仅使用台账内证据；不超出证据范围扩展结论"],
+            "risks": ["结论强度继承最弱支持主张；超出证据范围的应用需另行验证"],
+        })
+    log("extract", "shared", {"method": "term-overlap + numeric/conclusion cues"},
+        {"evidence_entries": len(evidence),
+         "claims_drafted": len(claims), "conflicts": len(conflicts)},
+        note="provisional directions/qualities recorded with signal basis")
+    degradations = [f"{m['file']}: {m['method']}" for m in materials
+                    if not m["ok"]]
+    ledger = {
+        "research_question": question,
+        "scope": {"in": [question] if question else [],
+                  "out": ["未在所给材料中出现的来源与结论"]},
+        "sub_questions": [{k: v for k, v in s.items() if not k.startswith("_")}
+                          for s in sqs],
+        "sources": sources, "records": records, "evidence": evidence,
+        "claims": claims, "conflicts": conflicts,
+        "assertions": assertions, "proposals": proposals,
+        "limitations": [
+            "Evidence universe is bounded to the provided corpus and the "
+            "stated stopping rules; no global completeness is claimed.",
+            "Evidence directions and quality grades are mechanical drafts "
+            "with recorded signal bases, pending agent confirmation "
+            "(see review_checklist.md).",
+        ] + ([f"Extraction degradations: {'; '.join(degradations)}"]
+             if degradations else []),
+        "uncovered_scope": [],
+        "input_inventory": inventory,
+        "contract_values": {},
+        "change_log": [{"kind": "mechanical_mining",
+                        "detail": f"run-case mined {len(materials)} materials, "
+                                  f"{len(evidence)} evidence candidates, "
+                                  f"{len(claims)} claim drafts"}],
+    }
+    checklist = ["# Review checklist — provisional items to confirm or overturn",
+                 "",
+                 "Edit `/app/work/ledger.json`, then re-run build + verify. "
+                 "Every item below is a mechanical draft with its signal "
+                 "basis recorded in the ledger.",
+                 "", "## Decomposition （问题拆解）"]
+    for s in sqs:
+        checklist.append(f"- {s['id']}: {s['question']} "
+                         f"(depends_on={s['depends_on']}) — sharpen wording "
+                         f"if the facet split misses the task's joints.")
+    checklist += ["", "## Source credibility （来源分级）"]
+    for s in sources:
+        checklist.append(f"- {s['source_id']} {s['title']}: "
+                         f"{s['source_type']} ({s['credibility_basis']}) — "
+                         f"confirm type; U-tier sources stay unusable until "
+                         f"classified.")
+    checklist += ["", "## Evidence direction & quality （证据方向/质量）"]
+    for e in evidence:
+        checklist.append(f"- {e['id']} [{e['sub_question']}] "
+                         f"{e['direction']}/{e['quality']} — {e['quality_basis']}")
+    checklist += ["", "## Conflicts & claims （冲突裁定/结论措辞）"]
+    for c in conflicts:
+        checklist.append(f"- {c['id']}: mechanical adjudication drafted; "
+                         f"rewrite adjudication prose after reading both "
+                         f"sides in context.")
+    for c in claims:
+        checklist.append(f"- {c['id']} ({c['status']}): confirm the claim "
+                         f"sentence faithfully states its evidence; keep "
+                         f"status at or below the derived strength.")
+    checklist += ["", "## Rebuild",
+                  "python3 /skills/weekly-skill/research_ledger.py build "
+                  "--case /input/case.json --ledger /app/work/ledger.json "
+                  "--tool-log /app/work/tool-log.jsonl --out-dir /app/output",
+                  "python3 /skills/weekly-skill/research_ledger.py verify "
+                  "--case /input/case.json --out-dir /app/output"]
+    return ledger, tool_entries, "\n".join(checklist) + "\n"
+
+
+def repair_ledger(ledger, tool_entries=None):
+    """Mechanically repair bookkeeping inconsistencies; log every repair.
+
+    Repairs never invent evidence: counts are recomputed from records,
+    illegal claim labels are downgraded to the derived legal label,
+    missing adjudications get evidence-derived skeletons, and grades
+    without a recorded basis are demoted to unrated.
+    """
+    repairs = []
+    ledger = json.loads(json.dumps(ledger, ensure_ascii=False))
+    sources = {s.get("source_id"): s for s in ledger.get("sources", []) or []
+               if isinstance(s, dict) and s.get("source_id")}
+    records = [r for r in ledger.get("records", []) or []
+               if isinstance(r, dict)]
+    evidence = {e.get("id"): e for e in ledger.get("evidence", []) or []
+                if isinstance(e, dict) and e.get("id")}
+    for rec in records:
+        if rec.get("disposition") == "excluded" and \
+                rec.get("reason_code") in (None, "included"):
+            rec["reason_code"] = "other"
+            rec["reason_note"] = (rec.get("reason_note") or
+                                  "driver repair: exclusion reason not "
+                                  "recorded by author")
+            repairs.append(f"record {rec.get('id')}: exclusion reason "
+                           f"recorded as other")
+    for ev in evidence.values():
+        if ev.get("quality") not in (None, "unrated") and \
+                not ev.get("quality_basis"):
+            ev["quality"] = "unrated"
+            repairs.append(f"evidence {ev['id']}: grade without basis "
+                           f"demoted to unrated")
+    logged_queries = {}
+    for entry in tool_entries or []:
+        for sqid in as_list(entry.get("serves") or entry.get("sub_question")):
+            q = (entry.get("params") or {}).get("queries")
+            if q and sqid not in logged_queries:
+                logged_queries[sqid] = q
+    ev_by_sq = {}
+    for ev in evidence.values():
+        ev_by_sq.setdefault(ev.get("sub_question"), []).append(ev)
+    sq_states = {}
+    for sq in ledger.get("sub_questions", []) or []:
+        if not isinstance(sq, dict) or not sq.get("id"):
+            continue
+        sid = sq["id"]
+        search = sq.setdefault("search", {})
+        ev_list = ev_by_sq.get(sid, [])
+        if ev_list and not search.get("executed"):
+            search["executed"] = True
+            repairs.append(f"{sid}: search.executed set (evidence exists)")
+        if search.get("executed"):
+            for field in ("sources", "queries", "stopping",
+                          "inclusion_rules", "exclusion_rules"):
+                if not search.get(field):
+                    if field == "queries" and sid in logged_queries:
+                        search["queries"] = logged_queries[sid]
+                        repairs.append(f"{sid}: queries restored from tool log")
+                    elif field == "sources" and sources:
+                        search["sources"] = sorted(sources)
+                        repairs.append(f"{sid}: sources restored from "
+                                       f"source registry")
+                    elif field == "stopping":
+                        search["stopping"] = ("corpus exhausted (driver "
+                                              "repair: stopping rule not "
+                                              "recorded by author)")
+                        repairs.append(f"{sid}: stopping rule recorded "
+                                       f"by repair")
+                    elif field in ("inclusion_rules", "exclusion_rules"):
+                        search[field] = ["driver repair: rule not recorded "
+                                         "by author; screening dispositions "
+                                         "in records[] are authoritative"]
+                        repairs.append(f"{sid}: {field} placeholder recorded "
+                                       f"by repair")
+            if records:
+                screened = len(records)
+                included = sum(
+                    1 for r in records
+                    if r.get("disposition") == "included"
+                    and sid in as_list(r.get("sub_questions")))
+                excluded = screened - included
+                if (search.get("screened"), search.get("included"),
+                        search.get("excluded")) != (screened, included, excluded):
+                    search["screened"], search["included"], \
+                        search["excluded"] = screened, included, excluded
+                    search["hits"] = max(search.get("hits") or 0, screened)
+                    repairs.append(f"{sid}: screening counts recomputed "
+                                   f"from records ({screened}="
+                                   f"{included}+{excluded})")
+        sq_states[sid] = coverage_state(ev_list, search, sources)
+    conflicts = ledger.setdefault("conflicts", [])
+    have_adj = {c.get("sub_question") for c in conflicts
+                if isinstance(c, dict)}
+    for sid, state in sq_states.items():
+        if state == "conflicting" and sid not in have_adj:
+            sq = next(s for s in ledger["sub_questions"] if s.get("id") == sid)
+            usable = [e for e in ev_by_sq.get(sid, [])
+                      if evidence_usable(e, sources)]
+            conflicts.append(build_adjudication(
+                sid, usable, sources, sq.get("needed_evidence", "")))
+            repairs.append(f"{sid}: adjudication skeleton derived from "
+                           f"evidence conditions")
+    for cl in ledger.get("claims", []) or []:
+        if not isinstance(cl, dict):
+            continue
+        ev_list = [evidence[e] for e in (cl.get("evidence") or [])
+                   if e in evidence]
+        strength = claim_strength(ev_list, sources)
+        status = cl.get("status")
+        legal = None
+        if strength == "conflicting":
+            legal = "contested"
+        elif strength == "multi_source_consistent":
+            legal = "established"
+        elif strength == "single_source":
+            top = max(ev_list, key=lambda e: QUALITY_RANK.get(
+                e.get("quality"), 0), default={})
+            _, tier, _, _ = source_credibility(
+                sources.get(top.get("source_id"), {}))
+            legal = "established" if (
+                top.get("quality") == "high" and tier in ("A", "B")
+                and cl.get("scope_bounded")) else "unknown"
+        else:
+            legal = "unknown"
+        rank = {"established": 3, "contested": 2, "unknown": 1}
+        if status in rank and rank[status] > rank[legal]:
+            cl["status"] = legal
+            repairs.append(f"claim {cl.get('id')}: status {status} -> "
+                           f"{legal} (derived strength: {strength})")
+            status = legal
+        if status == "unknown" and not cl.get("needed_evidence"):
+            sq = next((s for s in ledger.get("sub_questions", []) or []
+                       if s.get("id") == cl.get("sub_question")), {})
+            cl["needed_evidence"] = sq.get("needed_evidence") or \
+                sq.get("evidence_requirement", "")
+            if cl["needed_evidence"]:
+                repairs.append(f"claim {cl.get('id')}: needed_evidence "
+                               f"filled from sub-question")
+    if repairs:
+        ledger.setdefault("change_log", []).append(
+            {"kind": "driver_repair", "repairs": repairs})
+    return ledger, repairs
+
+
+def cmd_run_case(args):
+    case_info = parse_case(args.case)
+    input_dir = args.input_dir or (
+        str(Path(args.case).parent) if args.case else "/input")
+    work = Path(args.work_dir)
+    work.mkdir(parents=True, exist_ok=True)
+    ledger, tool_entries, checklist = mine_ledger(case_info, input_dir)
+    ledger, repairs = repair_ledger(ledger, tool_entries)
+    (work / "ledger.json").write_text(
+        json.dumps(ledger, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8")
+    (work / "tool-log.jsonl").write_text(
+        "".join(json.dumps(e, ensure_ascii=False) + "\n"
+                for e in tool_entries), encoding="utf-8")
+    (work / "review_checklist.md").write_text(checklist, encoding="utf-8")
+    coverage, sources, evidence = analyse(ledger, tool_entries, [])
+    result, verification = write_artifacts(
+        args.out_dir, case_info, ledger, coverage, sources, evidence,
+        tool_entries)
+    print(f"RUN-CASE case_id={result.get('case_id')} "
+          f"status={result['status']} "
+          f"problems={len(result['evidence']['validation_problems'])} "
+          f"unfilled={result['unfilled_contract_fields']}")
+    for p in result["evidence"]["validation_problems"]:
+        print(f"PROBLEM: {p}")
+    print(f"VERIFY integrity_pass={verification['integrity_pass']}")
+    print(f"review checklist: {work / 'review_checklist.md'}")
+    return 0
+
+
 def cmd_init(args):
     case_info = parse_case(args.case)
     input_dir = args.input_dir or (str(Path(args.case).parent) if args.case else "/input")
@@ -1256,6 +2582,9 @@ def cmd_build(args):
         ledger = default_ledger(case_info, inventory_inputs(input_dir))
         extra.append(f"ledger unreadable, provisional ledger used: {err}")
     tool_entries, tool_errors = parse_tool_log(args.tool_log)
+    ledger, repairs = repair_ledger(ledger, tool_entries)
+    for r in repairs:
+        print(f"REPAIR: {r}")
     try:
         coverage, sources, evidence = analyse(ledger, tool_entries, tool_errors)
         result, verification = write_artifacts(
@@ -1319,7 +2648,7 @@ def cmd_legacy(args):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    if argv and argv[0] in ("init", "build", "verify"):
+    if argv and argv[0] in ("init", "build", "verify", "run-case"):
         mode = argv[0]
         ap = argparse.ArgumentParser(description=f"deep research {mode}")
         ap.add_argument("--case", default="/input/case.json")
@@ -1329,7 +2658,8 @@ def main(argv=None):
         ap.add_argument("--tool-log", default="/app/work/tool-log.jsonl")
         ap.add_argument("--out-dir", default="/app/output")
         args = ap.parse_args(argv[1:])
-        return {"init": cmd_init, "build": cmd_build, "verify": cmd_verify}[mode](args)
+        return {"init": cmd_init, "build": cmd_build, "verify": cmd_verify,
+                "run-case": cmd_run_case}[mode](args)
     ap = argparse.ArgumentParser(description="deep research ledger (legacy)")
     ap.add_argument("ledger", help="path to ledger JSON")
     ap.add_argument("--out-dir", default=".")

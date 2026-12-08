@@ -190,10 +190,11 @@
             "yield",
             "batch",
             "reactors",
-            "under"
+            "under",
+            "conditions"
           ],
           "note_id": "n001",
-          "score": 0.7143
+          "score": 0.8571
         },
         {
           "anchors": [
@@ -208,11 +209,12 @@
             "catalyst",
             "yield",
             "batch",
+            "reactors",
             "under",
             "conditions"
           ],
           "note_id": "n008",
-          "score": 0.7143
+          "score": 0.8571
         },
         {
           "anchors": [
@@ -232,10 +234,11 @@
             "catalyst",
             "yield",
             "batch",
-            "under"
+            "under",
+            "conditions"
           ],
           "note_id": "n010",
-          "score": 0.5714
+          "score": 0.7143
         },
         {
           "anchors": [
@@ -249,10 +252,11 @@
           "matched_tokens": [
             "catalyst",
             "yield",
-            "batch"
+            "batch",
+            "reactors"
           ],
           "note_id": "n002",
-          "score": 0.4286
+          "score": 0.5714
         },
         {
           "anchors": [
@@ -266,10 +270,11 @@
           "matched_tokens": [
             "catalyst",
             "yield",
-            "under"
+            "under",
+            "conditions"
           ],
           "note_id": "n006",
-          "score": 0.4286
+          "score": 0.5714
         },
         {
           "anchors": [
@@ -282,10 +287,12 @@
           "false_positive_suspect": false,
           "matched_tokens": [
             "catalyst",
-            "batch"
+            "yield",
+            "batch",
+            "reactors"
           ],
           "note_id": "n009",
-          "score": 0.2857
+          "score": 0.5714
         }
       ],
       "probe": "case_question",
@@ -308,11 +315,30 @@
             "batch",
             "flow",
             "results",
+            "agree",
             "residence-time",
             "correction"
           ],
           "note_id": "n008",
-          "score": 0.7143
+          "score": 0.8571
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "batch",
+            "flow",
+            "agree",
+            "residence-time"
+          ],
+          "note_id": "n002",
+          "score": 0.5714
         },
         {
           "anchors": [
@@ -354,23 +380,6 @@
           ],
           "note_id": "n010",
           "score": 0.5714
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "catalyst X decreases the yield relative to the empty reactor"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "batch",
-            "flow",
-            "residence-time"
-          ],
-          "note_id": "n002",
-          "score": 0.4286
         },
         {
           "anchors": [
@@ -629,6 +638,21 @@
         {
           "anchors": [
             {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "decrease"
+          ],
+          "note_id": "n002",
+          "score": 0.3333
+        },
+        {
+          "anchors": [
+            {
               "doc_id": "paper-a",
               "locator": "Results",
               "quote": "Across five replicate batches"
@@ -671,6 +695,319 @@
       ],
       "probe": "open_questions",
       "query": "question unknown verify"
+    },
+    {
+      "false_positives": [],
+      "hits": [
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "residence-time distribution"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "concept",
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n009",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n002",
+          "score": 0.6667
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "part of the feed bypasses the catalyst bed"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n008",
+          "score": 0.6667
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Results",
+              "quote": "Across five replicate batches"
+            },
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "Batch and flow results are therefore not directly comparable"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time"
+          ],
+          "note_id": "n010",
+          "score": 0.3333
+        }
+      ],
+      "probe": "concept_lookup",
+      "query": "Concept: residence-time distribution"
+    },
+    {
+      "false_positives": [],
+      "hits": [
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "catalyst X increases the yield from 41% to 63%"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n001",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n002",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Results, last paragraph",
+              "quote": "the reaction mixture darkens after 30 minutes"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n003",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Results",
+              "quote": "this was not quantified"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n004",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "Catalyst X is prepared by impregnation"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n005",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "relative to the uncatalyzed baseline"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n006",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "The effect disappears above pH 9"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n007",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "part of the feed bypasses the catalyst bed"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n008",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "residence-time distribution"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n009",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Results",
+              "quote": "Across five replicate batches"
+            },
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "Batch and flow results are therefore not directly comparable"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n010",
+          "score": 1.0
+        }
+      ],
+      "probe": "entity_lookup",
+      "query": "catalyst X"
+    },
+    {
+      "false_positives": [],
+      "hits": [
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n002",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "part of the feed bypasses the catalyst bed"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n008",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "residence-time distribution"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n009",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Results",
+              "quote": "Across five replicate batches"
+            },
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "Batch and flow results are therefore not directly comparable"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time"
+          ],
+          "note_id": "n010",
+          "score": 0.5
+        }
+      ],
+      "probe": "entity_lookup",
+      "query": "residence-time distribution"
     }
   ],
   "vocabulary": [

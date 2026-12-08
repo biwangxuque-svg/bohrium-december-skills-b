@@ -1,0 +1,9 @@
+Title: Deep Neural Networks for Image Classification
+Authors: Li Wei; Zhang Min
+Year: 2023
+Venue: arXiv
+DOI: 10.48550/arxiv.2301.00001
+Type: preprint
+Version: preprint
+Keywords: deep learning; transformer
+Abstract: We present a deep learning approach using transformer neural networks for image classification.

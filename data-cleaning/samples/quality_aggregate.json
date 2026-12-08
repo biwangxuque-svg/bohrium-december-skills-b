@@ -40,8 +40,8 @@
       },
       {
         "step": "outlier_flagging",
-        "rows_affected": 4,
-        "cells_affected": 4
+        "rows_affected": 2,
+        "cells_affected": 2
       },
       {
         "step": "quarantine",
@@ -65,7 +65,7 @@
       }
     ]
   },
-  "cells_changed": 31,
+  "cells_changed": 29,
   "defects_before": {
     "aggregate_total_row": 1,
     "below_detection_limit": 1,
@@ -73,12 +73,12 @@
     "compound_mean_sd": 1,
     "dup_exact": 1,
     "dup_near": 1,
-    "encoding_suspect": 1,
     "footnote_marker": 2,
-    "invalid_out_of_range": 3,
+    "invalid_out_of_range": 1,
     "key_conflict": 2,
     "missing": 8,
     "missing_key_field": 1,
+    "mojibake": 1,
     "non_data_row": 2,
     "outlier_single_method": 1,
     "range_value": 1,
@@ -90,14 +90,473 @@
   "defects_after": {
     "aggregate_total_row": 1,
     "below_detection_limit": 1,
-    "encoding_suspect": 1,
-    "invalid_out_of_range": 3,
+    "invalid_out_of_range": 1,
     "key_conflict": 2,
-    "missing": 8,
+    "missing": 7,
     "outlier_single_method": 1,
     "range_value": 1,
-    "unknown_metric": 3,
-    "unknown_unit": 4
+    "unknown_metric": 2,
+    "unknown_unit": 3
+  },
+  "defects_after_basis": "recomputed from delivered rows only (quarantined rows excluded); verify recomputes missing/flag counts from cleaned.csv",
+  "impact": {
+    "per_column": {
+      "metric:": {
+        "before": {
+          "n": 1,
+          "median": 5.0,
+          "q1": 5.0,
+          "q3": 5.0,
+          "min": 5.0,
+          "max": 5.0
+        },
+        "after": {
+          "n": 0
+        },
+        "missing_before": 0,
+        "missing_after": 0,
+        "target_unit": null
+      },
+      "metric:BMI": {
+        "before": {
+          "n": 1,
+          "median": 22.1,
+          "q1": 22.1,
+          "q3": 22.1,
+          "min": 22.1,
+          "max": 22.1
+        },
+        "after": {
+          "n": 0
+        },
+        "missing_before": 1,
+        "missing_after": 1,
+        "target_unit": "kg/m2"
+      },
+      "metric:CRP": {
+        "before": {
+          "n": 3,
+          "median": 12.3,
+          "q1": 12.3,
+          "q3": 68.65,
+          "min": 12.3,
+          "max": 125.0
+        },
+        "after": {
+          "n": 2,
+          "median": 68.65,
+          "q1": 40.475,
+          "q3": 96.825,
+          "min": 12.3,
+          "max": 125.0
+        },
+        "missing_before": 1,
+        "missing_after": 1,
+        "target_unit": "mg/L"
+      },
+      "metric:ESR": {
+        "before": {
+          "n": 1,
+          "median": 18.0,
+          "q1": 18.0,
+          "q3": 18.0,
+          "min": 18.0,
+          "max": 18.0
+        },
+        "after": {
+          "n": 1,
+          "median": 18.0,
+          "q1": 18.0,
+          "q3": 18.0,
+          "min": 18.0,
+          "max": 18.0
+        },
+        "missing_before": 0,
+        "missing_after": 0,
+        "target_unit": null
+      },
+      "metric:SBP": {
+        "before": {
+          "n": 3,
+          "median": 128.0,
+          "q1": 72.0,
+          "q3": 129.5,
+          "min": 16.0,
+          "max": 131.0
+        },
+        "after": {
+          "n": 3,
+          "median": 128.0,
+          "q1": 72.0,
+          "q3": 129.5,
+          "min": 16.0,
+          "max": 131.0
+        },
+        "missing_before": 1,
+        "missing_after": 1,
+        "target_unit": "mmHg"
+      },
+      "metric:WBC": {
+        "before": {
+          "n": 12,
+          "median": 6.5,
+          "q1": 6.5,
+          "q3": 6.5,
+          "min": 6.5,
+          "max": 30.0
+        },
+        "after": {
+          "n": 12,
+          "median": 6.5,
+          "q1": 6.5,
+          "q3": 6.5,
+          "min": 6.5,
+          "max": 30.0
+        },
+        "missing_before": 0,
+        "missing_after": 0,
+        "target_unit": "10^9/L"
+      },
+      "metric:glucose": {
+        "before": {
+          "n": 4,
+          "median": 5.6585,
+          "q1": 5.217,
+          "q3": 1304.575,
+          "min": 5.217,
+          "max": 5200.0
+        },
+        "after": {
+          "n": 3,
+          "median": 6.1,
+          "q1": 5.6585,
+          "q3": 2603.05,
+          "min": 5.217,
+          "max": 5200.0
+        },
+        "missing_before": 0,
+        "missing_after": 0,
+        "target_unit": "mmol/L"
+      },
+      "metric:male_sex": {
+        "before": {
+          "n": 2,
+          "median": 24.0,
+          "q1": 23.5,
+          "q3": 24.5,
+          "min": 23.0,
+          "max": 25.0
+        },
+        "after": {
+          "n": 2,
+          "median": 24.0,
+          "q1": 23.5,
+          "q3": 24.5,
+          "min": 23.0,
+          "max": 25.0
+        },
+        "missing_before": 0,
+        "missing_after": 0,
+        "target_unit": null
+      }
+    },
+    "rows_in": 35,
+    "rows_kept": 30,
+    "rows_quarantined": 5,
+    "cells_changed": 29,
+    "note": "before-side distributions are unit-naive (storage-repaired, pre-conversion) and exclude missing/censored cells; after-side is the delivered table. Descriptive comparison only; no population inference."
+  },
+  "manual_review": [
+    {
+      "row_id": 10,
+      "column": "value",
+      "value": "5200",
+      "original_value": "5200",
+      "issue": "unknown_unit",
+      "evidence": "unit 'μg/mL' (canonical 'μg/mL') not in declared unit_map; numeric part kept, flagged for human review",
+      "decision_options": [
+        "supply the dictionary conversion factor for this unit and re-run (value converts, flag clears)",
+        "retain flagged and exclude from analysis (already excluded from distribution statistics)",
+        "quarantine the row (rows_kept -1)"
+      ],
+      "impact_if_quarantined": "rows_kept 30 -> 29; conservation and report counts recompute on re-run"
+    },
+    {
+      "row_id": 11,
+      "column": "value",
+      "value": "22.1-24.3",
+      "original_value": "22.1-24.3",
+      "issue": "range_value",
+      "evidence": "range-valued cell retained verbatim; splitting a range is a modelling choice, flagged for review",
+      "decision_options": [
+        "retain verbatim (default); splitting a range is a modelling choice for downstream analysis",
+        "split into low/high columns under a declared rule and re-run"
+      ],
+      "impact_if_quarantined": "rows_kept 30 -> 29; conservation and report counts recompute on re-run"
+    },
+    {
+      "row_id": 16,
+      "column": "metric,group",
+      "value": "",
+      "original_value": "",
+      "issue": "key_conflict",
+      "evidence": "",
+      "decision_options": [
+        "keep all rows and resolve the differing values from source records before analysis",
+        "quarantine the less complete row (rows_kept -1) once a domain decision names the survivor"
+      ],
+      "impact_if_quarantined": "rows_kept 30 -> 29; conservation and report counts recompute on re-run"
+    },
+    {
+      "row_id": 17,
+      "column": "metric,group",
+      "value": "",
+      "original_value": "",
+      "issue": "key_conflict",
+      "evidence": "key conflict with row 16 on key ['metric', 'group']; differing fields — value: row 16='128' vs row 17='131'. Both rows retained and flagged; resolution needs human judgement",
+      "decision_options": [
+        "keep all rows and resolve the differing values from source records before analysis",
+        "quarantine the less complete row (rows_kept -1) once a domain decision names the survivor"
+      ],
+      "impact_if_quarantined": "rows_kept 30 -> 29; conservation and report counts recompute on re-run"
+    },
+    {
+      "row_id": 18,
+      "column": "value",
+      "value": "16",
+      "original_value": "16.0",
+      "issue": "unknown_unit",
+      "evidence": "unit 'kPa' (canonical 'kPa') not in declared unit_map; numeric part kept, flagged for human review",
+      "decision_options": [
+        "supply the dictionary conversion factor for this unit and re-run (value converts, flag clears)",
+        "retain flagged and exclude from analysis (already excluded from distribution statistics)",
+        "quarantine the row (rows_kept -1)"
+      ],
+      "impact_if_quarantined": "rows_kept 30 -> 29; conservation and report counts recompute on re-run"
+    },
+    {
+      "row_id": 19,
+      "column": "value",
+      "value": "18",
+      "original_value": "18",
+      "issue": "unknown_metric",
+      "evidence": "unit 'mm/h' (canonical 'mm/h') not in declared unit_map; numeric part kept, flagged for human review",
+      "decision_options": [
+        "add this metric's target_unit/unit_map/valid_range to the rules and re-run",
+        "retain verbatim and exclude from per-metric analysis"
+      ],
+      "impact_if_quarantined": "rows_kept 30 -> 29; conservation and report counts recompute on re-run"
+    },
+    {
+      "row_id": 19,
+      "column": "value",
+      "value": "18",
+      "original_value": "18",
+      "issue": "unknown_unit",
+      "evidence": "unit 'mm/h' (canonical 'mm/h') not in declared unit_map; numeric part kept, flagged for human review",
+      "decision_options": [
+        "supply the dictionary conversion factor for this unit and re-run (value converts, flag clears)",
+        "retain flagged and exclude from analysis (already excluded from distribution statistics)",
+        "quarantine the row (rows_kept -1)"
+      ],
+      "impact_if_quarantined": "rows_kept 30 -> 29; conservation and report counts recompute on re-run"
+    },
+    {
+      "row_id": 30,
+      "column": "value",
+      "value": "8.9",
+      "original_value": "8.9",
+      "issue": "outlier_single_method",
+      "evidence": "adjudication=outlier_single_method; verdicts={'range': 'pass', 'iqr': 'flag', 'z': 'pass', 'mad': 'degenerate_mad'}; iqr_fences=[6.5,6.5] z=0.03576959471 mad_z=n/a; valid_range=[2, 20]; value retained and flagged (quarantine requires a workorder-declared rule)",
+      "decision_options": [
+        "retain flagged (default); single-test flag, weakest evidence tier",
+        "quarantine only under a workorder-declared criterion (rows_kept -1)"
+      ],
+      "impact_if_quarantined": "rows_kept 30 -> 29; conservation and report counts recompute on re-run"
+    },
+    {
+      "row_id": 31,
+      "column": "value",
+      "value": "30",
+      "original_value": "30.0",
+      "issue": "invalid_out_of_range",
+      "evidence": "adjudication=invalid_out_of_range; verdicts={'range': 'fail', 'iqr': 'flag', 'z': 'flag', 'mad': 'degenerate_mad'}; iqr_fences=[6.5,6.5] z=3.158825243 mad_z=n/a; valid_range=[2, 20]; value retained and flagged (quarantine requires a workorder-declared rule)",
+      "decision_options": [
+        "retain flagged (default): value is outside the declared valid range; confirm against source records",
+        "quarantine only under a workorder-declared criterion (rows_kept -1)"
+      ],
+      "impact_if_quarantined": "rows_kept 30 -> 29; conservation and report counts recompute on re-run"
+    },
+    {
+      "row_id": 34,
+      "column": "value",
+      "value": "1234",
+      "original_value": "1234",
+      "issue": "unknown_metric",
+      "evidence": "",
+      "decision_options": [
+        "add this metric's target_unit/unit_map/valid_range to the rules and re-run",
+        "retain verbatim and exclude from per-metric analysis"
+      ],
+      "impact_if_quarantined": "rows_kept 30 -> 29; conservation and report counts recompute on re-run"
+    }
+  ],
+  "fault_summary": {
+    "by_fault_class": {
+      "aggregate_total_row": {
+        "disposition": "flagged_retained",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          34
+        ]
+      },
+      "below_detection_limit": {
+        "disposition": "censored",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          2
+        ]
+      },
+      "compound_cell": {
+        "disposition": "repaired",
+        "log_entries": 3,
+        "rows_affected": 3,
+        "example_row_ids": [
+          9,
+          13,
+          14
+        ]
+      },
+      "footnote_marker": {
+        "disposition": "repaired",
+        "log_entries": 2,
+        "rows_affected": 2,
+        "example_row_ids": [
+          5,
+          6
+        ]
+      },
+      "key_conflict": {
+        "disposition": "flagged_retained",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          17
+        ]
+      },
+      "missing_value": {
+        "disposition": "normalised_to_marker",
+        "log_entries": 3,
+        "rows_affected": 3,
+        "example_row_ids": [
+          3,
+          4,
+          15
+        ]
+      },
+      "mojibake_encoding": {
+        "disposition": "repaired",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          10
+        ]
+      },
+      "numeric_format": {
+        "disposition": "repaired",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          31
+        ]
+      },
+      "outlier_or_invalid": {
+        "disposition": "flagged_retained",
+        "log_entries": 2,
+        "rows_affected": 2,
+        "example_row_ids": [
+          30,
+          31
+        ]
+      },
+      "quarantine:dup_exact": {
+        "disposition": "quarantined",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          6
+        ]
+      },
+      "quarantine:dup_near": {
+        "disposition": "quarantined",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          8
+        ]
+      },
+      "quarantine:missing_key_field": {
+        "disposition": "quarantined",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          35
+        ]
+      },
+      "quarantine:non_data_row": {
+        "disposition": "quarantined",
+        "log_entries": 2,
+        "rows_affected": 2,
+        "example_row_ids": [
+          32,
+          33
+        ]
+      },
+      "range_value": {
+        "disposition": "flagged_retained",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          11
+        ]
+      },
+      "storage_characters": {
+        "disposition": "repaired",
+        "log_entries": 5,
+        "rows_affected": 4,
+        "example_row_ids": [
+          2,
+          4,
+          33,
+          36
+        ]
+      },
+      "unit_conversion": {
+        "disposition": "repaired",
+        "log_entries": 4,
+        "rows_affected": 2,
+        "example_row_ids": [
+          7,
+          36
+        ]
+      },
+      "unknown_unit": {
+        "disposition": "flagged_retained",
+        "log_entries": 4,
+        "rows_affected": 4,
+        "example_row_ids": [
+          10,
+          18,
+          19,
+          35
+        ]
+      }
+    },
+    "total_log_entries": 34,
+    "quarantined_rows": 5,
+    "reading": "repaired = storage/format fault deterministically fixed with before/after in changes.json; flagged_retained = value kept verbatim with qc_flag for human judgement; censored = below detection limit, never zero; quarantined = row in quarantine.csv with closed-set reason_code."
   },
   "missing_matrix": {
     "metric": {
@@ -169,60 +628,34 @@
         0,
         300
       ],
+      "excluded_unknown_scale": 3,
       "distribution_tests": "insufficient_n (n<8): range only",
       "flagged": []
     },
     "value|glucose": {
-      "n": 3,
+      "n": 2,
       "valid_range": [
         1.0,
         30.0
       ],
+      "excluded_unknown_scale": 3,
       "distribution_tests": "insufficient_n (n<8): range only",
-      "flagged": [
-        {
-          "row_id": 10,
-          "value": 5200.0,
-          "code": "invalid_out_of_range",
-          "verdicts": {
-            "range": "fail",
-            "iqr": "insufficient_n",
-            "z": "insufficient_n",
-            "mad": "insufficient_n"
-          }
-        }
-      ]
+      "flagged": []
     },
     "value|male_sex": {
       "n": 2,
       "valid_range": null,
+      "excluded_unknown_scale": 3,
       "distribution_tests": "insufficient_n (n<8): range only",
       "flagged": []
     },
     "value|SBP": {
-      "n": 3,
+      "n": 2,
       "valid_range": [
         60,
         260
       ],
-      "distribution_tests": "insufficient_n (n<8): range only",
-      "flagged": [
-        {
-          "row_id": 18,
-          "value": 16.0,
-          "code": "invalid_out_of_range",
-          "verdicts": {
-            "range": "fail",
-            "iqr": "insufficient_n",
-            "z": "insufficient_n",
-            "mad": "insufficient_n"
-          }
-        }
-      ]
-    },
-    "value|ESR": {
-      "n": 1,
-      "valid_range": null,
+      "excluded_unknown_scale": 3,
       "distribution_tests": "insufficient_n (n<8): range only",
       "flagged": []
     },
@@ -232,6 +665,7 @@
         2,
         20
       ],
+      "excluded_unknown_scale": 3,
       "distribution_tests": "applied",
       "flagged": [
         {
@@ -257,6 +691,298 @@
           }
         }
       ]
+    }
+  },
+  "downstream_notes": {
+    "metric:BMI": {
+      "kind": "numeric",
+      "n_values": 0,
+      "censored_below_limit": 0,
+      "flagged_outlier_or_invalid": 0,
+      "missing": {
+        "by_mechanism": {
+          "below_limit": 1,
+          "blank": 1,
+          "na_token": 1,
+          "not_measured": 1,
+          "sentinel": 1
+        },
+        "total": 5,
+        "pct_of_data_rows": 15.15,
+        "band": "5-20%",
+        "analysis_ready": true,
+        "disposition": "retain missing with mechanism recorded; no imputation"
+      },
+      "statistical_assumption_notes": [
+        "normality was NOT verified by cleaning; downstream tests must check distributional assumptions themselves"
+      ],
+      "target_unit": "kg/m2"
+    },
+    "metric:CRP": {
+      "kind": "numeric",
+      "n_values": 2,
+      "censored_below_limit": 0,
+      "flagged_outlier_or_invalid": 0,
+      "missing": {
+        "by_mechanism": {
+          "below_limit": 1,
+          "blank": 1,
+          "na_token": 1,
+          "not_measured": 1,
+          "sentinel": 1
+        },
+        "total": 5,
+        "pct_of_data_rows": 15.15,
+        "band": "5-20%",
+        "analysis_ready": true,
+        "disposition": "retain missing with mechanism recorded; no imputation"
+      },
+      "descriptives_of_delivered_values": {
+        "mean": 68.65,
+        "median": 68.65,
+        "sd": 79.690934,
+        "q1": 40.475,
+        "q3": 96.825,
+        "min": 12.3,
+        "max": 125.0,
+        "skew_hint": "roughly_symmetric",
+        "bimodal_hint": false,
+        "note": "descriptive summary of the delivered table only; no population inference, no normality claim"
+      },
+      "chart_recommendation": {
+        "chart": "histogram + box/strip plot",
+        "rationale": "continuous numeric distribution"
+      },
+      "statistical_assumption_notes": [
+        "normality was NOT verified by cleaning; downstream tests must check distributional assumptions themselves"
+      ],
+      "target_unit": "mg/L"
+    },
+    "metric:ESR": {
+      "kind": "numeric",
+      "n_values": 1,
+      "censored_below_limit": 0,
+      "flagged_outlier_or_invalid": 0,
+      "missing": {
+        "by_mechanism": {
+          "below_limit": 1,
+          "blank": 1,
+          "na_token": 1,
+          "not_measured": 1,
+          "sentinel": 1
+        },
+        "total": 5,
+        "pct_of_data_rows": 15.15,
+        "band": "5-20%",
+        "analysis_ready": true,
+        "disposition": "retain missing with mechanism recorded; no imputation"
+      },
+      "descriptives_of_delivered_values": {
+        "mean": 18.0,
+        "median": 18.0,
+        "sd": 0.0,
+        "q1": 18.0,
+        "q3": 18.0,
+        "min": 18.0,
+        "max": 18.0,
+        "skew_hint": "roughly_symmetric",
+        "bimodal_hint": false,
+        "note": "descriptive summary of the delivered table only; no population inference, no normality claim"
+      },
+      "chart_recommendation": {
+        "chart": "histogram + box/strip plot",
+        "rationale": "continuous numeric distribution"
+      },
+      "statistical_assumption_notes": [
+        "normality was NOT verified by cleaning; downstream tests must check distributional assumptions themselves"
+      ],
+      "target_unit": null
+    },
+    "metric:IL6": {
+      "kind": "numeric",
+      "n_values": 0,
+      "censored_below_limit": 1,
+      "flagged_outlier_or_invalid": 0,
+      "missing": {
+        "by_mechanism": {
+          "below_limit": 1,
+          "blank": 1,
+          "na_token": 1,
+          "not_measured": 1,
+          "sentinel": 1
+        },
+        "total": 5,
+        "pct_of_data_rows": 15.15,
+        "band": "5-20%",
+        "analysis_ready": true,
+        "disposition": "retain missing with mechanism recorded; no imputation"
+      },
+      "statistical_assumption_notes": [
+        "normality was NOT verified by cleaning; downstream tests must check distributional assumptions themselves",
+        "1 censored below-limit value(s): exclude from means or use censored-data methods; never treat as 0"
+      ],
+      "target_unit": "pg/mL"
+    },
+    "metric:SBP": {
+      "kind": "numeric",
+      "n_values": 3,
+      "censored_below_limit": 0,
+      "flagged_outlier_or_invalid": 0,
+      "missing": {
+        "by_mechanism": {
+          "below_limit": 1,
+          "blank": 1,
+          "na_token": 1,
+          "not_measured": 1,
+          "sentinel": 1
+        },
+        "total": 5,
+        "pct_of_data_rows": 15.15,
+        "band": "5-20%",
+        "analysis_ready": true,
+        "disposition": "retain missing with mechanism recorded; no imputation"
+      },
+      "descriptives_of_delivered_values": {
+        "mean": 91.666667,
+        "median": 128.0,
+        "sd": 65.546421,
+        "q1": 72.0,
+        "q3": 129.5,
+        "min": 16.0,
+        "max": 131.0,
+        "skew_hint": "left",
+        "bimodal_hint": false,
+        "note": "descriptive summary of the delivered table only; no population inference, no normality claim"
+      },
+      "chart_recommendation": {
+        "chart": "histogram (consider log scale) + box plot",
+        "rationale": "left-skew hint from mean/median gap vs IQR"
+      },
+      "statistical_assumption_notes": [
+        "normality was NOT verified by cleaning; downstream tests must check distributional assumptions themselves"
+      ],
+      "target_unit": "mmHg"
+    },
+    "metric:WBC": {
+      "kind": "numeric",
+      "n_values": 12,
+      "censored_below_limit": 0,
+      "flagged_outlier_or_invalid": 2,
+      "missing": {
+        "by_mechanism": {
+          "below_limit": 1,
+          "blank": 1,
+          "na_token": 1,
+          "not_measured": 1,
+          "sentinel": 1
+        },
+        "total": 5,
+        "pct_of_data_rows": 15.15,
+        "band": "5-20%",
+        "analysis_ready": true,
+        "disposition": "retain missing with mechanism recorded; no imputation"
+      },
+      "descriptives_of_delivered_values": {
+        "mean": 8.658333,
+        "median": 6.5,
+        "sd": 6.756204,
+        "q1": 6.5,
+        "q3": 6.5,
+        "min": 6.5,
+        "max": 30.0,
+        "skew_hint": "right",
+        "bimodal_hint": false,
+        "note": "descriptive summary of the delivered table only; no population inference, no normality claim"
+      },
+      "chart_recommendation": {
+        "chart": "histogram (consider log scale) + box plot",
+        "rationale": "right-skew hint from mean/median gap vs IQR"
+      },
+      "statistical_assumption_notes": [
+        "normality was NOT verified by cleaning; downstream tests must check distributional assumptions themselves",
+        "2 value(s) carry outlier/invalid flags and were retained: report sensitivity with and without them"
+      ],
+      "target_unit": "10^9/L"
+    },
+    "metric:glucose": {
+      "kind": "numeric",
+      "n_values": 3,
+      "censored_below_limit": 0,
+      "flagged_outlier_or_invalid": 0,
+      "missing": {
+        "by_mechanism": {
+          "below_limit": 1,
+          "blank": 1,
+          "na_token": 1,
+          "not_measured": 1,
+          "sentinel": 1
+        },
+        "total": 5,
+        "pct_of_data_rows": 15.15,
+        "band": "5-20%",
+        "analysis_ready": true,
+        "disposition": "retain missing with mechanism recorded; no imputation"
+      },
+      "descriptives_of_delivered_values": {
+        "mean": 1737.105667,
+        "median": 6.1,
+        "sd": 2998.954496,
+        "q1": 5.6585,
+        "q3": 2603.05,
+        "min": 5.217,
+        "max": 5200.0,
+        "skew_hint": "right",
+        "bimodal_hint": false,
+        "note": "descriptive summary of the delivered table only; no population inference, no normality claim"
+      },
+      "chart_recommendation": {
+        "chart": "grouped point-interval (forest-style) plot",
+        "rationale": "aggregate means with SD/SE columns present; show intervals, not bars alone"
+      },
+      "statistical_assumption_notes": [
+        "normality was NOT verified by cleaning; downstream tests must check distributional assumptions themselves"
+      ],
+      "target_unit": "mmol/L"
+    },
+    "metric:male_sex": {
+      "kind": "numeric",
+      "n_values": 2,
+      "censored_below_limit": 0,
+      "flagged_outlier_or_invalid": 0,
+      "missing": {
+        "by_mechanism": {
+          "below_limit": 1,
+          "blank": 1,
+          "na_token": 1,
+          "not_measured": 1,
+          "sentinel": 1
+        },
+        "total": 5,
+        "pct_of_data_rows": 15.15,
+        "band": "5-20%",
+        "analysis_ready": true,
+        "disposition": "retain missing with mechanism recorded; no imputation"
+      },
+      "descriptives_of_delivered_values": {
+        "mean": 24.0,
+        "median": 24.0,
+        "sd": 1.414214,
+        "q1": 23.5,
+        "q3": 24.5,
+        "min": 23.0,
+        "max": 25.0,
+        "skew_hint": "roughly_symmetric",
+        "bimodal_hint": false,
+        "note": "descriptive summary of the delivered table only; no population inference, no normality claim"
+      },
+      "chart_recommendation": {
+        "chart": "histogram + box/strip plot",
+        "rationale": "continuous numeric distribution"
+      },
+      "statistical_assumption_notes": [
+        "normality was NOT verified by cleaning; downstream tests must check distributional assumptions themselves"
+      ],
+      "target_unit": null
     }
   },
   "notes": [

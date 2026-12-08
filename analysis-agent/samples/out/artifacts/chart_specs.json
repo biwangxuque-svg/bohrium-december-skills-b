@@ -8,7 +8,8 @@
       0.0,
       10.0
     ],
-    "y_starts_at_zero": true
+    "y_starts_at_zero": true,
+    "selection_rationale": "single numeric distribution: shape/skew/outliers before choosing tests"
   },
   {
     "type": "histogram",
@@ -19,7 +20,8 @@
       18.7,
       300.0
     ],
-    "y_starts_at_zero": true
+    "y_starts_at_zero": true,
+    "selection_rationale": "single numeric distribution: shape/skew/outliers before choosing tests"
   },
   {
     "type": "histogram",
@@ -30,7 +32,20 @@
       0.8,
       12.4
     ],
-    "y_starts_at_zero": true
+    "y_starts_at_zero": true,
+    "selection_rationale": "single numeric distribution: shape/skew/outliers before choosing tests"
+  },
+  {
+    "type": "histogram",
+    "column": "lab_measurements.dose",
+    "bins": 12,
+    "n": 16,
+    "x_range": [
+      0.0,
+      20.0
+    ],
+    "y_starts_at_zero": true,
+    "selection_rationale": "single numeric distribution: shape/skew/outliers before choosing tests"
   },
   {
     "type": "boxplot",
@@ -45,7 +60,8 @@
       -0.8,
       10.8
     ],
-    "note": "red dots = points beyond 1.5*IQR fences"
+    "note": "red dots = points beyond 1.5*IQR fences",
+    "selection_rationale": "group comparison distribution view: median/IQR/outliers per group, complements the test statistic"
   },
   {
     "type": "boxplot",
@@ -60,7 +76,8 @@
       -3.804,
       322.504
     ],
-    "note": "red dots = points beyond 1.5*IQR fences"
+    "note": "red dots = points beyond 1.5*IQR fences",
+    "selection_rationale": "group comparison distribution view: median/IQR/outliers per group, complements the test statistic"
   },
   {
     "type": "boxplot",
@@ -75,7 +92,8 @@
       -0.128,
       13.328
     ],
-    "note": "red dots = points beyond 1.5*IQR fences"
+    "note": "red dots = points beyond 1.5*IQR fences",
+    "selection_rationale": "group comparison distribution view: median/IQR/outliers per group, complements the test statistic"
   },
   {
     "type": "scatter",
@@ -91,6 +109,29 @@
     "y_range": [
       1.822,
       316.878
-    ]
+    ],
+    "selection_rationale": "strongest correlation pair: linearity and leverage visible before trusting the coefficient"
+  },
+  {
+    "type": "errorbar_mean_ci95",
+    "group_column": "group",
+    "value_column": "dose",
+    "selection_rationale": "group comparison headline: means with 95% CI show effect size and precision, complementing the boxplot distribution view"
+  },
+  {
+    "type": "residuals_vs_fitted",
+    "target": "response",
+    "selection_rationale": "regression diagnostic: funnel/curvature in residuals exposes heteroscedasticity and nonlinearity that R² hides"
+  },
+  {
+    "type": "correlation_heatmap",
+    "columns": [
+      "dose",
+      "response",
+      "biomarker",
+      "lab_measurements.dose",
+      "lab_measurements.response"
+    ],
+    "selection_rationale": ">=3 numeric variables: matrix view exposes collinearity blocks that pairwise tables hide"
   }
 ]

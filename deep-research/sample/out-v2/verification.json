@@ -8,13 +8,13 @@
   "problems": [],
   "warnings": [],
   "artifact_sha256": {
-    "result.json": "2ee62b39754f16f738a72414a49ef4f4d476e62462d686a94963197af3827d54",
-    "research-report.md": "54327f24b67f2ce71196c7382c9d38990d079c54e53b66a5766e191857c244fe",
-    "ledger.json": "6499893d2cf1593047328e74e19915a8fb7bb5d6435cff6eaa5d6465bbab67ea",
-    "coverage.json": "3380947b19096dcf32931d20937452862d99fa327b6834d59fddc69f07616dc4",
+    "result.json": "ed0e8640539e1103b5f709cd4a1e92f0b1b3bde5b0a1ae975f792f2b914ba0b2",
+    "research-report.md": "5995d78e18d1937ad1aecf1a393c781dec8261dad8dbb0872fdaf37282df4845",
+    "ledger.json": "d6eab8c1a906af37b5beaab5cf9e196bc7280aa4687a48490c9608a76d6e40a2",
+    "coverage.json": "72c912483265cea025c8761f56bb3b9ec52ae9d85ee03038402e2c6a88d22f2e",
     "evidence-matrix.csv": "0b65f5de6303fba9dba6fabab8287b2a4bd939a4bef8e8f75e5230a011db5b62",
     "screening-ledger.csv": "3ec63c5f4d97db37b530cf2b0db805fc6eb718bc204696ec1d8bd3cce448cc9c",
-    "metrics.json": "0d4e0c3da0563901fcf8c4c229ebab02faf0e465a966782e676a3725111d6e8a",
+    "metrics.json": "c2fd7ed83f2026cac0567073bb1820aabd093596520437a150b428cee0571989",
     "tool-log.jsonl": "ef308812816913659ac522ed8ad094b3b171938787d13faff5bd991e6404cea3"
   },
   "checks": [

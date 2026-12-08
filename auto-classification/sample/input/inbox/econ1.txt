@@ -1,0 +1,6 @@
+Title: Monetary Policy and Inflation Dynamics in Open Economies
+Authors: Brown Alice
+Year: 2021
+Venue: Journal of Economics
+Keywords: monetary policy; inflation
+Abstract: We model how monetary policy shocks propagate to inflation in open economies.

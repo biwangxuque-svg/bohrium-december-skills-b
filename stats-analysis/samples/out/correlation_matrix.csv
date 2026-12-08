@@ -1,0 +1,5 @@
+variable,dose,dose_response,biomarker_skew,outcome_effect
+dose,1.0,0.7347499100119154,,
+dose_response,0.7347499100119154,1.0,,
+biomarker_skew,,,1.0,0.12937060383260499
+outcome_effect,,,0.12937060383260499,1.0

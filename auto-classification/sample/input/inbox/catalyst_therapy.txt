@@ -1,0 +1,7 @@
+Title: Machine Learning Guided Discovery of Catalyst Materials for Drug Therapy
+Authors: Chen Jie
+Year: 2024
+Venue: Interdisciplinary Science
+DOI: 10.1000/inter.2024.003
+Keywords: machine learning; catalyst; drug therapy
+Abstract: Machine learning screening of catalyst candidates for drug therapy; shortlisted materials were assessed for use in patients.

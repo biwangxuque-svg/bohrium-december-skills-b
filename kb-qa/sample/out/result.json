@@ -10,16 +10,110 @@
    "claims": [
     {
      "claim_id": "Q1.c1",
+     "text": "The planned sample size is 150 samples, with 50 samples per site.",
      "layer": "stated",
-     "text": "The current protocol specifies a planned sample size of 150 samples, with 50 samples per site.",
      "citations": [
       {
-       "chunk_id": "protocol_v2.md#p002",
-       "quote": "planned sample size is 150 samples, with 50 samples per site"
+       "chunk_id": "corpus_protocol_v2.md#p002",
+       "quote": "The planned sample size is 150 samples, with 50 samples per site."
       }
-     ]
+     ],
+     "evidence": {
+      "doc_id": "corpus_protocol_v2.md",
+      "path": "corpus/protocol_v2.md",
+      "version": "2",
+      "paragraph": 2,
+      "line_start": 9,
+      "coverage": 0.6,
+      "matched_concepts": [
+       "sample",
+       "size",
+       "specify"
+      ],
+      "stage": "planned"
+     }
     }
    ],
+   "draft": true,
+   "review_status": "pending_agent_review",
+   "retrieval": {
+    "version_policy": "latest",
+    "concepts": [
+     "sample",
+     "size",
+     "current",
+     "protocol",
+     "specify"
+    ],
+    "aspects": [
+     {
+      "aspect": "What sample size does the current protocol specify?",
+      "best_coverage": 0.6
+     }
+    ],
+    "evidence_sentences": [
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "The planned sample size is 150 samples, with 50 samples per site.",
+      "coverage": 0.6,
+      "matched_concepts": [
+       "sample",
+       "size",
+       "specify"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification.",
+      "coverage": 0.4,
+      "matched_concepts": [
+       "sample",
+       "size"
+      ]
+     },
+     {
+      "chunk_id": "corpus_results_memo.md#p001",
+      "sentence": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
+      "coverage": 0.4,
+      "matched_concepts": [
+       "sample",
+       "specify"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Samples are incubated at 30 degrees Celsius for 48 hours before assay.",
+      "coverage": 0.2,
+      "matched_concepts": [
+       "sample"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p001",
+      "sentence": "This study measures enzyme activity in soil samples collected from three field sites, to compare activity levels across sites with different land-use histories.",
+      "coverage": 0.2,
+      "matched_concepts": [
+       "sample"
+      ]
+     }
+    ],
+    "nearest_evidence": [
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "The planned sample size is 150 samples, with 50 samples per site.",
+      "coverage": 0.6
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification.",
+      "coverage": 0.4
+     }
+    ],
+    "linked_conflicts": [],
+    "unreadable_docs": [
+     "corpus_scanned_report.pdf"
+    ]
+   },
    "confidence": "medium"
   },
   {
@@ -31,31 +125,162 @@
    "claims": [
     {
      "claim_id": "Q2.c1",
+     "text": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
      "layer": "stated",
-     "text": "148 samples were collected and processed; two samples from site B were lost in transit.",
      "citations": [
       {
-       "chunk_id": "results_memo.md#p001",
-       "quote": "148 samples were collected and processed"
+       "chunk_id": "corpus_results_memo.md#p001",
+       "quote": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced."
       }
-     ]
+     ],
+     "evidence": {
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus/results_memo.md",
+      "version": null,
+      "paragraph": 1,
+      "line_start": 3,
+      "coverage": 1.0,
+      "matched_concepts": [
+       "samples",
+       "actually"
+      ],
+      "stage": "actual"
+     }
     },
     {
      "claim_id": "Q2.c2",
-     "layer": "synthesized",
-     "text": "The processed count 148 is 2 below the planned 150 samples in the current protocol.",
+     "text": "The planned sample size is 150 samples, with 50 samples per site.",
+     "layer": "stated",
      "citations": [
       {
-       "chunk_id": "results_memo.md#p001",
-       "quote": "148 samples were collected and processed"
+       "chunk_id": "corpus_protocol_v2.md#p002",
+       "quote": "The planned sample size is 150 samples, with 50 samples per site."
+      }
+     ],
+     "evidence": {
+      "doc_id": "corpus_protocol_v2.md",
+      "path": "corpus/protocol_v2.md",
+      "version": "2",
+      "paragraph": 2,
+      "line_start": 9,
+      "coverage": 0.75,
+      "matched_concepts": [
+       "planned",
+       "sample",
+       "size"
+      ],
+      "stage": "planned"
+     }
+    },
+    {
+     "claim_id": "Q2.c3",
+     "text": "148 samples (planned) and 150 samples (planned) differ by 2 samples.",
+     "layer": "synthesized",
+     "citations": [
+      {
+       "chunk_id": "corpus_results_memo.md#p001",
+       "quote": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced."
       },
       {
-       "chunk_id": "protocol_v2.md#p002",
-       "quote": "planned sample size is 150 samples"
+       "chunk_id": "corpus_protocol_v2.md#p002",
+       "quote": "The planned sample size is 150 samples, with 50 samples per site."
       }
-     ]
+     ],
+     "evidence": {
+      "computed_from": [
+       "148",
+       "150"
+      ],
+      "quantity": "samples"
+     }
     }
    ],
+   "draft": true,
+   "review_status": "pending_agent_review",
+   "retrieval": {
+    "version_policy": "latest",
+    "concepts": [
+     "samples",
+     "actually",
+     "compare",
+     "planned",
+     "size"
+    ],
+    "aspects": [
+     {
+      "aspect": "How many samples were actually processed",
+      "best_coverage": 1.0
+     },
+     {
+      "aspect": "how does that compare with the planned sample size",
+      "best_coverage": 0.75
+     }
+    ],
+    "evidence_sentences": [
+     {
+      "chunk_id": "corpus_results_memo.md#p001",
+      "sentence": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
+      "coverage": 0.6,
+      "matched_concepts": [
+       "samples",
+       "actually",
+       "planned"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "The planned sample size is 150 samples, with 50 samples per site.",
+      "coverage": 0.6,
+      "matched_concepts": [
+       "samples",
+       "planned",
+       "size"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification.",
+      "coverage": 0.4,
+      "matched_concepts": [
+       "samples",
+       "size"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p001",
+      "sentence": "This study measures enzyme activity in soil samples collected from three field sites, to compare activity levels across sites with different land-use histories.",
+      "coverage": 0.4,
+      "matched_concepts": [
+       "samples",
+       "compare"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Samples are incubated at 30 degrees Celsius for 48 hours before assay.",
+      "coverage": 0.2,
+      "matched_concepts": [
+       "samples"
+      ]
+     }
+    ],
+    "nearest_evidence": [
+     {
+      "chunk_id": "corpus_results_memo.md#p001",
+      "sentence": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
+      "coverage": 0.6
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "The planned sample size is 150 samples, with 50 samples per site.",
+      "coverage": 0.6
+     }
+    ],
+    "linked_conflicts": [],
+    "unreadable_docs": [
+     "corpus_scanned_report.pdf"
+    ]
+   },
    "confidence": "high"
   },
   {
@@ -63,20 +288,132 @@
    "question": "What was the p-value for the site comparison?",
    "verdict": "not_in_kb",
    "uncertainty": "retrieval",
-   "gap": "No p-value is recorded. The memo states final statistical testing is pending and no p-values are available yet; the completed analysis results would settle it. Coverage note: scanned_report.pdf has no text layer and could not be searched.",
+   "gap": "The knowledge base records that this is not yet available (see cited passage). Missing: comparison; the completed analysis or a document reporting it would settle the question. Coverage note: unreadable files could not be searched: corpus_scanned_report.pdf.",
    "claims": [
     {
      "claim_id": "Q3.c1",
-     "layer": "stated",
      "text": "Final statistical testing is pending the completed dataset, so no p-values are available yet.",
+     "layer": "stated",
      "citations": [
       {
-       "chunk_id": "results_memo.md#p003",
-       "quote": "no p-values are available yet"
+       "chunk_id": "corpus_results_memo.md#p003",
+       "quote": "Final statistical testing is pending the completed dataset, so no p-values are available yet."
       }
-     ]
+     ],
+     "evidence": {
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus/results_memo.md",
+      "version": null,
+      "paragraph": 3,
+      "line_start": 7,
+      "coverage": 0.333,
+      "matched_concepts": [
+       "p-value"
+      ],
+      "stage": "actual"
+     }
+    },
+    {
+     "claim_id": "Q3.c2",
+     "text": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
+     "layer": "stated",
+     "citations": [
+      {
+       "chunk_id": "corpus_results_memo.md#p001",
+       "quote": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced."
+      }
+     ],
+     "evidence": {
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus/results_memo.md",
+      "version": null,
+      "paragraph": 1,
+      "line_start": 3,
+      "coverage": 0.333,
+      "matched_concepts": [
+       "site"
+      ],
+      "stage": "actual"
+     }
     }
    ],
+   "draft": true,
+   "review_status": "pending_agent_review",
+   "retrieval": {
+    "version_policy": "latest",
+    "concepts": [
+     "p-value",
+     "site",
+     "comparison"
+    ],
+    "aspects": [
+     {
+      "aspect": "What was the p-value for the site comparison?",
+      "best_coverage": 1.0
+     }
+    ],
+    "evidence_sentences": [
+     {
+      "chunk_id": "corpus_protocol_v2.md#p003",
+      "sentence": "Enzyme activity will be compared across sites using one-way ANOVA at a significance level of 0.05.",
+      "coverage": 1.0,
+      "matched_concepts": [
+       "p-value",
+       "site",
+       "comparison"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p001",
+      "sentence": "This study measures enzyme activity in soil samples collected from three field sites, to compare activity levels across sites with different land-use histories.",
+      "coverage": 0.667,
+      "matched_concepts": [
+       "site",
+       "comparison"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p003",
+      "sentence": "Site is treated as a fixed effect.",
+      "coverage": 0.333,
+      "matched_concepts": [
+       "site"
+      ]
+     },
+     {
+      "chunk_id": "corpus_results_memo.md#p003",
+      "sentence": "Final statistical testing is pending the completed dataset, so no p-values are available yet.",
+      "coverage": 0.333,
+      "matched_concepts": [
+       "p-value"
+      ]
+     },
+     {
+      "chunk_id": "corpus_results_memo.md#p003",
+      "sentence": "Preliminary analysis shows site C activity roughly 1.8 times site A.",
+      "coverage": 0.333,
+      "matched_concepts": [
+       "site"
+      ]
+     }
+    ],
+    "nearest_evidence": [
+     {
+      "chunk_id": "corpus_protocol_v2.md#p003",
+      "sentence": "Enzyme activity will be compared across sites using one-way ANOVA at a significance level of 0.05.",
+      "coverage": 1.0
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p001",
+      "sentence": "This study measures enzyme activity in soil samples collected from three field sites, to compare activity levels across sites with different land-use histories.",
+      "coverage": 0.667
+     }
+    ],
+    "linked_conflicts": [],
+    "unreadable_docs": [
+     "corpus_scanned_report.pdf"
+    ]
+   },
    "confidence": "none"
   },
   {
@@ -84,32 +421,124 @@
    "question": "At what temperature was incubation performed?",
    "verdict": "conflicting_evidence",
    "uncertainty": "conflict",
-   "gap": "",
+   "gap": "Quantity 'degrees celsius' carries conflicting values ['28', '30'] across sources. Superseded versions state 25 (history, not a live side). Coverage note: unreadable files could not be searched: corpus_scanned_report.pdf.",
    "claims": [
     {
      "claim_id": "Q4.c1",
+     "text": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run.",
      "layer": "stated",
-     "text": "The current protocol specifies incubation at 30 degrees Celsius for 48 hours.",
      "citations": [
       {
-       "chunk_id": "protocol_v2.md#p002",
-       "quote": "incubated at 30 degrees Celsius"
+       "chunk_id": "corpus_results_memo.md#p002",
+       "quote": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run."
       }
-     ]
+     ],
+     "evidence": {
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus_results_memo.md",
+      "version": null,
+      "paragraph": 2,
+      "line_start": null,
+      "coverage": 1.0,
+      "matched_concepts": [],
+      "stage": "actual"
+     }
     },
     {
      "claim_id": "Q4.c2",
+     "text": "Samples are incubated at 30 degrees Celsius for 48 hours before assay.",
      "layer": "stated",
-     "text": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run.",
      "citations": [
       {
-       "chunk_id": "results_memo.md#p002",
-       "quote": "Incubation was performed at 28 degrees Celsius"
+       "chunk_id": "corpus_protocol_v2.md#p002",
+       "quote": "Samples are incubated at 30 degrees Celsius for 48 hours before assay."
       }
-     ]
+     ],
+     "evidence": {
+      "doc_id": "corpus_protocol_v2.md",
+      "path": "corpus_protocol_v2.md",
+      "version": "2",
+      "paragraph": 2,
+      "line_start": null,
+      "coverage": 1.0,
+      "matched_concepts": [],
+      "stage": "neutral"
+     }
     }
    ],
-   "adjudication": "Planned 30 degrees Celsius (protocol v2) vs performed 28 degrees Celsius (results memo, thermostat fault, affected batch repeated). Presented as planned-vs-actual; the memo itself supplies the warrant, so the performed value is 28 and the specified value is 30.",
+   "draft": true,
+   "review_status": "pending_agent_review",
+   "retrieval": {
+    "version_policy": "latest",
+    "concepts": [
+     "temperature",
+     "incubation",
+     "performed"
+    ],
+    "aspects": [
+     {
+      "aspect": "At what temperature was incubation performed?",
+      "best_coverage": 1.0
+     }
+    ],
+    "evidence_sentences": [
+     {
+      "chunk_id": "corpus_results_memo.md#p002",
+      "sentence": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run.",
+      "coverage": 1.0,
+      "matched_concepts": [
+       "temperature",
+       "incubation",
+       "performed"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification.",
+      "coverage": 0.667,
+      "matched_concepts": [
+       "temperature",
+       "incubation"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Samples are incubated at 30 degrees Celsius for 48 hours before assay.",
+      "coverage": 0.667,
+      "matched_concepts": [
+       "temperature",
+       "incubation"
+      ]
+     },
+     {
+      "chunk_id": "corpus_results_memo.md#p001",
+      "sentence": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
+      "coverage": 0.333,
+      "matched_concepts": [
+       "performed"
+      ]
+     }
+    ],
+    "nearest_evidence": [
+     {
+      "chunk_id": "corpus_results_memo.md#p002",
+      "sentence": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run.",
+      "coverage": 1.0
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification.",
+      "coverage": 0.667
+     }
+    ],
+    "linked_conflicts": [
+     "degrees celsius"
+    ],
+    "unreadable_docs": [
+     "corpus_scanned_report.pdf"
+    ]
+   },
+   "adjudication": "Sources disagree: corpus_results_memo.md states 28 degrees celsius (actual stage); corpus_protocol_v2.md states 30 degrees celsius. Both sides are cited; confirm in review whether the corpus itself settles which value governs (e.g. a correction or supersession note).",
    "confidence": "low"
   }
  ],
@@ -124,72 +553,170 @@
    "version_chains": 1,
    "version_conflicts": 0
   },
+  "metadata_summary": {
+   "file_types": [
+    "md",
+    "pdf",
+    "txt"
+   ],
+   "directories": [
+    "corpus"
+   ],
+   "metadata_fields_present": {
+    "title": 5,
+    "author": 2,
+    "date": 2
+   },
+   "documents_with_provenance": 4,
+   "documents_with_aliases": 2,
+   "duplicate_groups_exact": 1,
+   "duplicate_groups_near": 1,
+   "version_chains": 1,
+   "version_diffs": 1,
+   "permissions_recorded": 6,
+   "extraction_methods": [
+    "no extractable text (image-only or unsupported encoding)",
+    "plain text decode"
+   ]
+  },
   "documents": [
    {
-    "doc_id": "budget_notes.txt",
-    "path": "budget_notes.txt",
+    "doc_id": "corpus_budget_notes.txt",
+    "path": "corpus/budget_notes.txt",
+    "directory": "corpus",
+    "file_type": "txt",
     "version": null,
     "is_latest_version": null,
     "duplicate_of": null,
     "status": "indexed",
     "sha256": "e1ee228bc671d12aa9946cb26769d2df4decb6825cd2751f98e7473ff93bbae7",
-    "title": "Budget notes, third quarter."
+    "permission": "0o660",
+    "provenance": "",
+    "extraction_method": "plain text decode",
+    "metadata": {
+     "title": "Budget notes, third quarter.",
+     "title_source": "content_first_line",
+     "author": "",
+     "date": "",
+     "dates_in_content": []
+    }
    },
    {
-    "doc_id": "protocol_v1.md",
-    "path": "protocol_v1.md",
+    "doc_id": "corpus_protocol_v1.md",
+    "path": "corpus/protocol_v1.md",
+    "directory": "corpus",
+    "file_type": "md",
     "version": "1",
     "is_latest_version": false,
     "duplicate_of": null,
     "status": "indexed",
     "sha256": "f33d22373d281dff5efeac7be4fc3ff43d4f024a045edf651ee7601a46772950",
-    "title": "Study Protocol — Enzyme Activity in Soil Samples"
+    "permission": "0o660",
+    "provenance": "lab shared drive, /protocols",
+    "extraction_method": "plain text decode",
+    "metadata": {
+     "title": "Study Protocol — Enzyme Activity in Soil Samples",
+     "title_source": "content_heading",
+     "author": "Field Methods Group",
+     "date": "2026-10-15",
+     "dates_in_content": []
+    }
    },
    {
-    "doc_id": "protocol_v2.md",
-    "path": "protocol_v2.md",
+    "doc_id": "corpus_protocol_v2.md",
+    "path": "corpus/protocol_v2.md",
+    "directory": "corpus",
+    "file_type": "md",
     "version": "2",
     "is_latest_version": true,
     "duplicate_of": null,
     "status": "indexed",
     "sha256": "4ac79cfb95cf3fda550aaa198165da73d69b02f1683c9889a26d6977c414f0d0",
-    "title": "Study Protocol — Enzyme Activity in Soil Samples"
+    "permission": "0o660",
+    "provenance": "lab shared drive, /protocols",
+    "extraction_method": "plain text decode",
+    "metadata": {
+     "title": "Study Protocol — Enzyme Activity in Soil Samples",
+     "title_source": "content_heading",
+     "author": "Field Methods Group",
+     "date": "2026-11-02",
+     "dates_in_content": []
+    }
    },
    {
-    "doc_id": "protocol_v2_copy.md",
-    "path": "protocol_v2_copy.md",
+    "doc_id": "corpus_protocol_v2_copy.md",
+    "path": "corpus/protocol_v2_copy.md",
+    "directory": "corpus",
+    "file_type": "md",
     "version": "2",
     "is_latest_version": null,
-    "duplicate_of": "protocol_v2.md",
+    "duplicate_of": "corpus_protocol_v2.md",
     "status": "indexed",
     "sha256": "4ac79cfb95cf3fda550aaa198165da73d69b02f1683c9889a26d6977c414f0d0",
-    "title": "Study Protocol — Enzyme Activity in Soil Samples"
+    "permission": "0o660",
+    "provenance": "",
+    "extraction_method": "plain text decode",
+    "metadata": {
+     "title": "Study Protocol — Enzyme Activity in Soil Samples",
+     "title_source": "content_heading",
+     "author": "",
+     "date": "",
+     "dates_in_content": []
+    }
    },
    {
-    "doc_id": "results_memo.md",
-    "path": "results_memo.md",
+    "doc_id": "corpus_results_memo.md",
+    "path": "corpus/results_memo.md",
+    "directory": "corpus",
+    "file_type": "md",
     "version": null,
     "is_latest_version": null,
     "duplicate_of": null,
     "status": "indexed",
     "sha256": "5aeacbf68dc3b09ee66b98d0c846a07ca230e14193fb809de24a00dd3f6c612b",
-    "title": "Results Memo — Enzyme Activity Study"
+    "permission": "0o660",
+    "provenance": "field team memo, 2026-11-20",
+    "extraction_method": "plain text decode",
+    "metadata": {
+     "title": "Results Memo — Enzyme Activity Study",
+     "title_source": "content_heading",
+     "author": "",
+     "date": "",
+     "dates_in_content": []
+    }
    },
    {
-    "doc_id": "scanned_report.pdf",
-    "path": "scanned_report.pdf",
+    "doc_id": "corpus_scanned_report.pdf",
+    "path": "corpus/scanned_report.pdf",
+    "directory": "corpus",
+    "file_type": "pdf",
     "version": null,
     "is_latest_version": null,
     "duplicate_of": null,
     "status": "no_text_layer",
     "sha256": "479cc1f87ddd6193501ff90e6f026c91fd9bbc56603f3d29ffa96f39a1f5c704",
-    "title": ""
+    "permission": "0o660",
+    "provenance": "scanned lab report; paper original in cabinet 3",
+    "extraction_method": "no extractable text (image-only or unsupported encoding)",
+    "metadata": {
+     "title": "",
+     "title_source": "",
+     "author": "",
+     "date": "",
+     "dates_in_content": []
+    }
    }
   ],
   "duplicate_groups_exact": [
    [
-    "protocol_v2.md",
-    "protocol_v2_copy.md"
+    "corpus_protocol_v2.md",
+    "corpus_protocol_v2_copy.md"
+   ]
+  ],
+  "duplicate_groups_near": [
+   [
+    "corpus_protocol_v2.md",
+    "corpus_protocol_v2_copy.md"
    ]
   ],
   "version_chains": [
@@ -197,50 +724,131 @@
     "base_name": "protocol",
     "versions": [
      {
-      "doc_id": "protocol_v1.md",
+      "doc_id": "corpus_protocol_v1.md",
       "version": "1"
      },
      {
-      "doc_id": "protocol_v2.md",
+      "doc_id": "corpus_protocol_v2.md",
       "version": "2"
      }
     ],
-    "latest": "protocol_v2.md"
+    "latest": "corpus_protocol_v2.md"
+   }
+  ],
+  "version_diffs": [
+   {
+    "base_name": "protocol",
+    "from_doc": "corpus_protocol_v1.md",
+    "to_doc": "corpus_protocol_v2.md",
+    "from_version": "1",
+    "to_version": "2",
+    "lines_added": 2,
+    "lines_removed": 2,
+    "lines_unchanged": 5,
+    "changed_numeric_facts": [
+     {
+      "quantity": "samples",
+      "from_values": [
+       "120",
+       "40"
+      ],
+      "to_value": "150"
+     },
+     {
+      "quantity": "samples",
+      "from_values": [
+       "120",
+       "40"
+      ],
+      "to_value": "50"
+     },
+     {
+      "quantity": "degrees celsius",
+      "from_values": [
+       "25"
+      ],
+      "to_value": "30"
+     }
+    ]
    }
   ],
   "supersession_edges": [
    {
-    "from": "protocol_v2_copy.md",
-    "supersedes": "protocol_v1.md",
+    "from": "corpus_protocol_v2_copy.md",
+    "supersedes": "corpus_protocol_v1.md",
     "supersedes_version": "1",
     "source": "manifest version_note"
    },
    {
-    "from": "protocol_v2.md",
-    "supersedes": "protocol_v1.md",
+    "from": "corpus_protocol_v2.md",
+    "supersedes": "corpus_protocol_v1.md",
     "supersedes_version": "1",
     "source": "manifest version_note"
    }
   ],
   "version_conflicts": [],
   "alias_map": {
-   "budget_notes.txt": "budget_notes.txt",
-   "protocol_v1.md": "protocol_v1.md",
-   "current protocol": "protocol_v2.md",
-   "现行协议": "protocol_v2.md",
-   "protocol_v2.md": "protocol_v2.md",
-   "latest protocol": "protocol_v2.md",
-   "protocol_v2_copy.md": "protocol_v2_copy.md",
-   "field memo": "results_memo.md",
-   "results_memo.md": "results_memo.md",
-   "scanned_report.pdf": "scanned_report.pdf"
+   "corpus_budget_notes.txt": "corpus_budget_notes.txt",
+   "budget_notes.txt": "corpus_budget_notes.txt",
+   "corpus_protocol_v1.md": "corpus_protocol_v1.md",
+   "protocol_v1.md": "corpus_protocol_v1.md",
+   "current protocol": "corpus_protocol_v2.md",
+   "现行协议": "corpus_protocol_v2.md",
+   "corpus_protocol_v2.md": "corpus_protocol_v2.md",
+   "protocol_v2.md": "corpus_protocol_v2.md",
+   "latest protocol": "corpus_protocol_v2.md",
+   "corpus_protocol_v2_copy.md": "corpus_protocol_v2_copy.md",
+   "protocol_v2_copy.md": "corpus_protocol_v2_copy.md",
+   "field memo": "corpus_results_memo.md",
+   "corpus_results_memo.md": "corpus_results_memo.md",
+   "results_memo.md": "corpus_results_memo.md",
+   "corpus_scanned_report.pdf": "corpus_scanned_report.pdf",
+   "scanned_report.pdf": "corpus_scanned_report.pdf"
   },
   "recovery_operations": [],
   "build_log": [
    {
-    "path": "scanned_report.pdf",
+    "path": "corpus/scanned_report.pdf",
     "event": "no_text_layer",
-    "detail": ".pdf file: this tool extracts no text; supply extracted text (e.g. via a PDF parser or OCR) and run repair, or record as an evidence gap"
+    "detail": "no extractable text (image-only or unsupported encoding)"
+   }
+  ],
+  "input_classification": [
+   {
+    "path": "case.json",
+    "role": "instruction"
+   },
+   {
+    "path": "manifest.json",
+    "role": "manifest"
+   },
+   {
+    "path": "task.md",
+    "role": "instruction"
+   },
+   {
+    "path": "corpus/budget_notes.txt",
+    "role": "corpus"
+   },
+   {
+    "path": "corpus/protocol_v1.md",
+    "role": "corpus"
+   },
+   {
+    "path": "corpus/protocol_v2.md",
+    "role": "corpus"
+   },
+   {
+    "path": "corpus/protocol_v2_copy.md",
+    "role": "corpus"
+   },
+   {
+    "path": "corpus/results_memo.md",
+    "role": "corpus"
+   },
+   {
+    "path": "corpus/scanned_report.pdf",
+    "role": "corpus"
    }
   ]
  },
@@ -248,271 +856,315 @@
   "qa_log": {
    "searches": [
     {
-     "query": "What sample size does the current protocol specify",
+     "question_id": "Q1",
+     "query": "What sample size does the current protocol specify?",
      "query_terms": [
+      "count",
       "current",
+      "latest",
+      "number",
+      "planned",
+      "procedure",
       "protocol",
+      "require",
+      "required",
+      "sample",
+      "samples",
+      "size",
+      "specified",
+      "specifies",
+      "specify",
+      "specimen",
+      "specimens",
+      "例数",
+      "协议",
+      "当前",
+      "拟定",
+      "数目",
+      "数量",
+      "方案",
+      "最新",
+      "样本",
+      "样本数",
+      "样本量",
+      "现行",
+      "规定",
+      "规程",
+      "计划"
+     ],
+     "query_concepts": [
       "sample",
       "size",
+      "current",
+      "protocol",
       "specify"
      ],
      "verdict": "evidence_found",
      "reason": "",
      "filters": {
-      "doc": null,
-      "doc_as_given": null,
       "version": "latest",
-      "include_duplicates": false,
-      "min_score": 1.0,
-      "topk": 5
+      "draft_retrieval": true
      },
      "coverage": {
       "docs_total": 6,
       "docs_searched": [
-       "budget_notes.txt",
-       "protocol_v2.md",
-       "results_memo.md"
+       "corpus_budget_notes.txt",
+       "corpus_protocol_v2.md",
+       "corpus_results_memo.md"
       ],
       "docs_excluded": [
        {
-        "doc_id": "protocol_v1.md",
+        "doc_id": "corpus_protocol_v1.md",
         "reason": "superseded_version"
        },
        {
-        "doc_id": "protocol_v2_copy.md",
-        "reason": "duplicate_of:protocol_v2.md"
+        "doc_id": "corpus_protocol_v2_copy.md",
+        "reason": "duplicate_of:corpus_protocol_v2.md"
        },
        {
-        "doc_id": "scanned_report.pdf",
+        "doc_id": "corpus_scanned_report.pdf",
         "reason": "not_indexed:no_text_layer"
        }
       ],
       "docs_with_hits": [
-       "protocol_v2.md",
-       "results_memo.md"
+       "corpus_protocol_v2.md",
+       "corpus_results_memo.md"
       ],
       "chunks_searched": 8
      },
      "hit_chunk_ids": [
-      "protocol_v2.md#p002",
-      "results_memo.md#p001",
-      "protocol_v2.md#p001"
-     ],
-     "question_id": "Q1",
-     "expansion": {
-      "added_terms": [
-       "samples",
-       "assay",
-       "150",
-       "30",
-       "48",
-       "50"
-      ],
-      "second_query": "What sample size does the current protocol specify samples assay 150 30 48 50",
-      "second_verdict": "evidence_found"
-     }
+      "corpus_protocol_v2.md#p002",
+      "corpus_results_memo.md#p001",
+      "corpus_protocol_v2.md#p001"
+     ]
     },
     {
-     "query": "How many samples were actually processed planned sample size",
+     "question_id": "Q2",
+     "query": "How many samples were actually processed, and how does that compare with the planned sample size?",
      "query_terms": [
+      "actual",
       "actually",
-      "many",
+      "compare",
+      "compared",
+      "comparison",
+      "count",
+      "difference",
+      "number",
+      "performed",
+      "plann",
       "planned",
       "processed",
+      "require",
+      "required",
+      "sampl",
       "sample",
       "samples",
+      "size",
+      "specified",
+      "specifies",
+      "specify",
+      "specimen",
+      "specimens",
+      "例数",
+      "完成",
+      "实测",
+      "实际",
+      "对比",
+      "差异",
+      "拟定",
+      "数目",
+      "数量",
+      "样本",
+      "样本数",
+      "样本量",
+      "比较",
+      "规定",
+      "计划"
+     ],
+     "query_concepts": [
+      "samples",
+      "actually",
+      "compare",
+      "planned",
       "size"
      ],
      "verdict": "evidence_found",
      "reason": "",
      "filters": {
-      "doc": null,
-      "doc_as_given": null,
       "version": "latest",
-      "include_duplicates": false,
-      "min_score": 1.0,
-      "topk": 5
+      "draft_retrieval": true
      },
      "coverage": {
       "docs_total": 6,
       "docs_searched": [
-       "budget_notes.txt",
-       "protocol_v2.md",
-       "results_memo.md"
+       "corpus_budget_notes.txt",
+       "corpus_protocol_v2.md",
+       "corpus_results_memo.md"
       ],
       "docs_excluded": [
        {
-        "doc_id": "protocol_v1.md",
+        "doc_id": "corpus_protocol_v1.md",
         "reason": "superseded_version"
        },
        {
-        "doc_id": "protocol_v2_copy.md",
-        "reason": "duplicate_of:protocol_v2.md"
+        "doc_id": "corpus_protocol_v2_copy.md",
+        "reason": "duplicate_of:corpus_protocol_v2.md"
        },
        {
-        "doc_id": "scanned_report.pdf",
+        "doc_id": "corpus_scanned_report.pdf",
         "reason": "not_indexed:no_text_layer"
        }
       ],
       "docs_with_hits": [
-       "protocol_v2.md",
-       "results_memo.md"
+       "corpus_protocol_v2.md",
+       "corpus_results_memo.md"
       ],
       "chunks_searched": 8
      },
      "hit_chunk_ids": [
-      "protocol_v2.md#p002",
-      "results_memo.md#p001",
-      "protocol_v2.md#p003",
-      "results_memo.md#p003",
-      "protocol_v2.md#p001"
-     ],
-     "question_id": "Q2",
-     "expansion": {
-      "added_terms": [
-       "activity",
-       "assay",
-       "collected",
-       "field",
-       "site",
-       "sites"
-      ],
-      "second_query": "How many samples were actually processed planned sample size activity assay collected field site sites",
-      "second_verdict": "evidence_found"
-     }
+      "corpus_results_memo.md#p001",
+      "corpus_protocol_v2.md#p002",
+      "corpus_protocol_v2.md#p001",
+      "corpus_results_memo.md#p002",
+      "corpus_protocol_v2.md#p003"
+     ]
     },
     {
-     "query": "p-value site comparison statistical significance",
+     "question_id": "Q3",
+     "query": "What was the p-value for the site comparison?",
      "query_terms": [
+      "compare",
+      "compared",
       "comparison",
+      "difference",
+      "location",
       "p-value",
+      "p-values",
       "significance",
+      "significant",
       "site",
-      "statistical"
+      "sites",
+      "地点",
+      "对比",
+      "差异",
+      "显著性",
+      "比较",
+      "站点",
+      "统计显著"
+     ],
+     "query_concepts": [
+      "p-value",
+      "site",
+      "comparison"
      ],
      "verdict": "evidence_found",
      "reason": "",
      "filters": {
-      "doc": null,
-      "doc_as_given": null,
       "version": "latest",
-      "include_duplicates": false,
-      "min_score": 1.0,
-      "topk": 5
+      "draft_retrieval": true
      },
      "coverage": {
       "docs_total": 6,
       "docs_searched": [
-       "budget_notes.txt",
-       "protocol_v2.md",
-       "results_memo.md"
+       "corpus_budget_notes.txt",
+       "corpus_protocol_v2.md",
+       "corpus_results_memo.md"
       ],
       "docs_excluded": [
        {
-        "doc_id": "protocol_v1.md",
+        "doc_id": "corpus_protocol_v1.md",
         "reason": "superseded_version"
        },
        {
-        "doc_id": "protocol_v2_copy.md",
-        "reason": "duplicate_of:protocol_v2.md"
+        "doc_id": "corpus_protocol_v2_copy.md",
+        "reason": "duplicate_of:corpus_protocol_v2.md"
        },
        {
-        "doc_id": "scanned_report.pdf",
+        "doc_id": "corpus_scanned_report.pdf",
         "reason": "not_indexed:no_text_layer"
        }
       ],
       "docs_with_hits": [
-       "protocol_v2.md",
-       "results_memo.md"
+       "corpus_protocol_v2.md",
+       "corpus_results_memo.md"
       ],
       "chunks_searched": 8
      },
      "hit_chunk_ids": [
-      "results_memo.md#p003",
-      "protocol_v2.md#p001",
-      "protocol_v2.md#p003",
-      "results_memo.md#p001",
-      "protocol_v2.md#p002"
-     ],
-     "question_id": "Q3",
-     "expansion": {
-      "added_terms": [
-       "samples",
-       "activity",
-       "0.05",
-       "1.8",
-       "148",
-       "across"
-      ],
-      "second_query": "p-value site comparison statistical significance samples activity 0.05 1.8 148 across",
-      "second_verdict": "evidence_found"
-     }
+      "corpus_protocol_v2.md#p003",
+      "corpus_results_memo.md#p003",
+      "corpus_protocol_v2.md#p001",
+      "corpus_results_memo.md#p001",
+      "corpus_protocol_v2.md#p002"
+     ]
     },
     {
-     "query": "incubation temperature performed degrees Celsius",
+     "question_id": "Q4",
+     "query": "At what temperature was incubation performed?",
      "query_terms": [
+      "actual",
+      "actually",
       "celsius",
       "degrees",
+      "incubate",
+      "incubated",
       "incubation",
+      "perform",
       "performed",
-      "temperature"
+      "processed",
+      "temperature",
+      "培养",
+      "孵育",
+      "孵育温度",
+      "完成",
+      "实测",
+      "实际",
+      "摄氏度",
+      "温度"
+     ],
+     "query_concepts": [
+      "temperature",
+      "incubation",
+      "performed"
      ],
      "verdict": "evidence_found",
      "reason": "",
      "filters": {
-      "doc": null,
-      "doc_as_given": null,
       "version": "latest",
-      "include_duplicates": false,
-      "min_score": 1.0,
-      "topk": 5
+      "draft_retrieval": true
      },
      "coverage": {
       "docs_total": 6,
       "docs_searched": [
-       "budget_notes.txt",
-       "protocol_v2.md",
-       "results_memo.md"
+       "corpus_budget_notes.txt",
+       "corpus_protocol_v2.md",
+       "corpus_results_memo.md"
       ],
       "docs_excluded": [
        {
-        "doc_id": "protocol_v1.md",
+        "doc_id": "corpus_protocol_v1.md",
         "reason": "superseded_version"
        },
        {
-        "doc_id": "protocol_v2_copy.md",
-        "reason": "duplicate_of:protocol_v2.md"
+        "doc_id": "corpus_protocol_v2_copy.md",
+        "reason": "duplicate_of:corpus_protocol_v2.md"
        },
        {
-        "doc_id": "scanned_report.pdf",
+        "doc_id": "corpus_scanned_report.pdf",
         "reason": "not_indexed:no_text_layer"
        }
       ],
       "docs_with_hits": [
-       "protocol_v2.md",
-       "results_memo.md"
+       "corpus_protocol_v2.md",
+       "corpus_results_memo.md"
       ],
       "chunks_searched": 8
      },
      "hit_chunk_ids": [
-      "results_memo.md#p002",
-      "protocol_v2.md#p002",
-      "results_memo.md#p001",
-      "protocol_v2.md#p001"
-     ],
-     "question_id": "Q4",
-     "expansion": {
-      "added_terms": [
-       "samples",
-       "assay",
-       "sample",
-       "size",
-       "150",
-       "28"
-      ],
-      "second_query": "incubation temperature performed degrees Celsius samples assay sample size 150 28",
-      "second_verdict": "evidence_found"
-     }
+      "corpus_results_memo.md#p002",
+      "corpus_protocol_v2.md#p002",
+      "corpus_results_memo.md#p001"
+     ]
     }
    ]
   },
@@ -520,8 +1172,8 @@
    "Q1": {
     "searches": 1,
     "docs_with_hits": [
-     "protocol_v2.md",
-     "results_memo.md"
+     "corpus_protocol_v2.md",
+     "corpus_results_memo.md"
     ],
     "verdicts": [
      "evidence_found"
@@ -530,8 +1182,8 @@
    "Q2": {
     "searches": 1,
     "docs_with_hits": [
-     "protocol_v2.md",
-     "results_memo.md"
+     "corpus_protocol_v2.md",
+     "corpus_results_memo.md"
     ],
     "verdicts": [
      "evidence_found"
@@ -540,8 +1192,8 @@
    "Q3": {
     "searches": 1,
     "docs_with_hits": [
-     "protocol_v2.md",
-     "results_memo.md"
+     "corpus_protocol_v2.md",
+     "corpus_results_memo.md"
     ],
     "verdicts": [
      "evidence_found"
@@ -550,30 +1202,68 @@
    "Q4": {
     "searches": 1,
     "docs_with_hits": [
-     "protocol_v2.md",
-     "results_memo.md"
+     "corpus_protocol_v2.md",
+     "corpus_results_memo.md"
     ],
     "verdicts": [
      "evidence_found"
     ]
    }
+  },
+  "question_coverage": {
+   "questions_total": 4,
+   "by_verdict": {
+    "answered": 2,
+    "not_in_kb": 1,
+    "conflicting_evidence": 1
+   },
+   "dispositions": [
+    {
+     "question_id": "Q1",
+     "verdict": "answered",
+     "confidence": "medium",
+     "claims": 1,
+     "searches_recorded": 1
+    },
+    {
+     "question_id": "Q2",
+     "verdict": "answered",
+     "confidence": "high",
+     "claims": 3,
+     "searches_recorded": 1
+    },
+    {
+     "question_id": "Q3",
+     "verdict": "not_in_kb",
+     "confidence": "none",
+     "claims": 2,
+     "searches_recorded": 1
+    },
+    {
+     "question_id": "Q4",
+     "verdict": "conflicting_evidence",
+     "confidence": "low",
+     "claims": 2,
+     "searches_recorded": 1
+    }
+   ]
   }
  },
  "citation_verification": {
-  "claims_checked": 6,
+  "claims_checked": 8,
   "results": [
    {
     "claim_id": "Q1.c1",
     "verdict": "supported",
     "layer": "stated",
-    "term_overlap": 0.7,
+    "term_overlap": 1.0,
     "claim_numbers": [
      "150",
      "50"
     ],
     "computed_numbers": [],
     "cited_chunk_ids": [
-     "protocol_v2.md#p002"
+     "corpus_protocol_v2.md#p002"
     ],
     "problems": []
    },
@@ -587,15 +1277,30 @@
     ],
     "computed_numbers": [],
     "cited_chunk_ids": [
-     "results_memo.md#p001"
+     "corpus_results_memo.md#p001"
     ],
     "problems": []
    },
    {
     "claim_id": "Q2.c2",
     "verdict": "supported",
+    "layer": "stated",
+    "term_overlap": 1.0,
+    "claim_numbers": [
+     "150",
+     "50"
+    ],
+    "computed_numbers": [],
+    "cited_chunk_ids": [
+     "corpus_protocol_v2.md#p002"
+    ],
+    "problems": []
+   },
+   {
+    "claim_id": "Q2.c3",
+    "verdict": "supported",
     "layer": "synthesized",
-    "term_overlap": 0.5,
+    "term_overlap": 0.667,
     "claim_numbers": [
      "148",
      "150",
@@ -605,8 +1310,8 @@
      "2"
     ],
     "cited_chunk_ids": [
-     "results_memo.md#p001",
-     "protocol_v2.md#p002"
+     "corpus_results_memo.md#p001",
+     "corpus_protocol_v2.md#p002"
     ],
     "problems": []
    },
@@ -618,7 +1323,21 @@
     "claim_numbers": [],
     "computed_numbers": [],
     "cited_chunk_ids": [
-     "results_memo.md#p003"
+     "corpus_results_memo.md#p003"
+    ],
+    "problems": []
+   },
+   {
+    "claim_id": "Q3.c2",
+    "verdict": "supported",
+    "layer": "stated",
+    "term_overlap": 1.0,
+    "claim_numbers": [
+     "148"
+    ],
+    "computed_numbers": [],
+    "cited_chunk_ids": [
+     "corpus_results_memo.md#p001"
     ],
     "problems": []
    },
@@ -626,14 +1345,13 @@
     "claim_id": "Q4.c1",
     "verdict": "supported",
     "layer": "stated",
-    "term_overlap": 0.667,
+    "term_overlap": 1.0,
     "claim_numbers": [
-     "30",
-     "48"
+     "28"
     ],
     "computed_numbers": [],
     "cited_chunk_ids": [
-     "protocol_v2.md#p002"
+     "corpus_results_memo.md#p002"
     ],
     "problems": []
    },
@@ -643,18 +1361,19 @@
     "layer": "stated",
     "term_overlap": 1.0,
     "claim_numbers": [
-     "28"
+     "30",
+     "48"
     ],
     "computed_numbers": [],
     "cited_chunk_ids": [
-     "results_memo.md#p002"
+     "corpus_protocol_v2.md#p002"
     ],
     "problems": []
    }
   ],
   "unanchored_claims": [],
   "summary": {
-   "supported": 6,
+   "supported": 8,
    "partially_supported": 0,
    "unsupported": 0
   }
@@ -674,8 +1393,8 @@
       "quantity_key": "degrees celsius",
       "value": "25",
       "stage": "neutral",
-      "doc_id": "protocol_v1.md",
-      "chunk_id": "protocol_v1.md#p002",
+      "doc_id": "corpus_protocol_v1.md",
+      "chunk_id": "corpus_protocol_v1.md#p002",
       "paragraph": 2,
       "snippet": "Samples are incubated at 25 degrees Celsius for 48 hours before assay.",
       "version": "1",
@@ -685,8 +1404,8 @@
       "quantity_key": "degrees celsius",
       "value": "30",
       "stage": "neutral",
-      "doc_id": "protocol_v2.md",
-      "chunk_id": "protocol_v2.md#p002",
+      "doc_id": "corpus_protocol_v2.md",
+      "chunk_id": "corpus_protocol_v2.md#p002",
       "paragraph": 2,
       "snippet": "Samples are incubated at 30 degrees Celsius for 48 hours before assay.",
       "version": "2",
@@ -696,8 +1415,8 @@
       "quantity_key": "degrees celsius",
       "value": "28",
       "stage": "actual",
-      "doc_id": "results_memo.md",
-      "chunk_id": "results_memo.md#p002",
+      "doc_id": "corpus_results_memo.md",
+      "chunk_id": "corpus_results_memo.md#p002",
       "paragraph": 2,
       "snippet": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run.",
       "version": null,
@@ -719,8 +1438,8 @@
       "quantity_key": "samples",
       "value": "120",
       "stage": "planned",
-      "doc_id": "protocol_v1.md",
-      "chunk_id": "protocol_v1.md#p002",
+      "doc_id": "corpus_protocol_v1.md",
+      "chunk_id": "corpus_protocol_v1.md#p002",
       "paragraph": 2,
       "snippet": "The planned sample size is 120 samples, with 40 samples per site.",
       "version": "1",
@@ -730,8 +1449,8 @@
       "quantity_key": "samples",
       "value": "150",
       "stage": "planned",
-      "doc_id": "protocol_v2.md",
-      "chunk_id": "protocol_v2.md#p002",
+      "doc_id": "corpus_protocol_v2.md",
+      "chunk_id": "corpus_protocol_v2.md#p002",
       "paragraph": 2,
       "snippet": "The planned sample size is 150 samples, with 50 samples per site.",
       "version": "2",
@@ -741,8 +1460,8 @@
       "quantity_key": "samples",
       "value": "148",
       "stage": "actual",
-      "doc_id": "results_memo.md",
-      "chunk_id": "results_memo.md#p001",
+      "doc_id": "corpus_results_memo.md",
+      "chunk_id": "corpus_results_memo.md#p001",
       "paragraph": 1,
       "snippet": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
       "version": null,
@@ -763,8 +1482,8 @@
       "quantity_key": "samples per site",
       "value": "40",
       "stage": "planned",
-      "doc_id": "protocol_v1.md",
-      "chunk_id": "protocol_v1.md#p002",
+      "doc_id": "corpus_protocol_v1.md",
+      "chunk_id": "corpus_protocol_v1.md#p002",
       "paragraph": 2,
       "snippet": "The planned sample size is 120 samples, with 40 samples per site.",
       "version": "1",
@@ -774,8 +1493,8 @@
       "quantity_key": "samples per site",
       "value": "50",
       "stage": "planned",
-      "doc_id": "protocol_v2.md",
-      "chunk_id": "protocol_v2.md#p002",
+      "doc_id": "corpus_protocol_v2.md",
+      "chunk_id": "corpus_protocol_v2.md#p002",
       "paragraph": 2,
       "snippet": "The planned sample size is 150 samples, with 50 samples per site.",
       "version": "2",
@@ -789,8 +1508,9 @@
   "facts_extracted": 11
  },
  "gaps": [
-  "Q3: No p-value is recorded. The memo states final statistical testing is pending and no p-values are available yet; the completed analysis results would settle it. Coverage note: scanned_report.pdf has no text layer and could not be searched.",
-  "scanned_report.pdf: not searchable (no_text_layer)"
+  "Q3: The knowledge base records that this is not yet available (see cited passage). Missing: comparison; the completed analysis or a document reporting it would settle the question. Coverage note: unreadable files could not be searched: corpus_scanned_report.pdf.",
+  "Q4: Quantity 'degrees celsius' carries conflicting values ['28', '30'] across sources. Superseded versions state 25 (history, not a live side). Coverage note: unreadable files could not be searched: corpus_scanned_report.pdf.",
+  "corpus_scanned_report.pdf: not searchable (no_text_layer)"
  ],
  "journal_submission_id": null,
  "status": "部分完成",
@@ -804,13 +1524,181 @@
    "version_chains": 1,
    "version_conflicts": 0
   },
+  "metadata_summary": {
+   "file_types": [
+    "md",
+    "pdf",
+    "txt"
+   ],
+   "directories": [
+    "corpus"
+   ],
+   "metadata_fields_present": {
+    "title": 5,
+    "author": 2,
+    "date": 2
+   },
+   "documents_with_provenance": 4,
+   "documents_with_aliases": 2,
+   "duplicate_groups_exact": 1,
+   "duplicate_groups_near": 1,
+   "version_chains": 1,
+   "version_diffs": 1,
+   "permissions_recorded": 6,
+   "extraction_methods": [
+    "no extractable text (image-only or unsupported encoding)",
+    "plain text decode"
+   ]
+  },
   "citation_check_summary": {
-   "supported": 6,
+   "supported": 8,
    "partially_supported": 0,
    "unsupported": 0
   },
   "searches_recorded": 4,
   "gate_failures": [],
+  "repairs": [],
+  "change_records": [],
+  "question_coverage": {
+   "questions_total": 4,
+   "by_verdict": {
+    "answered": 2,
+    "not_in_kb": 1,
+    "conflicting_evidence": 1
+   },
+   "dispositions": [
+    {
+     "question_id": "Q1",
+     "verdict": "answered",
+     "confidence": "medium",
+     "claims": 1,
+     "searches_recorded": 1
+    },
+    {
+     "question_id": "Q2",
+     "verdict": "answered",
+     "confidence": "high",
+     "claims": 3,
+     "searches_recorded": 1
+    },
+    {
+     "question_id": "Q3",
+     "verdict": "not_in_kb",
+     "confidence": "none",
+     "claims": 2,
+     "searches_recorded": 1
+    },
+    {
+     "question_id": "Q4",
+     "verdict": "conflicting_evidence",
+     "confidence": "low",
+     "claims": 2,
+     "searches_recorded": 1
+    }
+   ]
+  },
+  "evidence_table": [
+   {
+    "question_id": "Q1",
+    "verdict": "answered",
+    "confidence": "medium",
+    "citations": [
+     {
+      "claim_id": "Q1.c1",
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "doc_id": "corpus_protocol_v2.md",
+      "path": "corpus/protocol_v2.md",
+      "version": "2",
+      "quote": "The planned sample size is 150 samples, with 50 samples per site."
+     }
+    ]
+   },
+   {
+    "question_id": "Q2",
+    "verdict": "answered",
+    "confidence": "high",
+    "citations": [
+     {
+      "claim_id": "Q2.c1",
+      "chunk_id": "corpus_results_memo.md#p001",
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus/results_memo.md",
+      "version": null,
+      "quote": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced."
+     },
+     {
+      "claim_id": "Q2.c2",
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "doc_id": "corpus_protocol_v2.md",
+      "path": "corpus/protocol_v2.md",
+      "version": "2",
+      "quote": "The planned sample size is 150 samples, with 50 samples per site."
+     },
+     {
+      "claim_id": "Q2.c3",
+      "chunk_id": "corpus_results_memo.md#p001",
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus/results_memo.md",
+      "version": null,
+      "quote": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced."
+     },
+     {
+      "claim_id": "Q2.c3",
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "doc_id": "corpus_protocol_v2.md",
+      "path": "corpus/protocol_v2.md",
+      "version": "2",
+      "quote": "The planned sample size is 150 samples, with 50 samples per site."
+     }
+    ]
+   },
+   {
+    "question_id": "Q3",
+    "verdict": "not_in_kb",
+    "confidence": "none",
+    "citations": [
+     {
+      "claim_id": "Q3.c1",
+      "chunk_id": "corpus_results_memo.md#p003",
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus/results_memo.md",
+      "version": null,
+      "quote": "Final statistical testing is pending the completed dataset, so no p-values are available yet."
+     },
+     {
+      "claim_id": "Q3.c2",
+      "chunk_id": "corpus_results_memo.md#p001",
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus/results_memo.md",
+      "version": null,
+      "quote": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced."
+     }
+    ]
+   },
+   {
+    "question_id": "Q4",
+    "verdict": "conflicting_evidence",
+    "confidence": "low",
+    "citations": [
+     {
+      "claim_id": "Q4.c1",
+      "chunk_id": "corpus_results_memo.md#p002",
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus/results_memo.md",
+      "version": null,
+      "quote": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run."
+     },
+     {
+      "claim_id": "Q4.c2",
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "doc_id": "corpus_protocol_v2.md",
+      "path": "corpus/protocol_v2.md",
+      "version": "2",
+      "quote": "Samples are incubated at 30 degrees Celsius for 48 hours before assay."
+     }
+    ]
+   }
+  ],
   "artifacts": [
    "answers.md",
    "kb-index.json",
@@ -820,8 +1708,9 @@
   ]
  },
  "uncertainties": [
-  "Q3: No p-value is recorded. The memo states final statistical testing is pending and no p-values are available yet; the completed analysis results would settle it. Coverage note: scanned_report.pdf has no text layer and could not be searched.",
-  "scanned_report.pdf: not searchable (no_text_layer)"
+  "Q3: The knowledge base records that this is not yet available (see cited passage). Missing: comparison; the completed analysis or a document reporting it would settle the question. Coverage note: unreadable files could not be searched: corpus_scanned_report.pdf.",
+  "Q4: Quantity 'degrees celsius' carries conflicting values ['28', '30'] across sources. Superseded versions state 25 (history, not a live side). Coverage note: unreadable files could not be searched: corpus_scanned_report.pdf.",
+  "corpus_scanned_report.pdf: not searchable (no_text_layer)"
  ],
  "unfilled_contract_fields": [
   "journal_submission_id"

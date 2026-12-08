@@ -1,264 +1,344 @@
 ---
 name: literature-screening-ranking
-description: Screen and rank a candidate literature set against explicit, frozen, checkable criteria — operationalize inclusion/exclusion rules before screening, deduplicate across sources (including preprint/published version pairs), decide every record with a reason code and matched-rule evidence, grade relevance direct/indirect/none on core facets, rank by a transparent weighted multi-factor score with per-factor breakdown and sensitivity disclosure, quantify what would flip each borderline decision, and reconcile PRISMA-style flow counts with conservation equations. Use when a candidate set must be screened and ordered reproducibly rather than by title-keyword impression.
+description: Screen and rank a candidate literature set against explicit, frozen, checkable criteria — decompose the question into population/intervention/outcome/design facets (bilingual, so a Chinese question can screen English records), transcribe task-stated inclusion/exclusion standards into mechanical rules, judge every record criterion by criterion (met/not-met/cannot-judge with quoted evidence), let relevance — not a composite score — decide inclusion, give borderline records a provisional decision with two-sided evidence and a review priority instead of an undecided bucket, rank by a transparent weighted score with per-factor breakdown, and prove the gain over a title-keyword baseline (records the baseline promotes but evidence rejects, relevant records it buries, duplicates it double-counts) with threshold-sweep and weight-perturbation stability reports and PRISMA-style conserved flow counts. Use when a candidate set must be screened and ordered reproducibly rather than by title-keyword impression.
 ---
 
 # Literature Screening & Ranking — 文献筛选与智能排序
 
-## Principle
+## Do this first — 3 steps (the whole mandatory path)
 
-A screening result is only trustworthy if a second reviewer, given
-the same records and the same criteria, reaches the same decisions
-and the same order. Every retain / pending / exclude decision must
-name the rule it matched and the evidence it matched on; every
-rank must decompose into stated factor scores; every count must
-reconcile. A score without a breakdown, an exclusion without a
-reason code, and a flow count that does not add up are not results.
+`SKILL_DIR` is where this skill is installed (`/skills/weekly-skill` on the
+platform). Always call the script by that absolute path — your working
+directory will not contain it.
+
+**Step 1 — init (one command: inventory, convert, draft criteria, first full run).**
+
+```bash
+python3 /skills/weekly-skill/screen_rank.py init --input-dir /input --work-dir /app/work --out-dir /app/output
+```
+
+This scans `/input` (case.json, task.md, records in JSON/JSONL/CSV/TSV with
+English or Chinese headers), converts records to `/app/work/records.json`,
+drafts `/app/work/criteria.json` from the case question + corpus statistics
+(every inference logged in `draft_notes`), runs the full screening, and
+writes complete outputs to `/app/output/` plus a bounded review list at
+`/app/work/review.md`. After this step every record already has a completed
+judgment — borderline records carry a provisional decision, never an
+undecided bucket.
+
+**Step 2 — review only what the review list names.**
+
+Open `/app/work/review.md`. It lists, ordered by review priority: provisional
+decisions (confirm or overturn), recall-risk exclusions (excluded but
+relevant), the top-k boundary, and tied scores. Each provisional record
+carries two-sided evidence (`evidence_for_include` /
+`evidence_for_exclude`), a confidence, a review priority (high = provisional
+include near the visible top-k, or direct relevance), and the exact evidence
+that would confirm it. Do two things:
+
+1. Check `/app/work/criteria.json` against the case's labeling standard:
+   facet keywords, include/exclude rules, weights, relevance threshold,
+   `top_k`. The draft decomposes the question into
+   population/intervention/outcome/design facets (with bilingual concept
+   expansions) and transcribes standards stated in the task text into rules
+   (each quoted in `draft_notes`). Edit the criteria file if the draft
+   misreads the standard — never edit output JSON by hand. Transcribe any
+   case-supplied standard into rules verbatim; a term you cannot
+   operationalize becomes a named uncertainty, not a silent call.
+2. For provisional/recall-risk records where the provided materials settle
+   the decision, write `/app/work/adjudications.json`:
+   `{"<id>": {"decision": "include"|"exclude", "reason": "<evidence-based reason>"}}`.
+   Read the record's abstract/full text first — keyword hits can be negated
+   or off-topic in ways guards miss. Use the record's `criterion_matrix` to
+   see exactly which criterion is met, not met, or cannot be judged, and
+   what evidence would change it. If the materials do not settle it, leave
+   the provisional decision standing. A small, well-described provisional
+   set beats a forced confirmation.
+
+**Step 3 — build (applies adjudications, final self-check, MISSING list).**
+
+```bash
+python3 /skills/weekly-skill/screen_rank.py build --work-dir /app/work --out-dir /app/output --case /input/case.json
+python3 /skills/weekly-skill/screen_rank.py verify /app/output/result.json
+```
+
+Build prints a `MISSING:` line naming unadjudicated provisional ids,
+recall-risk ids and unfilled contract fields. If MISSING names a provisional
+id you can settle from the materials, adjudicate it and re-run build (at most
+2 extra rounds). Deliver when `SELF_CHECK: PASS` and verify prints PASS.
+Status is `completed` only when the self-check passes and no contract field
+is unfilled; otherwise `partial` with limits named — that honesty is
+required, never paper over it.
+
+That is the whole path. Everything below is reference: what the numbers
+mean, the decision ladder, and failure handling.
 
 ## Runtime contract
 
-- Inputs: `/input/case.json` and `task.md`, plus the candidate
-  literature records and any materials the case provides (search
-  exports, abstracts, PDFs, query definitions). Read the actual
-  files; never infer record content from labels or filenames.
-- Work under `/app/work`. Deliver under `/app/output/`:
-  - `result.json` — carries `case_id` and **every** field of the
-    case `output_contract`, filled with computed values (never
-    left null silently; unfillable fields are listed in
-    `unfilled_contract_fields` and force status `partial`);
-  - `ranked_records.json` — the ranked included list;
-  - `excluded_records.json` — every exclusion with reason code
-    and matched-rule evidence;
-  - `flow_counts.json` — PRISMA-style counts with conservation
-    equations;
-  - `screening_ledger.md` — the same content, human-readable.
-- The bundled `screen_rank.py` (Python 3, standard library only)
-  implements sanitation, dedup, rule matching with evidence,
-  weighted ranking, sensitivity analysis, conservation checks and
-  contract filling deterministically. Run it; do not hand-simulate
-  its arithmetic.
-- Write a provisional `result.json` early (honest partial state:
-  criteria frozen, records inventoried), then replace it with the
-  full run output. Honest status always: `completed` only when
-  the self-check passes and no contract field is unfilled;
-  otherwise `partial` with named limits. Never fabricate records,
-  abstracts, scores, or full-text findings. Missing metadata is
-  reported as missing.
-- Budget: 64 requests / 900 s. The mechanical pass is one script
-  run; spend remaining effort on borderline adjudication (Step 5).
+- Inputs: `/input/case.json` and `task.md`, plus the candidate literature
+  records and any materials the case provides. Read the actual files; never
+  infer record content from labels or filenames.
+- Deliver under `/app/output/`: `result.json` (carries `case_id` and every
+  `output_contract` field; unfillable fields are listed in
+  `unfilled_contract_fields` and force status `partial`),
+  `ranked_records.json`, `excluded_records.json`, `flow_counts.json`,
+  `screening_ledger.md`.
+- The bundled `screen_rank.py` (Python 3, standard library only) implements
+  conversion, criteria drafting (dimension facets, bilingual concepts,
+  transcribed task standards), sanitation, dedup, type inference,
+  criterion-matrix rule matching with quoted evidence, relevance-first
+  decisions, weighted ranking, baseline comparison, threshold sweep,
+  sensitivity analysis, conservation checks and contract filling
+  deterministically. Run it; do not hand-simulate its arithmetic.
+- Never fabricate records, abstracts, scores, or full-text findings.
+  Missing metadata is reported as missing.
+- Budget: 64 requests / 900 s. The mechanical pass is two script runs;
+  spend remaining effort on Step 2 adjudication.
 
-## Step 0 — Inventory the input (exact commands)
+## Decision ladder (what the engine does per record)
 
-```bash
-ls -la /input/ && cat /input/case.json && cat task.md 2>/dev/null || cat /input/task.md
-mkdir -p /app/work /app/output
-```
+1. **Sanitation**: missing id → synthesized (flagged); duplicate ids →
+   disambiguated (`X01#2`); missing title / non-object row →
+   `unprocessable_records` with the problem named. Counted, never dropped,
+   never a crash.
+2. **Dedup**: union-find over identical normalized DOI, then title
+   similarity ≥ 0.9 (Latin word tokens + CJK bigrams, so Chinese titles
+   dedup too) + same first author + year within 1 (catches
+   preprint/published pairs). Canonical per cluster: published over
+   preprint, then richer metadata. Cluster metadata conflicts are flagged,
+   never silently resolved. Possible multiple reports of one study (same
+   first author + similar title + shared sample-size-like number) are
+   flagged `possible_same_study` for review, never merged — merging would
+   hide a second report; counting both silently would double-count.
+3. **Type normalization + inference**: free-text types (EN/ZH) are
+   normalized to a canonical vocabulary; missing/unknown types are inferred
+   from title/abstract/source signals (e.g. "randomly assigned" → rct) with
+   `type_used` / `type_source` / `type_evidence` recorded, so type rules
+   and the evidence-type factor never silently fall into an "other" bucket.
+4. **Criterion matrix**: every record is judged criterion by criterion —
+   each rule `met` / `not_met` / `cannot_judge` with the matched keyword,
+   field and quoted sentence; each facet `hit` / `missed` /
+   `cannot_judge` with coverage and evidence. Keyword matching is
+   proximity- and negation-aware: multiword phrases must co-occur within a
+   small window un-negated ("no new data … retrieval-augmented" does not
+   trigger "no retrieval"), and "without retrieval" is not retrieval
+   evidence.
+5. **Relevance-first decision** (relevance decides inclusion; the
+   composite score only orders the included set — a relevant old preprint
+   is not excluded for being old, an irrelevant new RCT is not included
+   for being new). Reason codes in ladder order: `hard_exclusion` →
+   metadata `soft_exclusion` → `rule_conflict` (include and exclude rules
+   both matched) → keyword `soft_exclusion` → `no_include_rule` /
+   `include_rule_gap` (no include rule matched but relevance meets the bar:
+   provisional include, because a drafted rule missing a synonym must not
+   silently cost recall) → `insufficient_info` (no abstract) →
+   `facet_gap` (relevance near/above threshold but a population or
+   intervention facet is missed — keyword match without the study
+   population/intervention matching; outranks the margin band because the
+   mismatch is substantive, not a score wobble) → `relevance_margin`
+   (within ±margin of the relevance threshold, with flip analysis naming
+   the cheapest keyword that would flip it) → `included_relevance` /
+   `below_relevance_threshold`. Stage 2 rescores borderline records on
+   full-text evidence when provided.
+6. **Provisional decision**: a borderline record still leaves with a
+   completed judgment — a mechanical lean, a confidence, two-sided
+   evidence, a review priority, and the exact evidence that would confirm
+   it. Provisional includes enter the ranking flagged `provisional: true`
+   (recall preserved). Lean rules: relevance-margin leans to its side of
+   the threshold; facet-gap leans exclude (population/intervention
+   mismatch) at confidence 0.6; include-rule-gap leans include at 0.55;
+   rule-conflict leans include only on direct relevance at/above
+   threshold; insufficient-info leans by title relevance grade.
+7. **Relevance grade** per record, anchored on core facets:
+   `direct` = every core facet hit and relevance ≥ 0.55;
+   `indirect` = relevance ≥ 0.25; `none` = below. Reported alongside the
+   numeric score, never instead of it.
+8. **Recall audit**: every confirmed exclusion of a relevant record
+   (direct, or indirect at/above threshold) is listed with the excluding
+   criterion and what would change the call — the classic silent recall
+   losses (year windows burying landmark papers, rules missing synonyms)
+   are surfaced, not hidden.
+9. **Conservation**: `identified = unprocessable + duplicates_removed +
+   after_dedup`, `after_dedup = included + excluded`, and the PRISMA-style
+   primary exclusion reasons (one per excluded record: hard rule →
+   metadata rule → keyword rule → no-include-rule → below-threshold →
+   adjudicated) sum exactly to the excluded count. All equations are
+   re-verified from the numbers by `verify`.
 
-Identify: the records file (JSON/CSV export), any full texts, and
-the case's labeling standard if supplied. Convert records to a
-JSON list at `/app/work/records.json` with fields `id, title,
-authors, year, abstract, source, doi, type, fulltext_available,
-fulltext_notes` (omit fields the source does not have; never
-invent them). If records arrive as CSV, convert with a short
-stdlib script and keep the original file untouched.
+## Ranking rules (what the numbers mean)
 
-## Step 1 — Freeze criteria BEFORE screening
-
-Write `/app/work/criteria.json` (schema: `sample/criteria.json`)
-before inspecting outcomes:
-
-1. Restate the research question in one sentence, decomposed into
-   facets (population/setting, intervention or exposure, comparator
-   if any, outcome, task/context). Mark core facets `"core": true`
-   — they anchor the relevance grade (Step 4).
-2. Write inclusion/exclusion rules as **checkable clauses** with
-   IDs (I1…, E1…): keyword conditions on title+abstract
-   (any/all/none, with negation guards — "without retrieval" must
-   not count as retrieval evidence), year bounds, study-type
-   lists. Mark metadata exclusions admitting no judgment call
-   (editorials, wrong document type, outside date window) as
-   `"hard": true`; topic exclusions stay soft.
-3. If the case supplies its own labeling standard, transcribe it
-   into rules verbatim; any term that cannot be operationalized
-   becomes a named uncertainty in the output, not a silent call.
-4. Declare weights, include threshold, borderline margin and the
-   tie-break chain now. The script hashes the criteria
-   (`criteria_hash`) into every output; any mid-run criteria
-   change must be logged with its effect on decisions, and the
-   hash will differ — that is the audit trail.
-
-## Step 2 — Run the mechanical pass (exact command)
-
-```bash
-python3 screen_rank.py run --case /input/case.json \
-  --records /app/work/records.json \
-  --criteria /app/work/criteria.json \
-  --out-dir /app/output
-```
-
-Expected stdout: one flow-counts JSON line, one `ranking:` line,
-and `SELF_CHECK: PASS|FAIL status=... unfilled_contract_fields=[...]`.
-The run performs, deterministically:
-
-- **Sanitation**: records missing an id get a synthesized row id
-  (flagged); duplicate ids are disambiguated (`X01#2`); records
-  with no title or non-object rows go to `unprocessable_records`
-  with the problem named — counted, never dropped, never a crash.
-- **Dedup**: union-find over identical normalized DOI, then
-  title Jaccard ≥ 0.9 + same first author + year within 1
-  (catches preprint/published pairs). Canonical per cluster:
-  published over preprint, then richer metadata. Cluster metadata
-  conflicts (years, DOIs) are flagged, never silently resolved.
-  Same study, multiple reports = one evidence unit, all reports
-  listed; one study never occupies two ranks.
-- **Two-stage screening** with per-record reason codes:
-  `hard_exclusion`, `soft_exclusion`, `rule_conflict`,
-  `no_include_rule`, `below_threshold`, `score_margin`,
-  `insufficient_info`, `stage2_inclusion`, `stage2_exclusion`,
-  `included_score`. Every decision carries the matched rule IDs
-  and the keyword evidence (which keyword, title or abstract).
-- **Stage 2**: borderline records with full text are rescored on
-  title+abstract+full-text evidence; the stage-2 score and the
-  confirming rules are recorded. No full text → the record stays
-  pending with its deciding factor named. Stage 2 is reported as
-  not performed when the case provides no full text.
-- **Relevance grade** per record, anchored on core facets:
-  `direct` = every core facet hit and relevance ≥ 0.6;
-  `indirect` = relevance ≥ 0.3; `none` = below. The grade is
-  reported alongside the numeric score, never instead of it.
-- **Flip analysis** for score-margin pending records: the exact
-  delta to threshold and, per factor, the change needed to flip
-  (cheapest feasible factor named first).
-- **Sensitivity**: relevance weight perturbed ±0.15 (redistributed
-  proportionally); moved ranks and top-k stability reported;
-  unstable records are named, not hidden.
-- **Conservation**: `identified = unprocessable + duplicates_removed
-  + after_dedup` and `after_dedup = included + excluded + pending`
-  are computed and checked; exclusion reasons are tallied by
-  reason code and by rule ID.
-
-## Step 3 — Mandatory self-check gate (exact command)
-
-```bash
-python3 screen_rank.py verify /app/output/result.json
-```
-
-All six checks must print PASS (conservation recomputed from the
-numbers, every exclusion has a reason code, every pending names
-its deciding factor, coverage accounts for every input row,
-decision ids unique, ranking covers exactly the included set)
-plus `case_id_present`. If any check FAILs, fix the cause
-(criteria, records conversion) and re-run Step 2 — never hand-edit
-`result.json` numbers. A result that fails verify must not be
-delivered as `completed`.
-
-## Step 4 — Ranking rules (what the numbers mean)
-
-Rank included records by the weighted sum declared in criteria
-(default: relevance 0.45, evidence type 0.25, method quality
-0.20, recency 0.10; weights normalized to sum 1):
+Inclusion is decided by relevance (above); ranking orders the included set
+by the weighted sum declared in criteria. Drafted presets by question
+type: clinical → relevance 0.45 / evidence type 0.30 / method quality 0.15
+/ recency 0.10; methods → 0.50 / 0.15 / 0.25 / 0.10; otherwise 0.45 /
+0.25 / 0.20 / 0.10. Weights normalized to sum 1.
 
 | Factor | Rubric |
 |---|---|
-| Relevance | Facet coverage of title+abstract, per facet, negation-guarded; direct facet hits outrank title-only keyword matches |
-| Evidence type | Type hierarchy stated per question (e.g. meta-analysis 1.0, RCT 0.9, cohort 0.7, methods 0.45, preprint 0.35, editorial 0.05) — justified per question, not universal |
-| Method quality | Checkable reporting signals found in the record (randomization, preregistration, blinding, CIs, held-out evaluation…) — scored as found/not-found, never assumed; signals evidence *reported* rigor, not verified rigor |
-| Recency | Linear decay over a stated window **only when recency matters for the question**; otherwise neutral 0.5 for all, reason stated. Landmark older work is not buried by an automatic recency term |
+| Relevance | Per-facet coverage led by the strongest keyword evidence: title+abstract or ≥2 abstract sentences = 1.0, single abstract sentence = 0.75 (a passing mention is weaker than a studied one), title-only = 0.6 (titles mislead — the exact failure this skill exists to correct); +0.1 per additional distinct keyword hit, capped at 1.0. Negation- and proximity-aware; every hit quotes its sentence |
+| Evidence type | Type hierarchy stated per question (e.g. meta-analysis 1.0, systematic review 0.95, RCT 0.9, cohort 0.7, case-control 0.6, cross-sectional 0.5, methods 0.45, preprint 0.35, case report 0.25, editorial 0.05) applied to the normalized/inferred type — justified per question, not universal |
+| Method quality | Checkable reporting signals found in the record (randomization 随机， preregistration 预注册， blinding 盲法， confidence intervals 置信区间， held-out evaluation 外部验证， sample size 样本量…) — scored as found/not-found, negation-aware, never assumed; signals evidence *reported* rigor, not verified rigor |
+| Recency | Linear decay over a stated window **only when the question asks for currency** （最新/进展/recent…); otherwise neutral for all and its weight largely moves to relevance. Landmark older work is not buried by an automatic recency term |
 
-- Ties: total score desc → relevance desc → year desc → record
-  ID asc. Tied records share a rank number and carry a tie note.
-- Top-k: when the case asks for the top k, state k and the score
-  gap at the k/k+1 boundary; if the gap is inside the margin,
-  say the boundary is soft (the sensitivity report's `top_k_stable`
-  field answers this mechanically).
-- Tier labels: `core_evidence` （核心证据）, `supporting`
-  （方法参考/背景资料）, `pending_review` （待定）, `excluded`
-  （排除） — boundaries stated in criteria, not improvised.
+- Ties: total score desc → relevance desc → year desc → record ID asc.
+  Tied records share a rank number and carry a tie note.
+- Top-k: `top_k` block states k, its source (criteria or default), the
+  top-k ids, the score gap at the k/k+1 boundary, and whether the boundary
+  is soft (gap ≤ margin).
+- **Baseline comparison (the gain evidence)**: the same candidate set is
+  ranked by the naive method this skill replaces — title-keyword count
+  only, no dedup, no abstract evidence. The artifact reports top-k
+  overlap, baseline top-k records rejected or demoted by facet evidence
+  (with disposition: duplicate double-count, excluded by criterion,
+  demoted), relevant records screening surfaces that the baseline buries
+  (with their facet evidence), and duplicates the baseline would
+  double-count.
+- **Threshold sweep**: the relevance threshold is shifted ±0.05/±0.10
+  with rules held fixed; records whose include/exclude class flips are
+  named — the decision's fragility is measured, not asserted.
+- **Sensitivity**: each of the four weights perturbed ±0.1 (8 runs);
+  moved ranks, mean |Δrank| and top-k stability reported; unstable
+  records are named, not hidden.
+- Tier labels: `core_evidence` （核心证据： confirmed include, direct,
+  high-evidence type), `supporting` （方法参考/背景资料）,
+  `pending_review` （待定 — provisional decisions), `excluded` （排除） —
+  boundaries stated in criteria, not improvised.
+- The criteria hash (`criteria_hash`) is written into every output; any
+  mid-run criteria change produces a different hash — that is the audit
+  trail for "frozen before screening".
 
-## Step 5 — Borderline adjudication (your judgment, on evidence)
+## Worked example (bundled sample, runs verbatim)
 
-The pending queue is a deliverable, not a failure. For each
-pending record the output already states the deciding factor and
-(for score-margin cases) the flip analysis. Adjudicate yourself
-only where the provided materials contain the deciding evidence:
+```bash
+cd /skills/weekly-skill
+python3 screen_rank.py sample/records.json sample/criteria.json --out /tmp/out.json --md /tmp/ledger.md
+python3 screen_rank.py run --case sample/case.json --records sample/v2_edge_records.json --criteria sample/criteria.json --out-dir /tmp/edge_out
+python3 screen_rank.py verify /tmp/edge_out/result.json
+python3 sample/selftest_v4.py
+python3 sample/selftest_v3.py
+```
 
-1. Read the record's abstract/full text; verify facet hits
-   semantically (keyword hits can be negated or off-topic in
-   ways the guards miss — e.g. "not biomedical" matching a
-   domain keyword).
-2. If the evidence settles it, encode the settlement as a criteria
-   refinement or a stage-2 note (`fulltext_notes`) and re-run
-   Step 2 so the decision is reproducible — do not override a
-   decision by editing output JSON.
-3. If it does not settle, leave the record pending and state in
-   the ledger what evidence would settle it and the cheapest way
-   to get it. A small, well-described pending queue beats a
-   forced decision.
+`sample/records.json` (12 synthetic records with planted duplicates and
+traps) + `sample/criteria.json` show a full run. Verified sample outcome
+(v4 engine): 12 identified → 3 duplicates removed → 9 screened → 6 included
+(5 core_evidence + 1 supporting), 3 excluded, 2 provisional. Ranking:
+R12 0.9257, R01 0.9025, R03 0.7957, R09 0.7825, R05 0.7707, R08 0.5932
+(stage-2 included on full-text evidence). R06 (cooking trap) is a
+`rule_conflict` provisional exclude; R07 (no-retrieval baseline study,
+relevance 0.7143) is a `facet_gap` provisional exclude — keyword-relevant
+but the intervention facet is explicitly negated, so it cannot pose as
+intervention evidence until a reviewer adjudicates it in as a comparator;
+R10 hard-excluded. Primary exclusion reasons: soft_exclusion:E2 ×1,
+facet_gap ×1, hard_exclusion:E1 ×1 (sums to 3). Baseline comparison:
+title-only top-6 = [R01, R02, R11, R08, R03, R12] — R02 and R11 are
+duplicates of R01 the baseline double-counts; screening surfaces R09
+(baseline rank 11) and R05 (baseline rank 7). Threshold sweep ±0.05/±0.10
+flips nothing on this sample; weight sensitivity names R03/R05/R09 as
+unstable. `SELF_CHECK: PASS`.
 
-## Step 6 — Omission note and delivery
-
-The run already writes an omission note (candidate-set limits,
-unprocessable count). Extend it if the case materials reveal
-more: sources not searched, language/date limits of the input,
-records dropped for unparseable metadata. An empty included set
-is reported as empty with reasons — never relax criteria to
-manufacture inclusions. Confirm `/app/output/` holds all five
-artifacts and re-run Step 3 verify one final time before
-finishing.
+`sample/selftest_v4.py` is the v4 truth-set suite (15 planted records:
+direct RCT, mouse-study title trap, abstract-only relevant paper, 2012
+landmark caught by a year rule, CJK preprint/published pair, missing-type
+inference, missing abstract, wrong-population facet gap, irrelevant,
+synonym-gap recall protection, DOI duplicate, same-study second report,
+editorial, margin-band review; plus lazy-agent path with Chinese contract
+fields and task-stated standards transcription, adjudication audit trail,
+determinism, verify tamper detection, platform-layout simulation).
+`sample/selftest_v3.py` remains as the regression suite.
 
 ## Failure handling
 
-- **Script run fails** (bad path, malformed JSON): the run writes
-  a field-complete `partial` result.json with the error named and
-  exits 1. Fix the input and re-run; if the input cannot be
-  fixed, deliver that partial with its limits stated.
-- **Missing abstract**: `insufficient_info` pending → stage 2 if
-  full text exists; otherwise pending with "abstract missing" as
-  the deciding factor. Never score relevance from the title alone
-  without flagging it.
-- **Missing year/type/DOI**: the affected condition fails and is
-  noted per record; recency scores 0 with a flag, not a silent
-  neutral. Unknown type uses the stated "other" score, flagged.
-- **Duplicate records with conflicting metadata**: clustered,
-  canonical by the stated rule, conflicts listed; if a conflict
-  is decision-relevant (one version an editorial, another a
-  cohort), escalate to pending instead of choosing quietly.
-- **Criteria conflict** (record satisfies rules with opposite
-  verdicts): `rule_conflict` pending with both rules named; hard
+- **Script run fails** (bad path, malformed JSON): the run writes a
+  field-complete `partial` result.json with the error named and exits 1.
+  Fix the input and re-run; if the input cannot be fixed, deliver that
+  partial with its limits stated.
+- **No records file found by init**: outputs are still written (empty,
+  reconciled counts) and the INIT line says so; check `/input` listing and
+  convert manually to `/app/work/records.json` if records live in an
+  unusual file, then run build.
+- **Missing abstract**: `insufficient_info` → stage 2 if full text exists;
+  otherwise a provisional decision leaning on title relevance, with "the
+  missing abstract" named as confirming evidence. Never score relevance
+  from the title alone without flagging it.
+- **Missing year/type/DOI**: the affected condition fails and is noted per
+  record; recency scores 0 with a flag, not a silent neutral. Missing or
+  free-text type is normalized/inferred with the signal quoted
+  (`type_evidence`); only a record with no type signal at all falls to
+  "other", flagged — check `type_source: inferred` records in the review
+  list if a type rule decided their fate.
+- **Relevant but wrong population/intervention** (`facet_gap`): the record
+  matches keywords yet a population/intervention facet is missed or
+  explicitly negated. It leaves as a provisional exclude with two-sided
+  evidence; adjudicate it in only with a quoted sentence showing the
+  population/intervention actually matches (e.g. as comparator evidence),
+  and say so in the adjudication reason.
+- **Include rule misses the wording** (`include_rule_gap`): relevance
+  meets the bar but no include rule matched — usually a synonym the
+  drafted rule lacks. Provisional include protects recall; confirm by
+  widening the rule in criteria (preferred — the fix then applies to the
+  whole set) or adjudicate the single record.
+- **Relevant record excluded by a metadata rule** (year window, type
+  list): appears in `recall_audit` with the excluding criterion. If the
+  case's standard intends the window, leave it; if it is a landmark the
+  window should not bury, adjudicate include and name the reason — do not
+  quietly widen the window for one record.
+- **Duplicate records with conflicting metadata**: clustered, canonical by
+  the stated rule, conflicts listed; if a conflict is decision-relevant
+  (one version an editorial, another a cohort), the record surfaces in the
+  review list instead of being chosen quietly.
+- **Criteria conflict** (record satisfies rules with opposite verdicts):
+  `rule_conflict` provisional decision with both rules named; hard
   exclusions win only where criteria mark them hard.
-- **Empty candidate set / all excluded**: deliver flow counts and
-  reasons; state plainly that nothing met the criteria.
-- **Mass ties**: keep the tie-break chain, report the tie block
-  size, and say if the rubric is too coarse rather than
-  inventing distinctions.
-- **Unparseable records**: listed in `unprocessable_records` with
-  the parse problem and counted in flow; never dropped silently.
-- **Permission/interface problems** in provided materials:
-  report what could not be read and which decisions it affects.
+- **Empty candidate set / all excluded**: deliver flow counts and reasons;
+  state plainly that nothing met the criteria. Never relax criteria to
+  manufacture inclusions.
+- **Mass ties**: keep the tie-break chain, report the tie block size, and
+  say if the rubric is too coarse rather than inventing distinctions.
+- **Unparseable records**: listed in `unprocessable_records` with the parse
+  problem and counted in flow; never dropped silently.
+- **Contract field cannot be filled**: it stays in
+  `unfilled_contract_fields`, status is `partial`, and the MISSING line
+  names it. If the case defines the field's meaning, map it in criteria or
+  adjudication notes and re-run build — do not invent a value.
+- **Permission/interface problems** in provided materials: report what
+  could not be read and which decisions it affects.
 
 ## Configuration
 
 All knobs live in the criteria JSON consumed by `screen_rank.py`:
-facets (keywords, weights, `core` flag, negation guards),
-include/exclude rules (conditions, `hard` flag), factor weights,
-evidence-type score map, recency window/reference year (or
-`matters: false`), method-signal list with points, include
-threshold, borderline margin, tie-break chain, optional `top_k`.
-Changing the question means writing a new criteria file — the
-engine and procedure stay fixed. `sample/criteria.json` is a
-worked example; `sample/records.json` + `sample/ledger.md` show
-a full run; `sample/v2_edge_records.json` + `sample/case.json`
-exercise the case mode on edge inputs (see `self-test.md`).
+facets (keywords, synonyms, `dimension` label, weights, `core` flag,
+negation guards via `exclude_keywords`), include/exclude rules
+(conditions, `hard` flag), factor weights, evidence-type score map,
+recency window/reference year (or `matters: false`), method-signal list
+with points and bilingual aliases, relevance threshold, borderline
+margin, tie-break chain, optional `top_k`. Changing the question means
+editing the criteria file — the engine and procedure stay fixed. `init`
+drafts this file from the case (dimension facets + transcribed task
+standards + question-type weight preset); `sample/criteria.json` is a
+worked example.
 
 ## Hard rules
 
-- No decision without a reason code and matched-rule evidence.
+- No decision without a reason code, a criterion matrix, and quoted
+  matched-rule evidence.
+- Relevance decides inclusion; the composite score only orders the
+  included set. Never let evidence-type or recency terms smuggle an
+  irrelevant record in or push a relevant one out.
+- No record left undecided: borderline means provisional decision +
+  confidence + two-sided evidence + confirming evidence, never an empty
+  bucket.
 - No fabricated records, abstracts, metadata or full-text claims.
-- Criteria frozen before outcomes are inspected; the criteria
-  hash in the output is the proof.
-- Flow counts must reconcile; verify must PASS before delivery
-  as `completed`.
-- Ranking reproducible from the published criteria; unstable
-  regions disclosed via the sensitivity report.
-- The pending queue is delivered, not hidden: borderline records
-  carry their deciding factor and flip analysis.
+  Inferred types quote their signal; they are never presented as stated
+  metadata.
+- Criteria frozen before outcomes are inspected; the criteria hash in the
+  output is the proof. Adjudications override decisions only through
+  `adjudications.json`, with the replaced decision kept in the audit trail.
+- Flow counts must reconcile, including the primary-reason accounting;
+  verify must PASS before delivery as `completed`.
+- Ranking reproducible from the published criteria; unstable regions
+  disclosed via the threshold sweep and sensitivity report, and the gain
+  over title-keyword ranking shown via the baseline comparison — claimed
+  improvements carry their evidence artifact.
+- The pending layer is delivered, not hidden: provisional records carry
+  their deciding factor, flip analysis where applicable, and the evidence
+  that would confirm them.

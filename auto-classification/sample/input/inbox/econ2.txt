@@ -1,0 +1,6 @@
+Title: Inflation Expectations under Monetary Policy
+Authors: Brown Alice
+Year: 2020
+Venue: Journal of Economics
+Keywords: inflation; monetary policy
+Abstract: Inflation expectations and monetary policy transmission are estimated for small open economies.

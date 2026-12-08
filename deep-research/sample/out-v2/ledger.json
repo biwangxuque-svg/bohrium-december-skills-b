@@ -201,7 +201,7 @@
           "magnetic nanoparticle phosphate adsorption capacity",
           "Fe3O4 phosphate removal efficiency isotherm"
         ],
-        "screened": 5,
+        "screened": 10,
         "sources": [
           "provided corpus: batch adsorption studies"
         ],
@@ -216,7 +216,7 @@
           "重复记录（保留信息最全版本）"
         ],
         "included": 3,
-        "excluded": 2,
+        "excluded": 7,
         "protocol_changes": []
       },
       "evidence_requirement": "受控条件下的等温线/动力学原始数据：容量数值、去除率、pH 与初始浓度条件齐全的同行评审研究",
@@ -235,7 +235,7 @@
           "magnetic adsorbent phosphate real wastewater matrix effect",
           "phosphate adsorption competing anions bicarbonate sulfate"
         ],
-        "screened": 3,
+        "screened": 10,
         "sources": [
           "provided corpus: real-water and pilot studies"
         ],
@@ -250,7 +250,7 @@
           "重复记录（保留信息最全版本）"
         ],
         "included": 2,
-        "excluded": 1,
+        "excluded": 8,
         "protocol_changes": []
       },
       "evidence_requirement": "真实水体或多离子共存条件下的对照实验：同批吸附剂在合成水与真实基质中的平行比较",
@@ -269,7 +269,7 @@
         "queries": [
           "magnetic phosphate adsorbent regeneration cycles capacity retention"
         ],
-        "screened": 2,
+        "screened": 10,
         "sources": [
           "provided corpus: regeneration sections and vendor notes"
         ],
@@ -284,7 +284,7 @@
           "重复记录（保留信息最全版本）"
         ],
         "included": 1,
-        "excluded": 1,
+        "excluded": 9,
         "protocol_changes": []
       },
       "evidence_requirement": "≥3 个再生循环的容量保持率数据：每循环容量数值与再生方法说明",
@@ -456,6 +456,14 @@
     {
       "seq": 1,
       "change": "v2 schema: evidence requirements, screening records, credibility tiers, conflict adjudication, proposals"
+    },
+    {
+      "kind": "driver_repair",
+      "repairs": [
+        "SQ1: screening counts recomputed from records (10=3+7)",
+        "SQ2: screening counts recomputed from records (10=2+8)",
+        "SQ3: screening counts recomputed from records (10=1+9)"
+      ]
     }
   ]
 }

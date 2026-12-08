@@ -45,7 +45,7 @@
         "summary": 2,
         "synthesis": 1
       },
-      "contradiction_candidates": 2,
+      "contradiction_candidates": 1,
       "documents": 3,
       "errors": 0,
       "links": 5,
@@ -54,17 +54,27 @@
       "questions_total": 3,
       "warnings": 0
     },
+    "extraction": {
+      "documents_mined": 0,
+      "failures": [],
+      "structure_file": "structure.json",
+      "version_conflicts": 0
+    },
     "gain_evidence": {
+      "anchor_corrections_applied": 0,
       "anchor_quotes_checked": 11,
+      "annotations_total": 4,
       "basis_gated_links": 5,
       "duplicate_files_merged": 0,
       "naive_keyword_link_pairs": 37,
       "note": "same-input baseline: keyword-overlap linking and unverified quote copying computed on this run's own notes; gated linking and quote verification are the skill's mechanisms",
+      "notes_machine_drafted": 0,
       "over_connection_avoided": 32,
-      "quotes_failing_verification": 0
+      "quotes_failing_verification": 0,
+      "quotes_machine_verified": 11
     },
     "operation_log": "operation-log.json",
-    "searches_executed": 6,
+    "searches_executed": 9,
     "validation": {
       "errors": [],
       "warnings": []

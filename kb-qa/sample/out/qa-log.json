@@ -1,271 +1,315 @@
 {
  "searches": [
   {
-   "query": "What sample size does the current protocol specify",
+   "question_id": "Q1",
+   "query": "What sample size does the current protocol specify?",
    "query_terms": [
+    "count",
     "current",
+    "latest",
+    "number",
+    "planned",
+    "procedure",
     "protocol",
+    "require",
+    "required",
+    "sample",
+    "samples",
+    "size",
+    "specified",
+    "specifies",
+    "specify",
+    "specimen",
+    "specimens",
+    "例数",
+    "协议",
+    "当前",
+    "拟定",
+    "数目",
+    "数量",
+    "方案",
+    "最新",
+    "样本",
+    "样本数",
+    "样本量",
+    "现行",
+    "规定",
+    "规程",
+    "计划"
+   ],
+   "query_concepts": [
     "sample",
     "size",
+    "current",
+    "protocol",
     "specify"
    ],
    "verdict": "evidence_found",
    "reason": "",
    "filters": {
-    "doc": null,
-    "doc_as_given": null,
     "version": "latest",
-    "include_duplicates": false,
-    "min_score": 1.0,
-    "topk": 5
+    "draft_retrieval": true
    },
    "coverage": {
     "docs_total": 6,
     "docs_searched": [
-     "budget_notes.txt",
-     "protocol_v2.md",
-     "results_memo.md"
+     "corpus_budget_notes.txt",
+     "corpus_protocol_v2.md",
+     "corpus_results_memo.md"
     ],
     "docs_excluded": [
      {
-      "doc_id": "protocol_v1.md",
+      "doc_id": "corpus_protocol_v1.md",
       "reason": "superseded_version"
      },
      {
-      "doc_id": "protocol_v2_copy.md",
-      "reason": "duplicate_of:protocol_v2.md"
+      "doc_id": "corpus_protocol_v2_copy.md",
+      "reason": "duplicate_of:corpus_protocol_v2.md"
      },
      {
-      "doc_id": "scanned_report.pdf",
+      "doc_id": "corpus_scanned_report.pdf",
       "reason": "not_indexed:no_text_layer"
      }
     ],
     "docs_with_hits": [
-     "protocol_v2.md",
-     "results_memo.md"
+     "corpus_protocol_v2.md",
+     "corpus_results_memo.md"
     ],
     "chunks_searched": 8
    },
    "hit_chunk_ids": [
-    "protocol_v2.md#p002",
-    "results_memo.md#p001",
-    "protocol_v2.md#p001"
-   ],
-   "question_id": "Q1",
-   "expansion": {
-    "added_terms": [
-     "samples",
-     "assay",
-     "150",
-     "30",
-     "48",
-     "50"
-    ],
-    "second_query": "What sample size does the current protocol specify samples assay 150 30 48 50",
-    "second_verdict": "evidence_found"
-   }
+    "corpus_protocol_v2.md#p002",
+    "corpus_results_memo.md#p001",
+    "corpus_protocol_v2.md#p001"
+   ]
   },
   {
-   "query": "How many samples were actually processed planned sample size",
+   "question_id": "Q2",
+   "query": "How many samples were actually processed, and how does that compare with the planned sample size?",
    "query_terms": [
+    "actual",
     "actually",
-    "many",
+    "compare",
+    "compared",
+    "comparison",
+    "count",
+    "difference",
+    "number",
+    "performed",
+    "plann",
     "planned",
     "processed",
+    "require",
+    "required",
+    "sampl",
     "sample",
     "samples",
+    "size",
+    "specified",
+    "specifies",
+    "specify",
+    "specimen",
+    "specimens",
+    "例数",
+    "完成",
+    "实测",
+    "实际",
+    "对比",
+    "差异",
+    "拟定",
+    "数目",
+    "数量",
+    "样本",
+    "样本数",
+    "样本量",
+    "比较",
+    "规定",
+    "计划"
+   ],
+   "query_concepts": [
+    "samples",
+    "actually",
+    "compare",
+    "planned",
     "size"
    ],
    "verdict": "evidence_found",
    "reason": "",
    "filters": {
-    "doc": null,
-    "doc_as_given": null,
     "version": "latest",
-    "include_duplicates": false,
-    "min_score": 1.0,
-    "topk": 5
+    "draft_retrieval": true
    },
    "coverage": {
     "docs_total": 6,
     "docs_searched": [
-     "budget_notes.txt",
-     "protocol_v2.md",
-     "results_memo.md"
+     "corpus_budget_notes.txt",
+     "corpus_protocol_v2.md",
+     "corpus_results_memo.md"
     ],
     "docs_excluded": [
      {
-      "doc_id": "protocol_v1.md",
+      "doc_id": "corpus_protocol_v1.md",
       "reason": "superseded_version"
      },
      {
-      "doc_id": "protocol_v2_copy.md",
-      "reason": "duplicate_of:protocol_v2.md"
+      "doc_id": "corpus_protocol_v2_copy.md",
+      "reason": "duplicate_of:corpus_protocol_v2.md"
      },
      {
-      "doc_id": "scanned_report.pdf",
+      "doc_id": "corpus_scanned_report.pdf",
       "reason": "not_indexed:no_text_layer"
      }
     ],
     "docs_with_hits": [
-     "protocol_v2.md",
-     "results_memo.md"
+     "corpus_protocol_v2.md",
+     "corpus_results_memo.md"
     ],
     "chunks_searched": 8
    },
    "hit_chunk_ids": [
-    "protocol_v2.md#p002",
-    "results_memo.md#p001",
-    "protocol_v2.md#p003",
-    "results_memo.md#p003",
-    "protocol_v2.md#p001"
-   ],
-   "question_id": "Q2",
-   "expansion": {
-    "added_terms": [
-     "activity",
-     "assay",
-     "collected",
-     "field",
-     "site",
-     "sites"
-    ],
-    "second_query": "How many samples were actually processed planned sample size activity assay collected field site sites",
-    "second_verdict": "evidence_found"
-   }
+    "corpus_results_memo.md#p001",
+    "corpus_protocol_v2.md#p002",
+    "corpus_protocol_v2.md#p001",
+    "corpus_results_memo.md#p002",
+    "corpus_protocol_v2.md#p003"
+   ]
   },
   {
-   "query": "p-value site comparison statistical significance",
+   "question_id": "Q3",
+   "query": "What was the p-value for the site comparison?",
    "query_terms": [
+    "compare",
+    "compared",
     "comparison",
+    "difference",
+    "location",
     "p-value",
+    "p-values",
     "significance",
+    "significant",
     "site",
-    "statistical"
+    "sites",
+    "地点",
+    "对比",
+    "差异",
+    "显著性",
+    "比较",
+    "站点",
+    "统计显著"
+   ],
+   "query_concepts": [
+    "p-value",
+    "site",
+    "comparison"
    ],
    "verdict": "evidence_found",
    "reason": "",
    "filters": {
-    "doc": null,
-    "doc_as_given": null,
     "version": "latest",
-    "include_duplicates": false,
-    "min_score": 1.0,
-    "topk": 5
+    "draft_retrieval": true
    },
    "coverage": {
     "docs_total": 6,
     "docs_searched": [
-     "budget_notes.txt",
-     "protocol_v2.md",
-     "results_memo.md"
+     "corpus_budget_notes.txt",
+     "corpus_protocol_v2.md",
+     "corpus_results_memo.md"
     ],
     "docs_excluded": [
      {
-      "doc_id": "protocol_v1.md",
+      "doc_id": "corpus_protocol_v1.md",
       "reason": "superseded_version"
      },
      {
-      "doc_id": "protocol_v2_copy.md",
-      "reason": "duplicate_of:protocol_v2.md"
+      "doc_id": "corpus_protocol_v2_copy.md",
+      "reason": "duplicate_of:corpus_protocol_v2.md"
      },
      {
-      "doc_id": "scanned_report.pdf",
+      "doc_id": "corpus_scanned_report.pdf",
       "reason": "not_indexed:no_text_layer"
      }
     ],
     "docs_with_hits": [
-     "protocol_v2.md",
-     "results_memo.md"
+     "corpus_protocol_v2.md",
+     "corpus_results_memo.md"
     ],
     "chunks_searched": 8
    },
    "hit_chunk_ids": [
-    "results_memo.md#p003",
-    "protocol_v2.md#p001",
-    "protocol_v2.md#p003",
-    "results_memo.md#p001",
-    "protocol_v2.md#p002"
-   ],
-   "question_id": "Q3",
-   "expansion": {
-    "added_terms": [
-     "samples",
-     "activity",
-     "0.05",
-     "1.8",
-     "148",
-     "across"
-    ],
-    "second_query": "p-value site comparison statistical significance samples activity 0.05 1.8 148 across",
-    "second_verdict": "evidence_found"
-   }
+    "corpus_protocol_v2.md#p003",
+    "corpus_results_memo.md#p003",
+    "corpus_protocol_v2.md#p001",
+    "corpus_results_memo.md#p001",
+    "corpus_protocol_v2.md#p002"
+   ]
   },
   {
-   "query": "incubation temperature performed degrees Celsius",
+   "question_id": "Q4",
+   "query": "At what temperature was incubation performed?",
    "query_terms": [
+    "actual",
+    "actually",
     "celsius",
     "degrees",
+    "incubate",
+    "incubated",
     "incubation",
+    "perform",
     "performed",
-    "temperature"
+    "processed",
+    "temperature",
+    "培养",
+    "孵育",
+    "孵育温度",
+    "完成",
+    "实测",
+    "实际",
+    "摄氏度",
+    "温度"
+   ],
+   "query_concepts": [
+    "temperature",
+    "incubation",
+    "performed"
    ],
    "verdict": "evidence_found",
    "reason": "",
    "filters": {
-    "doc": null,
-    "doc_as_given": null,
     "version": "latest",
-    "include_duplicates": false,
-    "min_score": 1.0,
-    "topk": 5
+    "draft_retrieval": true
    },
    "coverage": {
     "docs_total": 6,
     "docs_searched": [
-     "budget_notes.txt",
-     "protocol_v2.md",
-     "results_memo.md"
+     "corpus_budget_notes.txt",
+     "corpus_protocol_v2.md",
+     "corpus_results_memo.md"
     ],
     "docs_excluded": [
      {
-      "doc_id": "protocol_v1.md",
+      "doc_id": "corpus_protocol_v1.md",
       "reason": "superseded_version"
      },
      {
-      "doc_id": "protocol_v2_copy.md",
-      "reason": "duplicate_of:protocol_v2.md"
+      "doc_id": "corpus_protocol_v2_copy.md",
+      "reason": "duplicate_of:corpus_protocol_v2.md"
      },
      {
-      "doc_id": "scanned_report.pdf",
+      "doc_id": "corpus_scanned_report.pdf",
       "reason": "not_indexed:no_text_layer"
      }
     ],
     "docs_with_hits": [
-     "protocol_v2.md",
-     "results_memo.md"
+     "corpus_protocol_v2.md",
+     "corpus_results_memo.md"
     ],
     "chunks_searched": 8
    },
    "hit_chunk_ids": [
-    "results_memo.md#p002",
-    "protocol_v2.md#p002",
-    "results_memo.md#p001",
-    "protocol_v2.md#p001"
-   ],
-   "question_id": "Q4",
-   "expansion": {
-    "added_terms": [
-     "samples",
-     "assay",
-     "sample",
-     "size",
-     "150",
-     "28"
-    ],
-    "second_query": "incubation temperature performed degrees Celsius samples assay sample size 150 28",
-    "second_verdict": "evidence_found"
-   }
+    "corpus_results_memo.md#p002",
+    "corpus_protocol_v2.md#p002",
+    "corpus_results_memo.md#p001"
+   ]
   }
  ]
 }

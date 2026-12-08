@@ -1,9 +1,82 @@
 ---
 name: research-frontier-trend-analysis
-description: Analyze research frontiers and trends from a defined literature corpus with computed, re-checkable evidence — fix the corpus and date caliber first, compute yearly volume/share/growth with slope confidence intervals so discrete fluctuation is separated from real inflection points, detect topic emergence/decline by burst scores with rate CIs over stated windows, merge renamed terms before judging births or deaths, stage topics as emerging/growing/mature/declining by quantitative criteria with signal grades, test date-caliber and alias sensitivity, pick per-stage representative works by combined criteria (never total citations alone), forecast only as labelled interval extrapolations, and claim research gaps only with documented exclusion evidence. Every trend, evolution, and gap statement is registered with its numbers, window, and record anchors. Use when a direction must be judged — where it stands, where it is heading, and where the real openings are.
+description: Analyze research frontiers and trends from a defined literature corpus with computed, re-checkable evidence — mine the case materials mechanically into analyzable records (JSON/CSV/BibTeX/RIS/Markdown/PDF), compute yearly volume/share/growth and per-term year matrices with slope CIs so discrete fluctuation is separated from real inflection points, track hotspot migration across early/mid/recent windows, detect cooling signals and rename candidates before judging births or deaths, stage topics by quantitative criteria with signal grades, pick per-stage and per-period representative works by combined criteria (never total citations alone), grade forecasts as data-supported extrapolations, bounded qualitative scenarios, or indeterminable, and claim research gaps only with documented exclusion evidence. Every trend statement is registered with its numbers, data anchor, verbatim evidence quotes, and named counter-records. Use when a direction must be judged — where it stands, where it is heading, and where the real openings are.
 ---
 
 # Research Frontier & Trend Analysis — 研究前沿与趋势分析
+
+## Main path (3 steps — start here)
+
+The skill is installed at `/skills/weekly-skill`. All commands use
+absolute paths; never set shell variables (each command may run in
+a fresh shell). If `/skills/weekly-skill/trend_analysis.py` does
+not exist, locate the directory containing `trend_analysis.py`
+once and substitute that absolute path everywhere below.
+
+**Step 1 — Mine and compute (one command).**
+
+```
+python3 /skills/weekly-skill/trend_analysis.py init --case /input/case.json --input-dir /input --work-dir /app/work --out-dir /app/output
+```
+
+This mines every material under `/input` into analyzable records
+(JSON record objects, CSV/TSV exports, BibTeX, RIS, Markdown
+tables and reference lists, PDF text layers), mines terms for
+records that lack them, extracts protocol lines and
+limitation/future-work sentences, then runs the full computation
+and writes the complete artifact set to `/app/output`
+(`result.json` with every contract field, `trend_tables.json`,
+`trend_report.md`, `evidence_matrix.json`, `claims.json`) plus
+`/app/work/records.json`, `/app/work/config.json`,
+`/app/work/mining.json`, and `/app/work/review_checklist.md`.
+From this point `/app/output` is never empty; the init result is
+already a complete provisional deliverable.
+
+**Step 2 — Adjudicate the checklist.** Read
+`/app/work/review_checklist.md` and work it in order:
+
+1. Corpus repairs: files that yielded no records (each names its
+   repair action), rejected records (fix years in
+   `/app/work/records.json` only where the materials state them),
+   mined terms to verify against their quotes, missing
+   `date_type` caliber values.
+2. Rename candidates: confirm a merge only with material evidence
+   (a paper using both names, a review noting the rename); add
+   confirmed merges to `/app/work/config.json` `aliases`.
+   Unconfirmed candidates stay unmerged — both readings are
+   already in the report.
+3. Gap candidates: complete exclusion evidence per candidate in
+   `/app/work/overrides.json` under `gap_exclusion` keyed by the
+   claim's `gap_key` (search_sources, query, search_date,
+   near_misses with why each does not fill the gap,
+   claim_boundary). Protocol lines mined from the materials may
+   prefill sources/query/date — verify them, do not just accept.
+4. Evolution drivers: for each emerging/declining topic, record
+   when it changed and because of what, in `overrides.json`
+   `drivers` (label evidenced with record ids, or hypothesized).
+5. Protocol deviations: log any deviation from the case protocol
+   in `overrides.json` `protocol_deviations` with its effect.
+   Bounded-proposal constraints in the case bound all
+   recommendations.
+
+**Step 3 — Rebuild and verify (mandatory gate).**
+
+```
+python3 /skills/weekly-skill/trend_analysis.py build --case /input/case.json --records /app/work/records.json --config /app/work/config.json --mining /app/work/mining.json --overrides /app/work/overrides.json --out-dir /app/output
+python3 /skills/weekly-skill/trend_analysis.py verify --case /input/case.json --out-dir /app/output
+```
+
+(Omit `--overrides` if you wrote none.) Finish only when verify
+passes, or when remaining FAILs are themselves the honest partial
+state (e.g. an unfillable contract field) — then status must be
+partial and the limit named in uncertainties. Fix by failure
+type: contract/case_id → re-run build with `--case`, never
+hand-edit `result.json` field names; conservation/recompute →
+records or tables were edited after build, re-run build and
+change judgments via records/config/overrides, not outputs;
+claim anchors → fix the anchor or drop the claim; gap evidence →
+complete the exclusion evidence or leave the candidate a
+candidate.
 
 ## Principle
 
@@ -17,11 +90,13 @@ apart. Five failure modes are treated as defects, not style choices:
    grows. Trend signals are rates/shares over stated windows, with
    confidence intervals; a burst whose CI includes 0 is a weak
    signal, not a finding.
-3. **Renamed term ≠ emerging topic.** Terms are merged across renames
-   (logged alias table) before any emergence judgment; the unmerged
-   reading is reported alongside.
+3. **Renamed term ≠ emerging topic.** Rename candidates are
+   detected mechanically and reported with both readings; merges
+   happen only with material justification, logged in the alias
+   table.
 4. **Most-cited ≠ representative.** Representatives are picked per
-   stage by combined criteria with a stated rationale per paper.
+   stage and per period by combined criteria with a stated
+   rationale per paper.
 5. **Not found ≠ research gap.** A gap claim requires exclusion
    evidence: a documented search that would have found the work if
    it existed. Script output is candidates, never claims.
@@ -30,7 +105,10 @@ Never fabricate publication data, years, or citation counts. Where
 the materials cannot support a judgment, say so and name what is
 missing. Claims are bounded by the corpus actually provided: never
 assert global completeness, global novelty, or completed
-experiments the materials do not contain.
+experiments the materials do not contain. Every trend statement in
+your prose must trace to a `claims.json` entry; every number must
+recompute from `trend_tables.json`; material facts, reasonable
+inferences, and indeterminable points stay distinguished.
 
 ## Runtime contract
 
@@ -38,204 +116,95 @@ experiments the materials do not contain.
   (research question, literature records/exports, source papers,
   screening/search protocols, constraints). Read the actual files;
   never infer record content from labels or filenames.
-- The skill is installed at `/skills/weekly-skill`. Set
-  `SKILL_DIR=/skills/weekly-skill` (if that path does not exist,
-  locate the directory containing `trend_analysis.py` and use it).
-  Never invoke the script by bare relative path.
 - Work under `/app/work`. Deliver under `/app/output/`:
   `result.json` (case_id + every output_contract field + honest
   status), `trend_tables.json`, `trend_report.md`,
   `evidence_matrix.json`, `claims.json`.
-- Budget: 64 requests / 900 s. Write the provisional result first
-  (Step 1), then improve incrementally; a partial result must name
+- Budget: 64 requests / 900 s. Init writes the full provisional
+  set first; improve incrementally; a partial result must name
   its limits.
 - The driver `trend_analysis.py` (Python 3, standard library only)
   computes everything mechanical and never upgrades a candidate to
   a claim. You adjudicate: alias justification, evolution drivers,
   gap exclusion evidence, protocol deviations.
+- Corpus discipline: freeze corpus definition (sources, date
+  range, inclusion/exclusion, dedupe rule), date caliber
+  (online-first / issue / preprint, recorded per record as
+  `date_type`), and windows (`recent_years`, default 3) before
+  inspecting outcomes. Name visible biases (database coverage,
+  language limits, venue skew, recent-edge indexing lag) — they
+  bound every later claim. Missing/bad years are inventoried as
+  problems, never silently dropped or re-dated. The driver
+  deduplicates (id, then title+year) and accounts for every input
+  record exactly once (used / duplicate-merged /
+  rejected-with-reason) in the evidence matrix — feed everything
+  in and let the accounting show.
 
-## Step 0 — Inventory the inputs
-
-1. List `/input/` and read `case.json` and `task.md` in full.
-2. Restate the research question; decompose it (topic facets,
-   population/setting, time scope). Note which of the four products
-   the case needs: time trend, topic evolution, representative
-   works, research gaps. Note any prospective screening/search
-   protocol or bounded-proposal constraints in the materials —
-   you will report adherence and deviations (Step 7).
-
-## Step 1 — Write the provisional result immediately
-
-Run exactly:
-
-```
-mkdir -p /app/work /app/output
-python3 $SKILL_DIR/trend_analysis.py init --case /input/case.json --out-dir /app/output
-```
-
-This writes a contract-complete provisional `result.json` (status
-partial, every contract field present) plus artifact skeletons, so
-`/app/output` is never empty from this point on.
-
-## Step 2 — Fix corpus, caliber, and protocol before counting
-
-1. Define the **corpus**: sources, date range, inclusion/exclusion
-   rules, deduplication rule. Name visible biases (database
-   coverage, language limits, venue skew, indexing lag at the
-   recent edge) — they bound every later claim.
-2. Fix the **date caliber**: online-first, issue date, or preprint
-   date. Record which one each record carries (`date_type`) so the
-   driver can sensitivity-test it. Missing/bad years are inventoried
-   as problems, never silently dropped or re-dated.
-3. If the case supplies a screening/search protocol, freeze it as
-   the analysis protocol; log any deviation you later make, with
-   its effect on conclusions.
-4. Freeze corpus + caliber + windows (`recent_years`, default 3)
-   before inspecting outcomes.
-
-## Step 3 — Build the analyzable record set
-
-Write `/app/work/records.json` (schema:
-`$SKILL_DIR/templates/records.template.json`). One object per
-literature record: `id`, `year`, `terms`, `citations`, `venue`,
-`authors`, `title`, `date_type`, and a source `anchor` (where in
-the materials this record came from — file/section/DOI). Extract
-terms from titles/abstracts/keywords as given; do not invent
-topics. The driver deduplicates (id, then title+year) and accounts
-for every input record exactly once (used / duplicate-merged /
-rejected-with-reason) in the evidence matrix — do not pre-delete
-duplicates silently; feed everything in and let the accounting show.
-
-## Step 4 — Justify term merges before judging emergence
-
-1. Build the alias table in `/app/work/config.json`:
-   `{"aliases": {"canonical": ["variant", ...]}}`. Justify each
-   merge from the materials (a paper using both names, a review
-   noting the rename, shared defining references). Unjustified
-   merges are not made; suspected-but-unproven renames stay
-   unmerged and are reported as open questions.
-2. Watch the reverse failure: **same name, different meaning**. If
-   a term's usage splits into distinct senses, split it into
-   sense-qualified terms in records.json and say why.
-3. The driver reports merged and unmerged readings side by side;
-   when a merge changes a stage judgment, your narrative must
-   present both.
-
-## Step 5 — Run the computation
-
-```
-python3 $SKILL_DIR/trend_analysis.py build --case /input/case.json --records /app/work/records.json --config /app/work/config.json --out-dir /app/output
-```
-
-Read `trend_report.md` and `trend_tables.json`. Interpret with
-these rules (the driver enforces the mechanics; you own the
-judgment):
+## How to read the computation
 
 - **Yearly volume**: counts, shares, YoY, MA3, CAGR, share slope
   with 95% CI. Report absolute and share trends side by side.
+- **Term × year matrix** (`term_year_matrix`): per-term counts,
+  shares, YoY growth, CAGR, and per-term inflection scans. Every
+  topic-stage claim carries this row as its `data_anchor`, plus
+  verbatim `evidence_quotes` and named `counter_records`.
 - **Inflections**: only `claimed` tier (magnitude gate + ≥2-point
   persistence) may be narrated as turning points. `candidate` tier
   is reported as unresolved fluctuation.
-- **Bursts**: recent-window rate − baseline-window rate with
-  Newcombe 95% CI. Stage labels come with signal grades
+- **Bursts and stages**: recent-window rate − baseline-window rate
+  with Newcombe 95% CI. Stage labels come with signal grades
   (strong/moderate/weak). A weak-grade stage is a hypothesis, not
   a finding — narrate it as such. `base_effect_suspect` terms
   (tiny baseline, few recent records) must never be called
   emerging on ratio alone.
-- **Saturation/changepoint**: plateau flags and changepoint splits
-  are candidates with numbers attached; confirm against the
-  yearly table before narrating.
+- **Hotspot migration**: early/mid/recent rates per term.
+  `rose_then_cooling` and `cooling` directions, saturation
+  plateaus, slope-CI non-confirmations, and share/absolute
+  divergences are collected as `cooling_signals` — report them
+  alongside growth stories. A report with only winners is
+  incomplete.
+- **Method evolution**: method-like terms with first/last
+  appearance and migration direction; successor candidates pair a
+  fading method with a rising one sharing co-terms. Confirm
+  succession by reading whether the rising method replaces the
+  fading one on the same task.
+- **Stage periods**: the span is periodized by claimed
+  inflections (else equal thirds, stated as basis); each period
+  lists top terms and representatives (velocity, earliest,
+  broadest coverage). Verify "earliest" picks actually introduced
+  the method/term before calling them firsts; add by reading any
+  method-originating long-tail or negative-result works the
+  mechanical picks miss.
 - **Sensitivity**: if `caliber_sensitivity.stage_flips` is
   non-empty, those stagings are caliber-dependent — say so. If
   caliber sensitivity is not computable, state that recent-edge
-  timing is caliber-dependent.
+  timing is caliber-dependent. Alias sensitivity reports merged
+  and unmerged readings side by side; when a merge changes a
+  stage judgment, present both.
 - **Small-n mode** (`mode: descriptive_small_n`, <30 records):
   stages are descriptive groupings. Lead with the per-record
-  timeline and evidence matrix; do not use statistical language
-  ("significant", "proven trend") the intervals cannot support.
-  Quantitative forecasts are withheld by the driver — do not
-  invent them; bounded qualitative scenarios are allowed if
-  labelled as scenarios with assumptions.
-
-## Step 6 — Narrate evolution and pick representatives
-
-1. Every stage transition must answer **when** and **because of
-   what**: the window where the rate changed, and the candidate
-   driver visible in the materials (method paper, dataset release,
-   rename, venue shift). Label drivers evidenced (anchored to
-   specific records) or hypothesized. Topic merges/splits come
-   from co-occurrence and alias evidence, not label similarity.
-2. Representatives come from the driver's per-stage picks
-   (velocity, coverage, earliest, latest — each with rationale).
-   Add by reading: method-originating long-tail papers citation
-   ranking would bury, and negative/failed-direction works that
-   bound the stage's claims. Verify "earliest" picks actually
-   introduced the method/term before calling them firsts.
-3. Coverage check: every stage and major subtopic has a
-   representative, or the absence is stated
-   (`representative_coverage_gaps`).
-
-## Step 7 — Gaps, protocol adherence, forecasts, counter-evidence
-
-1. **Gaps**: driver candidates (independence-surprise
-   intersections, abandoned topics) become gap *claims* only with
-   exclusion evidence. For each candidate you upgrade, fill its
-   `exclusion_evidence` in `claims.json`: search sources, query,
-   search date, near-misses found and why each does not fill the
-   gap, claim boundary (corpus/date/language scope). Distinguish
-   true gap / abandoned direction (solved? refuted? superseded?)
-   / retrieval miss. Candidates you cannot verify stay candidates.
-   Verify (Step 8) rejects supported gap claims without this
-   evidence.
-2. **Protocol adherence**: if the case supplied a screening/search
-   protocol, report adherence criterion by criterion and list
-   deviations with effects. Bounded-proposal constraints in the
-   case bound your recommendations — proposals outside the stated
-   constraints are out of scope and must not be presented as
-   case conclusions.
-3. **Forecasts**: driver forecasts are interval extrapolations
-   with stated models and assumptions. Narrate ranges, never
-   point destinies; name the uncertainty sources (coverage
-   change, regime change, indexing lag).
-4. **Counter-evidence is mandatory**: declining topics, failed
-   directions, share/absolute divergences, caliber/alias flips,
-   and unclaimed inflections from `counter_evidence` are reported
-   alongside growth stories. A report with only winners is
-   incomplete.
-
-## Step 8 — Verify gate (mandatory before finishing)
-
-```
-python3 $SKILL_DIR/trend_analysis.py verify --case /input/case.json --out-dir /app/output
-```
-
-All checks must PASS. Fix by failure type, then re-run build +
-verify:
-
-| FAIL | Fix |
-|---|---|
-| contract_fields_present / case_id_match | Re-run build with `--case /input/case.json`; never hand-edit result.json field names |
-| unfilled_honest | A contract field is null but not declared unfilled (or vice versa): fill it from the artifacts if an honest source exists, else leave null and re-run build so it is declared |
-| conservation / used_count_match | Records were edited after build: re-run build; never delete rows from evidence_matrix.json |
-| yearly/term/stage recompute | Tables were hand-edited: re-run build; change judgments via config/records, not by editing outputs |
-| claim_anchors_valid | A claim cites a record id not in the used set: fix the anchor or drop the claim |
-| gap_claims_have_exclusion_evidence | Fill the candidate's exclusion_evidence completely, or downgrade its tier back to candidate |
-| status_completed_consistent | Status claims completed with unfilled fields: fill honestly or accept partial |
-
-Finish only when verify passes, or when remaining FAILs are
-themselves the honest partial state (e.g., an unfillable contract
-field) — in that case status must be partial and the limit named
-in uncertainties.
-
-## Step 9 — Final read-through
-
-1. Every number in your prose re-computes from `trend_tables.json`.
-2. Every trend/evolution/gap statement traces to a `claims.json`
-   entry with anchors.
-3. Material facts, reasonable inferences, and indeterminable
-   points are distinguished; conclusions do not exceed the corpus.
-4. `result.json` status is honest: completed only with no
-   unfilled fields and verify PASS.
+  timeline (with role flags: earliest/latest/sole carrier), the
+  term lifecycle table, and the evidence matrix; do not use
+  statistical language ("significant", "proven trend") the
+  intervals cannot support.
+- **Forecasts are graded**: `data_supported_extrapolation`
+  (interval forecast, slope CI excludes 0),
+  `qualitative_scenario` (bounded direction statement, no
+  invented magnitudes), `indeterminable` (no defensible direction
+  at current support). Narrate ranges and scenarios with their
+  assumptions and uncertainty sources; never point destinies.
+- **Gaps**: three candidate sources — independence-surprise
+  intersections, abandoned topics, and open questions mined from
+  limitation/future-work sentences (repeatedly raised across
+  records is the strongest signal). All stay candidates until
+  exclusion evidence is complete. Distinguish true gap /
+  abandoned direction (solved? refuted? superseded?) / retrieval
+  miss; check whether later corpus records already answer an
+  open question before upgrading it.
+- **Protocol adherence** is reported criterion by criterion
+  (search sources, query, date, inclusion, exclusion, corpus
+  accounting) with verbatim mined evidence or an honest
+  "not verifiable from the materials".
 
 ## Metric definitions (exact)
 
@@ -251,6 +220,7 @@ in uncertainties.
 - **Inflection**: MA3 sign change; *claimed* only if 2-step MA3
   movement into and out of the turn clears the Poisson-scale gate
   max(1, 0.5·√MA3) and the new direction persists ≥2 points.
+  Applied to the corpus series and to each term's count series.
 - **Stage criteria**: emerging = recent ≥ min_recent, burst > 0,
   ratio ≥ 2 or no baseline, no base-effect flag, and (recent ≥ 5
   or burst CI excludes 0); growing = burst > 0.01; declining =
@@ -260,32 +230,50 @@ in uncertainties.
   otherwise. **Saturation**: tail-4y share slope ≤ 25% of overall
   slope with share near peak. **Changepoint**: best single split
   (≥2 years/side) by weighted rate difference, candidate tier.
+- **Hotspot migration**: span split into early/mid (baseline
+  halves) and recent (`recent_years`) windows; direction from
+  recent−early and recent−mid rate deltas (±0.01 band).
+  **Cooling**: mid→recent drop, saturation plateau, positive
+  burst with slope CI including 0, or share/absolute divergence.
+- **Rename candidate**: complementary lifetimes (early term has
+  ≤1 record after the late term's first appearance), combined
+  span ≥ 60% of corpus span, plus similarity evidence (shared
+  co-terms, authors, venues, or term-text similarity ≥ 0.5).
 - **Citation velocity** = citations / max(current_year − year + 1, 1).
   **HHI** = Σ share² over categories.
 - **Gap surprise** = expected co-occurrence under independence
   (n_i·n_j/N); pairs absent with expectation < 2 are expected
   absence, not candidates.
 - **Forecasts**: OLS extrapolation on yearly counts (corpus) and
-  yearly share (terms) with 95% prediction intervals; withheld
-  when <5 yearly points or in small-n mode.
+  yearly share (terms) with 95% prediction intervals; graded as
+  above; numeric forecasts withheld when <5 yearly points or in
+  small-n mode (bounded scenarios instead where signal permits).
 
 ## Failure handling
 
-- **Empty/near-empty corpus**: the driver writes an honest partial
-  set; report the inventory and why no trend judgment is possible.
-  Never fill with outside knowledge presented as corpus findings.
+- **Empty/near-empty corpus**: init writes an honest partial set
+  naming per-file repair actions; report the inventory and why no
+  trend judgment is possible. Never fill with outside knowledge
+  presented as corpus findings.
+- **Unmined files**: every file that yields no records is named
+  in the mining report with an exact repair action (transcribe
+  into records.json, or convert format). Mining is pattern-based:
+  unconventional layouts may be missed or misread — verify mined
+  years/terms against the verbatim quotes.
 - **Missing years / bad dates**: problem-listed with conservation
   accounting; trend claims use the dated subset and state the
   exclusion count. Clustered exclusions bias the trend — say how.
-- **Severe term ambiguity**: split senses or report both readings;
-  do not pick silently.
+- **Severe term ambiguity**: split senses (sense-qualified terms
+  in records.json) or report both readings; do not pick silently.
+  Watch the reverse rename failure: same name, different meaning.
 - **Coverage break** (database added backfiles mid-range): flag
   it; prefer share-based and within-source trends; absolute growth
   across the break is not interpretable.
 - **Conflicting evidence**: present both trajectories with
   provenance; adjudicate only where materials permit.
 - **Recent-edge indexing lag**: last 1–2 years undercounted;
-  recent declines provisional unless lag is excluded.
+  recent declines and cooling signals provisional unless lag is
+  excluded.
 - **Insufficient support**: terms below threshold are listed as
   insufficient-data — a different statement from "no trend".
 - **Driver failure**: build writes a field-complete partial set
@@ -302,35 +290,49 @@ in uncertainties.
 every output; any deviation from defaults is recorded with its
 effect on stage assignments.
 
+`overrides.json` (agent adjudications, merged deterministically
+with change records): `gap_exclusion` ({gap_key: {search_sources,
+query, search_date, near_misses, claim_boundary}}), `drivers`
+({term: {driver, tier, evidence_records, when}}),
+`protocol_deviations` ([{criterion, deviation, effect}]).
+
 ## Worked example (synthetic, mechanics only)
 
 Verbatim commands against the bundled sample (run from the package
-root; in production replace paths per Steps 1–8):
+root; in production replace paths per the main path):
 
 ```
-mkdir -p /tmp/trend-demo
-python3 trend_analysis.py init --case sample/case.json --out-dir /tmp/trend-demo
-python3 trend_analysis.py build --case sample/case.json --records sample/records.json --config sample/config.json --out-dir /tmp/trend-demo
-python3 trend_analysis.py verify --case sample/case.json --out-dir /tmp/trend-demo
+mkdir -p /tmp/trend-demo-in /tmp/trend-demo-work /tmp/trend-demo
+cp sample/case.json sample/records.json sample/config.json /tmp/trend-demo-in/
+python3 trend_analysis.py init --case /tmp/trend-demo-in/case.json --input-dir /tmp/trend-demo-in --work-dir /tmp/trend-demo-work --out-dir /tmp/trend-demo
+python3 trend_analysis.py verify --case /tmp/trend-demo-in/case.json --out-dir /tmp/trend-demo
 ```
 
-Real output: build reports `status=partial ... unfilled=
-['journal_submission_id']` — that field is deliberately unfillable
-from the materials, so the honest partial is correct; verify
-passes 16/16 including `unfilled_honest`. With
-`sample/case-clean.json` the same build reaches
-`status=completed`.
+Real output: init mines 453 records from 3 files and reports
+`records_used=453 terms=14 claims=99 status=partial
+unfilled=['journal_submission_id']` — that field is deliberately
+unfillable from the materials, so the honest partial is correct;
+verify passes 21/21. The review checklist surfaces the planted
+rename (`neural architecture search` 2017–2021 → `automl`
+2021–2025) as a candidate; confirming it in config aliases and
+rebuilding yields the merged reading below.
 
-Findings on the synthetic corpus (453 records, 2016–2025):
-quantum machine learning emerges (burst +0.1412, 95% CI
-[+0.0885, +0.2044], ratio 8.989×, strong signal); expert systems
-decline (burst −0.1614, CI excludes 0, strong); the
-neural-architecture-search → automl rename, merged via the alias
-table (22 merges logged), reads as one mature/stable line
-(1.048×) — the driver also reports the unmerged counterfactual
-(automl "emerging" 5.66×, NAS "declining" 0.0×), the fabricated
-birth/death the merge prevents. Deep learning's share decline with
-rising absolute counts is flagged as a divergence, not shrinkage.
-Full numbers in `sample/trend_report.md`; verification in
-`self-test.md`. The sample is synthetic and evidences mechanics
-only, never facts about a real field.
+Findings on the synthetic corpus (453 records, 2016–2025, merged
+config): quantum machine learning emerges (burst +0.1412, 95% CI
+[+0.0885, +0.2044], ratio 8.989×, strong signal,
+data-supported forecast 2026 share 0.1743 [0.0747, 0.2739]);
+expert systems decline (burst −0.1614, CI excludes 0, strong);
+the NAS → automl rename reads as one mature/stable line (1.048×)
+with the unmerged counterfactual reported alongside (automl
+"emerging" 5.66×, NAS "declining" 0.0× — the fabricated
+birth/death the merge prevents). Hotspot migration reads expert
+systems and case-based reasoning falling, QML/GNN/federated
+learning rising; cooling signals flag saturation plateaus for
+GNN and federated learning and the deep-learning share/absolute
+divergence. Stage periods (equal thirds, no claimed inflection):
+2016–2018 (104 records), 2019–2021 (133), 2022–2025 (216), each
+with velocity/earliest/coverage representatives. Corpus forecast
+2026: 62.3 (95% PI [55.2, 69.5]). Full numbers in
+`sample/trend_report.md`; verification in `self-test.md`. The
+sample is synthetic and evidences mechanics only, never facts
+about a real field.

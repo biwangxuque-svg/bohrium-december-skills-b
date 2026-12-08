@@ -14,7 +14,7 @@
     {
       "name": "conservation_accounting",
       "passed": true,
-      "detail": "trial: holds=True, file_rows=32"
+      "detail": "lab_measurements: holds=True, file_rows=16; null_case: holds=True, file_rows=20; trial: holds=True, file_rows=32"
     },
     {
       "name": "headline_stats_recompute",
@@ -24,7 +24,62 @@
     {
       "name": "report_contains_conclusions",
       "passed": true,
-      "detail": "all 10 claims present in report.md"
+      "detail": "all 31 claims present in report.md"
+    },
+    {
+      "name": "evidence_pointers_resolve",
+      "passed": true,
+      "detail": "all conclusion evidence pointers resolve"
+    },
+    {
+      "name": "analysis_chain_nonempty",
+      "passed": true,
+      "detail": "24 chained steps recorded"
+    },
+    {
+      "name": "decision_points_precomputed",
+      "passed": true,
+      "detail": "5 decision points with alternatives"
+    },
+    {
+      "name": "task_coverage_present",
+      "passed": true,
+      "detail": "5 task asks mapped"
+    },
+    {
+      "name": "chart_png_previews",
+      "passed": true,
+      "detail": "5 PNG previews with valid signatures"
+    },
+    {
+      "name": "contract_fields_derived",
+      "passed": true,
+      "detail": "11/12 contract fields carry derived content"
+    },
+    {
+      "name": "multiplicity_consistency",
+      "passed": true,
+      "detail": "Holm-adjusted p >= raw p and flags consistent"
+    },
+    {
+      "name": "conclusion_numbers_match",
+      "passed": true,
+      "detail": "conclusion coefficients/BH flags match correlations.json"
+    },
+    {
+      "name": "traceability_present",
+      "passed": true,
+      "detail": "all statistical conclusions carry traceability blocks"
+    },
+    {
+      "name": "dual_path_agreement",
+      "passed": true,
+      "detail": "15 checks, 0 disagreements"
+    },
+    {
+      "name": "errorbar_chart_recompute",
+      "passed": true,
+      "detail": "errorbar means recomputed from analysis_dataset.csv match"
     }
   ],
   "note": "recomputed from delivered files, not from in-memory state"

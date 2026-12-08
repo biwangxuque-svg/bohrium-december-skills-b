@@ -3,26 +3,41 @@
 
 Modes:
   init   --case /input/case.json --out-dir /app/output --work-dir /app/work
-         Read the case, write a provisional but contract-complete
-         artifact set immediately (result.json with case_id and every
-         output_contract field present, unfilled fields listed), and
-         drop a ledger template into the work dir. After init the
-         output dir is never empty.
+         Mine the actual /input materials and draft the full ledger
+         mechanically: source records with task/method/data/evaluation/
+         conclusion cells, candidate topics, sharpened-question drafts,
+         topic<->source overlap analysis (closest prior work ranked by
+         overlap; delta coverage checked by sentence containment),
+         feasibility premises from constraint text, structured risks,
+         conflicting-evidence and research-gap registers, and
+         anchor-based provisional scores. Writes the drafted ledger to
+         the work dir, a review_checklist.md naming every MISSING /
+         low-confidence item with its exact fix, and a complete
+         contract-filled artifact set from the draft (the lazy-agent
+         path is already a full, honest delivery).
   run    --case /input/case.json --ledger /app/work/ledger.json
-         --out-dir /app/output
-         Validate the ledger with hard gates, apply mechanical caps,
-         compute ranking + sensitivity, fill every output_contract
-         field of result.json from the computed facts (exact -> alias
-         -> token match; no honest source -> null + listed unfilled +
-         status partial), and write evaluation.md, comparison.md,
-         evidence_matrix.md, report.json, ledger.json.
+         --out-dir /app/output [--overrides /app/work/overrides.json]
+         Merge agent overrides into the drafted ledger (audited in
+         change_records), validate with hard gates, apply mechanical
+         caps, compute ranking + sensitivity, fill every
+         output_contract field of result.json from the computed facts
+         (exact -> alias incl. Chinese -> token-overlap scoring; no
+         honest source -> null + listed unfilled + status partial),
+         and write evaluation.md, comparison.md, evidence_matrix.md,
+         report.json, ledger.json.
   verify --out-dir /app/output [--case /input/case.json]
          Independently recompute the report from the delivered
          ledger.json and check contract completeness, case_id,
-         scores, ranks, coverage flags, sensitivity ranges and
-         one-appearance-per-topic. Prints SELF_CHECK lines.
+         scores, ranks, coverage flags, sensitivity ranges,
+         disposition-count conservation and one-appearance-per-topic.
+         Prints SELF_CHECK lines.
   legacy:  evaluate_topics.py ledger.json --out report.json --md table.md
          v1-compatible single-ledger run.
+
+Every drafted judgement carries a file:line anchor and a provisional
+flag; anything the miner cannot ground is named MISSING in the
+checklist instead of being invented. Hand-written ledgers (v1/v2
+samples) still run unchanged.
 
 Hard gates enforced mechanically (caps are applied and audited in
 `caps_applied`, never silently):
@@ -63,7 +78,9 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
+import zlib
 
 SHARPENING_FIELDS = ["object", "variables", "baseline", "falsifiable"]
 DELTA_TYPES = {"new_question", "new_method", "new_population",
@@ -625,6 +642,8 @@ def build_report(ledger):
                     "anchor": ANCHORS.get(cid, {}).get(int(eff[cid])),
                     "evidence": usable,
                     "delta_type": entry.get("delta_type"),
+                    "provisional": bool(entry.get("provisional")),
+                    "confidence": entry.get("confidence"),
                 }
         rows.append({
             "id": r["id"], "title": t.get("title", ""),
@@ -683,6 +702,17 @@ def build_report(ledger):
         uncertainties.append(
             f"{n['id']}: needs sharpening (missing {', '.join(n['gaps'])}); "
             "not scored as-is")
+    assessed_cells = sum(1 for r in rows for v in r["per_criterion"].values()
+                         if isinstance(v, dict))
+    disposition = {
+        "topics_total": len(topics),
+        "ranked": len(rows),
+        "needs_sharpening": len(needs),
+        "criterion_cells": len(rows) * len(crit_ids),
+        "cells_assessed": assessed_cells,
+        "cells_cannot_assess": len(rows) * len(crit_ids) - assessed_cells,
+        "conserved": len(rows) + len(needs) == len(topics),
+    }
     return {
         "weights_normalized": {k: round(v, 4) for k, v in weights.items()},
         "criteria": criteria,
@@ -696,6 +726,7 @@ def build_report(ledger):
         "research_gaps": ledger.get("research_gaps") or [],
         "decision_summary": decision,
         "uncertainties": uncertainties,
+        "disposition": disposition,
         "notes": [
             "Missing evidence is excluded and weights renormalized; "
             "it is never scored as zero.",
@@ -1050,6 +1081,29 @@ def build_facts(report, ledger, case_id):
         "uncertainties": report["uncertainties"],
         "validation_problems": report["validation_problems"],
         "caps_applied": report["caps_applied"],
+        "sharpened_questions": {r["id"]: r["sharpened_question"]
+                                for r in rows},
+        "overlap_matrix": [
+            {"topic": r["id"], "source": c.get("source_id"),
+             "overlap": c.get("overlap"),
+             "covers_delta": c.get("covers_delta"),
+             "comparable": c.get("comparable")}
+            for r in rows for c in r["closest_prior_work"]],
+        "comparison_table": [
+            {"topic": r["id"], "source": c.get("source_id"),
+             "task": c.get("task"), "method": c.get("method"),
+             "data": c.get("data"), "evaluation": c.get("evaluation"),
+             "conclusion": c.get("conclusion"),
+             "comparable": c.get("comparable"),
+             "noncomparable_reason": c.get("noncomparable_reason"),
+             "covers_delta": c.get("covers_delta")}
+            for r in rows for c in r["closest_prior_work"]],
+        "premise_table": {r["id"]: r["feasibility_premises"]
+                          for r in rows},
+        "search_protocol": (report["evidence_scope"].get("search_protocol")
+                            or {}),
+        "source_records": (report["evidence_scope"].get("sources") or []),
+        "disposition": report.get("disposition") or {},
     }
     return facts
 
@@ -1074,30 +1128,73 @@ ALIASES = {
     "run_status": "status", "completion_status": "status",
     "uncertainty": "uncertainties", "limitations": "uncertainties",
     "changes": "change_records", "change_log": "change_records",
+    # Chinese contract field names.
+    "选题评估": "topic_evaluations", "选题评价": "topic_evaluations",
+    "评估结果": "topic_evaluations", "评价结果": "topic_evaluations",
+    "排名": "ranking", "排序": "ranking", "选题排名": "ranking",
+    "新颖性评估": "novelty_assessment", "创新性评估": "novelty_assessment",
+    "新颖性": "novelty_assessment", "创新点": "novelty_assessment",
+    "创新性": "novelty_assessment",
+    "可行性评估": "feasibility_assessment", "可行性": "feasibility_assessment",
+    "风险登记": "risk_registers", "风险": "risk_registers",
+    "风险评估": "risk_registers",
+    "决策结论": "decision_summary", "结论": "decision_summary",
+    "综合结论": "decision_summary", "决策": "decision_summary",
+    "推荐选题": "recommendation", "推荐": "recommendation",
+    "研究空白": "research_gaps", "空白": "research_gaps",
+    "冲突证据": "conflicting_evidence", "证据冲突": "conflicting_evidence",
+    "证据矩阵": "evidence_matrix", "证据表": "evidence_matrix",
+    "不确定性": "uncertainties", "局限性": "uncertainties",
+    "局限": "uncertainties",
+    "检索范围": "evidence_scope", "证据范围": "evidence_scope",
+    "文献范围": "evidence_scope", "检索协议": "search_protocol",
+    "筛选": "search_protocol", "筛选标准": "search_protocol",
+    "评估标准": "criteria", "评分标准": "criteria", "判据": "criteria",
+    "权重": "weights", "改进建议": "improvement_suggestions",
+    "建议": "improvement_suggestions",
+    "问题拆解": "sharpened_questions", "研究问题": "sharpened_questions",
+    "问题定义": "sharpened_questions",
+    "比较矩阵": "comparison_table", "已有工作比较": "comparison_table",
+    "重叠分析": "overlap_matrix", "最近工作": "overlap_matrix",
+    "前提核查": "premise_table", "可行性前提": "premise_table",
+    "状态": "status", "运行状态": "status",
+    "变更记录": "change_records", "修改记录": "change_records",
+    "无法评估": "cannot_assess", "待评估": "cannot_assess",
+    "敏感性": "sensitivity", "敏感性分析": "sensitivity",
+    "评分": "scores", "得分": "scores",
+    "来源": "source_records", "文献来源": "source_records",
+    "处置": "disposition", "覆盖": "disposition",
 }
 
 
 def norm_tokens(name):
-    out, cur = [], ""
-    for ch in str(name):
-        if ch.isalnum():
-            cur += ch.lower()
-        else:
-            if cur:
-                out.append(cur)
-            cur = ""
-    if cur:
-        out.append(cur)
-    return set(out)
+    """Latin word tokens plus CJK bigrams, so Chinese contract field
+    names tokenize into matchable units instead of one opaque token."""
+    toks = set()
+    for w in re.findall(r"[A-Za-z][A-Za-z0-9]*", str(name)):
+        toks.add(w.lower())
+    for run in re.findall(r"[一-鿿]+", str(name)):
+        if len(run) == 1:
+            toks.add(run)
+        for i in range(len(run) - 1):
+            toks.add(run[i:i + 2])
+    return toks
 
 
 def fill_contract(contract_fields, facts, status, change_records):
-    """Return (result_dict, unfilled_fields)."""
+    """Return (result_dict, unfilled_fields).
+
+    Three levels: exact key -> alias (English and Chinese) -> token
+    overlap scoring (best fact key covering >= 50% of the field's
+    tokens; deterministic tie-break by key name). A field with no
+    honest source stays null, is listed unfilled, and forces partial.
+    """
     pool = dict(facts)
     pool["status"] = status
     pool["change_records"] = change_records
     result, unfilled = {}, []
-    fact_keys = list(pool.keys())
+    fact_keys = sorted(pool.keys())
+    fact_toks = {k: norm_tokens(k) for k in fact_keys}
     for field in contract_fields:
         if field in pool:
             result[field] = pool[field]
@@ -1107,13 +1204,14 @@ def fill_contract(contract_fields, facts, status, change_records):
             result[field] = pool[alias]
             continue
         ftoks = norm_tokens(field)
-        best, best_overlap = None, 0
+        best, best_ratio = None, 0.0
         for key in fact_keys:
-            overlap = len(ftoks & norm_tokens(key))
-            if overlap > best_overlap:
-                best, best_overlap = key, overlap
-        if best is not None and best_overlap >= 1 and \
-                best_overlap >= max(1, len(ftoks) - 1):
+            if not ftoks:
+                break
+            ratio = len(ftoks & fact_toks[key]) / len(ftoks)
+            if ratio > best_ratio:
+                best, best_ratio = key, ratio
+        if best is not None and best_ratio >= 0.5:
             result[field] = pool[best]
         else:
             result[field] = None
@@ -1289,23 +1387,1347 @@ def provisional_artifacts(case_id, fields, problems, note):
     return result, report, md_map
 
 
+# ---------------------------------------------------------------------------
+# v3 material mining.
+#
+# init reads the actual /input materials and drafts the full ledger
+# mechanically: source records with task/method/data/evaluation/conclusion
+# cells, candidate topics, sharpened-question drafts, topic<->source
+# overlap analysis (closest prior work ranked by overlap, delta-coverage
+# check by sentence containment), feasibility premises from constraint
+# text, structured risks, conflicting-evidence and research-gap registers,
+# and anchor-based provisional scores. Every drafted judgement carries a
+# file:line anchor and a provisional flag; anything the miner cannot
+# ground is named in review_checklist.md as MISSING with the exact fix,
+# never silently invented. The agent reviews the draft and corrects it
+# through overrides.json; run merges overrides with an audit trail.
+# ---------------------------------------------------------------------------
+
+_STOP = set(
+    "the a an and or of to in for on with by is are was were be been being "
+    "this that these those we our it its as at from not no than then can "
+    "could may might will would should do does did have has had using used "
+    "use via per each other more most such into over under between within "
+    "among about after before during their they them he she his her also "
+    "however thus therefore although both either neither one two all any "
+    "which who whom what when where while if but so".split())
+_CJK_STOP = {"的是", "了的", "一个", "进行", "通过", "以及", "其中", "对于",
+             "可以", "已经", "没有", "不是", "这个", "这些", "相关", "方面",
+             "问题", "使用", "基于", "由于", "因此", "然而", "同时", "此外",
+             "需要", "能够", "具有", "包括", "主要", "目前", "现有", "一种"}
+
+_DIM_CUES = {
+    "task": ["任务", "研究问题", "目标", "旨在", "task*", "problem*",
+             "objective*", "aim", "question*", "investigat*", "address*"],
+    "method": ["方法", "模型", "算法", "框架", "method*", "model*",
+               "algorithm*", "approach*", "estimator*", "framework*",
+               "technique*", "procedure*"],
+    "data": ["数据", "数据集", "样本", "队列", "data", "dataset*",
+             "cohort*", "sample*", "records", "benchmark*", "corpus"],
+    "evaluation": ["评价", "指标", "准确率", "evaluation", "metric*",
+                   "accuracy", "auc", "performance", "validated",
+                   "sensitivity", "specificity"],
+    "conclusion": ["结论", "结果表明", "发现", "conclusion*",
+                   "results show", "found that", "demonstrat*", "suggest*",
+                   "conclude*", "indicate*"],
+}
+_DIMENSIONS = ["task", "method", "data", "evaluation", "conclusion"]
+
+_NOVELTY_CUES = ["创新", "首次", "新颖", "不同于", "区别于", "提出", "新方法",
+                 "novel*", "first", "unlike", "differ*", "propose*", "new",
+                 "innovative", "original"]
+_OBJECT_CUES = ["人群", "患者", "样本", "系统", "对象", "材料", "population*",
+                "patients", "cohort*", "system*", "material*", "subjects",
+                "participants", "adults", "children"]
+_VARIABLE_CUES = ["测量", "变量", "指标", "结局", "终点", "measure*",
+                  "variable*", "outcome*", "endpoint*", "predictor*"]
+_BASELINE_CUES = ["相比", "对照", "基线", "现有方法", "baseline", "versus",
+                  "compared with", "comparator", "current practice",
+                  "standard"]
+_FALSIFIABLE_CUES = ["失败", "不成立", "推翻", "fails if", "would fail",
+                     "refuted", "rejected if", "falsif*", "no improvement",
+                     "not better"]
+_HYPOTHESIS_CUES = ["假设", "hypothes*", "hypothes*", "we expect",
+                    "预期", "预计"]
+_PREMISE_CUES = {
+    "data_access": ["数据", "数据集", "样本", "登记", "data", "dataset*",
+                    "cohort*", "registry", "records"],
+    "compute": ["算力", "gpu", "计算资源", "compute", "cluster", "cpu",
+                "server*"],
+    "equipment": ["设备", "仪器", "实验室", "equipment", "instrument*",
+                  "laboratory", "scanner", "device*"],
+    "time_window": ["周期", "期限", "时间窗", "个月", "周内", "months",
+                    "weeks", "timeline", "deadline", "duration"],
+    "skills": ["团队", "人员", "专家", "team", "expertise", "personnel",
+               "statistician", "clinician*"],
+    "ethics_compliance": ["伦理", "审批", "知情同意", "ethics", "irb",
+                          "consent", "approval", "compliance"],
+}
+_EVIDENCED_CUES = ["已获", "可获得", "拥有", "可用", "已批准", "公开数据",
+                   "available", "access to", "provided", "approved",
+                   "open dataset", "granted", "in place", "secured",
+                   "on the team", "publicly available"]
+_CONTRADICTED_CUES = ["无权限", "不可用", "无法获得", "未获批准", "禁止",
+                      "no access", "not available", "unavailable",
+                      "prohibited", "denied", "cannot obtain"]
+_ASSUMED_CUES = ["假设", "若", "计划", "拟", "assuming", "plan to",
+                 "will obtain", "expected to", "subject to"]
+_BENEFICIARY_CUES = ["患者", "临床", "研究者", "医生", "patients",
+                     "clinicians", "researchers", "practitioners",
+                     "users", "policymakers"]
+_COST_CUES = ["负担", "成本", "误诊", "浪费", "延误", "burden", "cost*",
+              "misdiagnos*", "waste", "delay*", "inefficien*", "harm*"]
+_LIMITATION_CUES = ["局限", "不足", "缺陷", "limitation*", "shortcoming*",
+                    "drawback*", "weakness*"]
+_GAP_CUES = ["尚未", "空白", "未来工作", "仍需", "未解决", "future work",
+             "remains", "open question", "unexplored", "gap", "unknown",
+             "not yet", "unclear"]
+_RATIONALE_CUES = ["因为", "由于", "挑战", "难点", "because", "challenge*",
+                   "difficult", "differs", "unlike", "barrier*"]
+_DATABASE_CUES = ["pubmed", "scopus", "web of science", "embase", "cnki",
+                  "万方", "知网", "google scholar", "ieee", "acm",
+                  "medline", "cochrane", "arxiv"]
+
+
+def _tokens(text):
+    toks = set()
+    for w in re.findall(r"[A-Za-z][A-Za-z0-9\-]{1,}", text or ""):
+        w = w.lower()
+        if w not in _STOP and len(w) >= 2:
+            toks.add(w)
+    for run in re.findall(r"[一-鿿]+", text or ""):
+        for i in range(len(run) - 1):
+            bg = run[i:i + 2]
+            if bg not in _CJK_STOP:
+                toks.add(bg)
+    return toks
+
+
+def _containment(a, b):
+    if not a:
+        return 0.0
+    return len(a & b) / len(a)
+
+
+def _jaccard(a, b):
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def _cue_re(cue):
+    """Word-boundary cue match. A cue ending in '*' is a stem prefix
+    (investigat* matches investigates/investigation); other Latin cues
+    must match a whole word, so 'team' does not fire on 'teams' and
+    'data' does not fire inside unrelated words. CJK cues match as
+    substrings."""
+    cue = cue.lower()
+    if cue.endswith("*"):
+        return re.compile(r"\b" + re.escape(cue[:-1]) + r"\w*")
+    if re.search(r"[a-z]", cue):
+        return re.compile(r"\b" + re.escape(cue) + r"\b")
+    return re.compile(re.escape(cue))
+
+
+_CUE_CACHE = {}
+
+
+def _cue_hit(text, cues):
+    low = (text or "").lower()
+    for c in cues:
+        pat = _CUE_CACHE.get(c)
+        if pat is None:
+            pat = _cue_re(c)
+            _CUE_CACHE[c] = pat
+        if pat.search(low):
+            return True
+    return False
+
+
+def _cue_count(text, cues):
+    low = (text or "").lower()
+    n = 0
+    for c in cues:
+        pat = _CUE_CACHE.get(c)
+        if pat is None:
+            pat = _cue_re(c)
+            _CUE_CACHE[c] = pat
+        if pat.search(low):
+            n += 1
+    return n
+
+
+def _anchor(sent):
+    return f"{sent['file']}:{sent['line']}"
+
+
+def _ev(sent, claim=None, kind="fact"):
+    return {"source": sent.get("source_id") or sent["file"],
+            "locator": _anchor(sent),
+            "claim": claim or sent["text"][:240], "kind": kind}
+
+
+def _split_sentences(text, fname):
+    out = []
+    heading = ""
+    for ln, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("#"):
+            heading = line.lstrip("#").strip()
+            out.append({"file": fname, "line": ln, "text": heading,
+                        "heading": True, "section": heading})
+            continue
+        body = line.lstrip(">-* ").strip()
+        if not body:
+            continue
+        parts = re.split(r"(?<=[。！？.!?])\s+", body)
+        for p in parts:
+            p = p.strip()
+            if len(p) >= 4:
+                out.append({"file": fname, "line": ln, "text": p,
+                            "heading": False, "section": heading})
+    return out
+
+
+def _pdf_text(path):
+    """Best-effort stdlib PDF text extraction (FlateDecode streams)."""
+    try:
+        data = open(path, "rb").read()
+    except OSError:
+        return ""
+    chunks = []
+    for m in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S):
+        raw = m.group(1)
+        try:
+            dec = zlib.decompress(raw)
+        except zlib.error:
+            continue
+        for tm in re.finditer(rb"\((?:\\.|[^\\()])*\)\s*Tj", dec):
+            s = tm.group(0)
+            inner = s[1:s.rfind(b")")]
+            chunks.append(inner.decode("latin-1", "replace"))
+        for tm in re.finditer(rb"\[(.*?)\]\s*TJ", dec, re.S):
+            for sm in re.finditer(rb"\((?:\\.|[^\\()])*\)", tm.group(1)):
+                inner = sm.group(0)[1:-1]
+                chunks.append(inner.decode("latin-1", "replace"))
+    return "\n".join(chunks)
+
+
+def _discover_inputs(input_dir):
+    """Return (files, sentences, json_docs, problems)."""
+    files, sentences, json_docs, problems = [], [], {}, []
+    if not input_dir or not os.path.isdir(input_dir):
+        return files, sentences, json_docs, [f"input dir not found: {input_dir}"]
+    for root, dirs, names in os.walk(input_dir):
+        dirs.sort()
+        for name in sorted(names):
+            path = os.path.join(root, name)
+            rel = os.path.relpath(path, input_dir)
+            low = name.lower()
+            if low == "case.json":
+                continue
+            try:
+                if low.endswith(".pdf"):
+                    text = _pdf_text(path)
+                    if not text.strip():
+                        problems.append(f"{rel}: PDF text extraction yielded "
+                                        "no text (scanned or unsupported)")
+                        continue
+                elif low.endswith((".md", ".txt", ".csv", ".tsv")):
+                    text = open(path, encoding="utf-8", errors="replace").read()
+                elif low.endswith(".json"):
+                    text = open(path, encoding="utf-8", errors="replace").read()
+                    try:
+                        json_docs[rel] = json.loads(text)
+                    except json.JSONDecodeError:
+                        problems.append(f"{rel}: JSON parse failed; "
+                                        "treated as text")
+                else:
+                    continue
+            except OSError as exc:
+                problems.append(f"{rel}: unreadable ({exc})")
+                continue
+            files.append(rel)
+            sentences.extend(_split_sentences(text, rel))
+    return files, sentences, json_docs, problems
+
+
+def _record_from_sentences(sents, rid, title):
+    cells = {}
+    for dim in _DIMENSIONS:
+        best, best_n = None, 0
+        for s in sents:
+            if s.get("heading"):
+                continue
+            n = _cue_count(s["text"], _DIM_CUES[dim])
+            if n > best_n:
+                best, best_n = s, n
+        cells[dim] = best
+    year = None
+    for s in sents:
+        m = re.search(r"\b(19|20)\d{2}\b", s["text"])
+        if m:
+            year = m.group(0)
+            break
+    toks = set()
+    for s in sents:
+        toks |= _tokens(s["text"])
+    return {"id": rid, "title": title[:160], "year": year,
+            "sentences": sents, "cells": cells, "tokens": toks}
+
+
+def _mine_sources(files, sentences, json_docs):
+    records = []
+    used_ids = set()
+
+    def next_id(explicit=None):
+        if explicit and explicit not in used_ids:
+            used_ids.add(explicit)
+            return explicit
+        n = 1
+        while f"S{n}" in used_ids:
+            n += 1
+        used_ids.add(f"S{n}")
+        return f"S{n}"
+
+    # JSON records: arrays of objects with title-like keys.
+    for rel in sorted(json_docs):
+        doc = json_docs[rel]
+        items = doc if isinstance(doc, list) else None
+        if isinstance(doc, dict):
+            for key in ("sources", "records", "references", "papers",
+                        "literature", "studies"):
+                if isinstance(doc.get(key), list):
+                    items = doc[key]
+                    break
+        if not items:
+            continue
+        for i, item in enumerate(items):
+            if not isinstance(item, dict):
+                continue
+            title = str(item.get("title") or item.get("name") or
+                        item.get("citation") or f"{rel} record {i + 1}")
+            sents = []
+            for k in sorted(item):
+                v = item[k]
+                if isinstance(v, str) and len(v) >= 4:
+                    sents.append({"file": rel, "line": i + 1,
+                                  "text": f"{k}: {v}", "heading": False,
+                                  "section": ""})
+            if sents:
+                records.append(_record_from_sentences(
+                    sents, next_id(str(item.get("id") or "") or None), title))
+    # Text records: chunk by headings / reference markers.
+    by_file = {}
+    for s in sentences:
+        by_file.setdefault(s["file"], []).append(s)
+    for rel in sorted(by_file):
+        sents = by_file[rel]
+        chunks, cur = [], []
+        for s in sents:
+            is_ref_start = bool(re.match(
+                r"^\[?[A-Za-z]?\d+\]?\s*[.)、:：]", s["text"])) and cur
+            if (s.get("heading") and cur) or is_ref_start:
+                chunks.append(cur)
+                cur = [s]
+            else:
+                cur.append(s)
+        if cur:
+            chunks.append(cur)
+        # A chunk becomes a source record only if it carries real
+        # record structure: >=3 dimension hits, or >=2 with an explicit
+        # id/year heading. Candidate-topic chunks and search-protocol
+        # text are not source records.
+        for chunk in chunks:
+            body = [s for s in chunk if not s.get("heading")]
+            if len(body) < 2:
+                continue
+            head_text = chunk[0]["text"] if chunk else ""
+            if re.search(r"^[Tt]\d+\b|候选\s*\d|方案\s*\d", head_text):
+                continue
+            if any(re.search(r"(identified|screened|included|检索到|纳入)"
+                             r"\D{0,20}\d+", s["text"], re.I)
+                   for s in body):
+                continue
+            dims_hit = sum(1 for d in _DIMENSIONS
+                           if any(_cue_hit(s["text"], _DIM_CUES[d])
+                                  for s in body))
+            has_id_head = bool(re.match(r"^\[?[A-Za-z]\d+\]?\b",
+                                        head_text)) or bool(
+                re.search(r"\b(19|20)\d{2}\b", head_text))
+            if dims_hit < 3 and not (dims_hit >= 2 and has_id_head):
+                continue
+            title = head_text or rel
+            m = re.match(r"^\[?([A-Za-z]\d+)\]?\b", title)
+            records.append(_record_from_sentences(
+                chunk, next_id(m.group(1) if m else None), title))
+    for r in records:
+        for s in r["sentences"]:
+            s["source_id"] = r["id"]
+    return records
+
+
+def _mine_topics(case_path, files, sentences, json_docs):
+    topics = []
+    seen = set()
+
+    def add_topic(title, sents, origin):
+        title = (title or "").strip()
+        if not title:
+            return
+        key = title.lower()[:80]
+        if key in seen:
+            return
+        seen.add(key)
+        topics.append({"title": title[:160], "sentences": sents,
+                       "origin": origin})
+
+    # case.json structured topics.
+    try:
+        case = load_json(case_path) if case_path else {}
+    except (OSError, json.JSONDecodeError):
+        case = {}
+    if isinstance(case, dict):
+        for key in ("topics", "candidates", "proposals",
+                    "candidate_topics", "research_questions", "questions"):
+            items = case.get(key)
+            if isinstance(items, list):
+                for i, item in enumerate(items):
+                    if isinstance(item, str):
+                        add_topic(item, [{"file": "case.json", "line": i + 1,
+                                          "text": item, "heading": False,
+                                          "section": ""}], "case.json")
+                    elif isinstance(item, dict):
+                        title = str(item.get("title") or item.get("name")
+                                    or item.get("question") or
+                                    f"candidate {i + 1}")
+                        sents = [{"file": "case.json", "line": i + 1,
+                                  "text": f"{k}: {v}", "heading": False,
+                                  "section": ""}
+                                 for k, v in sorted(item.items())
+                                 if isinstance(v, str) and len(v) >= 4]
+                        add_topic(title, sents, "case.json")
+    # Sections in task/materials naming candidates. A heading matching
+    # the candidate pattern opens candidate mode; inside the mode every
+    # further heading starts a new topic; a stop heading ends the mode.
+    head_pat = re.compile(
+        r"候选|选题|方案|提议|proposal|candidate|topic", re.I)
+    stop_pat = re.compile(
+        r"参考文献|约束|附录|references|constraints|appendix|"
+        r"evaluation criteria|评分", re.I)
+    by_file = {}
+    for s in sentences:
+        by_file.setdefault(s["file"], []).append(s)
+    for rel in sorted(by_file):
+        sents = by_file[rel]
+        in_candidates = bool(re.search(
+            r"proposal|topic|candidate|选题|方案", rel, re.I))
+        cur_title, cur = None, []
+        for s in sents:
+            if s.get("heading"):
+                if cur_title is not None:
+                    add_topic(cur_title, cur, rel)
+                cur_title, cur = None, []
+                if stop_pat.search(s["text"]):
+                    in_candidates = False
+                    continue
+                has_id = bool(re.search(
+                    r"^[Tt]\d+\b|候选\s*\d|方案\s*\d|[Tt]opic\s*\d",
+                    s["text"]))
+                if has_id:
+                    in_candidates = True
+                    cur_title = s["text"]
+                    cur = [s]
+                    continue
+                if head_pat.search(s["text"]):
+                    # Generic section label ("Candidate topics",
+                    # "Task: evaluate candidate research topics"):
+                    # opens candidate mode, is not itself a topic.
+                    in_candidates = True
+                    continue
+                if in_candidates:
+                    cur_title = s["text"]
+                    cur = [s]
+                continue
+            if in_candidates and cur_title is not None:
+                cur.append(s)
+            elif in_candidates and re.match(r"^\d+\s*[.)、]", s["text"]):
+                add_topic(re.sub(r"^\d+\s*[.)、]\s*", "", s["text"]),
+                          [s], rel)
+        if cur_title is not None:
+            add_topic(cur_title, cur, rel)
+    if not topics:
+        # Fallback: research-question sentences become topics.
+        for s in sentences:
+            if _cue_hit(s["text"], ["研究问题", "research question",
+                                    "问题是", "whether", "是否"]):
+                add_topic(s["text"], [s], s["file"])
+                if len(topics) >= 6:
+                    break
+    for i, t in enumerate(topics, 1):
+        t["id"] = f"T{i}"
+        toks = set()
+        for s in t["sentences"]:
+            toks |= _tokens(s["text"])
+        t["tokens"] = toks
+    return topics
+
+
+def _best_sentence(sents, cues):
+    best, best_n = None, 0
+    for s in sents:
+        if s.get("heading"):
+            continue
+        n = _cue_count(s["text"], cues)
+        if n > best_n:
+            best, best_n = s, n
+    return best
+
+
+def _draft_sharpened(topic, global_sents):
+    sents = topic["sentences"] + global_sents
+    q, anchors, provisional = {}, {}, []
+    obj = _best_sentence(sents, _OBJECT_CUES)
+    if obj is None and topic["sentences"]:
+        obj = topic["sentences"][0]
+        provisional.append("object")
+    var = _best_sentence(sents, _VARIABLE_CUES)
+    base = _best_sentence(sents, _BASELINE_CUES)
+    fals = _best_sentence(sents, _FALSIFIABLE_CUES)
+    if fals is None:
+        hyp = _best_sentence(sents, _HYPOTHESIS_CUES)
+        if hyp is not None:
+            fals = hyp
+            provisional.append("falsifiable")
+    for field, sent in (("object", obj), ("variables", var),
+                        ("baseline", base), ("falsifiable", fals)):
+        if sent is not None:
+            text = sent["text"]
+            if field == "falsifiable" and field in provisional:
+                text = ("Hypothesis fails if the stated effect is absent "
+                        "or reversed against the baseline (restated from: "
+                        + text[:160] + ")")
+            q[field] = text[:300]
+            anchors[field] = sent
+        else:
+            q[field] = ""
+    return q, anchors, provisional
+
+
+def _draft_delta(topic):
+    sents = [s for s in topic["sentences"] if not s.get("heading")]
+    delta_sent = _best_sentence(sents, _NOVELTY_CUES)
+    dims = {}
+    for dim in ("method", "data", "conclusion"):
+        s = _best_sentence(sents, _DIM_CUES[dim])
+        dims[dim] = s["text"][:240] if s else ""
+    statement = (delta_sent["text"][:300] if delta_sent
+                 else (sents[0]["text"][:300] if sents else topic["title"]))
+    return {"statement": statement, "dimensions": dims}, delta_sent
+
+
+def _draft_delta_type(delta_sent, topic, covered):
+    if covered:
+        return "none_found", "high"
+    text = (delta_sent["text"] if delta_sent else "") + " " + \
+        " ".join(s["text"] for s in topic["sentences"][:6])
+    low = text.lower()
+    if _cue_hit(text, ["修正", "推翻", "质疑", "重新评估", "revise*",
+                       "challenge*", "contradict*", "re-evaluate",
+                       "reassess*"]):
+        return "conclusion_revision", "medium"
+    if _cue_hit(text, ["方法", "算法", "模型", "estimator*", "method*",
+                       "algorithm*", "model*"]) and _cue_hit(text, _NOVELTY_CUES):
+        return "new_method", "medium"
+    if _cue_hit(text, ["是否", "能否", "whether", "research question",
+                       "研究问题"]):
+        return "new_question", "medium"
+    if _cue_hit(text, ["结合", "融合", "整合", "combine*", "integrate*",
+                       "joint", "fusion", "linkage", "linked"]):
+        return "new_combination", "medium"
+    if _cue_hit(text, ["人群", "场景", "迁移", "推广", "population*",
+                       "setting*", "transfer*", "apply to", "in patients",
+                       "in children", "in adults"]):
+        return "new_population", "medium"
+    return "new_combination", "low"
+
+
+def _overlap_analysis(topic, records, delta_sent):
+    """Rank sources by overlap; check delta coverage by containment."""
+    ranked = []
+    for r in records:
+        jac = _jaccard(topic["tokens"], r["tokens"])
+        cont = _containment(topic["tokens"], r["tokens"])
+        dim_overlaps = {}
+        for dim in _DIMENSIONS:
+            cell = r["cells"].get(dim)
+            if cell is not None:
+                dim_overlaps[dim] = round(
+                    _containment(_tokens(cell["text"]), topic["tokens"]), 4)
+        ranked.append({"record": r, "jaccard": round(jac, 4),
+                       "containment": round(cont, 4),
+                       "dim_overlaps": dim_overlaps})
+    ranked.sort(key=lambda x: (-x["jaccard"], x["record"]["id"]))
+    # Delta coverage: does any source sentence contain the delta claim?
+    coverage = None
+    possible = None
+    if delta_sent is not None:
+        dtoks = _tokens(delta_sent["text"])
+        if dtoks:
+            for r in records:
+                for s in r["sentences"]:
+                    if s.get("heading"):
+                        continue
+                    c = _containment(dtoks, _tokens(s["text"]))
+                    if c >= 0.6:
+                        coverage = {"source_id": r["id"], "sentence": s,
+                                    "containment": round(c, 4)}
+                        break
+                    if c >= 0.45 and possible is None:
+                        possible = {"source_id": r["id"], "sentence": s,
+                                    "containment": round(c, 4)}
+                if coverage:
+                    break
+    closest = []
+    for entry in ranked[:4]:
+        r = entry["record"]
+        row = {"source_id": r["id"]}
+        comparable = True
+        reasons = []
+        for dim in _DIMENSIONS:
+            cell = r["cells"].get(dim)
+            if cell is not None:
+                row[dim] = cell["text"][:240]
+            else:
+                row[dim] = ""
+                comparable = False
+                reasons.append(f"provided record does not state {dim}")
+        row["comparable"] = comparable
+        row["noncomparable_reason"] = "; ".join(reasons)
+        row["covers_delta"] = bool(
+            coverage and coverage["source_id"] == r["id"])
+        row["coverage_locator"] = (
+            _anchor(coverage["sentence"]) if row["covers_delta"] else "")
+        row["overlap"] = {"jaccard": entry["jaccard"],
+                          "containment": entry["containment"],
+                          "dimensions": entry["dim_overlaps"]}
+        row["provisional"] = True
+        closest.append(row)
+    return closest, coverage, possible, ranked
+
+
+def _draft_premises(topic, constraint_sents):
+    """Premise status from topic text first, then constraint text.
+    Resource-specific constraint sentences (data/equipment) only bind
+    a topic when they share a distinctive token with it or are stated
+    generically; a contradiction about one registry must not block
+    topics that never use it."""
+    premises = []
+    topic_toks = topic["tokens"]
+    generic_markers = ["all ", "全部", "通用", "standard", "public",
+                       "公开", "open "]
+    for ptype in PREMISE_TYPES:
+        if ptype == "other":
+            continue
+        cues = _PREMISE_CUES[ptype]
+        scoped = ptype in ("data_access", "equipment")
+
+        def binds(s, in_topic):
+            if in_topic or not scoped:
+                return True
+            if _cue_hit(s["text"], generic_markers):
+                return True
+            generic_toks = {"available", "data", "dataset", "records",
+                            "public", "open", "access", "study",
+                            "research", "patients", "cohort", "cohorts",
+                            "survival", "model", "method", "analysis",
+                            "results", "outcome", "risk", "prediction",
+                            "download", "external", "teams"}
+            shared = (_tokens(s["text"]) & topic_toks) - generic_toks
+            return len(shared) >= 1
+
+        contra_hit = evid = assumed = mention = None
+        for pool, in_topic in ((topic["sentences"], True),
+                               (constraint_sents, False)):
+            for s in pool:
+                if not _cue_hit(s["text"], cues) or not binds(s, in_topic):
+                    continue
+                if contra_hit is None and _cue_hit(
+                        s["text"], _CONTRADICTED_CUES):
+                    contra_hit = s
+                elif evid is None and _cue_hit(s["text"], _EVIDENCED_CUES):
+                    evid = s
+                elif assumed is None and _cue_hit(s["text"], _ASSUMED_CUES):
+                    assumed = s
+                elif mention is None:
+                    mention = s
+        if contra_hit is not None:
+            premises.append({
+                "premise": ptype, "status": "missing",
+                "evidence": _ev(contra_hit, kind="fact"),
+                "note": "contradicted by materials: " +
+                        contra_hit["text"][:160],
+                "provisional": True})
+        elif evid is not None:
+            premises.append({
+                "premise": ptype, "status": "evidenced",
+                "evidence": _ev(evid), "note": "", "provisional": True})
+        elif assumed is not None:
+            premises.append({
+                "premise": ptype, "status": "assumed", "evidence": None,
+                "note": "stated assumption: " + assumed["text"][:160],
+                "provisional": True})
+        elif mention is not None:
+            premises.append({
+                "premise": ptype, "status": "assumed", "evidence": None,
+                "note": "mentioned without availability evidence: " +
+                        mention["text"][:160],
+                "provisional": True})
+        else:
+            premises.append({
+                "premise": ptype, "status": "missing", "evidence": None,
+                "note": "no premise evidence found in provided materials",
+                "provisional": True})
+    return premises
+
+
+def _draft_risks(topic, closest, premises, coverage):
+    max_jac = max([c["overlap"]["jaccard"] for c in closest], default=0.0)
+    nearest = closest[0]["source_id"] if closest else None
+    missing = [p["premise"] for p in premises if p["status"] == "missing"]
+    scoop_prob = "high" if max_jac >= 0.3 else (
+        "medium" if max_jac >= 0.15 else "low")
+    if coverage:
+        scoop_mit = (f"Claimed delta is already covered by "
+                     f"{coverage['source_id']}; reframe the delta away "
+                     "from the covered claim or drop the topic")
+    elif nearest:
+        scoop_mit = (f"Differentiation vs {nearest} is the stated delta; "
+                     f"monitor {nearest}-line updates before committing "
+                     "resources")
+    else:
+        scoop_mit = ("No close prior work in provided scope; run a "
+                     "dated literature search before committing")
+    dead_prob = "high" if len(missing) >= 2 else (
+        "medium" if missing else "low")
+    dead_mit = ("Secure evidence for missing premise(s): " +
+                ", ".join(missing)) if missing else (
+        "Premises evidenced or assumed; re-verify at project start")
+    method_mit = ("Head-to-head comparison against the stated baseline "
+                  "on the stated outcome before scaling")
+    return [
+        {"type": "scoop",
+         "description": (f"Closest prior work {nearest} overlap "
+                         f"(jaccard {max_jac})" if nearest else
+                         "No close prior work in provided scope"),
+         "probability": scoop_prob, "impact": "high",
+         "mitigation": scoop_mit, "provisional": True},
+        {"type": "dead_end",
+         "description": ("Missing premise(s): " + ", ".join(missing)
+                         if missing else
+                         "No missing premises in provided materials"),
+         "probability": dead_prob,
+         "impact": "high" if "data_access" in missing else "medium",
+         "mitigation": dead_mit, "provisional": True},
+        {"type": "method",
+         "description": "Proposed approach may not beat the baseline",
+         "probability": "medium" if max_jac >= 0.15 else "low",
+         "impact": "medium", "mitigation": method_mit,
+         "provisional": True},
+    ]
+
+
+def _draft_scores(topic, q, q_anchors, closest, coverage, possible,
+                  premises, records, delta_sent, delta_type):
+    scores = {}
+    fields_present = [f for f in SHARPENING_FIELDS if q.get(f)]
+    ev = [_ev(q_anchors[f]) for f in fields_present]
+    if not ev and topic["sentences"]:
+        ev = [_ev(topic["sentences"][0],
+                  claim="Topic statement contains no sharpened-question "
+                        "fields in the provided materials")]
+    t_score = {4: 4, 3: 3, 2: 2, 1: 1, 0: 0}[len(fields_present)]
+    if len(fields_present) == 4 and q_anchors.get("falsifiable") and \
+            re.search(r"\d", q["falsifiable"]):
+        t_score = 5
+    scores["testability"] = {"score": t_score, "evidence": ev,
+                             "provisional": True,
+                             "confidence": "high" if len(fields_present) == 4
+                             else "medium"}
+    # Novelty.
+    if not records:
+        scores["novelty"] = {"score": None, "delta_type": delta_type,
+                             "evidence": [], "provisional": True,
+                             "confidence": "low"}
+    else:
+        max_jac = max([c["overlap"]["jaccard"] for c in closest],
+                      default=0.0)
+        if coverage:
+            n_score = 1
+        elif max_jac < 0.12:
+            n_score = 4
+        elif max_jac < 0.25:
+            n_score = 3
+        elif max_jac < 0.4:
+            n_score = 2
+        else:
+            n_score = 1
+        if possible and not coverage:
+            n_score = min(n_score, 2)
+        # Distinct-delta lift: when the delta sentence itself barely
+        # overlaps any closest-work sentence and the delta is of a
+        # strong type, the residual novelty is real even if overall
+        # domain vocabulary overlaps.
+        if not coverage and delta_sent is not None and n_score < 4 \
+                and delta_type in ("new_question", "new_method",
+                                   "conclusion_revision"):
+            dtoks = _tokens(delta_sent["text"])
+            dcont = 0.0
+            for c in closest[:2]:
+                rec = next((r for r in records
+                            if r["id"] == c["source_id"]), None)
+                if rec is None:
+                    continue
+                for s in rec["sentences"]:
+                    if not s.get("heading"):
+                        dcont = max(dcont,
+                                    _containment(dtoks,
+                                                 _tokens(s["text"])))
+            if dtoks and dcont < 0.25:
+                n_score += 1
+        if n_score == 4 and len(closest) >= 2 and delta_type in (
+                "new_question", "new_method", "conclusion_revision") \
+                and max_jac < 0.08:
+            n_score = 5
+        nev = []
+        if delta_sent is not None:
+            nev.append(_ev(delta_sent, kind="fact"))
+        for c in closest[:2]:
+            rec = next(r for r in records if r["id"] == c["source_id"])
+            cell = rec["cells"].get("conclusion") or \
+                rec["cells"].get("method")
+            if cell is not None:
+                nev.append(_ev(cell, claim=(
+                    f"Closest prior work {c['source_id']} (overlap "
+                    f"jaccard {c['overlap']['jaccard']}): " +
+                    cell["text"][:160])))
+        if coverage:
+            nev.append(_ev(coverage["sentence"], claim=(
+                "This sentence covers the claimed delta (containment "
+                f"{coverage['containment']})")))
+        entry = {"score": n_score, "delta_type": delta_type,
+                 "evidence": nev, "provisional": True,
+                 "confidence": "high" if coverage else (
+                     "medium" if closest else "low")}
+        if delta_type in ("new_population", "new_combination") \
+                and n_score >= 4:
+            rat = _best_sentence(topic["sentences"], _RATIONALE_CUES)
+            if rat is not None:
+                entry["nonobvious_argument"] = rat["text"][:300]
+            else:
+                entry["score"] = 3
+        scores["novelty"] = entry
+    # Significance.
+    ben = _best_sentence(topic["sentences"], _BENEFICIARY_CUES)
+    cost = _best_sentence(topic["sentences"], _COST_CUES)
+    lim = None
+    for r in records:
+        lim = _best_sentence(r["sentences"], _LIMITATION_CUES)
+        if lim is not None:
+            break
+    sev = []
+    if ben is not None:
+        sev.append(_ev(ben))
+    if cost is not None:
+        sev.append(_ev(cost))
+    if lim is not None:
+        sev.append(_ev(lim))
+    if ben is not None and cost is not None:
+        s_score = 4
+    elif ben is not None and lim is not None:
+        s_score = 3
+    elif ben is not None or cost is not None or lim is not None:
+        s_score = 2
+    elif topic["sentences"]:
+        sev = [_ev(topic["sentences"][0],
+                   claim="Importance asserted in topic statement only; "
+                         "no beneficiary/cost evidence in materials",
+                   kind="inference")]
+        s_score = 2
+    else:
+        s_score = None
+    scores["significance"] = {"score": s_score, "evidence": sev,
+                              "provisional": True,
+                              "confidence": "medium" if sev else "low"}
+    # Feasibility.
+    missing = [p for p in premises if p["status"] == "missing"]
+    assumed = [p for p in premises if p["status"] == "assumed"]
+    contradicted = [p for p in missing
+                    if p["note"].startswith("contradicted")]
+    fev = [p["evidence"] for p in premises
+           if p["status"] == "evidenced" and p.get("evidence")]
+    if contradicted and any(p["premise"] == "data_access"
+                            for p in contradicted):
+        f_score = 0
+    elif len(missing) >= 2:
+        f_score = 1
+    elif len(missing) == 1:
+        f_score = 2
+    elif assumed:
+        f_score = 3
+    elif len(fev) >= 6:
+        f_score = 5
+    else:
+        f_score = 4
+    if not fev:
+        anchor_sent = (topic["sentences"][0] if topic["sentences"]
+                       else None)
+        if anchor_sent is not None:
+            fev = [_ev(anchor_sent,
+                       claim="No feasibility premise is evidenced in "
+                             "the provided materials",
+                       kind="unknown")]
+    scores["feasibility"] = {"score": f_score, "evidence": fev,
+                             "provisional": True, "confidence": "medium"}
+    return scores
+
+
+def _draft_risk_score(risks, topic):
+    ev = []
+    if topic["sentences"]:
+        ev.append(_ev(topic["sentences"][0],
+                      claim="Risk register drafted from overlap and "
+                            "premise analysis; mitigations provisional",
+                      kind="inference"))
+    worst = 4
+    for r in risks:
+        if r["probability"] == "high" and r["impact"] == "high":
+            worst = min(worst, 3)  # provisional mitigation counts partial
+    return {"score": worst, "evidence": ev, "provisional": True,
+            "confidence": "medium"}
+
+
+def _mine_conflicts(records):
+    conflicts = []
+    pos = ["显著提高", "显著改善", "有效", "支持", "increase*",
+           "effective", "improve*", "significant benefit"]
+    neg = ["无显著", "不显著", "无效", "不支持", "no significant",
+           "not effective", "no benefit", "decrease*"]
+    for i in range(len(records)):
+        for j in range(i + 1, len(records)):
+            a, b = records[i], records[j]
+            shared = a["tokens"] & b["tokens"]
+            if len(shared) < 3:
+                continue
+            for sa in a["sentences"]:
+                if sa.get("heading"):
+                    continue
+                for sb in b["sentences"]:
+                    if sb.get("heading"):
+                        continue
+                    if len(_tokens(sa["text"]) & _tokens(sb["text"])) < 3:
+                        continue
+                    pa = _cue_hit(sa["text"], pos) and \
+                        not _cue_hit(sa["text"], neg)
+                    na = _cue_hit(sa["text"], neg)
+                    pb = _cue_hit(sb["text"], pos) and \
+                        not _cue_hit(sb["text"], neg)
+                    nb = _cue_hit(sb["text"], neg)
+                    if (pa and nb) or (na and pb):
+                        na_n = re.search(r"n\s*=\s*(\d+)", sa["text"])
+                        nb_n = re.search(r"n\s*=\s*(\d+)", sb["text"])
+                        basis = ("provisional: scored to the source with "
+                                 "the larger reported sample / more "
+                                 "direct evaluation cell; agent to "
+                                 "confirm")
+                        if na_n and nb_n:
+                            basis = (f"provisional: sample sizes "
+                                     f"n={na_n.group(1)} vs "
+                                     f"n={nb_n.group(1)}; scored to "
+                                     "larger-n source pending review")
+                        conflicts.append({
+                            "topic_id": "",
+                            "source_a": a["id"], "source_b": b["id"],
+                            "conflict": (f"{a['id']}: {sa['text'][:160]} "
+                                         f"vs {b['id']}: "
+                                         f"{sb['text'][:160]}"),
+                            "resolution": "provisional — see basis",
+                            "resolution_basis": basis,
+                            "provisional": True})
+                        break
+                else:
+                    continue
+                break
+    return conflicts
+
+
+def _mine_gaps(records, topics):
+    gaps = []
+    seen = set()
+    for r in records:
+        for s in r["sentences"]:
+            if s.get("heading") or not _cue_hit(s["text"], _GAP_CUES):
+                continue
+            key = s["text"][:60]
+            if key in seen:
+                continue
+            seen.add(key)
+            stoks = _tokens(s["text"])
+            related = [t["id"] for t in topics
+                       if len(stoks & t["tokens"]) >= 2]
+            gaps.append({"gap": s["text"][:300],
+                         "related_topics": related,
+                         "evidence": [_ev(s)], "provisional": True})
+            if len(gaps) >= 12:
+                return gaps
+    return gaps
+
+
+def _mine_search_protocol(sentences, records):
+    dbs = sorted({c for c in _DATABASE_CUES
+                  if any(c in s["text"].lower() for s in sentences)})
+    queries = []
+    for s in sentences:
+        for m in re.findall(r"[\"“]([^\"”]{6,120})[\"”]", s["text"]):
+            if m not in queries:
+                queries.append(m)
+        if _cue_hit(s["text"], ["检索式", "search string", "query:"]):
+            queries.append(s["text"][:200])
+    screening = {}
+    pats = {
+        "identified": [r"identified\D{0,20}(\d+)", r"检索到\D{0,6}(\d+)",
+                       r"共检索\D{0,6}(\d+)"],
+        "screened": [r"screened\D{0,20}(\d+)", r"筛选后\D{0,6}(\d+)",
+                     r"去重后\D{0,6}(\d+)"],
+        "included": [r"included\D{0,20}(\d+)", r"纳入\D{0,6}(\d+)",
+                     r"最终纳入\D{0,6}(\d+)"],
+    }
+    for key, ps in pats.items():
+        for s in sentences:
+            hit = None
+            for p in ps:
+                m = re.search(p, s["text"], re.I)
+                if m:
+                    hit = int(m.group(1))
+                    break
+            if hit is not None:
+                screening[key] = hit
+                break
+    if "included" not in screening and records:
+        screening["included"] = len(records)
+    excl = []
+    for s in sentences:
+        m = re.search(r"排除\D{0,10}(\d+)", s["text"]) or \
+            re.search(r"excluded\D{0,20}(\d+)", s["text"], re.I)
+        if m:
+            excl.append({"reason": s["text"][:160],
+                         "count": int(m.group(1))})
+    if excl:
+        screening["excluded_with_reasons"] = excl
+    return {"databases": dbs, "queries": queries[:10],
+            "screening": screening}
+
+
+def mine_ledger(case_path, input_dir):
+    """Draft a full ledger from /input materials. Returns
+    (ledger, checklist_lines, mining_summary)."""
+    files, sentences, json_docs, problems = _discover_inputs(input_dir)
+    records = _mine_sources(files, sentences, json_docs)
+    topics = _mine_topics(case_path, files, sentences, json_docs)
+    constraint_sents = [s for s in sentences
+                        if re.search(r"constraint|约束", s["file"], re.I)
+                        or _cue_hit(s["text"],
+                                    ["约束", "条件", "constraint",
+                                     "scenario", "feasib*", "可行"])]
+    topic_keys = {(s["file"], s["line"], s["text"])
+                  for t in topics for s in t["sentences"]}
+    global_sents = [s for s in sentences
+                    if s["file"].lower().endswith("task.md")
+                    and (s["file"], s["line"], s["text"]) not in topic_keys]
+    checklist = []
+    ledger_topics = []
+    for t in topics:
+        q, q_anchors, q_prov = _draft_sharpened(t, global_sents)
+        delta, delta_sent = _draft_delta(t)
+        closest, coverage, possible, ranked = _overlap_analysis(
+            t, records, delta_sent)
+        delta_type, dt_conf = _draft_delta_type(delta_sent, t, coverage)
+        premises = _draft_premises(t, constraint_sents)
+        risks = _draft_risks(t, closest, premises, coverage)
+        scores = _draft_scores(t, q, q_anchors, closest, coverage,
+                               possible, premises, records, delta_sent,
+                               delta_type)
+        scores["risk_manageability"] = _draft_risk_score(risks, t)
+        suggestions = []
+        for f in SHARPENING_FIELDS:
+            if not q.get(f):
+                suggestions.append(
+                    f"MISSING sharpened field '{f}': state it from the "
+                    "materials or narrow the topic until it is statable")
+        for p in premises:
+            if p["status"] == "missing":
+                suggestions.append(
+                    f"Secure evidence for premise '{p['premise']}' "
+                    f"({p['note']})")
+        if coverage:
+            suggestions.append(
+                f"Delta covered by {coverage['source_id']} "
+                f"({coverage['sentence']['text'][:120]}); reframe the "
+                "delta or drop the topic")
+        if possible and not coverage:
+            suggestions.append(
+                f"Possible delta coverage by {possible['source_id']} "
+                f"(containment {possible['containment']}); verify "
+                "against the full text")
+        if not records:
+            suggestions.append(
+                "No source records in materials: novelty cannot be "
+                "assessed until a literature basis is supplied")
+        ledger_topics.append({
+            "id": t["id"], "title": t["title"],
+            "sharpened_question": q,
+            "closest_prior_work": closest,
+            "delta": delta,
+            "scores": scores,
+            "feasibility_premises": premises,
+            "risks": risks,
+            "conclusion": {"decision": "provisional — see ranking",
+                           "conditions": "",
+                           "what_would_change": ""},
+            "improvement_suggestions": suggestions,
+            "provisional": True,
+        })
+        # Checklist entries.
+        for f in SHARPENING_FIELDS:
+            if not q.get(f):
+                checklist.append(
+                    f"- MISSING {t['id']} sharpened_question.{f}: add it "
+                    "via overrides.json (object/variables/baseline/"
+                    "falsifiable) or accept needs_sharpening.")
+        for f in q_prov:
+            checklist.append(
+                f"- REVIEW {t['id']} sharpened_question.{f}: drafted "
+                "provisionally; confirm or replace via overrides.")
+        if dt_conf == "low":
+            checklist.append(
+                f"- REVIEW {t['id']} delta_type={delta_type} "
+                "(low-confidence mechanical typing); confirm via "
+                "overrides.")
+        if possible and not coverage:
+            checklist.append(
+                f"- REVIEW {t['id']} possible delta coverage by "
+                f"{possible['source_id']} at "
+                f"{_anchor(possible['sentence'])} (containment "
+                f"{possible['containment']}); set covers_delta via "
+                "overrides if confirmed.")
+        for p in premises:
+            if p["status"] == "missing":
+                checklist.append(
+                    f"- MISSING {t['id']} premise {p['premise']}: "
+                    f"{p['note']}. Supply evidence via overrides or "
+                    "accept the feasibility cap.")
+        for cid, entry in scores.items():
+            if entry.get("score") is None:
+                checklist.append(
+                    f"- MISSING {t['id']} {cid}: cannot assess from "
+                    "materials; supply evidence via overrides.")
+            elif entry.get("confidence") == "low":
+                checklist.append(
+                    f"- REVIEW {t['id']} {cid} draft score "
+                    f"{entry['score']} (low confidence); confirm or "
+                    "override with evidence.")
+    conflicts = _mine_conflicts(records)
+    gaps = _mine_gaps(records, topics)
+    protocol = _mine_search_protocol(sentences, records)
+    ledger = {
+        "criteria": DEFAULT_CRITERIA,
+        "evidence_scope": {
+            "description": (
+                f"Novelty judged only against the {len(records)} source "
+                "record(s) provided in the case materials; this is not "
+                "a global literature search. 'Not found' means not "
+                "found within this scope."),
+            "sources": [{"id": r["id"], "description": r["title"],
+                         "date_range": r["year"] or "as provided"}
+                        for r in records],
+            "search_protocol": protocol,
+        },
+        "topics": ledger_topics,
+        "conflicting_evidence": conflicts,
+        "research_gaps": gaps,
+    }
+    summary = {"files": files, "records": len(records),
+               "topics": len(topics), "problems": problems,
+               "conflicts": len(conflicts), "gaps": len(gaps)}
+    return ledger, checklist, summary
+
+
+def apply_overrides(ledger, overrides):
+    """Merge agent overrides into the drafted ledger; return change
+    records. Overrides never delete evidence silently: replaced scores
+    keep an audit entry."""
+    changes = []
+    if not isinstance(overrides, dict):
+        return changes
+    weights = overrides.get("criteria_weights") or {}
+    for c in ledger.get("criteria", []):
+        if c["id"] in weights:
+            changes.append({"change": f"criterion {c['id']} weight "
+                                      f"{c['weight']} -> "
+                                      f"{weights[c['id']]}",
+                            "basis": "agent_override"})
+            c["weight"] = weights[c["id"]]
+    by_id = {t["id"]: t for t in ledger.get("topics", [])}
+    for tid, ov in sorted((overrides.get("topics") or {}).items()):
+        t = by_id.get(tid)
+        if t is None or not isinstance(ov, dict):
+            changes.append({"change": f"override for unknown topic {tid} "
+                                      "ignored", "basis": "agent_override"})
+            continue
+        if isinstance(ov.get("sharpened_question"), dict):
+            for f, v in sorted(ov["sharpened_question"].items()):
+                changes.append({"change": f"{tid} sharpened_question.{f} "
+                                          "set by agent",
+                                "basis": "agent_override"})
+                t.setdefault("sharpened_question", {})[f] = v
+        if isinstance(ov.get("delta"), dict):
+            t["delta"] = ov["delta"]
+            changes.append({"change": f"{tid} delta replaced",
+                            "basis": "agent_override"})
+        for sid, flag in sorted((ov.get("covers_delta") or {}).items()):
+            for c in t.get("closest_prior_work", []):
+                if c.get("source_id") == sid:
+                    changes.append({"change": f"{tid} covers_delta[{sid}] "
+                                              f"{c.get('covers_delta')} "
+                                              f"-> {flag}",
+                                    "basis": "agent_override"})
+                    c["covers_delta"] = bool(flag)
+                    c["provisional"] = False
+        for ptype, pov in sorted((ov.get("premises") or {}).items()):
+            for p in t.get("feasibility_premises", []):
+                if p.get("premise") == ptype and isinstance(pov, dict):
+                    changes.append({"change": f"{tid} premise {ptype} "
+                                              f"{p.get('status')} -> "
+                                              f"{pov.get('status')}",
+                                    "basis": "agent_override"})
+                    p.update(pov)
+                    p["provisional"] = False
+        if isinstance(ov.get("risks"), list):
+            t["risks"] = ov["risks"]
+            changes.append({"change": f"{tid} risks replaced",
+                            "basis": "agent_override"})
+        for cid, sov in sorted((ov.get("scores") or {}).items()):
+            if not isinstance(sov, dict):
+                continue
+            cur = t.setdefault("scores", {}).setdefault(cid, {})
+            old = cur.get("score")
+            cur.update(sov)
+            cur["provisional"] = False
+            changes.append({"change": f"{tid}/{cid} score {old} -> "
+                                      f"{cur.get('score')}",
+                            "basis": "agent_override"})
+        if isinstance(ov.get("conclusion"), dict):
+            t["conclusion"] = ov["conclusion"]
+            changes.append({"change": f"{tid} conclusion set",
+                            "basis": "agent_override"})
+        if isinstance(ov.get("improvement_suggestions"), list):
+            t["improvement_suggestions"] = ov["improvement_suggestions"]
+        t["provisional"] = False
+    for key in ("conflicting_evidence", "research_gaps"):
+        if isinstance(overrides.get(key), list):
+            ledger[key] = overrides[key]
+            changes.append({"change": f"{key} replaced by agent",
+                            "basis": "agent_override"})
+    return changes
+
+
+def _finalize(case_id, fields, case_problems, ledger, out_dir,
+              extra_changes=None):
+    report = build_report(ledger)
+    problems = case_problems + report["validation_problems"]
+    report["validation_problems"] = problems
+    facts = build_facts(report, ledger, case_id)
+    provisional_any = any(r["provisional"] for r in report["ranking"])
+    change_records = (
+        list(extra_changes or [])
+        + [{"change": f"cap applied {c['topic']}/{c['criterion']}: "
+                      f"{c['claimed']} -> {c['effective']}",
+            "reasons": c["reasons"]} for c in report["caps_applied"]]
+        + [{"change": "validation problem", "detail": p}
+           for p in problems])
+    result, unfilled = fill_contract(fields, facts, "partial",
+                                     change_records)
+    complete = (not unfilled and not problems and not provisional_any
+                and bool(report["ranking"]))
+    status = "completed" if complete else "partial"
+    if status != "partial":
+        result, unfilled = fill_contract(fields, facts, status,
+                                         change_records)
+    result["case_id"] = case_id
+    result["status"] = status
+    result["unfilled_contract_fields"] = unfilled
+    if "uncertainties" not in result:
+        result["uncertainties"] = report["uncertainties"] + (
+            [f"unfilled contract fields: {', '.join(unfilled)}"]
+            if unfilled else [])
+    if "change_records" not in result:
+        result["change_records"] = change_records
+    if "sources" not in result:
+        result["sources"] = report["evidence_scope"].get("sources") or []
+    md_map = {
+        "evaluation.md": to_evaluation_md(report),
+        "comparison.md": to_comparison_md(report),
+        "evidence_matrix.md": to_evidence_matrix_md(report),
+    }
+    write_artifacts(out_dir, result, report, ledger, md_map)
+    return result, report, unfilled
+
+
 def cmd_init(args):
     case_id, fields, problems = read_case(args.case)
-    result, report, md_map = provisional_artifacts(
-        case_id, fields, problems,
-        "init: case read, criteria/ledger not yet filled")
+    input_dir = args.input_dir or (
+        os.path.dirname(os.path.abspath(args.case)) if args.case else None)
+    ledger, checklist, summary = mine_ledger(args.case, input_dir)
+    problems = problems + summary["problems"]
     try:
-        write_artifacts(args.out_dir, result, report, ledger_template(),
-                        md_map)
         os.makedirs(args.work_dir, exist_ok=True)
+        dump_json(ledger, os.path.join(args.work_dir, "ledger.json"))
         dump_json(ledger_template(),
                   os.path.join(args.work_dir, "ledger.template.json"))
+        write_text(
+            "# Review checklist — drafted ledger corrections\n\n"
+            "init mined the case materials and drafted the full ledger "
+            "mechanically. Every draft judgement is provisional and "
+            "carries a file:line anchor in ledger.json. Work this list: "
+            "confirm or correct each item through "
+            "`/app/work/overrides.json` (schema in SKILL.md), then run "
+            "`run` + `verify`. Items not corrected stay as drafted — "
+            "the draft is already a complete, honest artifact set.\n\n"
+            + ("\n".join(checklist) if checklist else
+               "- No MISSING/REVIEW items: draft is fully grounded in "
+               "the provided materials.")
+            + "\n",
+            os.path.join(args.work_dir, "review_checklist.md"))
+        if ledger["topics"]:
+            result, report, unfilled = _finalize(
+                case_id, fields, problems, ledger, args.out_dir)
+        else:
+            result, report, md_map = provisional_artifacts(
+                case_id, fields, problems,
+                "init: no candidate topics found in materials; see "
+                "review_checklist.md")
+            write_artifacts(args.out_dir, result, report, ledger, md_map)
+            unfilled = result["unfilled_contract_fields"]
     except OSError as exc:
         print(f"cannot write artifacts: {exc}", file=sys.stderr)
         return 2
-    print(f"init: case_id={case_id} contract_fields={len(fields)} "
-          f"unfilled={result['unfilled_contract_fields']} "
-          f"problems={len(problems)}")
+    print(f"init: case_id={case_id} files={len(summary['files'])} "
+          f"records={summary['records']} topics={summary['topics']} "
+          f"conflicts={summary['conflicts']} gaps={summary['gaps']} "
+          f"checklist_items={len(checklist)} "
+          f"unfilled={unfilled} problems={len(problems)}")
     return 0
 
 
@@ -1324,39 +2746,21 @@ def cmd_run(args):
             return 2
         print("run: ledger unreadable; provisional partial set written")
         return 0
-    report = build_report(ledger)
-    problems = case_problems + report["validation_problems"]
-    report["validation_problems"] = problems
-    facts = build_facts(report, ledger, case_id)
-    provisional_any = any(r["provisional"] for r in report["ranking"])
-    change_records = (
-        [{"change": f"cap applied {c['topic']}/{c['criterion']}: "
-                    f"{c['claimed']} -> {c['effective']}",
-          "reasons": c["reasons"]} for c in report["caps_applied"]]
-        + [{"change": "validation problem", "detail": p} for p in problems])
-    # First pass with provisional status guess, then settle status.
-    result, unfilled = fill_contract(fields, facts, "partial",
-                                     change_records)
-    complete = (not unfilled and not problems and not provisional_any
-                and bool(report["ranking"]))
-    status = "completed" if complete else "partial"
-    if status != "partial":
-        result, unfilled = fill_contract(fields, facts, status,
-                                         change_records)
-    result["case_id"] = case_id
-    result["status"] = status
-    result["unfilled_contract_fields"] = unfilled
-    if "uncertainties" not in result:
-        result["uncertainties"] = report["uncertainties"] + (
-            [f"unfilled contract fields: {', '.join(unfilled)}"]
-            if unfilled else [])
-    md_map = {
-        "evaluation.md": to_evaluation_md(report),
-        "comparison.md": to_comparison_md(report),
-        "evidence_matrix.md": to_evidence_matrix_md(report),
-    }
+    extra_changes = []
+    overrides_path = args.overrides or os.path.join(
+        os.path.dirname(os.path.abspath(args.ledger)), "overrides.json")
+    if overrides_path and os.path.isfile(overrides_path):
+        try:
+            overrides = load_json(overrides_path)
+            extra_changes = apply_overrides(ledger, overrides)
+        except (OSError, json.JSONDecodeError) as exc:
+            extra_changes = [{"change": f"overrides unreadable ({exc}); "
+                                        "draft kept",
+                              "basis": "agent_override"}]
     try:
-        write_artifacts(args.out_dir, result, report, ledger, md_map)
+        result, report, unfilled = _finalize(
+            case_id, fields, case_problems, ledger, args.out_dir,
+            extra_changes)
     except OSError as exc:
         print(f"cannot write artifacts: {exc}", file=sys.stderr)
         return 2
@@ -1366,8 +2770,10 @@ def cmd_run(args):
               f"cannot_assess={r['cannot_assess']}")
     for n in report["needs_sharpening"]:
         print(f"{n['id']}: needs_sharpening gaps={n['gaps']}")
-    print(f"status={status} unfilled={unfilled} "
-          f"caps={len(report['caps_applied'])} problems={len(problems)}")
+    print(f"status={result['status']} unfilled={unfilled} "
+          f"caps={len(report['caps_applied'])} "
+          f"problems={len(report['validation_problems'])} "
+          f"overrides_applied={len(extra_changes)}")
     return 0
 
 
@@ -1443,6 +2849,17 @@ def cmd_verify(args):
             if isinstance(v, dict) and not v.get("evidence"):
                 ev_ok = False
     check("every delivered score carries evidence", ev_ok)
+    disp = report.get("disposition") or {}
+    check("disposition counts conserved",
+          disp.get("conserved") is True
+          and disp.get("ranked", 0) + disp.get("needs_sharpening", 0)
+          == disp.get("topics_total")
+          and disp.get("cells_assessed", 0)
+          + disp.get("cells_cannot_assess", 0)
+          == disp.get("criterion_cells"),
+          f"disposition={disp}")
+    check("disposition recomputes",
+          recomputed.get("disposition") == disp)
     status = result.get("status")
     unfilled = result.get("unfilled_contract_fields") or []
     provisional_any = any(r["provisional"] for r in report["ranking"])
@@ -1496,11 +2913,13 @@ def main():
     sub = ap.add_subparsers(dest="cmd")
     p_init = sub.add_parser("init")
     p_init.add_argument("--case", default="/input/case.json")
+    p_init.add_argument("--input-dir", default=None)
     p_init.add_argument("--out-dir", default="/app/output")
     p_init.add_argument("--work-dir", default="/app/work")
     p_run = sub.add_parser("run")
     p_run.add_argument("--case", default="/input/case.json")
     p_run.add_argument("--ledger", default="/app/work/ledger.json")
+    p_run.add_argument("--overrides", default=None)
     p_run.add_argument("--out-dir", default="/app/output")
     p_ver = sub.add_parser("verify")
     p_ver.add_argument("--case", default=None)

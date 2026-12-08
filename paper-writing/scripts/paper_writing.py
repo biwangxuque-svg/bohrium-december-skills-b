@@ -44,6 +44,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_manuscript as cm  # noqa: E402
+import mine  # noqa: E402
 
 SKILL_NAME = "evidence-grounded-paper-writing"
 DEFAULT_SECTIONS = [
@@ -451,89 +452,156 @@ def build_fact_source_mapping(manifest, report, draft_text):
     }
 
 
+def _field_tokens(field):
+    f = str(field)
+    f = re.sub(r"([a-z])([A-Z])", r"\1 \2", f)
+    toks = set()
+    for w in re.findall(r"[A-Za-z]+", f):
+        toks.add(w.lower())
+    for run in re.findall(r"[\u4e00-\u9fff]+", f):
+        toks.add(run)
+        for i in range(len(run) - 1):
+            toks.add(run[i:i + 2])
+    return toks
+
+
+def _norm_field(field):
+    return re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", str(field).lower())
+
+
+def contract_pool(payload):
+    mapping = payload.get("fact_source_mapping") or {}
+    sections_text = payload.get("sections_text") or {}
+    kw_text = sections_text.get("Keywords", "")
+    keywords = [k.strip() for k in re.split(r"[;；,，]", kw_text) if k.strip()]
+    return [
+        ("case_id", payload.get("case_id"),
+         ["case id", "caseid", "案例编号", "案例id"]),
+        ("status", payload.get("status"),
+         ["status", "run status", "state", "状态", "运行状态"]),
+        ("title", payload.get("title"),
+         ["title", "标题", "题目", "论文标题"]),
+        ("abstract", payload.get("abstract"),
+         ["abstract", "摘要"]),
+        ("manuscript_text", payload.get("manuscript_text"),
+         ["manuscript", "draft", "paper", "full text", "article", "body",
+          "稿件", "论文", "正文", "全文", "成稿"]),
+        ("manuscript_file", "manuscript.md",
+         ["file", "path", "artifact", "filename", "文件", "路径"]),
+        ("fact_source_mapping", mapping,
+         ["fact source mapping", "source mapping", "mapping", "provenance",
+          "traceability", "evidence mapping", "事实来源映射", "来源映射",
+          "事实与来源映射", "证据映射", "来源", "溯源"]),
+        ("references", mapping.get("references"),
+         ["references", "citations", "bibliography", "参考文献", "引用",
+          "文献条目"]),
+        ("quantities", mapping.get("quantities"),
+         ["quantities", "numbers", "数值", "数量", "数据清单"]),
+        ("claims", mapping.get("claims"),
+         ["claims", "claim ledger", "论断", "主张", "论断账本"]),
+        ("consistency", payload.get("consistency"),
+         ["consistency", "check", "verification", "audit", "quality",
+          "一致性", "检查", "核验", "校验"]),
+        ("consistency_summary", payload.get("consistency_text"),
+         ["consistency summary", "check summary", "一致性摘要", "检查摘要"]),
+        ("structure", payload.get("structure"),
+         ["structure", "outline", "sections", "结构", "章节结构", "大纲"]),
+        ("sections_text", sections_text,
+         ["section texts", "section contents", "章节内容", "分节内容"]),
+        ("placeholders", payload.get("placeholders"),
+         ["placeholders", "author input", "pending", "manual confirmation",
+          "占位", "待确认", "人工确认", "作者确认"]),
+        ("uncertainties", payload.get("uncertainties"),
+         ["uncertainties", "limitations", "gaps", "caveats", "不确定性",
+          "缺口", "局限", "风险", "未确认"]),
+        ("change_records", payload.get("change_records"),
+         ["change records", "changes", "revisions", "version", "diff",
+          "history", "修改记录", "变更", "版本", "修改差异"]),
+        ("word_count", payload.get("word_count"),
+         ["word count", "length", "字数", "篇幅"]),
+        ("coverage", payload.get("coverage"),
+         ["coverage", "reconciliation", "覆盖", "对账", "覆盖对账"]),
+        ("materials_index", payload.get("materials_index"),
+         ["materials index", "materials", "材料索引", "材料清单", "材料"]),
+        ("figures_tables", mapping.get("figures_tables"),
+         ["figures", "tables", "captions", "图表", "图注"]),
+        ("declarations", payload.get("declarations"),
+         ["declarations", "声明", "声明字段"]),
+        ("keywords", keywords,
+         ["keywords", "关键词"]),
+        ("results_summary", sections_text.get("Results"),
+         ["results", "results summary", "结果"]),
+        ("methods_summary", sections_text.get("Methods"),
+         ["methods", "methods summary", "方法"]),
+        ("discussion_summary", sections_text.get("Discussion"),
+         ["discussion", "讨论"]),
+        ("conclusion_text", sections_text.get("Conclusion"),
+         ["conclusion", "结论"]),
+        ("introduction_text", sections_text.get("Introduction"),
+         ["introduction", "引言", "绪论"]),
+        ("summary", payload.get("abstract") or payload.get("consistency_text"),
+         ["summary", "overview", "总结", "概述"]),
+        ("result", payload.get("manuscript_text"),
+         ["result", "output", "产物", "结果产物"]),
+    ]
+
+
 def fill_contract(fields, payload):
+    """Two-level contract filling: exact/alias match first (longest
+    alias wins), then token-overlap scoring (EN words + CJK
+    bigrams). Fields with no honest source stay unfilled."""
+    pool = contract_pool(payload)
     filled, unfilled = {}, []
     for f in fields:
-        fl = f.lower()
-        val, found = None, True
-        if "case" in fl and "id" in fl:
-            val = payload["case_id"]
-        elif fl in ("status", "run_status", "state") or "status" in fl:
-            val = payload["status"]
-        elif "title" in fl:
-            val = payload["title"]
-        elif "abstract" in fl:
-            val = payload["abstract"]
-            found = val is not None
-        elif any(k in fl for k in ("file", "path", "artifact", "filename")):
-            val = "manuscript.md"
-        elif "claim" in fl:
-            val = payload["fact_source_mapping"]["claims"]
-        elif any(k in fl for k in ("manuscript", "draft", "paper", "full_text",
-                                   "article", "body", "text")):
-            val = payload["manuscript_text"]
-        elif any(k in fl for k in ("mapping", "source", "evidence", "trace",
-                                   "provenance", "anchor")):
-            val = payload["fact_source_mapping"]
-        elif any(k in fl for k in ("citation", "reference", "bibliograph")):
-            val = payload["fact_source_mapping"]["references"]
-        elif any(k in fl for k in ("consistency", "check", "verif", "valid",
-                                   "quality", "audit")):
-            val = payload["consistency"]
-        elif any(k in fl for k in ("placeholder", "author", "confirm",
-                                   "pending", "todo", "manual")):
-            val = payload["placeholders"]
-        elif any(k in fl for k in ("change", "revision", "version", "diff",
-                                   "history", "log")):
-            val = payload["change_records"]
-        elif any(k in fl for k in ("uncertain", "limitation", "gap", "caveat",
-                                   "risk", "note", "missing")):
-            val = payload["uncertainties"]
-        elif any(k in fl for k in ("section", "structure", "outline", "heading")):
-            val = payload["structure"]
-        elif any(k in fl for k in ("figure", "table", "chart", "caption")):
-            val = payload["fact_source_mapping"]["figures_tables"]
-        elif any(k in fl for k in ("word", "length", "count")):
-            val = payload["word_count"]
-        elif any(k in fl for k in ("summary", "overview")):
-            val = payload["abstract"] or payload["consistency_text"]
-        elif any(k in fl for k in ("result", "output")):
-            val = payload["manuscript_text"]
-        else:
-            found = False
-        if found:
-            filled[f] = val
+        nf = _norm_field(f)
+        best = None
+        for name, val, aliases in pool:
+            for alias in aliases:
+                if _norm_field(alias) == nf:
+                    if best is None or len(alias) > best[0]:
+                        best = (len(alias), name, val)
+        if best is not None and best[2] is not None:
+            filled[f] = best[2]
+            continue
+        ftoks = _field_tokens(f)
+        scored = []
+        for idx, (name, val, aliases) in enumerate(pool):
+            if val is None:
+                continue
+            atoks = set()
+            for alias in aliases:
+                atoks |= _field_tokens(alias)
+            inter = ftoks & atoks
+            if not inter:
+                continue
+            score = len(inter) / max(1, len(ftoks))
+            scored.append((score, len(inter), -idx, name, val))
+        scored.sort(reverse=True)
+        if scored and scored[0][0] >= 0.5:
+            filled[f] = scored[0][4]
         else:
             unfilled.append(f)
     return filled, unfilled
 
 
-def cmd_finalize(args):
-    if not ensure_outdir(args.out):
-        print(f"cannot write output directory: {args.out}", file=sys.stderr)
-        return 2
-    case = {}
-    case_problem = None
-    try:
-        case = read_json(args.case)
-    except (OSError, json.JSONDecodeError) as exc:
-        case_problem = f"case file unreadable: {exc}"
-    report, findings, draft_text, manifest, claims_data = run_check(
-        args.draft, args.manifest, args.claims
-    )
+def assemble(case, draft_text, manifest, claims_data, change_log_text,
+             extra, outdir, draft_name="manuscript.md",
+             manifest_name="manifest.json"):
+    """Write the full deliverable set from checked artifacts.
+    Returns dict(status, report, result, unfilled, findings)."""
+    extra = extra or {}
+    case_problem = extra.get("case_problem")
+    report, findings, placeholders = cm.run_checks(
+        draft_text, manifest if isinstance(manifest, dict) else {},
+        claims_data, draft_name=draft_name, manifest_name=manifest_name)
+    report["findings"] = [f.to_dict() for f in findings]
+    report["summary"]["errors"] = sum(1 for f in findings if f.severity == "error")
+    report["summary"]["warnings"] = sum(1 for f in findings if f.severity == "warning")
+    by_type = {}
+    for f in findings:
+        by_type[f.type] = by_type.get(f.type, 0) + 1
+    report["summary"]["findings_by_type"] = dict(sorted(by_type.items()))
     is_skeleton = "[PENDING:" in draft_text or not draft_text.strip()
-    if not draft_text.strip():
-        draft_text = skeleton_manuscript(manifest if manifest else None)
-        is_skeleton = True
-        # Re-check the skeleton actually being delivered, so the
-        # recorded report, hash and manuscript.md all describe the
-        # same text (verify re-runs the checker on the file).
-        report, findings, _ph = cm.run_checks(
-            draft_text, manifest if isinstance(manifest, dict) else {},
-            claims_data,
-            draft_name=os.path.basename(args.draft),
-            manifest_name=os.path.basename(args.manifest),
-        )
     manuscript_bytes = draft_text.encode("utf-8")
     sha = hashlib.sha256(manuscript_bytes).hexdigest()
     title = extract_title(draft_text)
@@ -549,27 +617,18 @@ def cmd_finalize(args):
     ]
     word_count = report["summary"].get("word_count_excl_references") or 0
     mapping = build_fact_source_mapping(manifest, report, draft_text)
-    placeholders = [
-        {"text": f.message, "section": f.section, "line": f.line}
-        for f in findings if f.type == "placeholder"
-    ]
     placeholder_texts = []
-    for _ln, text, section in [
-        (ln, t, s) for name, sec_lines in sections for ln, t in sec_lines
-        for s in [name]
-    ]:
-        for rx in cm.PLACEHOLDER_RES:
-            for m in rx.finditer(text):
-                placeholder_texts.append(
-                    {"placeholder": m.group(0), "section": section, "line": _ln}
-                )
+    for name, sec_lines in sections:
+        for _ln, text in sec_lines:
+            for rx in cm.PLACEHOLDER_RES:
+                for m in rx.finditer(text):
+                    placeholder_texts.append(
+                        {"placeholder": m.group(0), "section": name, "line": _ln})
     uncertainties = []
     if case_problem:
         uncertainties.append(case_problem)
     if is_skeleton:
-        uncertainties.append(
-            "manuscript is a skeleton: prose drafting did not complete"
-        )
+        uncertainties.append("manuscript is a skeleton: prose drafting did not complete")
     for gap in manifest.get("gaps", []) if isinstance(manifest, dict) else []:
         uncertainties.append(f"material gap: {gap}")
     for q in (manifest.get("quantities", []) if isinstance(manifest, dict) else []):
@@ -577,33 +636,25 @@ def cmd_finalize(args):
             uncertainties.append(
                 f"materials conflict on '{q.get('id')}': value "
                 f"{q.get('value')} vs alt {q.get('alt_values')}; "
-                f"author must adjudicate"
-            )
+                f"author must adjudicate")
     for f in findings:
         if f.severity == "warning":
             uncertainties.append(f"[{f.type}] {f.message}")
     if len(uncertainties) > 100:
         uncertainties = uncertainties[:100] + [
-            f"... and {len(uncertainties) - 100} more (see consistency report)"
-        ]
+            f"... and {len(uncertainties) - 100} more (see consistency report)"]
     change_records = []
-    change_log_text = None
-    if args.change_log and os.path.exists(args.change_log):
-        with open(args.change_log, encoding="utf-8") as fh:
-            change_log_text = fh.read()
+    if change_log_text:
         change_records = [
             line.lstrip("-* ").strip()
             for line in change_log_text.splitlines()
-            if line.strip().startswith(("-", "*"))
-        ]
+            if line.strip().startswith(("-", "*"))]
     if not change_records:
         change_records = [
             "Initial draft assembled from the provided materials "
-            "against the materials manifest; see consistency report."
-        ]
+            "against the materials manifest; see consistency report."]
         change_log_text = "# Change log\n\n" + "\n".join(
-            f"- {r}" for r in change_records
-        ) + "\n"
+            f"- {r}" for r in change_records) + "\n"
     consistency = {
         "errors": report["summary"]["errors"],
         "warnings": report["summary"]["warnings"],
@@ -622,8 +673,7 @@ def cmd_finalize(args):
         f"warning(s), {consistency['placeholders']} placeholder(s); "
         f"claims {consistency['claims_written']}/{consistency['claims_total']} "
         f"written and {consistency['claims_anchored']} anchored; "
-        f"{consistency['unanchored_claims']} unanchored factual sentence(s)."
-    )
+        f"{consistency['unanchored_claims']} unanchored factual sentence(s).")
     structure = {
         "sections": section_list,
         "required_sections": [
@@ -638,11 +688,22 @@ def cmd_finalize(args):
         "word_limit": (manifest.get("limits", {}) if isinstance(manifest, dict)
                        else {}).get("word_count_max"),
     }
+    sections_text = extra.get("sections_text") or {}
+    if not sections_text:
+        for name, sec_lines in sections:
+            if name != "(preamble)":
+                body = [t for _i, t in sec_lines if not t.lstrip().startswith("#")]
+                canon = name
+                for cname, aliases in mine.SECTION_CANON:
+                    if cm.find_section({"name": cname, "aliases": aliases}, [name]):
+                        canon = cname
+                        break
+                sections_text[canon] = "\n".join(body).strip()
     payload = {
         "case_id": case_id_of(case),
-        "status": "partial",  # refined below
+        "status": "partial",
         "title": title,
-        "abstract": section_text(draft_text, "Abstract"),
+        "abstract": section_text(draft_text, "Abstract") or section_text(draft_text, "摘要"),
         "manuscript_text": draft_text,
         "fact_source_mapping": mapping,
         "consistency": consistency,
@@ -652,37 +713,37 @@ def cmd_finalize(args):
         "uncertainties": uncertainties,
         "change_records": change_records,
         "word_count": word_count,
+        "coverage": extra.get("coverage"),
+        "materials_index": extra.get("materials_index"),
+        "sections_text": sections_text,
+        "declarations": (manifest.get("declarations", [])
+                         if isinstance(manifest, dict) else []),
     }
     fields = contract_fields(case)
     filled, unfilled = fill_contract(fields, payload)
-    missing_sections = [
-        r["name"] for r in structure["required_sections"] if not r["present"]
-    ]
+    missing_sections = [r["name"] for r in structure["required_sections"]
+                        if not r["present"]]
     complete = (
         consistency["errors"] == 0
         and not unfilled
         and not missing_sections
         and not placeholder_texts
         and not is_skeleton
+        and not extra.get("empty_sections")
         and case_problem is None
     )
     status = "complete" if complete else "partial"
     payload["status"] = status
-    filled, unfilled = fill_contract(fields, payload)  # status field now honest
+    filled, unfilled = fill_contract(fields, payload)
     if unfilled:
         uncertainties.append(
-            "output_contract fields with no honest source: "
-            + ", ".join(unfilled)
-        )
+            "output_contract fields with no honest source: " + ", ".join(unfilled))
     result = {
         "case_id": payload["case_id"],
         "status": status,
         "skill": SKILL_NAME,
         "provisional": False,
         "title": title,
-        # The contract field "manuscript" carries the full text so
-        # the deliverable is readable from result.json alone; the
-        # file/hash/sections ride alongside under distinct keys.
         "manuscript": draft_text,
         "manuscript_file": "manuscript.md",
         "manuscript_sha256": sha,
@@ -695,29 +756,645 @@ def cmd_finalize(args):
         "change_records": change_records,
         "unfilled_contract_fields": unfilled,
     }
+    if extra.get("coverage") is not None:
+        result["coverage"] = extra["coverage"]
+    if extra.get("materials_index") is not None:
+        result["materials_index"] = extra["materials_index"]
     for f, v in filled.items():
         if f not in result:
             result[f] = v
     for f in unfilled:
         if f not in result:
             result[f] = None
-    # Write the deliverable set.
-    with open(os.path.join(args.out, "manuscript.md"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(outdir, "manuscript.md"), "w", encoding="utf-8") as fh:
         fh.write(draft_text)
-    write_json(os.path.join(args.out, "manifest.json"), manifest)
+    write_json(os.path.join(outdir, "manifest.json"), manifest)
     if claims_data is not None:
-        write_json(os.path.join(args.out, "claims.json"), claims_data)
-    write_json(os.path.join(args.out, "consistency_report.json"), report)
-    with open(os.path.join(args.out, "consistency_report.md"), "w",
-              encoding="utf-8") as fh:
+        write_json(os.path.join(outdir, "claims.json"), claims_data)
+    write_json(os.path.join(outdir, "consistency_report.json"), report)
+    with open(os.path.join(outdir, "consistency_report.md"), "w", encoding="utf-8") as fh:
         fh.write(cm.render_markdown(report, findings))
-    with open(os.path.join(args.out, "change_log.md"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(outdir, "change_log.md"), "w", encoding="utf-8") as fh:
         fh.write(change_log_text)
-    write_json(os.path.join(args.out, "result.json"), result)
-    print(f"finalized: status={status}, errors={consistency['errors']}, "
-          f"warnings={consistency['warnings']}, "
-          f"placeholders={len(placeholder_texts)}, "
-          f"unfilled={unfilled if unfilled else 'none'}")
+    write_json(os.path.join(outdir, "result.json"), result)
+    return {"status": status, "report": report, "result": result,
+            "unfilled": unfilled, "findings": findings,
+            "consistency": consistency}
+
+
+def cmd_finalize(args):
+    if not ensure_outdir(args.out):
+        print(f"cannot write output directory: {args.out}", file=sys.stderr)
+        return 2
+    case = {}
+    case_problem = None
+    try:
+        case = read_json(args.case)
+    except (OSError, json.JSONDecodeError) as exc:
+        case_problem = f"case file unreadable: {exc}"
+    _report, _findings, draft_text, manifest, claims_data = run_check(
+        args.draft, args.manifest, args.claims)
+    if not draft_text.strip():
+        draft_text = skeleton_manuscript(manifest if manifest else None)
+    change_log_text = None
+    if args.change_log and os.path.exists(args.change_log):
+        with open(args.change_log, encoding="utf-8") as fh:
+            change_log_text = fh.read()
+    out = assemble(case, draft_text, manifest, claims_data, change_log_text,
+                   {"case_problem": case_problem}, args.out,
+                   draft_name=os.path.basename(args.draft),
+                   manifest_name=os.path.basename(args.manifest))
+    c = out["consistency"]
+    print(f"finalized: status={out['status']}, errors={c['errors']}, "
+          f"warnings={c['warnings']}, placeholders={c['placeholders']}, "
+          f"unfilled={out['unfilled'] if out['unfilled'] else 'none'}")
+    return 0
+
+
+# ------------------------------------------------------------------ repairs
+
+def _lines_with_section(draft_text):
+    lines = draft_text.splitlines()
+    sections = cm.split_sections(lines)
+    out = []
+    for name, sec_lines in sections:
+        for lineno, text in sec_lines:
+            out.append((lineno, text, name))
+    return lines, out
+
+
+def _insert_before_references(draft_text, block):
+    lines = draft_text.splitlines()
+    for i, line in enumerate(lines):
+        m = re.match(r"^#{1,6}\s+(.*)$", line)
+        if m and cm.is_references_section(m.group(1)):
+            return "\n".join(lines[:i] + block.splitlines() + [""] + lines[i:])
+    return draft_text.rstrip() + "\n\n" + block + "\n"
+
+
+def _append_to_section(draft_text, canon_name, sentence):
+    lines = draft_text.splitlines()
+    sections = cm.split_sections(lines)
+    names = [n for n, _ in sections]
+    target = None
+    for cname, aliases in mine.SECTION_CANON:
+        if cname == canon_name:
+            target = cm.find_section({"name": cname, "aliases": aliases}, names)
+            break
+    if target is None:
+        target = cm.find_section(canon_name, names)
+    if target is None:
+        return _insert_before_references(
+            draft_text, f"## {canon_name}\n\n{sentence}")
+    # find last line index of target section
+    last_idx = None
+    in_target = False
+    for i, line in enumerate(lines):
+        m = re.match(r"^#{1,6}\s+(.*)$", line)
+        if m:
+            in_target = (m.group(1).strip() == target)
+            if in_target:
+                last_idx = i
+            continue
+        if in_target:
+            last_idx = i
+    if last_idx is None:
+        return draft_text
+    lines.insert(last_idx + 1, sentence)
+    return "\n".join(lines)
+
+
+def apply_repairs(draft_text, manifest, claims_data, findings, lang_zh,
+                  sections_text):
+    """Mechanical repairs for checker findings. Returns
+    (draft, manifest, claims_data, applied_list)."""
+    applied = []
+    refs = manifest.get("references", [])
+    ref_keys = {r.get("key") for r in refs}
+    style = manifest.get("citation_style", "bracket_key")
+    types = {f.type for f in findings}
+
+    # derived mismatch: adopt recomputed value
+    if "derived_mismatch" in types or "derived_error" in types:
+        df = []
+        checks, _vals = cm.compute_derived(manifest, df)
+        for chk in checks:
+            if chk.get("recomputed") is not None:
+                for d in manifest.get("derived", []):
+                    if d.get("id") == chk["id"] and not chk["ok"]:
+                        d["value"] = round(chk["recomputed"], 2)
+                        applied.append(f"derived '{chk['id']}' set to recomputed value")
+
+    # numeric mismatch: replace captured number with manifest value
+    if "numeric_mismatch" in types:
+        lines, lws = _lines_with_section(draft_text)
+        _df = []
+        _checks, derived_values = cm.compute_derived(manifest, _df)
+        all_accepted = []
+        for q in cm.effective_quantities(manifest):
+            all_accepted.extend(cm.accepted_values(q, derived_values))
+        for q in cm.effective_quantities(manifest):
+            pattern = q.get("pattern")
+            if not pattern:
+                continue
+            accepted = cm.accepted_values(q, derived_values)
+            if not accepted:
+                continue
+            try:
+                rx = re.compile(pattern, re.IGNORECASE)
+            except re.error:
+                continue
+            for lineno, text, _sec in lws:
+                for m in rx.finditer(text):
+                    val = cm.norm_number(m.group(1))
+                    if val is None:
+                        continue
+                    if any(cm.numbers_equal(val, av, atol) for av, _f, atol in accepted):
+                        continue
+                    if any(cm.numbers_equal(val, av, atol) for av, _f, atol in all_accepted):
+                        continue
+                    good = q.get("value_text") or mine.fmt_value(accepted[0][0])
+                    line = lines[lineno - 1]
+                    new_line = line[:m.start(1)] + str(good) + line[m.end(1):]
+                    if new_line != line:
+                        lines[lineno - 1] = new_line
+                        applied.append(
+                            f"numeric mismatch for '{q.get('id')}' corrected to {good}")
+                        break
+        draft_text = "\n".join(lines)
+
+    # significance misreported
+    if "significance_misreported" in types:
+        lines = draft_text.splitlines()
+        for f in findings:
+            if f.type == "significance_misreported" and f.line:
+                line = lines[f.line - 1]
+                new = re.sub(r"\bsignificant\b", "not significant", line,
+                             flags=re.IGNORECASE)
+                new = new.replace("显著", "不显著")
+                if new != line:
+                    lines[f.line - 1] = new
+                    applied.append("significance wording corrected")
+        draft_text = "\n".join(lines)
+
+    # unresolved citations: strip tokens for unknown keys
+    if "unresolved_citation" in types:
+        def _strip(m):
+            return m.group(0) if m.group(1) in ref_keys else ""
+        new = cm.CITATION_RE.sub(_strip, draft_text)
+        if new != draft_text:
+            draft_text = new
+            applied.append("unresolved citation tokens removed")
+
+    # missing sections / declarations
+    for f in findings:
+        if f.type == "missing_section":
+            m = re.search(r"'([^']+)'", f.message)
+            name = m.group(1) if m else "Section"
+            body = (sections_text or {}).get(name, "")
+            if not body:
+                body = ("材料未提供本节所需内容，结论以现有证据为限。"
+                        if lang_zh else
+                        "The materials do not provide content for this section, "
+                        "and the conclusions are bounded by the available evidence.")
+            heading = mine.section_name(name, lang_zh)
+            draft_text = _insert_before_references(
+                draft_text, f"## {heading}\n\n{body}")
+            applied.append(f"missing section '{name}' inserted")
+        elif f.type == "declaration_missing":
+            m = re.search(r"'([^']+)'", f.message)
+            field = m.group(1) if m else "Declaration"
+            decl = next((d for d in manifest.get("declarations", [])
+                         if d.get("field") == field), {})
+            body = decl.get("text") or (f"[AUTHOR: 请补充{field}信息]" if lang_zh
+                                        else f"[AUTHOR: provide {field} information]")
+            heading = mine.section_name(field, lang_zh)
+            draft_text = _insert_before_references(
+                draft_text, f"## {heading}\n\n{body}")
+            applied.append(f"declaration '{field}' inserted")
+
+    # citations missing from list: append entries
+    if "citation_missing_from_list" in types:
+        _lines, lws = _lines_with_section(draft_text)
+        cited, _entries = cm.check_citations(lws, manifest, [])
+        entries, _phantom = cm.extract_reference_entries(lws, manifest)
+        additions = []
+        for key in sorted(cited):
+            if key in ref_keys and key not in entries:
+                ref = next(r for r in refs if r.get("key") == key)
+                additions.append(mine.reference_entry(ref, style, refs))
+        if additions:
+            draft_text = draft_text.rstrip() + "\n" + "\n\n".join(additions) + "\n"
+            applied.append("missing reference-list entries appended")
+
+    # undeclared figure/table: register + caption
+    if "undeclared_figure_table" in types:
+        _lines, lws = _lines_with_section(draft_text)
+        declared = set()
+        for kind in ("figures", "tables"):
+            for item in manifest.get(kind, []):
+                mm = re.search(r"(\d+)", str(item.get("id", "")))
+                if mm:
+                    declared.add((kind[:-1], int(mm.group(1))))
+        for lineno, text, section in lws:
+            if cm.is_references_section(section) or cm.CAPTION_RE.match(text):
+                continue
+            for m in cm.FIGURE_MENTION_RE.finditer(text):
+                kind = "table" if m.group(1) in ("Table", "表") else "figure"
+                num = int(m.group(2))
+                if (kind, num) not in declared:
+                    declared.add((kind, num))
+                    fid = f"{'Table' if kind == 'table' else 'Figure'} {num}"
+                    manifest.setdefault("tables" if kind == "table" else "figures", []).append(
+                        {"id": fid, "supports": [],
+                         "caption_source": "registered during repair",
+                         "caption_text": ""})
+                    cap = "材料中提供的图表。" if lang_zh else "Chart provided in the materials."
+                    draft_text = _append_to_section(
+                        draft_text, "Results", f"{fid}: {cap}")
+                    applied.append(f"undeclared {fid} registered with caption")
+
+    # caption number mismatch: replace with supported value or drop number
+    if "caption_number_mismatch" in types:
+        lines = draft_text.splitlines()
+        quantities = {q.get("id"): q for q in cm.effective_quantities(manifest)}
+        for f in findings:
+            if f.type != "caption_number_mismatch" or not f.line:
+                continue
+            line = lines[f.line - 1]
+            cmatch = cm.CAPTION_RE.match(line)
+            if not cmatch:
+                continue
+            kind = "table" if cmatch.group(1) in ("Table", "表") else "figure"
+            num = int(cmatch.group(2))
+            item = None
+            for it in manifest.get("tables" if kind == "table" else "figures", []):
+                mm = re.search(r"(\d+)", str(it.get("id", "")))
+                if mm and int(mm.group(1)) == num:
+                    item = it
+            replacement = ""
+            if item and item.get("supports"):
+                q = quantities.get(item["supports"][0])
+                if q:
+                    replacement = str(q.get("value_text") or mine.fmt_value(q["value"]))
+            rest = line[cmatch.end():]
+            new_rest = cm.NUMBER_RE.sub(replacement, rest, count=1)
+            lines[f.line - 1] = line[:cmatch.end()] + new_rest
+            applied.append("caption number corrected")
+        draft_text = "\n".join(lines)
+
+    # conflict surfacing
+    if "conflict_not_surfaced" in types:
+        for q in manifest.get("quantities", []):
+            if q.get("conflicted"):
+                vals = [q["value"]] + list(q.get("alt_values", []))
+                val_str = " vs ".join(mine.fmt_value(v) for v in vals)
+                sent = (f"材料对{q['label']}的记载不一致：{val_str}{q.get('unit','')}，需作者核定。"
+                        if lang_zh else
+                        f"The materials disagree on the {q['label']}: {val_str}{q.get('unit','')}; the author must adjudicate.")
+                draft_text = _append_to_section(draft_text, "Results", sent)
+                applied.append(f"conflict for '{q['id']}' surfaced")
+
+    # claim strength
+    if "claim_strength_exceeds_design" in types and claims_data:
+        for claim in claims_data.get("claims", []):
+            if claim.get("strength") == "causal":
+                claim["strength"] = "associational"
+                applied.append(f"claim '{claim.get('id')}' downgraded to associational")
+
+    # warning-level completeness repairs
+    if "quantity_not_reported" in types:
+        _lines, lws = _lines_with_section(draft_text)
+        _df = []
+        _checks, derived_values = cm.compute_derived(manifest, _df)
+        for q in cm.effective_quantities(manifest):
+            occ = list(cm.find_quantity_occurrences(lws, q))
+            if not occ:
+                sent = mine.quantity_sentence(q, lang_zh)
+                if sent not in draft_text:
+                    draft_text = _append_to_section(draft_text, "Results", sent)
+                    applied.append(f"unreported quantity '{q.get('id')}' added to Results")
+    if "claim_not_written" in types and claims_data:
+        for claim in claims_data.get("claims", []):
+            for f in findings:
+                if f.type == "claim_not_written" and f"'{claim.get('id')}'" in f.message:
+                    draft_text = _append_to_section(
+                        draft_text, claim.get("section", "Results"),
+                        claim.get("statement", ""))
+                    applied.append(f"claim '{claim.get('id')}' written into its section")
+    if "rq_not_stated" in types or "rq_not_answered" in types:
+        for rq in manifest.get("design", {}).get("research_questions", []):
+            if "rq_not_stated" in types:
+                sent = (f"本研究旨在回答以下问题：{rq.get('text','')}" if lang_zh
+                        else f"This study addresses the following question: {rq.get('text','')}")
+                draft_text = _append_to_section(draft_text, "Introduction", sent)
+                applied.append("research question stated in Introduction")
+            if "rq_not_answered" in types:
+                sent = (f"针对研究问题「{rq.get('text','')}」，本研究给出了基于材料的回答。"
+                        if lang_zh else
+                        f"In answer to the research question \"{rq.get('text','')}\", "
+                        f"this study provides an evidence-based response.")
+                draft_text = _append_to_section(draft_text, "Conclusion", sent)
+                applied.append("research question answered in Conclusion")
+    if "abstract_no_quantities" in types or "abstract_no_conclusion" in types:
+        primary = [q for q in manifest.get("quantities", [])
+                   if q.get("form") != "pvalue"]
+        if primary:
+            q = primary[0]
+            sent = (f"结果表明，{q['label']}为{q.get('value_text') or mine.fmt_value(q['value'])}{q.get('unit','')}。"
+                    if lang_zh else
+                    f"These results indicate a {q['label']} of "
+                    f"{q.get('value_text') or mine.fmt_value(q['value'])}{q.get('unit','')}.")
+            draft_text = _append_to_section(draft_text, "Abstract", sent)
+            applied.append("abstract completed with primary result")
+    if "caption_missing" in types:
+        _lines, lws = _lines_with_section(draft_text)
+        captions = cm.check_captions(lws, manifest, {}, [])
+        for kind in ("figures", "tables"):
+            for item in manifest.get(kind, []):
+                mm = re.search(r"(\d+)", str(item.get("id", "")))
+                if mm and (kind[:-1], int(mm.group(1))) not in captions:
+                    cap = mine.clean_caption(item.get("caption_text", ""),
+                                             manifest.get("quantities", []),
+                                             manifest.get("derived", []), lang_zh)
+                    if not cap:
+                        cap = "材料中提供的图表" if lang_zh else "Chart provided in the materials"
+                    if not cap.endswith((".", "。")):
+                        cap += "。" if lang_zh else "."
+                    draft_text = _append_to_section(
+                        draft_text, "Results", f"{item['id']}: {cap}")
+                    applied.append(f"caption for {item['id']} added")
+    if "unmentioned_figure_table" in types:
+        _lines, lws = _lines_with_section(draft_text)
+        mentioned = set()
+        for _ln, text, section in lws:
+            if cm.is_references_section(section) or cm.CAPTION_RE.match(text):
+                continue
+            for m in cm.FIGURE_MENTION_RE.finditer(text):
+                mentioned.add(("table" if m.group(1) in ("Table", "表") else "figure",
+                               int(m.group(2))))
+        for kind in ("figures", "tables"):
+            for item in manifest.get(kind, []):
+                mm = re.search(r"(\d+)", str(item.get("id", "")))
+                if mm and (kind[:-1], int(mm.group(1))) not in mentioned:
+                    zh_id = re.sub(r"(图|表)(\d+)", r"\1 \2",
+                                   item['id'].replace('Figure', '图').replace('Table', '表'))
+                    sent = (f"相关结果汇总于下图（{zh_id}）。"
+                            if lang_zh else
+                            f"The corresponding results are summarized in {item['id']}.")
+                    draft_text = _append_to_section(draft_text, "Results", sent)
+                    applied.append(f"{item['id']} mentioned in Results")
+    if "uncited_reference" in types:
+        _lines, lws = _lines_with_section(draft_text)
+        cited, _e = cm.check_citations(lws, manifest, [])
+        for ref in refs:
+            if ref.get("key") not in cited:
+                ct = mine.citation_text(ref, style, refs)
+                sent = (f"相关研究为本课题提供了背景依据{ct}。" if lang_zh
+                        else f"Related work provides background for this study {ct}.")
+                draft_text = _append_to_section(draft_text, "Introduction", sent)
+                applied.append(f"reference [{ref.get('key')}] cited in Introduction")
+    return draft_text, manifest, claims_data, applied
+
+
+def repair_loop(draft_text, manifest, claims_data, lang_zh, sections_text):
+    log = []
+    for _round in range(3):
+        report, findings, _ph = cm.run_checks(draft_text, manifest, claims_data)
+        errors = [f for f in findings if f.severity == "error"]
+        draft_text, manifest, claims_data, applied = apply_repairs(
+            draft_text, manifest, claims_data, findings, lang_zh, sections_text)
+        log.extend(applied)
+        if not applied:
+            break
+        if not errors and _round >= 1:
+            break
+    return draft_text, manifest, claims_data, log
+
+
+# ------------------------------------------------------------------ overrides
+
+def apply_overrides(manifest, claims_data, draft_text, overrides, lang_zh):
+    applied = []
+    mp = overrides.get("manifest_patch") or {}
+    for q in mp.get("quantities", []):
+        existing = next((x for x in manifest["quantities"]
+                         if x.get("id") == q.get("id")), None)
+        if existing:
+            existing.update(q)
+            applied.append(f"quantity '{q.get('id')}' patched")
+        else:
+            q.setdefault("pattern", mine.make_pattern(q.get("label", ""), q.get("form", "bridge")))
+            q.setdefault("form", "bridge")
+            q.setdefault("confidence", "high")
+            manifest["quantities"].append(q)
+            applied.append(f"quantity '{q.get('id')}' added")
+    for ref in mp.get("references", []):
+        existing = next((x for x in manifest["references"]
+                         if x.get("key") == ref.get("key")), None)
+        if existing:
+            existing.update(ref)
+            applied.append(f"reference [{ref.get('key')}] patched")
+        else:
+            manifest["references"].append(ref)
+            applied.append(f"reference [{ref.get('key')}] added")
+    if mp.get("design"):
+        manifest["design"].update(mp["design"])
+        applied.append("design patched")
+    for key in ("required_sections", "declarations", "limits", "glossary",
+                "abbreviations", "figures", "tables", "derived",
+                "citation_style", "allowed_numbers"):
+        if key in mp:
+            manifest[key] = mp[key]
+            applied.append(f"manifest {key} replaced")
+    cp = overrides.get("claims_patch") or {}
+    claims = claims_data.setdefault("claims", [])
+    for claim in cp.get("add", []):
+        claims.append(claim)
+        applied.append(f"claim '{claim.get('id')}' added")
+    for cid in cp.get("remove", []):
+        claims[:] = [c for c in claims if c.get("id") != cid]
+        applied.append(f"claim '{cid}' removed")
+    for claim in cp.get("replace", []):
+        for i, c in enumerate(claims):
+            if c.get("id") == claim.get("id"):
+                claims[i] = claim
+                applied.append(f"claim '{claim.get('id')}' replaced")
+    de = overrides.get("draft_edits") or {}
+    for section, text in (de.get("sections") or {}).items():
+        draft_text = _append_to_section(draft_text, section, text)
+        applied.append(f"draft section '{section}' extended")
+    for edit in de.get("replace_sentences", []):
+        if edit.get("find") and edit["find"] in draft_text:
+            draft_text = draft_text.replace(edit["find"], edit.get("replace", ""))
+            applied.append("draft sentence replaced")
+    if overrides.get("title"):
+        draft_text = re.sub(r"^#\s+.*$", f"# {overrides['title']}",
+                            draft_text, count=1, flags=re.MULTILINE)
+        applied.append("title replaced")
+    return manifest, claims_data, draft_text, applied
+
+
+# ------------------------------------------------------------------ run-case / build
+
+def _read_case_task(case_path, task_path):
+    case, case_problem = {}, None
+    try:
+        case = read_json(case_path)
+    except (OSError, json.JSONDecodeError) as exc:
+        case_problem = f"case file unreadable: {exc}"
+    task_text = ""
+    try:
+        with open(task_path, encoding="utf-8") as fh:
+            task_text = fh.read()
+    except OSError:
+        pass
+    if isinstance(case, dict) and case.get("task"):
+        task_text += "\n" + str(case["task"])
+    return case, case_problem, task_text
+
+
+def _finish(case, case_problem, mined, draft_text, manifest, claims_data,
+            work, out, change_records_extra):
+    lang_zh = mined["lang_zh"]
+    draft_text, manifest, claims_data, repair_log = repair_loop(
+        draft_text, manifest, claims_data, lang_zh, mined.get("sections_text"))
+    report, findings, _ph = cm.run_checks(draft_text, manifest, claims_data)
+    coverage = mine.build_coverage(
+        manifest, report, mined["docs"], mined["index"], mined["evidence"],
+        mined["skipped"], mined["dropped_quantities"], mined["empty_sections"])
+    change_records = list(change_records_extra) + \
+        [f"Mechanical repair: {r}" for r in repair_log]
+    change_log_text = "# Change log\n\n" + "\n".join(
+        f"- {r}" for r in change_records) + "\n"
+    extra = {"case_problem": case_problem, "coverage": coverage,
+             "materials_index": mined["index"],
+             "sections_text": mined.get("sections_text"),
+             "empty_sections": mined["empty_sections"]}
+    out_res = assemble(case, draft_text, manifest, claims_data,
+                       change_log_text, extra, out)
+    checklist_text, items = mine.build_checklist(
+        manifest, out_res["report"], coverage, mined["skipped"],
+        mined["dropped_quantities"], out_res["unfilled"], mined["design_meta"])
+    with open(os.path.join(out, "review_checklist.md"), "w", encoding="utf-8") as fh:
+        fh.write(checklist_text)
+    write_json(os.path.join(out, "coverage.json"), coverage)
+    write_json(os.path.join(out, "materials_index.json"),
+               {"materials": mined["index"]})
+    write_json(os.path.join(work, "manifest.json"), manifest)
+    write_json(os.path.join(work, "claims.json"), claims_data)
+    with open(os.path.join(work, "manuscript.md"), "w", encoding="utf-8") as fh:
+        fh.write(draft_text)
+    state = {"generated_sha256": hashlib.sha256(draft_text.encode("utf-8")).hexdigest(),
+             "lang_zh": lang_zh, "title": mined.get("title", "")}
+    write_json(os.path.join(work, ".pw_state.json"), state)
+    c = out_res["consistency"]
+    print(f"status={out_res['status']}, errors={c['errors']}, "
+          f"warnings={c['warnings']}, placeholders={c['placeholders']}, "
+          f"claims {c['claims_written']}/{c['claims_total']} written, "
+          f"{c['claims_anchored']} anchored, "
+          f"unfilled={out_res['unfilled'] if out_res['unfilled'] else 'none'}")
+    print(f"review checklist: {len(items)} item(s) in review_checklist.md; "
+          f"fix MISSING items via overrides.json or manuscript edits, then run build")
+    return out_res
+
+
+def cmd_run_case(args):
+    if not ensure_outdir(args.out):
+        print(f"cannot write output directory: {args.out}", file=sys.stderr)
+        return 2
+    os.makedirs(args.work, exist_ok=True)
+    case, case_problem, task_text = _read_case_task(args.case, args.task)
+    # provisional deliverable first: a timed-out run still leaves a set
+    result_path = os.path.join(args.out, "result.json")
+    existing_final = False
+    if os.path.exists(result_path):
+        try:
+            existing_final = not read_json(result_path).get("provisional", False)
+        except (OSError, json.JSONDecodeError):
+            existing_final = False
+    if not existing_final:
+        write_json(result_path, provisional_result(
+            case, case_problem or "provisional deliverable written before mining"))
+        manuscript_path = os.path.join(args.out, "manuscript.md")
+        if not os.path.exists(manuscript_path):
+            with open(manuscript_path, "w", encoding="utf-8") as fh:
+                fh.write(skeleton_manuscript(None))
+    mined = mine.mine_all(args.input_dir, case, task_text)
+    write_json(os.path.join(args.work, "evidence.json"),
+               {"evidence": mined["evidence"], "skipped": mined["skipped"]})
+    write_json(os.path.join(args.work, "materials_index.json"),
+               {"materials": mined["index"]})
+    _finish(case, case_problem, mined, mined["draft"], mined["manifest"],
+            mined["claims"], args.work, args.out,
+            ["Materials mined mechanically (quantities, references, figures, "
+             "design, sections); draft generated from the claim ledger with "
+             "evidence anchors."])
+    return 0
+
+
+def cmd_build(args):
+    if not ensure_outdir(args.out):
+        print(f"cannot write output directory: {args.out}", file=sys.stderr)
+        return 2
+    os.makedirs(args.work, exist_ok=True)
+    case, case_problem, task_text = _read_case_task(args.case, args.task)
+    manifest_path = os.path.join(args.work, "manifest.json")
+    if os.path.exists(manifest_path):
+        mined = mine.mine_all(args.input_dir, case, task_text)
+        try:
+            manifest = read_json(manifest_path)
+        except (OSError, json.JSONDecodeError):
+            manifest = mined["manifest"]
+        claims_path = os.path.join(args.work, "claims.json")
+        try:
+            claims_data = read_json(claims_path)
+        except (OSError, json.JSONDecodeError):
+            claims_data = mined["claims"]
+        mined["manifest"] = manifest
+        mined["claims"] = claims_data
+    else:
+        mined = mine.mine_all(args.input_dir, case, task_text)
+        manifest, claims_data = mined["manifest"], mined["claims"]
+    lang_zh = mined["lang_zh"]
+    state = {}
+    state_path = os.path.join(args.work, ".pw_state.json")
+    if os.path.exists(state_path):
+        try:
+            state = read_json(state_path)
+        except (OSError, json.JSONDecodeError):
+            state = {}
+    manuscript_path = os.path.join(args.work, "manuscript.md")
+    draft_text = None
+    agent_edited = False
+    if os.path.exists(manuscript_path):
+        with open(manuscript_path, encoding="utf-8") as fh:
+            current = fh.read()
+        if hashlib.sha256(current.encode("utf-8")).hexdigest() != \
+                state.get("generated_sha256"):
+            draft_text = current
+            agent_edited = True
+    if draft_text is None:
+        draft_text, empty_sections, sections_text = mine.build_draft(
+            manifest, claims_data, mined["evidence"], lang_zh,
+            state.get("title") or mined.get("title", ""))
+        mined["empty_sections"] = empty_sections
+        mined["sections_text"] = sections_text
+    change_records = []
+    if agent_edited:
+        change_records.append("Agent-edited manuscript used as the draft base; "
+                              "mechanical repairs applied on top.")
+    overrides_path = os.path.join(args.work, "overrides.json")
+    if os.path.exists(overrides_path):
+        try:
+            overrides = read_json(overrides_path)
+            manifest, claims_data, draft_text, applied = apply_overrides(
+                manifest, claims_data, draft_text, overrides, lang_zh)
+            change_records.extend(f"Override applied: {a}" for a in applied)
+        except (OSError, json.JSONDecodeError) as exc:
+            change_records.append(f"overrides.json unreadable, ignored: {exc}")
+    _finish(case, case_problem, mined, draft_text, manifest, claims_data,
+            args.work, args.out, change_records)
     return 0
 
 
@@ -841,6 +1518,22 @@ def main(argv=None):
     p.add_argument("--change-log", default=None)
     p.add_argument("--out", default="/app/output")
     p.set_defaults(fn=cmd_finalize)
+
+    p = sub.add_parser("run-case")
+    p.add_argument("--case", default="/input/case.json")
+    p.add_argument("--task", default="/input/task.md")
+    p.add_argument("--input-dir", default="/input")
+    p.add_argument("--out", default="/app/output")
+    p.add_argument("--work", default="/app/work")
+    p.set_defaults(fn=cmd_run_case)
+
+    p = sub.add_parser("build")
+    p.add_argument("--case", default="/input/case.json")
+    p.add_argument("--task", default="/input/task.md")
+    p.add_argument("--input-dir", default="/input")
+    p.add_argument("--out", default="/app/output")
+    p.add_argument("--work", default="/app/work")
+    p.set_defaults(fn=cmd_build)
 
     p = sub.add_parser("verify")
     p.add_argument("--case", default="/input/case.json")

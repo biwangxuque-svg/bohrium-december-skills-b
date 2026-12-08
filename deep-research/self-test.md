@@ -1,6 +1,93 @@
 # Self-test — deep-research-ledger
 
-## v2 (current)
+## v3 (current)
+
+v3 moves transcription into the driver. `run-case` mines `/input`
+materials mechanically (text/Markdown/JSON/CSV, PDF text layer via
+zlib stream decoding, DOCX XML; unreadable files registered, never
+skipped) and pre-fills the whole ledger: facet decomposition with
+dependencies (explicit task questions first when present), per-SQ
+screening protocols, record dispositions with reconciled counts,
+verbatim-anchored evidence (quote = exact substring, locator =
+file:line-range, direction/quality drafted from recorded signals),
+source credibility classification, claim drafts with derived
+strengths, adjudication skeletons from extracted condition
+differences, a gap inventory derived from coverage states, and a
+naive-baseline ablation. Facet sub-questions retrieve only
+facet-bearing passages, so sub-questions no longer re-retrieve the
+same generic evidence under new labels. `build` additionally
+repairs bookkeeping mechanically (counts recomputed from records,
+illegal claim labels downgraded to the derived legal label, missing
+adjudications skeleton-filled, basis-less grades demoted; every
+repair logged). Contract filling is two-level (alias table incl.
+Chinese field names, then token overlap with CJK bigrams) over an
+expanded pool (six required sections structured, claim backlink
+chains, cross-source consistency matrix, ablation). The report
+gains a claim→evidence→quote backlink table and a cross-source
+consistency matrix. One gate refinement: an honest `unknown` claim
+that names its `needed_evidence` stays listed in the anchor audit
+but no longer blocks completion (it asserts no fact); unknown
+claims without needed evidence still block. Claim backlink rate is
+measured over factual (established/contested) claims.
+
+### Real run — v3 truth suite (synthetic multi-source case)
+
+```
+$ python3 sample/selftest_v3.py
+ALL PASS   (37 checks)
+```
+
+The suite builds a case in a temp dir: two consistent A-tier
+papers, one A-tier paper contradicting under high-ionic-strength
+effluent conditions, a mechanism preprint, a vendor claim, an
+off-topic record, a byte-duplicate, and an unreadable PDF; the
+contract mixes Chinese fields with one deliberately unfillable
+field. Real derived outcomes: SQ1 conflicting (C1 contested,
+adjudication names the ionic-strength condition difference), SQ2
+thin_single_source (preprint only → C2 unknown), SQ3 conflicting,
+SQ4 thin_single_source (C4 established on one high-quality A-tier
+source, scope-bounded to pH 6.5), SQ5 gap inventory listing SQ1/SQ3
+unresolved conflicts and SQ2/SQ4 single-source gaps. Screening:
+8 records, 4 included, duplicate reuses the original source
+registration, unreadable retained; per-SQ counts reconcile. Every
+evidence quote verified as a verbatim substring of its source
+material. Metrics: claim_backlink_rate 1.0, evidence_anchor_rate
+1.0, 11 evidence entries, 5 claims, 2 adjudications, duplicate
+retrieval steps 0. Ablation on the same evidence: naive baseline
+answers 4 sub-questions with 0 conflicts detected and 4
+overclaimed answers (answers on non-sufficient sub-questions);
+full pipeline answers 2, detects 2 conflicts, screening
+reconciled, 0 overclaimed. Chinese contract fields all filled;
+only `journal_submission_id` unfilled, status honestly partial
+with zero validation problems. Lazy path (run-case only) passes
+verify; rebuilds are byte-identical; a corrupted ledger (illegal
+established label, deleted adjudication, tampered screening
+counts) is repaired by build with REPAIR lines logged and then
+verifies PASS; platform-layout run from a foreign cwd via
+absolute path passes.
+
+### v3 honest limits
+
+- Mining is pattern-based: decomposition facets, direction cues,
+  quality signals and source-type signals are heuristics recorded
+  with their bases in the ledger and listed in
+  `review_checklist.md` for the agent to confirm or overturn. A
+  direction cue can misread (e.g. "reduction" as the desired
+  outcome); the checklist makes every such judgement auditable,
+  not automatic.
+- PDF extraction reads the text layer only (FlateDecode streams);
+  scanned PDFs without a text layer are registered unreadable
+  rather than OCR-guessed.
+- Facet retrieval can miss facet evidence phrased without any cue
+  term; the sub-question then honestly derives
+  searched_no_evidence and the checklist flags it for agent
+  review instead of borrowing generic evidence.
+- The ablation baseline is a mechanical single-passage path on
+  the same evidence pool, not the platform's base Agent; it
+  proves the pipeline's structural gain (conflict detection,
+  reconciliation, no overclaiming), not a case score.
+
+## v2 records (retained)
 
 v2 turns the v1 ledger checker into a full driver
 (`research_ledger.py` modes `init` / `build` / `verify`, legacy

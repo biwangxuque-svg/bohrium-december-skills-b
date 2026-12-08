@@ -7,6 +7,59 @@
       "depends_on": [],
       "evidence_requirement": "受控条件下的等温线/动力学原始数据：容量数值、去除率、pH 与初始浓度条件齐全的同行评审研究",
       "state": "sufficient",
+      "cross_source_pairs": [
+        {
+          "source_a": "S1",
+          "source_b": "S2",
+          "directions_a": [
+            "supports"
+          ],
+          "directions_b": [
+            "supports"
+          ],
+          "conditions_a": [
+            "去离子水基质，初始浓度 5–50 mg/L"
+          ],
+          "conditions_b": [
+            "合成磷酸盐溶液，pH 7"
+          ],
+          "relation": "consistent"
+        },
+        {
+          "source_a": "S1",
+          "source_b": "S3",
+          "directions_a": [
+            "supports"
+          ],
+          "directions_b": [
+            "supports"
+          ],
+          "conditions_a": [
+            "去离子水基质，初始浓度 5–50 mg/L"
+          ],
+          "conditions_b": [
+            "跨研究汇总，条件不一"
+          ],
+          "relation": "consistent"
+        },
+        {
+          "source_a": "S2",
+          "source_b": "S3",
+          "directions_a": [
+            "supports"
+          ],
+          "directions_b": [
+            "supports"
+          ],
+          "conditions_a": [
+            "合成磷酸盐溶液，pH 7"
+          ],
+          "conditions_b": [
+            "跨研究汇总，条件不一"
+          ],
+          "relation": "consistent"
+        }
+      ],
       "evidence_ids": [
         "E1",
         "E2",
@@ -55,9 +108,9 @@
         ],
         "stopping": "two consecutive query rounds added no new admissible study",
         "hits": 41,
-        "screened": 5,
+        "screened": 10,
         "included": 3,
-        "excluded": 2,
+        "excluded": 7,
         "protocol_changes": []
       }
     },
@@ -68,6 +121,25 @@
       ],
       "evidence_requirement": "真实水体或多离子共存条件下的对照实验：同批吸附剂在合成水与真实基质中的平行比较",
       "state": "conflicting",
+      "cross_source_pairs": [
+        {
+          "source_a": "S4",
+          "source_b": "S5",
+          "directions_a": [
+            "contradicts"
+          ],
+          "directions_b": [
+            "supports"
+          ],
+          "conditions_a": [
+            "市政二级出水，pH 7.4–7.8"
+          ],
+          "conditions_b": [
+            "湖水，pH 7.1"
+          ],
+          "relation": "conflicting_condition_differing"
+        }
+      ],
       "evidence_ids": [
         "E4",
         "E5"
@@ -113,9 +185,9 @@
         ],
         "stopping": "all corpus items with real-matrix conditions screened",
         "hits": 27,
-        "screened": 3,
+        "screened": 10,
         "included": 2,
-        "excluded": 1,
+        "excluded": 8,
         "protocol_changes": []
       }
     },
@@ -127,6 +199,7 @@
       ],
       "evidence_requirement": "≥3 个再生循环的容量保持率数据：每循环容量数值与再生方法说明",
       "state": "thin_weak_only",
+      "cross_source_pairs": [],
       "evidence_ids": [
         "E6"
       ],
@@ -166,9 +239,9 @@
         ],
         "stopping": "corpus exhausted for regeneration data beyond 3 cycles",
         "hits": 12,
-        "screened": 2,
+        "screened": 10,
         "included": 1,
-        "excluded": 1,
+        "excluded": 9,
         "protocol_changes": []
       }
     }
@@ -179,6 +252,59 @@
       "depends_on": [],
       "evidence_requirement": "受控条件下的等温线/动力学原始数据：容量数值、去除率、pH 与初始浓度条件齐全的同行评审研究",
       "state": "sufficient",
+      "cross_source_pairs": [
+        {
+          "source_a": "S1",
+          "source_b": "S2",
+          "directions_a": [
+            "supports"
+          ],
+          "directions_b": [
+            "supports"
+          ],
+          "conditions_a": [
+            "去离子水基质，初始浓度 5–50 mg/L"
+          ],
+          "conditions_b": [
+            "合成磷酸盐溶液，pH 7"
+          ],
+          "relation": "consistent"
+        },
+        {
+          "source_a": "S1",
+          "source_b": "S3",
+          "directions_a": [
+            "supports"
+          ],
+          "directions_b": [
+            "supports"
+          ],
+          "conditions_a": [
+            "去离子水基质，初始浓度 5–50 mg/L"
+          ],
+          "conditions_b": [
+            "跨研究汇总，条件不一"
+          ],
+          "relation": "consistent"
+        },
+        {
+          "source_a": "S2",
+          "source_b": "S3",
+          "directions_a": [
+            "supports"
+          ],
+          "directions_b": [
+            "supports"
+          ],
+          "conditions_a": [
+            "合成磷酸盐溶液，pH 7"
+          ],
+          "conditions_b": [
+            "跨研究汇总，条件不一"
+          ],
+          "relation": "consistent"
+        }
+      ],
       "evidence_ids": [
         "E1",
         "E2",
@@ -227,9 +353,9 @@
         ],
         "stopping": "two consecutive query rounds added no new admissible study",
         "hits": 41,
-        "screened": 5,
+        "screened": 10,
         "included": 3,
-        "excluded": 2,
+        "excluded": 7,
         "protocol_changes": []
       }
     },
@@ -240,6 +366,25 @@
       ],
       "evidence_requirement": "真实水体或多离子共存条件下的对照实验：同批吸附剂在合成水与真实基质中的平行比较",
       "state": "conflicting",
+      "cross_source_pairs": [
+        {
+          "source_a": "S4",
+          "source_b": "S5",
+          "directions_a": [
+            "contradicts"
+          ],
+          "directions_b": [
+            "supports"
+          ],
+          "conditions_a": [
+            "市政二级出水，pH 7.4–7.8"
+          ],
+          "conditions_b": [
+            "湖水，pH 7.1"
+          ],
+          "relation": "conflicting_condition_differing"
+        }
+      ],
       "evidence_ids": [
         "E4",
         "E5"
@@ -285,9 +430,9 @@
         ],
         "stopping": "all corpus items with real-matrix conditions screened",
         "hits": 27,
-        "screened": 3,
+        "screened": 10,
         "included": 2,
-        "excluded": 1,
+        "excluded": 8,
         "protocol_changes": []
       }
     },
@@ -299,6 +444,7 @@
       ],
       "evidence_requirement": "≥3 个再生循环的容量保持率数据：每循环容量数值与再生方法说明",
       "state": "thin_weak_only",
+      "cross_source_pairs": [],
       "evidence_ids": [
         "E6"
       ],
@@ -338,9 +484,9 @@
         ],
         "stopping": "corpus exhausted for regeneration data beyond 3 cycles",
         "hits": 12,
-        "screened": 2,
+        "screened": 10,
         "included": 1,
-        "excluded": 1,
+        "excluded": 9,
         "protocol_changes": []
       }
     }
@@ -435,7 +581,26 @@
     "unique_retrievals": 3,
     "duplicate_retrieval_steps": 0,
     "failed_tool_steps": 0,
-    "validation_problems_blocked": 0
+    "validation_problems_blocked": 0,
+    "baseline_comparison": {
+      "naive_single_passage": {
+        "sub_questions_answered": 3,
+        "distinct_sources": 3,
+        "conflicts_detected": 0,
+        "claims_with_backlink": 3,
+        "screening_reconciled": false,
+        "overclaimed_answers": 2
+      },
+      "full_pipeline": {
+        "sub_questions_answered": 2,
+        "distinct_usable_sources": 5,
+        "conflicts_detected": 1,
+        "claims_with_backlink": 2,
+        "screening_reconciled": true,
+        "overclaimed_answers": 0
+      },
+      "note": "Naive baseline = best single passage per sub-question from the same evidence pool, without screening, credibility gating or adjudication. It 'answers' more sub-questions only because it never detects conflicts or insufficiency: overclaimed_answers counts its answers on sub-questions whose full coverage state is not sufficient. Computed deterministically on this case's ledger."
+    }
   },
   "journal_submission_id": null,
   "status": "partial",
@@ -463,7 +628,26 @@
       "unique_retrievals": 3,
       "duplicate_retrieval_steps": 0,
       "failed_tool_steps": 0,
-      "validation_problems_blocked": 0
+      "validation_problems_blocked": 0,
+      "baseline_comparison": {
+        "naive_single_passage": {
+          "sub_questions_answered": 3,
+          "distinct_sources": 3,
+          "conflicts_detected": 0,
+          "claims_with_backlink": 3,
+          "screening_reconciled": false,
+          "overclaimed_answers": 2
+        },
+        "full_pipeline": {
+          "sub_questions_answered": 2,
+          "distinct_usable_sources": 5,
+          "conflicts_detected": 1,
+          "claims_with_backlink": 2,
+          "screening_reconciled": true,
+          "overclaimed_answers": 0
+        },
+        "note": "Naive baseline = best single passage per sub-question from the same evidence pool, without screening, credibility gating or adjudication. It 'answers' more sub-questions only because it never detects conflicts or insufficiency: overclaimed_answers counts its answers on sub-questions whose full coverage state is not sufficient. Computed deterministically on this case's ledger."
+      }
     },
     "validation_problems": [],
     "warnings": []
@@ -521,6 +705,14 @@
     {
       "seq": 1,
       "change": "v2 schema: evidence requirements, screening records, credibility tiers, conflict adjudication, proposals"
+    },
+    {
+      "kind": "driver_repair",
+      "repairs": [
+        "SQ1: screening counts recomputed from records (10=3+7)",
+        "SQ2: screening counts recomputed from records (10=2+8)",
+        "SQ3: screening counts recomputed from records (10=1+9)"
+      ]
     }
   ]
 }

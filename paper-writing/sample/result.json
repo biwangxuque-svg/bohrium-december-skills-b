@@ -494,23 +494,6 @@
   "unfilled_contract_fields": [
     "journal_submission_id"
   ],
-  "consistency_summary": {
-    "errors": 0,
-    "warnings": 1,
-    "placeholders": 1,
-    "findings_by_type": {
-      "placeholder": 1,
-      "reference_field_missing": 1
-    },
-    "claims_total": 7,
-    "claims_written": 7,
-    "claims_anchored": 7,
-    "unanchored_claims": 0,
-    "manuscript_sha256": "73e38efb52f2ab8096eba6941504579bf87284e29acb1d7e31ae18be10834536",
-    "report_files": [
-      "consistency_report.json",
-      "consistency_report.md"
-    ]
-  },
+  "consistency_summary": "Consistency check on the delivered manuscript: 0 error(s), 1 warning(s), 1 placeholder(s); claims 7/7 written and 7 anchored; 0 unanchored factual sentence(s).",
   "journal_submission_id": null
 }

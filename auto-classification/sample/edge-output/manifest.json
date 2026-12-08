@@ -6,16 +6,15 @@
       "item_id": "e1",
       "op": "move",
       "from": "inbox/nn transformer.pdf",
-      "to": "_review/uncertain/Park-2020-Neural-Network-Transformer-Models.pdf",
+      "to": "01-Machine-Learning/Park-2020-Neural-Network-Transformer-Models.pdf",
       "sha256_before": "e111",
       "sha256_expected_after": "e111",
       "reasons": [
-        "review_queue",
         "classification_and_naming"
       ],
       "inverse": {
         "op": "move",
-        "from": "_review/uncertain/Park-2020-Neural-Network-Transformer-Models.pdf",
+        "from": "01-Machine-Learning/Park-2020-Neural-Network-Transformer-Models.pdf",
         "to": "inbox/nn transformer.pdf"
       }
     },
@@ -23,16 +22,15 @@
       "item_id": "e2",
       "op": "move",
       "from": "inbox/catalyst note.pdf",
-      "to": "_review/uncertain/Park-2019-Notes-on-a-Catalyst.pdf",
+      "to": "03-Materials-Chemistry/Park-2019-Notes-on-a-Catalyst.pdf",
       "sha256_before": "e222",
       "sha256_expected_after": "e222",
       "reasons": [
-        "review_queue",
         "classification_and_naming"
       ],
       "inverse": {
         "op": "move",
-        "from": "_review/uncertain/Park-2019-Notes-on-a-Catalyst.pdf",
+        "from": "03-Materials-Chemistry/Park-2019-Notes-on-a-Catalyst.pdf",
         "to": "inbox/catalyst note.pdf"
       }
     },

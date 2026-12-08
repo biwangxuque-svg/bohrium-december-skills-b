@@ -3,63 +3,263 @@
     "claim": "dose across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0",
     "evidence_step": "group_comparisons",
     "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/0",
     "statistic": {
       "statistic_H": 31.0,
       "df": 2,
       "p": 0.0,
-      "epsilon_squared": 1.0
+      "epsilon_squared": 1.0,
+      "p_holm_family": 0.0
     },
     "method": "Kruskal-Wallis H test (tie-corrected)",
+    "method_rationale": "normality heuristic failed -> Kruskal-Wallis; variance homogeneity (Brown-Forsythe p=None, homogeneous=None); n per group {'control': 10, 'high': 11, 'low': 11}",
+    "multiplicity": {
+      "raw_p": 0.0,
+      "p_holm_family": 0.0,
+      "significant_raw": true,
+      "significant_holm_family": true
+    },
     "n_per_group": {
       "control": 10,
       "high": 11,
       "low": 11
     },
     "significant_at_0.05": true,
-    "caveat": "check effect size/CI for practical importance"
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "group",
+      "value_column": "dose",
+      "groups": [
+        "control",
+        "high",
+        "low"
+      ],
+      "n_total": 32,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "check effect size/CI for practical importance",
+    "id": "C01",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
   },
   {
     "claim": "response across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.88172",
     "evidence_step": "group_comparisons",
     "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/1",
     "statistic": {
       "statistic_H": 25.806452,
       "df": 2,
       "p": 2e-06,
-      "epsilon_squared": 0.88172
+      "epsilon_squared": 0.88172,
+      "p_holm_family": 3.4e-05
     },
     "method": "Kruskal-Wallis H test (tie-corrected)",
+    "method_rationale": "normality heuristic failed -> Kruskal-Wallis; variance homogeneity (Brown-Forsythe p=0.364874, homogeneous=True); n per group {'control': 10, 'high': 10, 'low': 10}",
+    "multiplicity": {
+      "raw_p": 2e-06,
+      "p_holm_family": 3.4e-05,
+      "significant_raw": true,
+      "significant_holm_family": true
+    },
     "n_per_group": {
       "control": 10,
       "high": 10,
       "low": 10
     },
     "significant_at_0.05": true,
-    "caveat": "check effect size/CI for practical importance"
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "group",
+      "value_column": "response",
+      "groups": [
+        "control",
+        "high",
+        "low"
+      ],
+      "n_total": 30,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "check effect size/CI for practical importance",
+    "id": "C02",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
   },
   {
     "claim": "biomarker across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.882163",
     "evidence_step": "group_comparisons",
     "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/2",
     "statistic": {
       "statistic_H": 27.582722,
       "df": 2,
       "p": 1e-06,
-      "epsilon_squared": 0.882163
+      "epsilon_squared": 0.882163,
+      "p_holm_family": 1.8e-05
     },
     "method": "Kruskal-Wallis H test (tie-corrected)",
+    "method_rationale": "normality heuristic failed -> Kruskal-Wallis; variance homogeneity (Brown-Forsythe p=0.044501, homogeneous=False); n per group {'control': 10, 'high': 11, 'low': 11}",
+    "multiplicity": {
+      "raw_p": 1e-06,
+      "p_holm_family": 1.8e-05,
+      "significant_raw": true,
+      "significant_holm_family": true
+    },
     "n_per_group": {
       "control": 10,
       "high": 11,
       "low": 11
     },
     "significant_at_0.05": true,
-    "caveat": "check effect size/CI for practical importance"
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "group",
+      "value_column": "biomarker",
+      "groups": [
+        "control",
+        "high",
+        "low"
+      ],
+      "n_total": 32,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "check effect size/CI for practical importance",
+    "id": "C03",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "lab_measurements.dose across group groups (control, low): statistically significant difference (Mann-Whitney U test (normal approx., tie-corrected), p=<0.001); Hodges-Lehmann median difference -17.5 (95% CI [-20.0, -15.0]), rank-biserial r -1.0",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/3",
+    "statistic": {
+      "statistic_U": 0.0,
+      "z": -3.449757,
+      "p": 0.000561,
+      "hl_median_diff": -17.5,
+      "hl_ci95": [
+        -20.0,
+        -15.0
+      ],
+      "rank_biserial_r": -1.0,
+      "p_holm_family": 0.008295
+    },
+    "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+    "method_rationale": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption); variance homogeneity (Brown-Forsythe p=None, homogeneous=None); n per group {'control': 10, 'low': 6}; MDE (Cohen's d, 80% power) 1.446721",
+    "multiplicity": {
+      "raw_p": 0.000561,
+      "p_holm_family": 0.008295,
+      "significant_raw": true,
+      "significant_holm_family": true
+    },
+    "n_per_group": {
+      "control": 10,
+      "low": 6
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "group",
+      "value_column": "lab_measurements.dose",
+      "groups": [
+        "control",
+        "low"
+      ],
+      "n_total": 16,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "check effect size/CI for practical importance",
+    "id": "C04",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "lab_measurements.response across group groups (control, low): statistically significant difference (Mann-Whitney U test (normal approx., tie-corrected), p=0.002); Hodges-Lehmann median difference -17.6 (95% CI [-20.8, -13.1]), rank-biserial r -1.0",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/4",
+    "statistic": {
+      "statistic_U": 0.0,
+      "z": -3.098387,
+      "p": 0.001946,
+      "hl_median_diff": -17.6,
+      "hl_ci95": [
+        -20.8,
+        -13.1
+      ],
+      "rank_biserial_r": -1.0,
+      "p_holm_family": 0.023352
+    },
+    "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+    "method_rationale": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption); variance homogeneity (Brown-Forsythe p=0.370084, homogeneous=True); n per group {'control': 8, 'low': 6}; MDE (Cohen's d, 80% power) 1.513017",
+    "multiplicity": {
+      "raw_p": 0.001946,
+      "p_holm_family": 0.023352,
+      "significant_raw": true,
+      "significant_holm_family": true
+    },
+    "n_per_group": {
+      "control": 8,
+      "low": 6
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "group",
+      "value_column": "lab_measurements.response",
+      "groups": [
+        "control",
+        "low"
+      ],
+      "n_total": 14,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "check effect size/CI for practical importance",
+    "id": "C05",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
   },
   {
     "claim": "dose across batch groups (A, B): no statistically significant difference detected (Welch two-sample t-test, p=0.051); mean difference -2.8125 (95% CI [-5.642845, 0.017845]), Cohen's d -0.717517",
     "evidence_step": "group_comparisons",
     "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/5",
     "statistic": {
       "statistic": -2.029444,
       "df": 29.983118,
@@ -70,20 +270,50 @@
         0.017845
       ],
       "cohens_d": -0.717517,
-      "hedges_g": -0.699428
+      "hedges_g": -0.699428,
+      "p_holm_family": 0.462339
     },
     "method": "Welch two-sample t-test",
+    "method_rationale": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test; variance homogeneity (Brown-Forsythe p=0.699841, homogeneous=True); n per group {'A': 16, 'B': 16}; MDE (Cohen's d, 80% power) 0.990502",
+    "multiplicity": {
+      "raw_p": 0.051371,
+      "p_holm_family": 0.462339,
+      "significant_raw": false,
+      "significant_holm_family": false
+    },
     "n_per_group": {
       "A": 16,
       "B": 16
     },
     "significant_at_0.05": false,
-    "caveat": "absence of significance is not proof of no effect; read the effect size and CI"
+    "significant_adjusted": false,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "batch",
+      "value_column": "dose",
+      "groups": [
+        "A",
+        "B"
+      ],
+      "n_total": 32,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "absence of significance is not proof of no effect; read the effect size and CI",
+    "id": "C06",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
   },
   {
     "claim": "response across batch groups (A, B): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.067); Hodges-Lehmann median difference -5.45 (95% CI [-25.9, 0.3]), rank-biserial r -0.392857",
     "evidence_step": "group_comparisons",
     "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/6",
     "statistic": {
       "statistic_U": 68.0,
       "z": -1.829104,
@@ -93,20 +323,50 @@
         -25.9,
         0.3
       ],
-      "rank_biserial_r": -0.392857
+      "rank_biserial_r": -0.392857,
+      "p_holm_family": 0.539072
     },
     "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+    "method_rationale": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption); variance homogeneity (Brown-Forsythe p=0.163952, homogeneous=True); n per group {'A': 16, 'B': 14}; MDE (Cohen's d, 80% power) 1.025267",
+    "multiplicity": {
+      "raw_p": 0.067384,
+      "p_holm_family": 0.539072,
+      "significant_raw": false,
+      "significant_holm_family": false
+    },
     "n_per_group": {
       "A": 16,
       "B": 14
     },
     "significant_at_0.05": false,
-    "caveat": "absence of significance is not proof of no effect; read the effect size and CI"
+    "significant_adjusted": false,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "batch",
+      "value_column": "response",
+      "groups": [
+        "A",
+        "B"
+      ],
+      "n_total": 30,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "absence of significance is not proof of no effect; read the effect size and CI",
+    "id": "C07",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
   },
   {
-    "claim": "biomarker across batch groups (A, B): statistically significant difference (Mann-Whitney U test (normal approx., tie-corrected), p=0.013); Hodges-Lehmann median difference -1.5 (95% CI [-3.8, -0.2]), rank-biserial r -0.515625",
+    "claim": "biomarker across batch groups (A, B): statistically significant difference (raw p<0.05 but NOT significant after Holm family correction) (Mann-Whitney U test (normal approx., tie-corrected), p=0.013); Hodges-Lehmann median difference -1.5 (95% CI [-3.8, -0.2]), rank-biserial r -0.515625",
     "evidence_step": "group_comparisons",
     "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/7",
     "statistic": {
       "statistic_U": 62.0,
       "z": -2.488381,
@@ -116,20 +376,682 @@
         -3.8,
         -0.2
       ],
-      "rank_biserial_r": -0.515625
+      "rank_biserial_r": -0.515625,
+      "p_holm_family": 0.12833
     },
     "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+    "method_rationale": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption); variance homogeneity (Brown-Forsythe p=0.046985, homogeneous=False); n per group {'A': 16, 'B': 16}; MDE (Cohen's d, 80% power) 0.990502",
+    "multiplicity": {
+      "raw_p": 0.012833,
+      "p_holm_family": 0.12833,
+      "significant_raw": true,
+      "significant_holm_family": false
+    },
     "n_per_group": {
       "A": 16,
       "B": 16
     },
     "significant_at_0.05": true,
-    "caveat": "check effect size/CI for practical importance"
+    "significant_adjusted": false,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "batch",
+      "value_column": "biomarker",
+      "groups": [
+        "A",
+        "B"
+      ],
+      "n_total": 32,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "check effect size/CI for practical importance",
+    "id": "C08",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
   },
   {
-    "claim": "dose vs response: spearman coefficient 0.943333 (95% CI [0.883242, 0.972942], p=<0.001, n=30)",
+    "claim": "lab_measurements.dose across batch groups (A, B): no statistically significant difference detected (Welch two-sample t-test, p=0.793); mean difference -1.363636 (95% CI [-13.026211, 10.298939]), Cohen's d -0.147011",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/8",
+    "statistic": {
+      "statistic": -0.271274,
+      "df": 7.730271,
+      "p": 0.793283,
+      "mean_diff": -1.363636,
+      "mean_diff_ci95": [
+        -13.026211,
+        10.298939
+      ],
+      "cohens_d": -0.147011,
+      "hedges_g": -0.138993,
+      "p_holm_family": 1.0
+    },
+    "method": "Welch two-sample t-test",
+    "method_rationale": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test; variance homogeneity (Brown-Forsythe p=0.941813, homogeneous=True); n per group {'A': 11, 'B': 5}; MDE (Cohen's d, 80% power) 1.511051",
+    "multiplicity": {
+      "raw_p": 0.793283,
+      "p_holm_family": 1.0,
+      "significant_raw": false,
+      "significant_holm_family": false
+    },
+    "n_per_group": {
+      "A": 11,
+      "B": 5
+    },
+    "significant_at_0.05": false,
+    "significant_adjusted": false,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "batch",
+      "value_column": "lab_measurements.dose",
+      "groups": [
+        "A",
+        "B"
+      ],
+      "n_total": 16,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "absence of significance is not proof of no effect; read the effect size and CI",
+    "id": "C09",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "lab_measurements.response across batch groups (A, B): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.697); Hodges-Lehmann median difference -5.3 (95% CI [-17.5, 13.9]), rank-biserial r -0.151515",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/9",
+    "statistic": {
+      "statistic_U": 14.0,
+      "z": -0.389249,
+      "p": 0.697092,
+      "hl_median_diff": -5.3,
+      "hl_ci95": [
+        -17.5,
+        13.9
+      ],
+      "rank_biserial_r": -0.151515,
+      "p_holm_family": 1.0
+    },
+    "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+    "method_rationale": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption); variance homogeneity (Brown-Forsythe p=0.495736, homogeneous=True); n per group {'A': 11, 'B': 3}; MDE (Cohen's d, 80% power) 1.824768",
+    "multiplicity": {
+      "raw_p": 0.697092,
+      "p_holm_family": 1.0,
+      "significant_raw": false,
+      "significant_holm_family": false
+    },
+    "n_per_group": {
+      "A": 11,
+      "B": 3
+    },
+    "significant_at_0.05": false,
+    "significant_adjusted": false,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "batch",
+      "value_column": "lab_measurements.response",
+      "groups": [
+        "A",
+        "B"
+      ],
+      "n_total": 14,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "absence of significance is not proof of no effect; read the effect size and CI",
+    "id": "C10",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "dose across lab_measurements.group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/10",
+    "statistic": {
+      "statistic_H": 15.0,
+      "df": 2,
+      "p": 0.000553,
+      "epsilon_squared": 1.0,
+      "p_holm_family": 0.008295
+    },
+    "method": "Kruskal-Wallis H test (tie-corrected)",
+    "method_rationale": "normality heuristic failed -> Kruskal-Wallis; variance homogeneity (Brown-Forsythe p=None, homogeneous=None); n per group {'control': 5, 'high': 6, 'low': 5}",
+    "multiplicity": {
+      "raw_p": 0.000553,
+      "p_holm_family": 0.008295,
+      "significant_raw": true,
+      "significant_holm_family": true
+    },
+    "n_per_group": {
+      "control": 5,
+      "high": 6,
+      "low": 5
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "lab_measurements.group",
+      "value_column": "dose",
+      "groups": [
+        "control",
+        "high",
+        "low"
+      ],
+      "n_total": 16,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "check effect size/CI for practical importance",
+    "id": "C11",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "response across lab_measurements.group groups (control, high, low): statistically significant difference (One-way ANOVA, p=<0.001); eta-squared 0.918216",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/11",
+    "statistic": {
+      "statistic_F": 72.977552,
+      "df": [
+        2,
+        13
+      ],
+      "p": 0.0,
+      "eta_squared": 0.918216,
+      "p_holm_family": 0.0
+    },
+    "method": "One-way ANOVA",
+    "method_rationale": "all groups pass normality heuristic -> one-way ANOVA; variance homogeneity (Brown-Forsythe p=0.697126, homogeneous=True); n per group {'control': 5, 'high': 6, 'low': 5}",
+    "multiplicity": {
+      "raw_p": 0.0,
+      "p_holm_family": 0.0,
+      "significant_raw": true,
+      "significant_holm_family": true
+    },
+    "n_per_group": {
+      "control": 5,
+      "high": 6,
+      "low": 5
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "lab_measurements.group",
+      "value_column": "response",
+      "groups": [
+        "control",
+        "high",
+        "low"
+      ],
+      "n_total": 16,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "check effect size/CI for practical importance",
+    "id": "C12",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "biomarker across lab_measurements.group groups (control, high, low): statistically significant difference (One-way ANOVA, p=<0.001); eta-squared 0.866453",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/12",
+    "statistic": {
+      "statistic_F": 42.171993,
+      "df": [
+        2,
+        13
+      ],
+      "p": 2e-06,
+      "eta_squared": 0.866453,
+      "p_holm_family": 3.4e-05
+    },
+    "method": "One-way ANOVA",
+    "method_rationale": "all groups pass normality heuristic -> one-way ANOVA; variance homogeneity (Brown-Forsythe p=0.276411, homogeneous=True); n per group {'control': 5, 'high': 6, 'low': 5}",
+    "multiplicity": {
+      "raw_p": 2e-06,
+      "p_holm_family": 3.4e-05,
+      "significant_raw": true,
+      "significant_holm_family": true
+    },
+    "n_per_group": {
+      "control": 5,
+      "high": 6,
+      "low": 5
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "lab_measurements.group",
+      "value_column": "biomarker",
+      "groups": [
+        "control",
+        "high",
+        "low"
+      ],
+      "n_total": 16,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "check effect size/CI for practical importance",
+    "id": "C13",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "lab_measurements.dose across lab_measurements.group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/13",
+    "statistic": {
+      "statistic_H": 15.0,
+      "df": 2,
+      "p": 0.000553,
+      "epsilon_squared": 1.0,
+      "p_holm_family": 0.008295
+    },
+    "method": "Kruskal-Wallis H test (tie-corrected)",
+    "method_rationale": "normality heuristic failed -> Kruskal-Wallis; variance homogeneity (Brown-Forsythe p=None, homogeneous=None); n per group {'control': 5, 'high': 6, 'low': 5}",
+    "multiplicity": {
+      "raw_p": 0.000553,
+      "p_holm_family": 0.008295,
+      "significant_raw": true,
+      "significant_holm_family": true
+    },
+    "n_per_group": {
+      "control": 5,
+      "high": 6,
+      "low": 5
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "lab_measurements.group",
+      "value_column": "lab_measurements.dose",
+      "groups": [
+        "control",
+        "high",
+        "low"
+      ],
+      "n_total": 16,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "check effect size/CI for practical importance",
+    "id": "C14",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "lab_measurements.response across lab_measurements.group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=0.003); epsilon-squared 0.857143",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/14",
+    "statistic": {
+      "statistic_H": 11.428571,
+      "df": 2,
+      "p": 0.003299,
+      "epsilon_squared": 0.857143,
+      "p_holm_family": 0.036289
+    },
+    "method": "Kruskal-Wallis H test (tie-corrected)",
+    "method_rationale": "normality heuristic failed -> Kruskal-Wallis; variance homogeneity (Brown-Forsythe p=0.514764, homogeneous=True); n per group {'control': 4, 'high': 6, 'low': 4}",
+    "multiplicity": {
+      "raw_p": 0.003299,
+      "p_holm_family": 0.036289,
+      "significant_raw": true,
+      "significant_holm_family": true
+    },
+    "n_per_group": {
+      "control": 4,
+      "high": 6,
+      "low": 4
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "lab_measurements.group",
+      "value_column": "lab_measurements.response",
+      "groups": [
+        "control",
+        "high",
+        "low"
+      ],
+      "n_total": 14,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "check effect size/CI for practical importance",
+    "id": "C15",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "dose across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=1.000); mean difference 0.0 (95% CI [-2.775081, 2.775081]), Cohen's d 0.0",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/15",
+    "statistic": {
+      "statistic": 0.0,
+      "df": 14.0,
+      "p": 1.0,
+      "mean_diff": 0.0,
+      "mean_diff_ci95": [
+        -2.775081,
+        2.775081
+      ],
+      "cohens_d": 0.0,
+      "hedges_g": 0.0,
+      "p_holm_family": 1.0
+    },
+    "method": "Welch two-sample t-test",
+    "method_rationale": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test; variance homogeneity (Brown-Forsythe p=1.0, homogeneous=True); n per group {'B1': 8, 'B2': 8}; MDE (Cohen's d, 80% power) 1.400782",
+    "multiplicity": {
+      "raw_p": 1.0,
+      "p_holm_family": 1.0,
+      "significant_raw": false,
+      "significant_holm_family": false
+    },
+    "n_per_group": {
+      "B1": 8,
+      "B2": 8
+    },
+    "significant_at_0.05": false,
+    "significant_adjusted": false,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "lab_measurements.batch",
+      "value_column": "dose",
+      "groups": [
+        "B1",
+        "B2"
+      ],
+      "n_total": 16,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "absence of significance is not proof of no effect; read the effect size and CI",
+    "id": "C16",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "response across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=0.994); mean difference 0.0125 (95% CI [-3.339184, 3.364184]), Cohen's d 0.003999",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/16",
+    "statistic": {
+      "statistic": 0.007999,
+      "df": 13.998856,
+      "p": 0.993731,
+      "mean_diff": 0.0125,
+      "mean_diff_ci95": [
+        -3.339184,
+        3.364184
+      ],
+      "cohens_d": 0.003999,
+      "hedges_g": 0.003781,
+      "p_holm_family": 1.0
+    },
+    "method": "Welch two-sample t-test",
+    "method_rationale": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test; variance homogeneity (Brown-Forsythe p=0.974398, homogeneous=True); n per group {'B1': 8, 'B2': 8}; MDE (Cohen's d, 80% power) 1.400782",
+    "multiplicity": {
+      "raw_p": 0.993731,
+      "p_holm_family": 1.0,
+      "significant_raw": false,
+      "significant_holm_family": false
+    },
+    "n_per_group": {
+      "B1": 8,
+      "B2": 8
+    },
+    "significant_at_0.05": false,
+    "significant_adjusted": false,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "lab_measurements.batch",
+      "value_column": "response",
+      "groups": [
+        "B1",
+        "B2"
+      ],
+      "n_total": 16,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "absence of significance is not proof of no effect; read the effect size and CI",
+    "id": "C17",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "biomarker across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=0.972); mean difference -0.0125 (95% CI [-0.752581, 0.727581]), Cohen's d -0.018166",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/17",
+    "statistic": {
+      "statistic": -0.036332,
+      "df": 13.57615,
+      "p": 0.971547,
+      "mean_diff": -0.0125,
+      "mean_diff_ci95": [
+        -0.752581,
+        0.727581
+      ],
+      "cohens_d": -0.018166,
+      "hedges_g": -0.017175,
+      "p_holm_family": 1.0
+    },
+    "method": "Welch two-sample t-test",
+    "method_rationale": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test; variance homogeneity (Brown-Forsythe p=0.812376, homogeneous=True); n per group {'B1': 8, 'B2': 8}; MDE (Cohen's d, 80% power) 1.400782",
+    "multiplicity": {
+      "raw_p": 0.971547,
+      "p_holm_family": 1.0,
+      "significant_raw": false,
+      "significant_holm_family": false
+    },
+    "n_per_group": {
+      "B1": 8,
+      "B2": 8
+    },
+    "significant_at_0.05": false,
+    "significant_adjusted": false,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "lab_measurements.batch",
+      "value_column": "biomarker",
+      "groups": [
+        "B1",
+        "B2"
+      ],
+      "n_total": 16,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "absence of significance is not proof of no effect; read the effect size and CI",
+    "id": "C18",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "lab_measurements.dose across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Welch two-sample t-test, p=0.895); mean difference -0.625 (95% CI [-10.594895, 9.344895]), Cohen's d -0.067246",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/18",
+    "statistic": {
+      "statistic": -0.134491,
+      "df": 13.958898,
+      "p": 0.894934,
+      "mean_diff": -0.625,
+      "mean_diff_ci95": [
+        -10.594895,
+        9.344895
+      ],
+      "cohens_d": -0.067246,
+      "hedges_g": -0.063578,
+      "p_holm_family": 1.0
+    },
+    "method": "Welch two-sample t-test",
+    "method_rationale": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test; variance homogeneity (Brown-Forsythe p=0.856735, homogeneous=True); n per group {'B1': 8, 'B2': 8}; MDE (Cohen's d, 80% power) 1.400782",
+    "multiplicity": {
+      "raw_p": 0.894934,
+      "p_holm_family": 1.0,
+      "significant_raw": false,
+      "significant_holm_family": false
+    },
+    "n_per_group": {
+      "B1": 8,
+      "B2": 8
+    },
+    "significant_at_0.05": false,
+    "significant_adjusted": false,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "lab_measurements.batch",
+      "value_column": "lab_measurements.dose",
+      "groups": [
+        "B1",
+        "B2"
+      ],
+      "n_total": 16,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "absence of significance is not proof of no effect; read the effect size and CI",
+    "id": "C19",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "lab_measurements.response across lab_measurements.batch groups (B1, B2): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.406); Hodges-Lehmann median difference -1.1 (95% CI [-18.8, 12.5]), rank-biserial r -0.265306",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "evidence_pointer": "#/numeric_by_group/19",
+    "statistic": {
+      "statistic_U": 18.0,
+      "z": -0.83054,
+      "p": 0.406234,
+      "hl_median_diff": -1.1,
+      "hl_ci95": [
+        -18.8,
+        12.5
+      ],
+      "rank_biserial_r": -0.265306,
+      "p_holm_family": 1.0
+    },
+    "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+    "method_rationale": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption); variance homogeneity (Brown-Forsythe p=0.418514, homogeneous=True); n per group {'B1': 7, 'B2': 7}; MDE (Cohen's d, 80% power) 1.497499",
+    "multiplicity": {
+      "raw_p": 0.406234,
+      "p_holm_family": 1.0,
+      "significant_raw": false,
+      "significant_holm_family": false
+    },
+    "n_per_group": {
+      "B1": 7,
+      "B2": 7
+    },
+    "significant_at_0.05": false,
+    "significant_adjusted": false,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "group_column": "lab_measurements.batch",
+      "value_column": "lab_measurements.response",
+      "groups": [
+        "B1",
+        "B2"
+      ],
+      "n_total": 14,
+      "recompute": "group_values(analysis_dataset.csv) -> declared test; see assumptions.json"
+    },
+    "caveat": "absence of significance is not proof of no effect; read the effect size and CI",
+    "id": "C20",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "dose vs response: spearman coefficient 0.943333 (95% CI [0.883242, 0.972942], p=<0.001, n=30); BH q=0.0",
     "evidence_step": "correlations",
     "artifact": "artifacts/correlations.json",
+    "evidence_pointer": "#/top/0",
     "statistic": {
       "p": 0.0,
       "ci95": [
@@ -141,13 +1063,38 @@
       "method": "Spearman rank correlation (t approximation)"
     },
     "method": "Spearman rank correlation (t approximation)",
+    "method_rationale": "skew/kurtosis heuristic failed -> Spearman headline",
+    "multiplicity": {
+      "raw_p": 0.0,
+      "q_bh": 0.0,
+      "significant_raw": true,
+      "significant_bh": true
+    },
     "significant_at_0.05": true,
-    "caveat": "correlation does not establish causation"
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "x": "dose",
+      "y": "response",
+      "n_pairs": 30,
+      "recompute": "pairwise complete pairs from analysis_dataset.csv; Pearson and Spearman both in correlations.json"
+    },
+    "caveat": "correlation does not establish causation",
+    "id": "C21",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
   },
   {
-    "claim": "dose vs biomarker: spearman coefficient 0.943274 (95% CI [0.886003, 0.972196], p=<0.001, n=32)",
+    "claim": "dose vs biomarker: spearman coefficient 0.943274 (95% CI [0.886003, 0.972196], p=<0.001, n=32); BH q=0.0",
     "evidence_step": "correlations",
     "artifact": "artifacts/correlations.json",
+    "evidence_pointer": "#/top/1",
     "statistic": {
       "p": 0.0,
       "ci95": [
@@ -159,13 +1106,38 @@
       "method": "Spearman rank correlation (t approximation)"
     },
     "method": "Spearman rank correlation (t approximation)",
+    "method_rationale": "skew/kurtosis heuristic failed -> Spearman headline",
+    "multiplicity": {
+      "raw_p": 0.0,
+      "q_bh": 0.0,
+      "significant_raw": true,
+      "significant_bh": true
+    },
     "significant_at_0.05": true,
-    "caveat": "correlation does not establish causation"
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "x": "dose",
+      "y": "biomarker",
+      "n_pairs": 32,
+      "recompute": "pairwise complete pairs from analysis_dataset.csv; Pearson and Spearman both in correlations.json"
+    },
+    "caveat": "correlation does not establish causation",
+    "id": "C22",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
   },
   {
-    "claim": "response vs biomarker: spearman coefficient 0.910426 (95% CI [0.818695, 0.956847], p=<0.001, n=30)",
+    "claim": "response vs biomarker: spearman coefficient 0.910426 (95% CI [0.818695, 0.956847], p=<0.001, n=30); BH q=0.0",
     "evidence_step": "correlations",
     "artifact": "artifacts/correlations.json",
+    "evidence_pointer": "#/top/2",
     "statistic": {
       "p": 0.0,
       "ci95": [
@@ -177,19 +1149,356 @@
       "method": "Spearman rank correlation (t approximation)"
     },
     "method": "Spearman rank correlation (t approximation)",
+    "method_rationale": "skew/kurtosis heuristic failed -> Spearman headline",
+    "multiplicity": {
+      "raw_p": 0.0,
+      "q_bh": 0.0,
+      "significant_raw": true,
+      "significant_bh": true
+    },
     "significant_at_0.05": true,
-    "caveat": "correlation does not establish causation"
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "x": "response",
+      "y": "biomarker",
+      "n_pairs": 30,
+      "recompute": "pairwise complete pairs from analysis_dataset.csv; Pearson and Spearman both in correlations.json"
+    },
+    "caveat": "correlation does not establish causation",
+    "id": "C23",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
   },
   {
-    "claim": "OLS regression of response on dose, biomarker: R²=0.830184 (adj. 0.817605), RMSE=21.630634, n=30; significant predictors at 0.05: dose, biomarker",
+    "claim": "dose vs lab_measurements.dose: pearson coefficient 0.973852 (95% CI [0.924396, 0.991106], p=<0.001, n=16); BH q=0.0",
+    "evidence_step": "correlations",
+    "artifact": "artifacts/correlations.json",
+    "evidence_pointer": "#/top/3",
+    "statistic": {
+      "r": 0.973852,
+      "p": 0.0,
+      "ci95": [
+        0.924396,
+        0.991106
+      ],
+      "n": 16
+    },
+    "method": "pearson",
+    "method_rationale": "both approx. normal -> Pearson headline",
+    "multiplicity": {
+      "raw_p": 0.0,
+      "q_bh": 0.0,
+      "significant_raw": true,
+      "significant_bh": true
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "x": "dose",
+      "y": "lab_measurements.dose",
+      "n_pairs": 16,
+      "recompute": "pairwise complete pairs from analysis_dataset.csv; Pearson and Spearman both in correlations.json"
+    },
+    "caveat": "correlation does not establish causation",
+    "id": "C24",
+    "sensitivity": {
+      "robust": false,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "dose vs lab_measurements.response: spearman coefficient 0.859338 (95% CI [0.60431, 0.954644], p=<0.001, n=14); BH q=0.000102",
+    "evidence_step": "correlations",
+    "artifact": "artifacts/correlations.json",
+    "evidence_pointer": "#/top/4",
+    "statistic": {
+      "p": 8.2e-05,
+      "ci95": [
+        0.60431,
+        0.954644
+      ],
+      "n": 14,
+      "rho": 0.859338,
+      "method": "Spearman rank correlation (t approximation)"
+    },
+    "method": "Spearman rank correlation (t approximation)",
+    "method_rationale": "skew/kurtosis heuristic failed -> Spearman headline",
+    "multiplicity": {
+      "raw_p": 8.2e-05,
+      "q_bh": 0.000102,
+      "significant_raw": true,
+      "significant_bh": true
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "x": "dose",
+      "y": "lab_measurements.response",
+      "n_pairs": 14,
+      "recompute": "pairwise complete pairs from analysis_dataset.csv; Pearson and Spearman both in correlations.json"
+    },
+    "caveat": "correlation does not establish causation",
+    "id": "C25",
+    "sensitivity": {
+      "robust": false,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "biomarker vs lab_measurements.dose: pearson coefficient 0.914155 (95% CI [0.765223, 0.970206], p=<0.001, n=16); BH q=1e-06",
+    "evidence_step": "correlations",
+    "artifact": "artifacts/correlations.json",
+    "evidence_pointer": "#/top/5",
+    "statistic": {
+      "r": 0.914155,
+      "p": 1e-06,
+      "ci95": [
+        0.765223,
+        0.970206
+      ],
+      "n": 16
+    },
+    "method": "pearson",
+    "method_rationale": "both approx. normal -> Pearson headline",
+    "multiplicity": {
+      "raw_p": 1e-06,
+      "q_bh": 1e-06,
+      "significant_raw": true,
+      "significant_bh": true
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "x": "biomarker",
+      "y": "lab_measurements.dose",
+      "n_pairs": 16,
+      "recompute": "pairwise complete pairs from analysis_dataset.csv; Pearson and Spearman both in correlations.json"
+    },
+    "caveat": "correlation does not establish causation",
+    "id": "C26",
+    "sensitivity": {
+      "robust": false,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "response vs lab_measurements.dose: pearson coefficient 0.940016 (95% CI [0.832013, 0.979364], p=<0.001, n=16); BH q=0.0",
+    "evidence_step": "correlations",
+    "artifact": "artifacts/correlations.json",
+    "evidence_pointer": "#/top/6",
+    "statistic": {
+      "r": 0.940016,
+      "p": 0.0,
+      "ci95": [
+        0.832013,
+        0.979364
+      ],
+      "n": 16
+    },
+    "method": "pearson",
+    "method_rationale": "both approx. normal -> Pearson headline",
+    "multiplicity": {
+      "raw_p": 0.0,
+      "q_bh": 0.0,
+      "significant_raw": true,
+      "significant_bh": true
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "x": "response",
+      "y": "lab_measurements.dose",
+      "n_pairs": 16,
+      "recompute": "pairwise complete pairs from analysis_dataset.csv; Pearson and Spearman both in correlations.json"
+    },
+    "caveat": "correlation does not establish causation",
+    "id": "C27",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "response vs lab_measurements.response: spearman coefficient 0.758242 (95% CI [0.380947, 0.919064], p=0.002, n=14); BH q=0.001859",
+    "evidence_step": "correlations",
+    "artifact": "artifacts/correlations.json",
+    "evidence_pointer": "#/top/7",
+    "statistic": {
+      "p": 0.001673,
+      "ci95": [
+        0.380947,
+        0.919064
+      ],
+      "n": 14,
+      "rho": 0.758242,
+      "method": "Spearman rank correlation (t approximation)"
+    },
+    "method": "Spearman rank correlation (t approximation)",
+    "method_rationale": "skew/kurtosis heuristic failed -> Spearman headline",
+    "multiplicity": {
+      "raw_p": 0.001673,
+      "q_bh": 0.001859,
+      "significant_raw": true,
+      "significant_bh": true
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "x": "response",
+      "y": "lab_measurements.response",
+      "n_pairs": 14,
+      "recompute": "pairwise complete pairs from analysis_dataset.csv; Pearson and Spearman both in correlations.json"
+    },
+    "caveat": "correlation does not establish causation",
+    "id": "C28",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "biomarker vs lab_measurements.response: spearman coefficient 0.678416 (95% CI [0.231027, 0.888986], p=0.008, n=14); BH q=0.007649",
+    "evidence_step": "correlations",
+    "artifact": "artifacts/correlations.json",
+    "evidence_pointer": "#/top/8",
+    "statistic": {
+      "p": 0.007649,
+      "ci95": [
+        0.231027,
+        0.888986
+      ],
+      "n": 14,
+      "rho": 0.678416,
+      "method": "Spearman rank correlation (t approximation)"
+    },
+    "method": "Spearman rank correlation (t approximation)",
+    "method_rationale": "skew/kurtosis heuristic failed -> Spearman headline",
+    "multiplicity": {
+      "raw_p": 0.007649,
+      "q_bh": 0.007649,
+      "significant_raw": true,
+      "significant_bh": true
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "x": "biomarker",
+      "y": "lab_measurements.response",
+      "n_pairs": 14,
+      "recompute": "pairwise complete pairs from analysis_dataset.csv; Pearson and Spearman both in correlations.json"
+    },
+    "caveat": "correlation does not establish causation",
+    "id": "C29",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "lab_measurements.dose vs lab_measurements.response: spearman coefficient 0.937614 (95% CI [0.810004, 0.980442], p=<0.001, n=14); BH q=1e-06",
+    "evidence_step": "correlations",
+    "artifact": "artifacts/correlations.json",
+    "evidence_pointer": "#/top/9",
+    "statistic": {
+      "p": 1e-06,
+      "ci95": [
+        0.810004,
+        0.980442
+      ],
+      "n": 14,
+      "rho": 0.937614,
+      "method": "Spearman rank correlation (t approximation)"
+    },
+    "method": "Spearman rank correlation (t approximation)",
+    "method_rationale": "skew/kurtosis heuristic failed -> Spearman headline",
+    "multiplicity": {
+      "raw_p": 1e-06,
+      "q_bh": 1e-06,
+      "significant_raw": true,
+      "significant_bh": true
+    },
+    "significant_at_0.05": true,
+    "significant_adjusted": true,
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "x": "lab_measurements.dose",
+      "y": "lab_measurements.response",
+      "n_pairs": 14,
+      "recompute": "pairwise complete pairs from analysis_dataset.csv; Pearson and Spearman both in correlations.json"
+    },
+    "caveat": "correlation does not establish causation",
+    "id": "C30",
+    "sensitivity": {
+      "robust": true,
+      "scenarios_tested": [
+        "exclude_iqr",
+        "median_mode_impute",
+        "winsorize_iqr"
+      ]
+    }
+  },
+  {
+    "claim": "OLS regression of response on dose, biomarker, lab_measurements.dose, lab_measurements.response: R²=0.933453 (adj. 0.906734), RMSE=0.772958, n=14; significant predictors at 0.05: none; diagnostics: collinearity: dose VIF=28.123272, biomarker VIF=7.090299, lab_measurements.dose VIF=22.559616; log1p transform of ['lab_measurements.response'] improves CV RMSE by 70.622264% (adopted as sensitivity headline); removing the most influential row (Cook D=111.526691) shifts standardized coefficients by at most 4.180401",
     "evidence_step": "regression",
     "artifact": "artifacts/regression.json",
+    "evidence_pointer": "#",
     "statistic": {
-      "r_squared": 0.830184,
-      "adj_r_squared": 0.817605,
-      "rmse": 21.630634
+      "r_squared": 0.933453,
+      "adj_r_squared": 0.906734,
+      "rmse": 0.772958
     },
-    "method": "OLS multiple linear regression (complete cases)",
-    "caveat": "coefficients are associational; check residual diagnostics in regression.json"
+    "method": "linear regression with 5-fold CV model selection (selected ridge_1)",
+    "method_rationale": "OLS/ridge compared by deterministic 5-fold CV; diagnostics (VIF, Breusch-Pagan, Cook influence, HC3, nonlinearity screen) in regression.json#/diagnostics",
+    "traceability": {
+      "source": "analysis_dataset (cleaned primary table)",
+      "target": "response",
+      "predictors": [
+        "dose",
+        "biomarker",
+        "lab_measurements.dose",
+        "lab_measurements.response"
+      ],
+      "n": 14,
+      "recompute": "complete cases from analysis_dataset.csv; CV folds deterministic (i mod 5)"
+    },
+    "caveat": "coefficients are associational; check residual diagnostics in regression.json",
+    "id": "C31"
   }
 ]

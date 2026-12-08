@@ -1,18 +1,15 @@
 # Classification audit report
 
-- Input items: 6; decided: 2; uncertain (review queue): 4
-- Per-category primary counts: {'clinical-medicine': 1, 'machine-learning': 1}
-- Confidence (decided): {'high': 1, 'medium': 1}
+- Input items: 6; decided: 4; uncertain (review queue): 2
+- Per-category primary counts: {'clinical-medicine': 1, 'machine-learning': 2, 'materials-chemistry': 1}
+- Confidence (decided): {'high': 1, 'medium': 1, 'provisional': 2}
 - Metadata missing tally: {'doi': 2, 'venue': 2}
 - Dedup/version clusters: 0; naming collisions resolved: 0
-- Sanity note: category materials-chemistry received 0 items (taxonomy may be over-broad or batch narrow)
 - Sanity note: category ecology-environment received 0 items (taxonomy may be over-broad or batch narrow)
 
 ## Uncertain queue (never forced)
 | item | reasons | candidates |
 |---|---|---|
-| e1 | title_only_evidence, low_confidence_title_only | machine-learning |
-| e2 | title_only_evidence, low_confidence_title_only | materials-chemistry |
 | e3 | no_category_evidence | - |
 | e4 | no_category_evidence | - |
 

@@ -1,0 +1,120 @@
+{
+  "source": {
+    "type": "csv",
+    "file": "samples/synthetic.csv",
+    "sha256": "8656ea27f3e46260b488753ac8ca4042553e01ed1d7b5d1e428d3f900bdab519",
+    "columns": [
+      "subject_id",
+      "arm",
+      "outcome_effect",
+      "outcome_clean",
+      "outcome_null",
+      "biomarker_skew",
+      "response",
+      "pre",
+      "post",
+      "dose",
+      "dose_response"
+    ]
+  },
+  "field_inventory": {
+    "subject_id": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 0,
+      "n_distinct": 120
+    },
+    "arm": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 0,
+      "n_distinct": 2
+    },
+    "outcome_effect": {
+      "n_rows": 122,
+      "n_missing": 1,
+      "missing_percent": 0.819672131147541,
+      "n_numeric_parseable": 121,
+      "n_distinct": 117
+    },
+    "outcome_clean": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 122,
+      "n_distinct": 117
+    },
+    "outcome_null": {
+      "n_rows": 122,
+      "n_missing": 1,
+      "missing_percent": 0.819672131147541,
+      "n_numeric_parseable": 121,
+      "n_distinct": 116
+    },
+    "biomarker_skew": {
+      "n_rows": 122,
+      "n_missing": 1,
+      "missing_percent": 0.819672131147541,
+      "n_numeric_parseable": 121,
+      "n_distinct": 119
+    },
+    "response": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 0,
+      "n_distinct": 2
+    },
+    "pre": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 122,
+      "n_distinct": 118
+    },
+    "post": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 122,
+      "n_distinct": 118
+    },
+    "dose": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 122,
+      "n_distinct": 107
+    },
+    "dose_response": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 122,
+      "n_distinct": 115
+    }
+  },
+  "column_profile": null,
+  "declared_units": {},
+  "unit_policy": "units are taken from the case dictionary/task when stated; otherwise reported as stored/unstated — no conversion factor is guessed",
+  "missing_tokens": [
+    "",
+    "-999",
+    "N/A",
+    "NA",
+    "未检测"
+  ],
+  "duplicates": {
+    "id_column": "subject_id",
+    "n_rows": 122,
+    "n_unique_ids": 120,
+    "n_duplicate_ids": 1,
+    "duplicate_ids": {
+      "S011": 3
+    },
+    "policy": "duplicates are reported, not silently dropped; analyses use rows as delivered unless the spec declares dedupe",
+    "dedupe_applied": "kept first occurrence; rows 122 -> 120"
+  }
+}

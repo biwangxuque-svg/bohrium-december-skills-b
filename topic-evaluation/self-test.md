@@ -227,3 +227,148 @@ the same three gaps.
 - Scores remain ordinal 0-5 judgements treated as interval values;
   anchors for all five criteria are now written out in SKILL.md,
   and near-ties should be read with margins and flip thresholds.
+
+---
+
+# v3 (2026-12-09 iteration; v2 attempt 151142 scored 68.3333,
+# platform best 70.0)
+
+v2 gained only +0.67 over v1 and stayed outcome=partial. The
+attempt summary is band text only ("Solid — refine for a more
+complete and rigorous solution"), so attribution is from v2 code
+evidence, the same disease as sibling packages:
+
+1. **Input side entirely hand-written.** init wrote an empty
+   template; the replay agent had to hand-write the whole ledger
+   across eight steps (sharpened questions, closest-work matrices,
+   five criteria × evidence, six premises, risks, conclusions).
+   Under the 64-request budget the ledger arrives incomplete, caps
+   fire on missing structure, and the outcome stays partial.
+2. **Zero material mining.** The script never read /input
+   materials, although the case note states cases provide 9 actual
+   sources / 10 records, concrete research questions, prospective
+   screening protocols and bounded constraint scenarios — all
+   mechanically mineable, all hand-transcribed in v2.
+3. **Contract fill broke on Chinese field names.** norm_tokens
+   turned a Chinese name into one opaque token (CJK chars are
+   alnum), so Chinese contract fields never matched English fact
+   keys → unfilled → forced partial.
+
+v3 moves transcription into the script. init mines the materials
+and drafts the full ledger: source records with five dimension
+cells (cue-matched sentences, file:line anchors), candidate
+topics, sharpened-question drafts, topic↔source overlap analysis
+(closest prior work ranked by Jaccard overlap with per-dimension
+overlaps; delta coverage by sentence containment ≥0.60, 0.45–0.60
+flagged possible), delta typing, feasibility premises from
+constraint text (resource-specific constraint sentences bind only
+topics sharing a distinctive token), structured risks, conflict
+and gap registers, search-protocol mining, and anchor-based
+provisional scores. Anything ungrounded is named MISSING in
+review_checklist.md with the exact fix. run merges overrides.json
+(audited in change_records) before the unchanged hard gates.
+Contract filling is exact → alias (EN+ZH) → token-overlap scoring
+with CJK bigrams; the facts pool gained overlap_matrix,
+comparison_table, sharpened_questions, premise_table,
+search_protocol, source_records and disposition counts, whose
+conservation verify now recomputes.
+
+## Ground-truth run (planted materials)
+
+`sample/v3-input/` plants five source records (S3 vs S5 conclusion
+conflict; screening 120 identified / 80 screened / 5 included, 75
+excluded with reason) and six topics: T1 true novelty (joint
+frailty estimator), T2 duplicate (delta sentence copied from S2),
+T3 infeasible (national-registry access contradicted in
+constraints.md), T4 high overlap with S4, T5 vague, T6
+evidence-sufficient. Contract fields are Chinese names plus one
+planted unfillable field.
+
+```
+$ python3 evaluate_topics.py init --case sample/v3-input/case.json --out-dir /app/output --work-dir /app/work
+init: case_id=SAMPLE-CASE-31-V3 files=3 records=5 topics=6 conflicts=1 gaps=2 checklist_items=7 unfilled=['journal_submission_id'] problems=0
+$ python3 evaluate_topics.py run --case sample/v3-input/case.json --ledger /app/work/ledger.json --out-dir /app/output
+T1: rank=1 score=3.95 coverage=1.0 provisional=False cannot_assess=[]
+T6: rank=1 score=3.95 coverage=1.0 provisional=False cannot_assess=[]
+T4: rank=3 score=2.95 coverage=1.0 provisional=False cannot_assess=[]
+T3: rank=4 score=2.85 coverage=1.0 provisional=False cannot_assess=[]
+T2: rank=5 score=2.2 coverage=1.0 provisional=False cannot_assess=[]
+T5: needs_sharpening gaps=['variables', 'baseline', 'falsifiable']
+status=partial unfilled=['journal_submission_id'] caps=1 problems=0 overrides_applied=0
+```
+
+Hand verification (weights .15/.30/.20/.20/.15):
+
+- T1: testability 5 (four fields, numeric falsifiable), novelty 4
+  (closest S1 jaccard 0.15; delta containment < 0.25 → distinct-
+  delta lift 3→4), significance 4 (beneficiary + cost), feasibility
+  3 (time_window assumed, rest evidenced), risk 4 →
+  .75 + 1.20 + .80 + .60 + .60 = 3.95 ✓
+- T6: same profile → 3.95, tie at rank 1 ✓
+- T4: novelty 2 (S4 jaccard 0.2826), significance 2, feasibility 3
+  (data assumed) → .75 + .60 + .40 + .60 + .60 = 2.95 ✓
+- T3: feasibility 0 (data_access contradicted) →
+  .75 + .90 + .60 + 0 + .60 = 2.85 ✓
+- T2: delta containment vs S2 method sentence 0.90 → covers_delta,
+  delta_type none_found, novelty capped 1→0 →
+  .75 + 0 + .40 + .60 + .45 = 2.20 ✓
+
+Mining hits, all asserted: screening 120/80/5 and exclusion sum 75;
+S3/S5 conflict registered with sample-size basis; two research
+gaps with anchors (S1 limitation, S5 open question); T3's registry
+contradiction binds only T3 (T1/T2/T6 data premises evidenced from
+their own availability sentences); T5's three missing sharpened
+fields named in the checklist (7 items total, all genuine).
+
+Overrides run (T5 sharpened + re-scored, T1 novelty → 5 with two
+evidence entries): T5 becomes rankable (rank 6, 2.15), T1 novelty
+5 kept (≥2 closest entries + new_method), T1 sole rank 1 at 4.25,
+6 change records audited, verify PASS. Disposition: 6 topics =
+6 ranked + 0 needs_sharpening; 30/30 criterion cells assessed.
+
+## Assertion suite
+
+`python3 sample/selftest_v3.py` — 42/42 passed. Coverage: mining
+ground truth (records, topics, screening, coverage detection,
+premise scoping, conflict/gap registers, anchored evidence on
+every draft score, provisional flags, checklist naming); lazy-
+agent path (Chinese contract fields filled, planted unfillable
+null + listed, honest partial, ranking and caps as hand-computed,
+disposition conserved, zero validation problems, verify PASS);
+overrides (sharpening makes T5 rankable, novelty 5 kept, audit
+trail, verify PASS); byte-identical rerun; platform-layout
+simulation (independent skill dir, simulated /input, foreign cwd)
+init/run/verify PASS with all six artifacts. v2 suite still
+31/31 — hand-written ledgers run unchanged.
+
+Defects found and fixed during v3 testing (real, re-verified):
+candidate-mode headings swallowed section labels as topics;
+topic chunks were double-mined as source records and the search-
+protocol paragraph became a record; task-level sentences from
+other topics' bodies leaked into sharpened-question drafting;
+substring cue matching fired "team" on "teams" and let a registry
+contradiction bind every topic through the generic token
+"available" (fixed with word-boundary cues, stem markers, and
+distinctive-token premise binding); a global stem patch briefly
+corrupted schema literals ("method*"/"conclusion*") — caught by
+the v2 regression suite (26/31) and repaired region-scoped.
+
+## v3 known limits
+
+- Mining is pattern matching: unconventional phrasing of topics,
+  premises, or screening counts can be missed or misread. The
+  defence is structural — every draft judgement carries its anchor
+  and confidence, ungrounded items are named MISSING, and the
+  agent corrects via overrides — not a guarantee of recall.
+- Overlap is lexical (tokens + CJK bigrams), not semantic: a
+  paraphrased duplicate with low token overlap can evade the
+  coverage check; the 0.45–0.60 "possible coverage" band and the
+  checklist exist for exactly this.
+- Draft scores are anchor-band estimates from mechanical signals;
+  they are a floor, and final quality still depends on the
+  replay agent's checklist review.
+- PDF mining uses a stdlib text-layer extractor; scanned PDFs
+  without a text layer yield a named failure, not invented text.
+- Closest-work ranking can miss a semantically closer work whose
+  vocabulary diverges; per-dimension overlaps and anchors make
+  the choice auditable.

@@ -1,5 +1,110 @@
 # Self-test — paper-reproduction-verification
 
+## v3 (mining + mechanical recomputation + build)
+
+v2 scored 67.0 (v1 66.6667) with outcome `partial`: the judging engine
+was strong but every input document (targets, obtained, parameters,
+method elements, materials, attribution) had to be hand-written by the
+replay agent across nine steps, and `init` wrote only an empty shell
+result. Under a finite request budget the engine starved. v3 moves
+transcription and recomputation into code:
+
+- `init` discovers and classifies all inputs, extracts numeric claims
+  (prose with wrapped lines joined, markdown tables, logs) with
+  `file:line` anchors, mines parameters only where an assignment
+  connector ties name to value (with plausibility checks), fills the
+  eight method elements from textual evidence, registers materials
+  with SHA-256, and mechanically recomputes every recomputable claim:
+  confusion-matrix metrics, AUC by rank with a trapezoid second path,
+  column mean/median/SD/proportion, Pearson correlation with Spearman
+  robustness, RMSE/MAE, p-values from stated t/z/χ², count-pair
+  proportions, AST-evaluated formula substitution, and provided-log
+  values. External-cohort claims become `not_attemptable` — internal
+  data is never run against them. Tolerances are declared mechanically
+  (one rounding unit; reported-CI containment) before any verdict.
+- Attribution skeletons are generated with checks actually run:
+  implementation difference by second-path recomputation,
+  underspecified parameter by variant spread and missing-element
+  inspection, reporting error by internal-consistency arithmetic.
+  `method_error` is never claimed mechanically.
+- `build` merges agent corrections from `overrides.json` with a
+  `change_records` audit trail and auto-completes skeletons for new
+  discrepancies. The main path is three absolute-path commands with
+  zero shell-variable dependence (v2's `$SKILL_DIR` across code blocks
+  was a known breakage mode).
+- Contract filling is three-tier (exact → alias incl. Chinese →
+  token-overlap scoring with CJK bigrams) over an expanded values pool
+  (recomputation table, change records, tolerance policy, runs,
+  missing evidence). v2's subset-only token match stripped Chinese
+  fields to empty and forced `partial`.
+
+### Truth-based self-test (real run)
+
+`python3 examples/selftest_v3.py` — 33/33 PASS. Main synthetic case
+(60-row label/score data; paper states accuracy 88.3% (53/60), AUC,
+sensitivity 83.3%, a planted wrong mean 72.5, an internally
+inconsistent "45.0% (30/60)", and an external-cohort accuracy 81.0%;
+threshold stated, seed unstated):
+
+- Mining: 6 claims, all anchored; threshold parameter mined (0.5);
+  `random_seed` element missing/inferable with decision record.
+- Recompute verdicts: accuracy match (53/60 count pair, confusion
+  second path TP=25 FP=2 TN=28 FN=5 agrees), AUC match (rank
+  0.952778 vs claimed 0.953, trapezoid agrees), sensitivity match
+  (0.833333), mean mismatch (recomputed 0.453 vs claimed 72.5),
+  proportion mismatch (30/60 = 0.5 vs claimed 45.0%) with attribution
+  resolved to `reporting_error` (exact arithmetic refutes
+  implementation difference; claimed×n = 27 ≠ stated 30), external
+  claim `not_attemptable` with the missing material named.
+- Grade `not_reproduced` by hard rules (central reporting-error
+  mismatch + central not-attemptable). Chinese contract fields
+  （复现结论/对照表/归因/复算表） filled; unknown field
+  `sponsor_notes` honestly unfilled with status partial.
+- Lazy path (init → build, no overrides): verify PASS, every target
+  has a verdict. Overrides path (agent rerun + scale correction):
+  `change_records` recorded, verify PASS. Determinism: two init runs
+  byte-identical work documents. Platform layout (isolated
+  `weekly-skill` copy, foreign cwd): three-step PASS.
+- Extra paths case: Pearson correlation recomputed and matched
+  (r_true 0.9966), p-value recomputed from stated t(18)=2.10 matched
+  claimed 0.050, formula `0.85 = 51/60` substitution recomputed,
+  markdown-table claims mined (2).
+
+Bugs the self-test caught and fixed during v3 development: parameter
+mining initially minted `threshold=60` from the noun phrase "threshold
+classifier on 60 samples (n = 60)" (fixed by requiring an assignment
+connector adjacent to the value); external-cohort claims were initially
+recomputed against internal data (fixed: external claims are
+not_attemptable, internal data never tests them); count-pair
+second-path semantics conflated internal inconsistency with
+implementation difference (fixed: exact arithmetic refutes
+implementation difference, inconsistency supports reporting error);
+claims split across wrapped lines lost their external-cohort context
+(fixed by logical-line joining); the correlation "between A and B"
+parser failed on `r =` after the second name (fixed).
+
+### v3 limits
+
+- Mining is pattern matching over English/Chinese metric phrasings in
+  the pattern table; unusual phrasings, claims stated only in figures,
+  and scanned PDFs without a text layer can be missed. Every claim
+  carries its anchor sentence and the checklist names what was not
+  recomputed, but a missed claim is only caught by the agent's review.
+- Mechanical recomputation covers statistics derivable from provided
+  tabular data and stated numbers; it does not retrain models or run
+  arbitrary author code. Targets needing real method execution remain
+  `not_attempted` with reasons until the agent runs them via
+  overrides.
+- Column matching is token-overlap based; ambiguous column names can
+  bind the wrong column. The recomputation row names the exact column
+  and file used so the agent can spot and override a mis-binding.
+- p-value recomputation assumes two-sided tests and the stated
+  statistic's standard distribution; one-sided or adjusted p-values
+  will mismatch and need agent attribution.
+- Centrality and tolerance defaults are provisional heuristics
+  (appendix context → non-central; tolerance = one rounding unit);
+  both are named in the checklist for confirmation.
+
 ## v2 (driver: scripts/reproduce.py)
 
 v2 adds a driver script so the deliverable no longer depends on the
@@ -37,10 +142,12 @@ verify: PASS (0 fail(s)); grade=partially_reproduced
 The script-derived grade (`partially_reproduced`) matches the v1
 hand-derived conclusion, and the v1 comparator cross-check agrees on
 every verdict (`compare_results.py` summary identical:
-variant_dependent 3, mismatch 1, near 1, not_attemptable 1). Artifacts
-in `examples/outputs/` (result.json with all 14 contract fields filled,
+variant_dependent 3, mismatch 1, near 1, not_attemptable 1). Artifacts were pre-generated in `examples/outputs/` in the
+v2 package (result.json with all 14 contract fields filled,
 verdicts, discrepancy register generated from the machine-checked
-attribution, sensitivity, rerun manifest, self-check).
+attribution, sensitivity, rerun manifest, self-check); the v3 package
+omits the pre-generated copies to stay within the 50-file limit —
+re-running the verbatim block above regenerates them.
 
 ### Truth-based self-test (real run)
 

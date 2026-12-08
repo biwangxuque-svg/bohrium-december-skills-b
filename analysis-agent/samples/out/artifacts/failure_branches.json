@@ -1,0 +1,14 @@
+[
+  {
+    "step": "classification",
+    "code": "NO_TARGET",
+    "disposition": "no categorical classification target identified",
+    "impact": "classification conclusions absent by design, not by failure"
+  },
+  {
+    "step": "time_series",
+    "code": "NO_TARGET",
+    "disposition": "no datetime column identified or too few periods",
+    "impact": "trend conclusions absent by design, not by failure"
+  }
+]

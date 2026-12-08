@@ -69,7 +69,9 @@
         {
           "doc_id": "<doc-id>",
           "locator": "<locator>",
-          "quote": "<verbatim fragment>"
+          "page": 1,
+          "quote": "<verbatim fragment>",
+          "section": "<section title the anchor sits in>"
         }
       ],
       "body": "<what the method does>",
@@ -110,6 +112,7 @@
         "definition": "<definition>",
         "kind": "concept",
         "related_concepts": [],
+        "term": "<concept term (acronym if the source defines one)>",
         "source_anchor": {
           "doc_id": "<doc-id>",
           "quote": "<same quote as the note anchor>"

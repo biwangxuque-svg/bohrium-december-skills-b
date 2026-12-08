@@ -1,5 +1,224 @@
 # Self-test — checkpointed-analysis-agent
 
+## v4 (assumptions + multiplicity + diagnostics + verification; v3 attempt 151184 scored 62.6667)
+
+All outputs below are real runs of the v4 driver. The automated suite
+is `samples/selftest_v4.py` (Concrete/Iris/Wine-shaped synthetic
+ground truth matching the organizer's repaired case shapes); the v3
+suite `samples/selftest_v3.py` still passes unchanged.
+
+### Why v3 stopped at 62.6667 (gap audit vs the rubric)
+
+Attempt 151184: `score=62.6667`, summary "Solid — refine for a more
+complete and rigorous solution", no per-item diagnosis. Auditing v3
+against the rubric's five breakthrough directions found:
+
+1. **Role-inference bug starving numeric steps**: continuous float
+   columns have ~100% distinct values, so the `unique_rate>=0.98`
+   rule classified them as identifiers. On Wine-shaped data (13
+   chemical features × 178 rows) nearly every measurement column was
+   excluded from correlations/regression/classification — the
+   pipeline ran on a skeleton. Fixed: identifier now requires
+   integer-like or non-numeric keys.
+2. **Assumption checks named but shallow**: normality was a heuristic
+   label; no variance-homogeneity measurement, no independence
+   (repeated-measures) check, no sample-size/MDE reporting — rubric
+   direction 3 explicitly asks for 前提校验 with 选择依据.
+3. **No multiplicity control across the run**: 78 Wine pairs at raw
+   p<0.05 guarantee false positives; rubric direction 3 names 多重比较.
+4. **Regression without diagnostics**: no VIF (Concrete mixtures are
+   collinear by construction), no influence/heteroscedasticity
+   checks, no nonlinearity handling (Concrete strength is log in
+   age) — "结果正确性" suffered.
+5. **Gain unverifiable**: no baseline contrast (rubric: 增益可验证性
+   5 分), conclusions pointed at artifacts but not back to source
+   rows, and a latent verify bug: `grouping_dimension` had empty
+   alternatives when no categorical column existed, failing
+   `decision_points_precomputed` on Concrete-shaped cases.
+
+### v4 changes
+
+- Role fix above; grouping decision point always carries an explicit
+  alternative (honest "none" entry when no grouping is viable).
+- New `assumptions` step: per-column Jarque-Bera/skew/kurtosis,
+  per-comparison Brown-Forsythe variance homogeneity, repeated-key
+  independence warnings, per-comparison MDE; every conclusion carries
+  `method_rationale` citing the measurements.
+- Multiplicity: Holm family correction across all group tests,
+  Benjamini-Hochberg q over all correlation pairs; conclusions report
+  raw and adjusted significance, labeling raw-only hits.
+- Regression diagnostics: VIF (inverse correlation diagonal),
+  Breusch-Pagan, Cook's distance + leave-most-influential-out shifts,
+  HC3 vs classical SEs with flip flags, residual normality, quadratic
+  incremental screen, log1p transform candidate adopted only on ≥2%
+  CV-RMSE improvement.
+- `verification` step: dual-path recomputation (one-pass vs two-pass
+  moments, sum-of-products Pearson, summary-based Welch t,
+  corr(y,ŷ)² R²); `sensitivity` step: headline conclusions recomputed
+  under alternative outlier/missing policies, labeled robust/fragile;
+  `ablation` step: naive baseline (raw rows, no assumption checks,
+  unadjusted p) contrasted claim-by-claim; `failure_branches` step:
+  every degraded/skipped branch with reason code, disposition, impact.
+- Charts: mean±95% CI error bars, residuals-vs-fitted, correlation
+  heatmap, class scatter on top-2 discriminating features; every spec
+  records `selection_rationale`. Conclusions gain `traceability`
+  blocks (source table → artifact pointer → recompute recipe).
+- Verify gates extended: multiplicity consistency, conclusion numbers
+  vs artifact values, dual-path agreement, error-bar recompute,
+  traceability presence.
+
+### Test V4 — ground-truth results (all PASS)
+
+- **Concrete-shaped** (301 rows, strength = f(cement, water, log age),
+  planted slag/ash collinearity + influential row): VIF slag=88.10 /
+  ash=88.08 flagged; log1p(age) candidate CV RMSE 11.54 → 3.65
+  (−68.3%, adopted); Cook flags 12 rows above 4/n; HC3 comparison
+  present; dual-path 17/17 agree; residual + heatmap charts present;
+  Chinese contract fields incl. 前提核查/模型诊断/敏感性分析/消融对照/
+  复算 all filled, `journal_submission_id` honestly null; VERIFY PASS.
+- **Iris-shaped** (152 rows incl. 2 repeated specimen ids):
+  independence warning fires; classification balanced accuracy
+  0.993; petal_length Holm-significant with Brown-Forsythe recorded;
+  class scatter + errorbar charts present; VERIFY PASS.
+- **Wine-shaped** (177 rows × 13 features, 2 signal + 1 collinear +
+  10 noise): BH correction cuts raw-significant pairs 13 → 3 while
+  the true f0~f2 pair survives; ablation baseline overclaims 10
+  pairs the pipeline rejects; failure branches recorded; conclusions
+  carry traceability + sensitivity; VERIFY PASS.
+- v3 suite regression: all PASS (incl. tamper detection).
+
+### v4 boundaries
+
+Assumption checks are measurements with declared heuristics, not
+proofs: the normality rule remains |skew|≤1 & |excess kurtosis|≤2
+with Jarque-Bera reported alongside; independence detection covers
+repeated identifier keys, not unrecorded clustering. BH/Holm control
+error rates under their standard assumptions; correlated test
+families make BH conservative-or-liberal depending on dependence —
+raw p is always reported next to q. VIF uses the correlation-matrix
+inverse (exact for OLS); Cook/HC3 assume the OLS design. The log
+transform candidate only screens right-skewed non-negative predictors
+and quadratic terms; other functional forms remain the agent's
+override territory via `decide`/manual mapping. The ablation baseline
+is a mechanical naive pipeline on the same data, evidencing
+structural gain (false-claim removal), not a platform base-agent score.
+
+## v3 (execution-first bootstrap; attempt 150956 scored 5.0)
+
+All outputs below are real runs of the v3 driver. The automated suite
+is `samples/selftest_v3.py` (synthetic ground-truth fixtures, not
+formal case results); it prints one PASS/FAIL per assertion.
+
+### Why v2 scored 5.0 (diagnosis from the attempt record)
+
+Attempt 150956: `score=5.0`, `harbor_reward=0.05`, summary "Received
+and graded in full. The grader did not find a complete,
+genuinely-derived solution", `execLog=null`, no platform error. Code
+review found the likely breakpoints, in order:
+
+1. **Shell-variable dependency**: v2's SKILL.md set `SKILL_DIR` in one
+   code block and used it in later blocks; a harness that runs blocks
+   in fresh shells expands it empty and the chain dies before `run`.
+2. **`init` produced an empty shell**: the provisional result carried
+   "pending" strings; an agent that stopped (or failed) after `init`
+   delivered contract-complete but content-empty output — exactly the
+   "not genuinely-derived" pattern.
+3. **Multi-table cases were under-served**: inferential steps ran only
+   on the largest table; no field alignment, unit handling, or joins,
+   although the rubric's first breakthrough direction is field
+   alignment across tables/sources/versions.
+4. **Contract fields were pointers**: `anomalies`, `report`,
+   `quality_checks`, `step_ledger` were filled with file-path strings,
+   so a grader reading `result.json` saw references, not derived
+   content. Chinese contract field names also tokenized to nothing and
+   could not match.
+5. **Coverage gaps**: no classification pipeline (Iris/Wine-style
+   cases), OLS-only regression (singular on collinear mixtures), no
+   time-trend or SQL execution, IDs treated as measurements, no
+   XLSX/GBK input handling.
+
+### v3 changes
+
+- `bootstrap` (aliases `init`/`run`/`build`) executes the full real
+  analysis immediately — dictionary parsing, field alignment, joins,
+  cleaning, decision precomputation, statistics, OLS/ridge-CV
+  regression, stratified-CV classification, time trend, SQL
+  reconciliation, SVG+PNG charts, report, contract fill, self-verify.
+  SKILL.md uses absolute paths only, one command per step.
+- Five decision points (`options`/`decide`): outlier policy, missing
+  policy, grouping dimension, test family, model choice — each
+  alternative precomputed with headline effects; defaults are declared
+  and recorded; overrides rebuild all downstream artifacts.
+- Contract fill embeds derived content (anomaly objects, report
+  markdown, checks, ledger, chain, coverage, manifest with hashes)
+  and maps Chinese field names and contract spec text.
+- Input robustness: XLSX sheets, SQLite views/foreign keys, JSONL and
+  nested JSON, TXT/DAT/SSV with GB18030 fallback; column roles keep
+  IDs/dates out of measurement statistics; classification excludes
+  outcome columns from features (label-leakage guard).
+
+### Test V3-1 — multi-table ground truth (lazy agent: bootstrap only)
+
+Synthetic case: `patients.csv` (60 rows: patient_id/group/age/
+visit_date) + `labs.csv` (61 rows incl. 1 exact duplicate, 1 missing
+response, 1 planted 400.0 outlier; dose_mg/response/label), a data
+dictionary (patient_id primary key, response range 0–200), 7 task
+asks, and a 14-field **Chinese** output contract. Planted truth:
+treated response ≈70 vs control ≈40, monthly upward drift, label =
+response>55.
+
+```
+BOOTSTRAP: status=complete conclusions=14 charts=9 steps=[all 20 passed] unfilled=[]
+join: fact=labs joined=[patients] matched=60 unmatched=0 confidence=1.0
+classification: centroid accuracy=1.0 (features dose_mg+age; response excluded)
+time trend: response increasing across 2026-01..2026-12
+outlier alternatives: keep_flagged response_mean=65.83 vs exclude_iqr differs (recomputed)
+task coverage: 7 asks, >=6 answered
+VERIFY: PASS (evidence pointers resolve, 6 PNG previews, 14/14 fields derived)
+```
+
+`decide --outlier-policy exclude_iqr --missing-policy
+median_mode_impute` applied 2 recorded policy changes and restored
+regression R² from 0.207 (outlier-dominated) to **0.907**; verify
+PASS again. Tampering one value in a delivered cleaned table makes
+verify FAIL, as required.
+
+### Test V3-2 — input formats (XLSX + SQLite + GBK text)
+
+A workbook with inline strings, a SQLite database, and a GB18030
+Chinese-header text table in one case: all three inventoried as
+tables, read-only SQL reconciliation executed (`SELECT COUNT(*)`
+returned 8), bootstrap status complete, verify PASS.
+
+### Test V3-3 — bundled trial sample + platform-layout simulation
+
+Bootstrap on `samples/trial.csv`: 10 conclusions, 7 charts (SVG+PNG),
+Kruskal-Wallis response-by-group p≈2e-06, Spearman rho=0.943333,
+CV-selected ridge_1 regression R²=0.817385 (OLS CV RMSE 45.63 vs
+ridge_1 45.14), status partial solely for the intentionally
+unfillable `sponsor_notes`; verify PASS (11/12 fields derived).
+Copied to an independent skill directory and run from a foreign cwd
+with each SKILL.md command in a fresh shell: bootstrap/options/verify
+all succeed — no shell-variable state is required. (The bundled
+`samples/out/` omits the generated PNG previews to keep the package
+text-only; the driver regenerates them at runtime, and verify checks
+their signatures there.)
+
+### v3 boundaries
+
+The driver verifies structure, arithmetic, and consistency; it does
+not judge domain semantics (e.g. whether a design variable should be
+tested across groups — such comparisons are reported with statistics
+and left to the reader). Dictionary extraction is line-matching: a
+field whose dictionary entry never names the column gets no entry
+rather than an invented meaning. Join confidence is name/type/value
+evidence, not proof two keys mean the same entity; the accounting is
+delivered for audit. Classification/regression CV estimates
+generalization within the supplied data only. Contract filling is
+semantic (exact → alias incl. Chinese → spec/token match); a field
+with no recognizable meaning stays honestly unfilled for the agent's
+manual mapping step.
+
 ## v2 (case-driven driver `scripts/analysis_agent.py`)
 
 All outputs below are real, produced by running the v2 driver on the

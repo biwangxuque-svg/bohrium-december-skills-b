@@ -8,12 +8,14 @@
       "source": "unknown",
       "sha256": "e111",
       "classification": {
-        "status": "uncertain",
-        "primary_category": null,
-        "labels": [],
-        "confidence": "low",
-        "uncertain_reasons": [
-          "title_only_evidence",
+        "status": "provisional",
+        "primary_category": "machine-learning",
+        "labels": [
+          "machine-learning"
+        ],
+        "confidence": "provisional",
+        "uncertain_reasons": [],
+        "provisional_reasons": [
           "low_confidence_title_only"
         ],
         "candidates": [
@@ -65,7 +67,18 @@
           }
         ]
       },
-      "tags": [],
+      "tags": [
+        {
+          "tag": "neural network",
+          "source": "evidence:title",
+          "raw": "neural network"
+        },
+        {
+          "tag": "transformer",
+          "source": "evidence:title",
+          "raw": "transformer"
+        }
+      ],
       "tags_truncated": false,
       "metadata": {
         "present": {
@@ -88,7 +101,7 @@
       "cluster_id": null,
       "cluster_role": null,
       "consistency_adjustment": null,
-      "target_path": "_review/uncertain/Park-2020-Neural-Network-Transformer-Models.pdf"
+      "target_path": "01-Machine-Learning/Park-2020-Neural-Network-Transformer-Models.pdf"
     },
     {
       "id": "e2",
@@ -97,12 +110,14 @@
       "source": "unknown",
       "sha256": "e222",
       "classification": {
-        "status": "uncertain",
-        "primary_category": null,
-        "labels": [],
-        "confidence": "low",
-        "uncertain_reasons": [
-          "title_only_evidence",
+        "status": "provisional",
+        "primary_category": "materials-chemistry",
+        "labels": [
+          "materials-chemistry"
+        ],
+        "confidence": "provisional",
+        "uncertain_reasons": [],
+        "provisional_reasons": [
           "low_confidence_title_only"
         ],
         "candidates": [
@@ -153,7 +168,13 @@
           }
         ]
       },
-      "tags": [],
+      "tags": [
+        {
+          "tag": "catalyst",
+          "source": "evidence:title",
+          "raw": "catalyst"
+        }
+      ],
       "tags_truncated": false,
       "metadata": {
         "present": {
@@ -176,7 +197,7 @@
       "cluster_id": null,
       "cluster_role": null,
       "consistency_adjustment": null,
-      "target_path": "_review/uncertain/Park-2019-Notes-on-a-Catalyst.pdf"
+      "target_path": "03-Materials-Chemistry/Park-2019-Notes-on-a-Catalyst.pdf"
     },
     {
       "id": "e3",
@@ -192,6 +213,7 @@
         "uncertain_reasons": [
           "no_category_evidence"
         ],
+        "provisional_reasons": [],
         "candidates": [],
         "scores": [
           {
@@ -280,6 +302,7 @@
         "uncertain_reasons": [
           "no_category_evidence"
         ],
+        "provisional_reasons": [],
         "candidates": [],
         "scores": [
           {
@@ -363,6 +386,7 @@
         ],
         "confidence": "high",
         "uncertain_reasons": [],
+        "provisional_reasons": [],
         "candidates": [
           "machine-learning"
         ],
@@ -476,6 +500,7 @@
         ],
         "confidence": "medium",
         "uncertain_reasons": [],
+        "provisional_reasons": [],
         "candidates": [
           "clinical-medicine",
           "materials-chemistry"
@@ -586,15 +611,17 @@
   "collisions": [],
   "summary": {
     "input_items": 6,
-    "decided": 2,
-    "uncertain": 4,
+    "decided": 4,
+    "uncertain": 2,
     "per_category_primary": {
       "clinical-medicine": 1,
-      "machine-learning": 1
+      "machine-learning": 2,
+      "materials-chemistry": 1
     },
     "confidence_distribution": {
       "high": 1,
-      "medium": 1
+      "medium": 1,
+      "provisional": 2
     },
     "metadata_missing_tally": {
       "doi": 2,
@@ -603,7 +630,6 @@
     "clusters": 0,
     "collisions": 0,
     "distribution_sanity_notes": [
-      "category materials-chemistry received 0 items (taxonomy may be over-broad or batch narrow)",
       "category ecology-environment received 0 items (taxonomy may be over-broad or batch narrow)"
     ],
     "new_category_proposals": [

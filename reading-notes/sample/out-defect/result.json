@@ -52,19 +52,29 @@
       "notes": 10,
       "questions_open": 2,
       "questions_total": 2,
-      "warnings": 9
+      "warnings": 7
+    },
+    "extraction": {
+      "documents_mined": 0,
+      "failures": [],
+      "structure_file": "structure.json",
+      "version_conflicts": 0
     },
     "gain_evidence": {
+      "anchor_corrections_applied": 0,
       "anchor_quotes_checked": 10,
+      "annotations_total": 4,
       "basis_gated_links": 4,
       "duplicate_files_merged": 1,
       "naive_keyword_link_pairs": 37,
       "note": "same-input baseline: keyword-overlap linking and unverified quote copying computed on this run's own notes; gated linking and quote verification are the skill's mechanisms",
+      "notes_machine_drafted": 0,
       "over_connection_avoided": 33,
-      "quotes_failing_verification": 1
+      "quotes_failing_verification": 1,
+      "quotes_machine_verified": 9
     },
     "operation_log": "operation-log.json",
-    "searches_executed": 6,
+    "searches_executed": 9,
     "validation": {
       "errors": [
         {
@@ -158,16 +168,6 @@
           "code": "duplicate_anchor",
           "message": "same quote+document as n008",
           "note_id": "n009"
-        },
-        {
-          "code": "duplicate_anchor",
-          "message": "same quote+document as n001",
-          "note_id": "n010"
-        },
-        {
-          "code": "duplicate_anchor",
-          "message": "same quote+document as n007",
-          "note_id": "n010"
         },
         {
           "code": "document_without_notes",
@@ -629,7 +629,7 @@
         "errors": 13,
         "event": "build",
         "quote_checks": "performed",
-        "warnings": 9
+        "warnings": 7
       }
     ],
     "files": [

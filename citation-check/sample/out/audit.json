@@ -1,14 +1,20 @@
 {
   "entries_parsed": 6,
-  "markers_found": 13,
+  "markers_found": 16,
   "marker_counts": {
     "[1]": 3,
-    "[2]": 6,
+    "[2]": 8,
     "[3]": 2,
     "[6]": 1,
+    "[7]": 1,
     "(Garcia, 2018)": 1
   },
   "errors": [
+    {
+      "type": "dangling_marker",
+      "marker": "[7]",
+      "detail": "in-text numeric marker has no bibliography entry"
+    },
     {
       "type": "year_mismatch",
       "marker": "(Garcia, 2018)",
@@ -118,6 +124,26 @@
         "12",
         "18"
       ]
+    },
+    {
+      "sentence": "The cohort report states that \"68 of 412 students (16.5%) reported using phones in bed\" [2].",
+      "markers": [
+        "[2]"
+      ],
+      "numbers": [
+        "68",
+        "412 s",
+        "16.5%"
+      ]
+    },
+    {
+      "sentence": "The cohort report states that \"students slept 42 min more on school nights\" [2].",
+      "markers": [
+        "[2]"
+      ],
+      "numbers": [
+        "42 min"
+      ]
     }
   ],
   "pass": false,
@@ -152,6 +178,11 @@
         "detail": "one marker group carries 2 numbers; confirm each number is supported by that source"
       },
       {
+        "type": "marker_covers_multiple_numeric_claims",
+        "sentence": "The cohort report states that \"68 of 412 students (16.5%) reported using phones in bed\" [2].",
+        "detail": "one marker group carries 3 numbers; confirm each number is supported by that source"
+      },
+      {
         "type": "possible_sample_size_inconsistency",
         "values": {
           "412": [
@@ -166,6 +197,5 @@
     ],
     "errors": [],
     "dois_found": []
-  },
-  "manuscript": "sample/manuscript-v2.md"
+  }
 }

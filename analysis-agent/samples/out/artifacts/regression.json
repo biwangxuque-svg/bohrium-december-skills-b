@@ -1,51 +1,293 @@
 {
-  "n": 30,
-  "r_squared": 0.830184,
-  "adj_r_squared": 0.817605,
-  "rmse": 21.630634,
-  "residual_df": 27,
+  "n": 14,
+  "r_squared": 0.933453,
+  "adj_r_squared": 0.906734,
+  "rmse": 0.772958,
+  "residual_df": 9,
   "terms": [
     {
       "term": "(intercept)",
-      "coef": -5.740677,
-      "se": 6.5198,
-      "t": -0.880499,
-      "p": 0.38636,
+      "coef": 18.900848,
+      "se": 1.307888,
+      "t": 14.451427,
+      "p": 0.0,
       "ci95": [
-        -19.118202,
-        7.636848
+        15.9422,
+        21.859496
       ]
     },
     {
       "term": "dose",
-      "coef": -9.514972,
-      "se": 1.783636,
-      "t": -5.334591,
-      "p": 1.2e-05,
+      "coef": 0.460398,
+      "se": 0.543944,
+      "t": 0.846407,
+      "p": 0.419261,
       "ci95": [
-        -13.174691,
-        -5.855252
+        -0.770089,
+        1.690885
       ]
     },
     {
       "term": "biomarker",
-      "coef": 27.854966,
-      "se": 2.785371,
-      "t": 10.000452,
-      "p": 0.0,
+      "coef": 0.907259,
+      "se": 1.040245,
+      "t": 0.872159,
+      "p": 0.405787,
       "ci95": [
-        22.139858,
-        33.570074
+        -1.445939,
+        3.260458
+      ]
+    },
+    {
+      "term": "lab_measurements.dose",
+      "coef": 0.151065,
+      "se": 0.135994,
+      "t": 1.110823,
+      "p": 0.295438,
+      "ci95": [
+        -0.156574,
+        0.458704
+      ]
+    },
+    {
+      "term": "lab_measurements.response",
+      "coef": -0.009498,
+      "se": 0.018392,
+      "t": -0.516397,
+      "p": 0.618025,
+      "ci95": [
+        -0.051104,
+        0.032108
       ]
     }
   ],
-  "residual_skewness": -0.628846,
-  "max_abs_std_residual": 3.091164,
+  "residual_skewness": 0.029896,
+  "max_abs_std_residual": 1.278856,
   "target": "response",
   "predictors": [
     "dose",
-    "biomarker"
+    "biomarker",
+    "lab_measurements.dose",
+    "lab_measurements.response"
   ],
-  "rows_dropped_incomplete": 2,
-  "method": "OLS multiple linear regression (complete cases)"
+  "rows_dropped_incomplete": 18,
+  "method": "linear regression with 5-fold CV model selection (selected ridge_1)",
+  "selected_model": "ridge_1",
+  "selected_lambda": 1.0,
+  "cv_comparison": {
+    "ols": {
+      "lambda": 0.0,
+      "cv_rmse": 4.128433,
+      "computable": true
+    },
+    "ridge_1": {
+      "lambda": 1.0,
+      "cv_rmse": 1.315626,
+      "computable": true
+    },
+    "ridge_10": {
+      "lambda": 10.0,
+      "cv_rmse": 1.496674,
+      "computable": true
+    },
+    "ridge_100": {
+      "lambda": 100.0,
+      "cv_rmse": 2.371996,
+      "computable": true
+    }
+  },
+  "standardized_coefficients": {
+    "dose": 1.100213,
+    "biomarker": 0.755862,
+    "lab_measurements.dose": 1.167025,
+    "lab_measurements.response": -0.063847
+  },
+  "diagnostics": {
+    "vif": {
+      "dose": 28.123272,
+      "biomarker": 7.090299,
+      "lab_measurements.dose": 22.559616,
+      "lab_measurements.response": 1.854418
+    },
+    "vif_note": "VIF>5 moderate collinearity, >10 severe; ridge CV comparison already guards prediction",
+    "residual_normality": {
+      "jb": 0.89974,
+      "p": 0.637711
+    },
+    "heteroscedasticity": {
+      "method": "Breusch-Pagan LM",
+      "lm": 4.219316,
+      "df": 4,
+      "p": 0.377138,
+      "heteroscedastic_at_0.05": false
+    },
+    "influence": {
+      "threshold_4_over_n": 0.285714,
+      "top": [
+        {
+          "row_index": 12,
+          "cook_d": 111.526691,
+          "leverage": 0.998516,
+          "residual": 0.033292
+        },
+        {
+          "row_index": 6,
+          "cook_d": 0.348093,
+          "leverage": 0.397134,
+          "residual": 1.198477
+        },
+        {
+          "row_index": 11,
+          "cook_d": 0.238856,
+          "leverage": 0.547093,
+          "residual": 0.635444
+        },
+        {
+          "row_index": 3,
+          "cook_d": 0.173379,
+          "leverage": 0.277043,
+          "residual": 1.214413
+        },
+        {
+          "row_index": 4,
+          "cook_d": 0.143834,
+          "leverage": 0.325009,
+          "residual": -0.953477
+        }
+      ],
+      "n_above_threshold": 2
+    },
+    "hc3_vs_classical": {
+      "dose": {
+        "coef": 0.460398,
+        "se_classical": 0.543944,
+        "p_classical": 0.419261,
+        "se_hc3": 0.675163,
+        "p_hc3": 0.512463,
+        "significance_flip": false
+      },
+      "biomarker": {
+        "coef": 0.907259,
+        "se_classical": 1.040245,
+        "p_classical": 0.405787,
+        "se_hc3": 1.761879,
+        "p_hc3": 0.619003,
+        "significance_flip": false
+      },
+      "lab_measurements.dose": {
+        "coef": 0.151065,
+        "se_classical": 0.135994,
+        "p_classical": 0.295438,
+        "se_hc3": 0.494253,
+        "p_hc3": 0.766828,
+        "significance_flip": false
+      },
+      "lab_measurements.response": {
+        "coef": -0.009498,
+        "se_classical": 0.018392,
+        "p_classical": 0.618025,
+        "se_hc3": 0.396189,
+        "p_hc3": 0.981398,
+        "significance_flip": false
+      }
+    },
+    "nonlinearity": {
+      "entries": [
+        {
+          "predictor": "dose",
+          "skewness": 0.288675
+        },
+        {
+          "predictor": "biomarker",
+          "skewness": 0.452985,
+          "quadratic_f": 5.558127,
+          "quadratic_p": 0.046133,
+          "quadratic_significant": true
+        },
+        {
+          "predictor": "lab_measurements.dose",
+          "skewness": 0.153839
+        },
+        {
+          "predictor": "lab_measurements.response",
+          "skewness": 2.383765,
+          "quadratic_f": 0.397756,
+          "quadratic_p": 0.545841,
+          "quadratic_significant": false
+        }
+      ],
+      "transform_candidate": {
+        "transformed_predictors": [
+          "lab_measurements.response"
+        ],
+        "transform": "log1p",
+        "cv_rmse_linear": 4.128433,
+        "cv_rmse_log": 1.21284,
+        "improvement_pct": 70.622264,
+        "adopt_rule": "adopt log model as sensitivity headline only if CV RMSE improves >=2%",
+        "adopted": true
+      }
+    },
+    "influence_sensitivity": {
+      "dropped_row_index": 12,
+      "cook_d": 111.526691,
+      "standardized_coef_shifts": {
+        "dose": {
+          "coef_all": 1.182193,
+          "coef_without_top_influence": 0.846676,
+          "shift": -0.335517
+        },
+        "biomarker": {
+          "coef_all": 0.611647,
+          "coef_without_top_influence": -0.014188,
+          "shift": -0.625835
+        },
+        "lab_measurements.dose": {
+          "coef_all": 1.389594,
+          "coef_without_top_influence": 5.569995,
+          "shift": 4.180401
+        },
+        "lab_measurements.response": {
+          "coef_all": -0.185208,
+          "coef_without_top_influence": -3.43893,
+          "shift": -3.253722
+        }
+      },
+      "max_abs_shift": 4.180401
+    }
+  },
+  "fitted_vs_residual": {
+    "fitted": [
+      19.781062,
+      19.968212,
+      19.865139,
+      19.685587,
+      20.753477,
+      20.487948,
+      20.201523,
+      20.657052,
+      25.920927,
+      26.299977,
+      25.723329,
+      26.564556,
+      25.566708,
+      25.824502
+    ],
+    "residuals": [
+      -0.581062,
+      0.531788,
+      -1.165139,
+      1.214413,
+      -0.953477,
+      -0.287948,
+      1.198477,
+      0.042948,
+      -0.820927,
+      0.500023,
+      -0.823329,
+      0.635444,
+      0.033292,
+      0.475498
+    ]
+  }
 }

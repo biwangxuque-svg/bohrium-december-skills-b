@@ -117,7 +117,7 @@
     "dedupe_applied": "kept first occurrence; rows 122 -> 120"
   },
   "missing_data_policy": "complete-case per analysis; every analysis reports its own n, excluded-missing count and n reconciliation; differential missingness across groups is screened and reported; no imputation unless the spec declares a method",
-  "multiplicity": "Holm (family-wise) and Benjamini-Hochberg (FDR) adjusted p reported across all completed declared analyses with p-values; primary/exploratory labels come from the spec, written before outcomes were examined",
+  "multiplicity": "adjusted within scientifically coherent families (group comparisons, correlations, categorical associations, paired, regression): core/confirmatory families use Holm (family-wise), exploratory screens use Benjamini-Hochberg (FDR); both Holm and BH values are reported for every analysis with its family and family size; primary/exploratory labels come from the spec, written before outcomes were examined",
   "analyses": [
     {
       "name": "primary_outcome_by_arm",
@@ -294,9 +294,14 @@
       },
       "status": "complete",
       "chart": "strip + box per group (points shown; n small enough to see every observation)",
-      "p_adj_holm": 9.429686657447256e-05,
-      "p_adj_bh": 4.190971847754336e-05,
-      "interpretation": "Headline: Hodges-Lehmann median difference (A_control - B_treatment) = -6.86 (95% CI -9.76 to -3.92). Test: Mann-Whitney U (normal approx., tie-corrected), statistic = 957, exact p = 1.572e-05, Holm-adjusted p = 9.43e-05 across the declared family. The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Outlier sensitivity: excluding IQR-flagged values (n=[59, 59]) gives p = 2.505e-05 — same conclusion; the finding does not depend on the flagged values. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+      "multiplicity_family": "primary",
+      "tier": "core",
+      "p_adj_holm": 1.571614442907876e-05,
+      "p_adj_bh": 1.571614442907876e-05,
+      "p_adj_family": 1.571614442907876e-05,
+      "family_size": 1,
+      "conclusion_strength": "supported (detectable, sensitivity-consistent, no differential-missingness warning)",
+      "interpretation": "Headline: Hodges-Lehmann median difference (A_control - B_treatment) = -6.86 (95% CI -9.76 to -3.92). Test: Mann-Whitney U (normal approx., tie-corrected), statistic = 957, exact p = 1.572e-05, family-adjusted p = 1.572e-05 (primary). The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Outlier sensitivity: excluding IQR-flagged values (n=[59, 59]) gives p = 2.505e-05 — same conclusion; the finding does not depend on the flagged values. Conclusion strength: supported (detectable, sensitivity-consistent, no differential-missingness warning). Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
     },
     {
       "name": "clean_outcome_by_arm",
@@ -462,9 +467,14 @@
       },
       "status": "complete",
       "chart": "strip + box per group (points shown; n small enough to see every observation)",
-      "p_adj_holm": 0.0026272861362560992,
-      "p_adj_bh": 0.0010509144545024396,
-      "interpretation": "Headline: mean difference (A_control - B_treatment) = -2.474 (95% CI -3.874 to -1.074). Standardized effect: Cohen's d = -0.639 (95% CI -1.006 to -0.272); judge practical importance against the domain's meaningful difference, not against 0.2/0.5/0.8 conventions alone. Test: Welch two-sample t, statistic = -3.501, exact p = 0.0006568, Holm-adjusted p = 0.002627 across the declared family. The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Outlier sensitivity: excluding IQR-flagged values (n=[59, 59]) gives p = 0.0004498 — same conclusion; the finding does not depend on the flagged values. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+      "multiplicity_family": "two_group",
+      "tier": "exploratory",
+      "p_adj_holm": 0.0013136430681280496,
+      "p_adj_bh": 0.0009852323010960372,
+      "p_adj_family": 0.0009852323010960372,
+      "family_size": 3,
+      "conclusion_strength": "supported (detectable, sensitivity-consistent, no differential-missingness warning)",
+      "interpretation": "Headline: mean difference (A_control - B_treatment) = -2.474 (95% CI -3.874 to -1.074). Standardized effect: Cohen's d = -0.639 (95% CI -1.006 to -0.272); judge practical importance against the domain's meaningful difference, not against 0.2/0.5/0.8 conventions alone. Test: Welch two-sample t, statistic = -3.501, exact p = 0.0006568, family-adjusted p = 0.0009852 (two_group). The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Outlier sensitivity: excluding IQR-flagged values (n=[59, 59]) gives p = 0.0004498 — same conclusion; the finding does not depend on the flagged values. Conclusion strength: supported (detectable, sensitivity-consistent, no differential-missingness warning). Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
     },
     {
       "name": "null_outcome_by_arm",
@@ -645,9 +655,14 @@
       },
       "status": "complete",
       "chart": "strip + box per group (points shown; n small enough to see every observation)",
+      "multiplicity_family": "two_group",
+      "tier": "exploratory",
       "p_adj_holm": 0.564159649530622,
       "p_adj_bh": 0.564159649530622,
-      "interpretation": "Headline: Hodges-Lehmann median difference (A_control - B_treatment) = 0.455 (95% CI -1.32 to 2.35). Test: Mann-Whitney U (normal approx., tie-corrected), statistic = 1661, exact p = 0.5642, Holm-adjusted p = 0.5642 across the declared family. The interval includes the null value: the data do not detect an effect at the declared alpha. This is absence of evidence, not evidence of absence — read the CI width: effects inside the interval remain compatible with the data. Precision: at 80% power this design detects effects of about 4.082 (raw units; Cohen's d ≈ 0.514) or larger; smaller true effects would likely go undetected, which bounds what this null result can claim. Outlier sensitivity: excluding IQR-flagged values (n=[56, 59]) gives p = 0.9665 — same conclusion; the finding does not depend on the flagged values. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+      "p_adj_family": 0.564159649530622,
+      "family_size": 3,
+      "conclusion_strength": "inconclusive at this precision (not detectable; the CI/MDE bounds what can be claimed)",
+      "interpretation": "Headline: Hodges-Lehmann median difference (A_control - B_treatment) = 0.455 (95% CI -1.32 to 2.35). Test: Mann-Whitney U (normal approx., tie-corrected), statistic = 1661, exact p = 0.5642, family-adjusted p = 0.5642 (two_group). The interval includes the null value: the data do not detect an effect at the declared alpha. This is absence of evidence, not evidence of absence — read the CI width: effects inside the interval remain compatible with the data. Precision: at 80% power this design detects effects of about 4.082 (raw units; Cohen's d ≈ 0.514) or larger; smaller true effects would likely go undetected, which bounds what this null result can claim. Outlier sensitivity: excluding IQR-flagged values (n=[56, 59]) gives p = 0.9665 — same conclusion; the finding does not depend on the flagged values. Conclusion strength: inconclusive at this precision (not detectable; the CI/MDE bounds what can be claimed). Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
     },
     {
       "name": "skewed_biomarker_by_arm",
@@ -829,9 +844,14 @@
       },
       "status": "complete",
       "chart": "strip + box per group (points shown; n small enough to see every observation)",
-      "p_adj_holm": 0.00042402655012596657,
-      "p_adj_bh": 0.00016961062005038663,
-      "interpretation": "Headline: Hodges-Lehmann median difference (A_control - B_treatment) = -3.183 (95% CI -4.82 to -1.688). Test: Mann-Whitney U (normal approx., tie-corrected), statistic = 1030, exact p = 8.481e-05, Holm-adjusted p = 0.000424 across the declared family. The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Outlier sensitivity: excluding IQR-flagged values (n=[58, 58]) gives p = 9.15e-05 — same conclusion; the finding does not depend on the flagged values. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+      "multiplicity_family": "two_group",
+      "tier": "exploratory",
+      "p_adj_holm": 0.00025441593007557994,
+      "p_adj_bh": 0.00025441593007557994,
+      "p_adj_family": 0.00025441593007557994,
+      "family_size": 3,
+      "conclusion_strength": "supported (detectable, sensitivity-consistent, no differential-missingness warning)",
+      "interpretation": "Headline: Hodges-Lehmann median difference (A_control - B_treatment) = -3.183 (95% CI -4.82 to -1.688). Test: Mann-Whitney U (normal approx., tie-corrected), statistic = 1030, exact p = 8.481e-05, family-adjusted p = 0.0002544 (two_group). The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Outlier sensitivity: excluding IQR-flagged values (n=[58, 58]) gives p = 9.15e-05 — same conclusion; the finding does not depend on the flagged values. Conclusion strength: supported (detectable, sensitivity-consistent, no differential-missingness warning). Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
     },
     {
       "name": "response_by_arm",
@@ -903,11 +923,80 @@
       "headline_effect": {
         "measure": "Cramér's V",
         "estimate": 0.1517165212272521,
+        "ci95": [
+          0.011811273411837124,
+          0.32394463135040263
+        ],
+        "ci_method": "pairs percentile bootstrap (1000 reps, seed 20261208)",
         "odds_ratio": 1.8571428571428572,
         "odds_ratio_ci95": [
           0.8921506522686066,
           3.865916124217913
-        ]
+        ],
+        "risk_difference": {
+          "risk_difference": 0.15000000000000002,
+          "ci95": [
+            -0.026105943367390777,
+            0.31363579732855074
+          ],
+          "rates": [
+            0.65,
+            0.5
+          ],
+          "rate_ci95": [
+            [
+              0.523626188417719,
+              0.7583222559396993
+            ],
+            [
+              0.3773502424157112,
+              0.6226497575842888
+            ]
+          ],
+          "contrast": "P(nonresponder | A_control) - P(nonresponder | B_treatment)"
+        }
+      },
+      "row_proportions": {
+        "A_control": {
+          "nonresponder": {
+            "count": 39,
+            "base": 60,
+            "percent": 65.0,
+            "wilson_ci95": [
+              0.523626188417719,
+              0.7583222559396993
+            ]
+          },
+          "responder": {
+            "count": 21,
+            "base": 60,
+            "percent": 35.0,
+            "wilson_ci95": [
+              0.24167774406030074,
+              0.476373811582281
+            ]
+          }
+        },
+        "B_treatment": {
+          "nonresponder": {
+            "count": 30,
+            "base": 60,
+            "percent": 50.0,
+            "wilson_ci95": [
+              0.3773502424157112,
+              0.6226497575842888
+            ]
+          },
+          "responder": {
+            "count": 30,
+            "base": 60,
+            "percent": 50.0,
+            "wilson_ci95": [
+              0.3773502424157112,
+              0.6226497575842888
+            ]
+          }
+        }
       },
       "p_raw": 0.09651854508025814,
       "row_percent": [
@@ -922,9 +1011,14 @@
       ],
       "status": "complete",
       "chart": "100% stacked bar by row group with counts labelled (mosaic if both margins matter)",
-      "p_adj_holm": 0.28955563524077443,
-      "p_adj_bh": 0.1286913934403442,
-      "interpretation": "Headline: Cramér's V = 0.1517. Test: Pearson chi-square, statistic = 2.762, exact p = 0.09652, Holm-adjusted p = 0.2896 across the declared family. The interval includes the null value: the data do not detect an effect at the declared alpha. This is absence of evidence, not evidence of absence — read the CI width: effects inside the interval remain compatible with the data. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+      "multiplicity_family": "categorical",
+      "tier": "exploratory",
+      "p_adj_holm": 0.09651854508025814,
+      "p_adj_bh": 0.09651854508025814,
+      "p_adj_family": 0.09651854508025814,
+      "family_size": 1,
+      "conclusion_strength": "inconclusive at this precision (not detectable; the CI/MDE bounds what can be claimed)",
+      "interpretation": "Headline: Cramér's V = 0.1517 (95% CI 0.01181 to 0.3239). Test: Pearson chi-square, statistic = 2.762, exact p = 0.09652, family-adjusted p = 0.09652 (categorical). No association is detected at the declared alpha. This is absence of evidence, not evidence of independence — read the Cramér's V interval and the expected-count diagnostics. Risk difference (P(nonresponder | A_control) - P(nonresponder | B_treatment)) = 0.15 (95% CI -0.02611 to 0.3136). Conclusion strength: inconclusive at this precision (not detectable; the CI/MDE bounds what can be claimed). Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
     },
     {
       "name": "pre_post_change",
@@ -1022,9 +1116,14 @@
       "p_raw": 6.344978881606107e-11,
       "status": "complete",
       "chart": "paired slope plot (one line per pair) + difference histogram",
-      "p_adj_holm": 4.4414852171242753e-10,
-      "p_adj_bh": 2.537991552642443e-10,
-      "interpretation": "Headline: mean change (after - before) = 2.858 (95% CI 2.071 to 3.646). Test: Paired t, statistic = 7.186, exact p = 6.345e-11, Holm-adjusted p = 4.441e-10 across the declared family. The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+      "multiplicity_family": "paired",
+      "tier": "exploratory",
+      "p_adj_holm": 6.344978881606107e-11,
+      "p_adj_bh": 6.344978881606107e-11,
+      "p_adj_family": 6.344978881606107e-11,
+      "family_size": 1,
+      "conclusion_strength": "supported (detectable, sensitivity-consistent, no differential-missingness warning)",
+      "interpretation": "Headline: mean change (after - before) = 2.858 (95% CI 2.071 to 3.646). Test: Paired t, statistic = 7.186, exact p = 6.345e-11, family-adjusted p = 6.345e-11 (paired). The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Conclusion strength: supported (detectable, sensitivity-consistent, no differential-missingness warning). Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
     },
     {
       "name": "dose_response_corr",
@@ -1111,11 +1210,27 @@
         "p": 1.278082983118262e-21
       },
       "p_raw": 1.278082983118262e-21,
+      "linearity_check": {
+        "quadratic_term_p": 0.44714649124596406,
+        "r_squared_linear": 0.5398574302625176,
+        "r_squared_quadratic": 0.5421341989375208,
+        "note": "quadratic-term p < alpha suggests curvature; report the scatterplot shape and consider Spearman/segmented reading rather than a single linear coefficient"
+      },
+      "influence_check": {
+        "leave_one_out_max_abs_delta_r": 0.012901959271105268,
+        "most_influential_pair_index": 42,
+        "note": "a large leave-one-out change means one observation drives the association; inspect it before reporting"
+      },
       "status": "complete",
       "chart": "scatterplot with marginal distributions; never a bar chart of means for a correlation",
-      "p_adj_holm": 1.0224663864946095e-20,
-      "p_adj_bh": 1.0224663864946095e-20,
-      "interpretation": "Headline: Pearson r = 0.7347 (95% CI 0.6398 to 0.8076). Test: Pearson correlation, statistic = 11.77, exact p = 1.278e-21, Holm-adjusted p = 1.022e-20 across the declared family. The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+      "multiplicity_family": "correlation",
+      "tier": "exploratory",
+      "p_adj_holm": 2.556165966236524e-21,
+      "p_adj_bh": 2.556165966236524e-21,
+      "p_adj_family": 2.556165966236524e-21,
+      "family_size": 2,
+      "conclusion_strength": "supported (detectable, sensitivity-consistent, no differential-missingness warning)",
+      "interpretation": "Headline: Pearson r = 0.7347 (95% CI 0.6398 to 0.8076). Test: Pearson correlation, statistic = 11.77, exact p = 1.278e-21, family-adjusted p = 2.556e-21 (correlation). The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Conclusion strength: supported (detectable, sensitivity-consistent, no differential-missingness warning). Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
     },
     {
       "name": "biomarker_vs_outcome_corr",
@@ -1207,11 +1322,27 @@
         "rho": 0.12937060383260499
       },
       "p_raw": 0.1626423808996268,
+      "linearity_check": {
+        "quadratic_term_p": 0.8266787103476416,
+        "r_squared_linear": 0.025256712166190076,
+        "r_squared_quadratic": 0.02566477958419877,
+        "note": "quadratic-term p < alpha suggests curvature; report the scatterplot shape and consider Spearman/segmented reading rather than a single linear coefficient"
+      },
+      "influence_check": {
+        "leave_one_out_max_abs_delta_r": 0.04191239666773207,
+        "most_influential_pair_index": 112,
+        "note": "a large leave-one-out change means one observation drives the association; inspect it before reporting"
+      },
       "status": "complete",
       "chart": "scatterplot with marginal distributions; never a bar chart of means for a correlation",
-      "p_adj_holm": 0.3252847617992536,
-      "p_adj_bh": 0.18587700674243063,
-      "interpretation": "Headline: Spearman rho = 0.1294 (95% CI -0.05262 to 0.303). Test: Spearman rank correlation, statistic = 1.405, exact p = 0.1626, Holm-adjusted p = 0.3253 across the declared family. The interval includes the null value: the data do not detect an effect at the declared alpha. This is absence of evidence, not evidence of absence — read the CI width: effects inside the interval remain compatible with the data. Precision: at 80% power this sample detects correlations of about |r| ≥ 0.255; weaker associations would likely go undetected. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+      "multiplicity_family": "correlation",
+      "tier": "exploratory",
+      "p_adj_holm": 0.1626423808996268,
+      "p_adj_bh": 0.1626423808996268,
+      "p_adj_family": 0.1626423808996268,
+      "family_size": 2,
+      "conclusion_strength": "inconclusive at this precision (not detectable; the CI/MDE bounds what can be claimed)",
+      "interpretation": "Headline: Spearman rho = 0.1294 (95% CI -0.05262 to 0.303). Test: Spearman rank correlation, statistic = 1.405, exact p = 0.1626, family-adjusted p = 0.1626 (correlation). The interval includes the null value: the data do not detect an effect at the declared alpha. This is absence of evidence, not evidence of absence — read the CI width: effects inside the interval remain compatible with the data. Precision: at 80% power this sample detects correlations of about |r| ≥ 0.255; weaker associations would likely go undetected. Conclusion strength: inconclusive at this precision (not detectable; the CI/MDE bounds what can be claimed). Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
     }
   ],
   "figures": {

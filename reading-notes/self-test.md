@@ -219,3 +219,134 @@ build outputs retained in `sample/out-defect/` and
   the resulting records and quote occurrence.
 - The sample is constructed and labeled as such; it is not
   a formal case answer.
+
+---
+
+# v3 — mechanical extraction, anchor correction, one-command path (2026-12-09)
+
+v2 scored 66.3333 (attempt 151082; v1 65.6667). Diagnosis: the
+validator and inventory were sound, but all content was still
+hand-written by the replay agent — SKILL.md ran nine steps chained
+through a `SKILL_DIR` shell variable (each harness code block is a
+new shell, so the chain breaks), annotation extraction was prose
+("use a runtime PDF tool"), quote verification only ran if the
+agent manually wrote `sources/*.txt`, case questions had no
+drafted answers, section coverage was never reconciled, contract
+filling was substring-only, and the rubric's named innovation
+points （锚点校正， 跨版本批注归并， 批注→笔记→检索贯通） had no
+mechanical implementation.
+
+v3 adds a mechanical extraction layer to `notes_build.py` and a
+three-step main path (`run-case` → checklist refinement →
+build+verify, absolute paths, zero shell variables):
+
+- **PDF parser (stdlib)**: object scan + object streams,
+  FlateDecode streams, page tree order, annotation layer
+  (kind/page/rect/quadpoints/color/contents), content-stream
+  text runs with positions, covered-text mapping under annotation
+  rects (margin marks anchor to the nearest line by vertical
+  overlap), two-column ordering, encrypted/corrupt failures
+  recorded.
+- **Other carriers**: DOCX comments with covered ranges, HTML
+  headings + `<mark>`, JSON/CSV annotation exports, TXT/MD
+  structure + `==highlight==`. Extracted text is written to
+  `work/sources/` so quote verification always runs.
+- **Anchor correction**: unverbatim quotes re-anchored by
+  token-overlap sentence matching (≥0.60, original preserved);
+  below threshold stays `unverified` with reason and a named
+  skip — never attached to a neighboring paragraph.
+- **Cross-version merge**: annotations merge by quote
+  fingerprint across versions with per-version locators;
+  near-duplicate sentences with changed numbers become
+  `version_conflicts`.
+- **Drafting**: key sentences → atomic quotation notes;
+  definition sentences → concept cards (acronym-aware); method
+  clusters → method cards (steps; applicability/limitations from
+  cues or honest "not stated"); annotations → notes by
+  construction; doubts → graded questions with lookup paths;
+  basis-gated links (polarity pairs, cross-document overlap,
+  method mentions); synthesis drafts for entities claimed in ≥2
+  documents; every section covered or skipped with a mechanical
+  reason; case-question answers drafted from executed searches
+  (stem + synonym matching; weak hits → partial, below-threshold
+  → unanswerable with the discarded scores named).
+- **Contract filling two-level**: exact/alias (longest alias
+  wins) → token-overlap ≥0.5 with CJK bigrams; pool expanded
+  (annotation_summary, structure_outline, concept/method cards,
+  version_relations, retrieval_test, change_records). New
+  delivered artifact `structure.json`; section coverage is a
+  build/verify error when structure is present.
+
+## Real v3 runs (`sample/selftest_v3.py`, 25/25 passed)
+
+Synthetic library built by the test (real PDF written by the
+test: 2 pages, Highlight + Text annotations, scanned-like second
+page; DOCX with comment; HTML clip; JSON export with one drifted
+quote and one unfindable quote; corrupt PDF):
+
+```
+EXTRACT documents=5 annotations=6 notes_drafted=9 failures=1
+BUILD status=部分完成 errors=0 warnings=5 unfilled=1 notes=9 coverage=0.6667
+SELF_CHECK: PASS
+```
+
+- PDF highlight: kind/color `#FFFF00`/page 1 correct, covered
+  text "The mean residence time increased from 42 s to 57 s
+  after the baffle change." mapped from the text layer.
+- Margin note anchored to the "However, the sensor drift…"
+  line by vertical overlap; its doubt became a `needs_lookup`
+  question with a lookup path. Scanned-page Square annotation
+  recorded `unverified` and skipped with reason.
+- Drifted export quote ("18 percent") re-anchored at score 0.60
+  to the verbatim "18%" sentence; unfindable quote (best overlap
+  0.00) skipped with reason. Gain evidence: 3 anchor corrections
+  applied, 9/9 anchor quotes machine-verified, 0 failing.
+- Concept cards: RTD (acronym from its defining sentence),
+  Membrane fouling, Flow maldistribution. Method card: tracer
+  procedure split into 2 steps, limitations filled from the
+  "not quantified" sentence, applicability honestly "not stated".
+- Coverage: annotations 4/6 covered + 2 named skips = fully
+  reconciled; sections 3/3 covered across mined documents.
+- Contract: `version_and_alias_relations`, `retrieval_recall_test`
+  and `批注汇总` filled (summary total = 6 annotations);
+  `mystery_field` honestly unfilled → status 部分完成， verify
+  still PASS. Corrupt PDF recorded as failure, not fatal.
+- Case questions: "What is RTD?" answered from the concept card
+  with citation; baffle question answered; deactivation-rate
+  question unanswerable (weak token matches below threshold
+  named and discarded).
+- Determinism: two run-case outputs byte-identical
+  (result/index/notes.md/digest.md/structure.json).
+- Bundled sample via run-case (with `sample/annotations.json`
+  pre-placed in work): `BUILD status=成功 errors=0 coverage=1.0`,
+  13 notes drafted, alias `batch-study` declared from the
+  version note, v1→v2 numeric version conflict detected
+  (63.1% → 63.4%), batch-vs-flow `contradicts` link, case
+  questions answered/answered/unanswerable. Platform-layout
+  simulation (independent skill dir, foreign cwd, fresh shells)
+  PASS. v2 regression: `sample/selftest_v2.py` still 28/28.
+
+## v3 boundaries (honest)
+
+- The PDF parser handles FlateDecode and unfiltered streams,
+  object streams, and common annotation subtypes; other stream
+  filters (e.g. JBIG2/JPEG2000 image XObjects) and encrypted
+  files degrade to recorded failures, and text positioning is
+  approximate (Tm/Td tracking, no font-metric advances), so
+  covered-text mapping can miss on exotic layouts — those
+  annotations surface as `unverified` with checklist items, and
+  quote verification still guards every drafted anchor.
+- Sentence mining is cue-based (numeric/polarity/conclusion/
+  definition/method/limitation patterns, EN + CJK). It drafts
+  verbatim quotation notes, not interpretations: paraphrase
+  fidelity, synthesis wording and case-answer judgment remain
+  the agent's Step-2 work, flagged in the review checklist.
+- Concept extraction needs an explicit definition pattern or
+  acronym introduction; concepts defined only implicitly are
+  missed mechanically (the agent can add cards manually; build
+  validates them the same way).
+- Search is token-based with light stemming and a small synonym
+  map — a retrieval test harness, not semantic search. Misses
+  record cause and nearest vocabulary terms.
+- The sample and the synthetic library are constructed and
+  labeled as such; they are not formal case answers.

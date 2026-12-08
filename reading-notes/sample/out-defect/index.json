@@ -167,22 +167,6 @@
           "note_id": "n005",
           "reason": "matched only corpus-generic tokens: catalyst",
           "score": 0.1429
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
-              "quote": "residence-time distribution"
-            }
-          ],
-          "false_positive_suspect": true,
-          "matched_tokens": [
-            "catalyst"
-          ],
-          "note_id": "n009",
-          "reason": "matched only corpus-generic tokens: catalyst",
-          "score": 0.1429
         }
       ],
       "hits": [
@@ -200,10 +184,11 @@
             "yield",
             "batch",
             "reactors",
-            "under"
+            "under",
+            "conditions"
           ],
           "note_id": "n001",
-          "score": 0.7143
+          "score": 0.8571
         },
         {
           "anchors": [
@@ -218,11 +203,12 @@
             "catalyst",
             "yield",
             "batch",
+            "reactors",
             "under",
             "conditions"
           ],
           "note_id": "n008",
-          "score": 0.7143
+          "score": 0.8571
         },
         {
           "anchors": [
@@ -237,10 +223,11 @@
             "catalyst",
             "yield",
             "batch",
-            "under"
+            "under",
+            "conditions"
           ],
           "note_id": "n007",
-          "score": 0.5714
+          "score": 0.7143
         },
         {
           "anchors": [
@@ -260,10 +247,11 @@
             "catalyst",
             "yield",
             "batch",
-            "under"
+            "under",
+            "conditions"
           ],
           "note_id": "n010",
-          "score": 0.5714
+          "score": 0.7143
         },
         {
           "anchors": [
@@ -277,10 +265,27 @@
           "matched_tokens": [
             "catalyst",
             "yield",
-            "batch"
+            "batch",
+            "reactors"
           ],
           "note_id": "n002",
-          "score": 0.4286
+          "score": 0.5714
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "residence-time distribution"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst",
+            "reactors"
+          ],
+          "note_id": "n009",
+          "score": 0.2857
         }
       ],
       "probe": "case_question",
@@ -290,6 +295,26 @@
     {
       "false_positives": [],
       "hits": [
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "residence-time distribution"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "batch",
+            "flow",
+            "results",
+            "agree",
+            "residence-time",
+            "correction"
+          ],
+          "note_id": "n008",
+          "score": 0.8571
+        },
         {
           "anchors": [
             {
@@ -314,25 +339,6 @@
             {
               "doc_id": "paper-b",
               "locator": "Results",
-              "quote": "residence-time distribution"
-            }
-          ],
-          "false_positive_suspect": false,
-          "matched_tokens": [
-            "batch",
-            "flow",
-            "results",
-            "residence-time",
-            "correction"
-          ],
-          "note_id": "n008",
-          "score": 0.7143
-        },
-        {
-          "anchors": [
-            {
-              "doc_id": "paper-b",
-              "locator": "Results",
               "quote": "catalyst X decreases the yield relative to the empty reactor"
             }
           ],
@@ -340,10 +346,11 @@
           "matched_tokens": [
             "batch",
             "flow",
+            "agree",
             "residence-time"
           ],
           "note_id": "n002",
-          "score": 0.4286
+          "score": 0.5714
         },
         {
           "anchors": [
@@ -617,6 +624,21 @@
         {
           "anchors": [
             {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "decrease"
+          ],
+          "note_id": "n002",
+          "score": 0.3333
+        },
+        {
+          "anchors": [
+            {
               "doc_id": "paper-a",
               "locator": "Abstract",
               "quote": "The effect disappears above pH 9"
@@ -654,6 +676,305 @@
       ],
       "probe": "open_questions",
       "query": "question unknown verify"
+    },
+    {
+      "false_positives": [],
+      "hits": [
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "residence-time distribution"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "concept",
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n009",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n002",
+          "score": 0.6667
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "The effect disappears above pH 9"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n007",
+          "score": 0.6667
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "residence-time distribution"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n008",
+          "score": 0.6667
+        }
+      ],
+      "probe": "concept_lookup",
+      "query": "Concept: residence-time distribution"
+    },
+    {
+      "false_positives": [],
+      "hits": [
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "catalyst X increases the yield from 41% to 63%"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n001",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n002",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Results, last paragraph",
+              "quote": "the reaction mixture darkens after 30 minutes"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n003",
+          "score": 1.0
+        },
+        {
+          "anchors": [],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n004",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "Catalyst X is prepared by impregnation"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n005",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "catalyst X doubles the yield to 82%"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n006",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "The effect disappears above pH 9"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n007",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "residence-time distribution"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n008",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "residence-time distribution"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n009",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "catalyst X increases the yield from 41% to 63%"
+            },
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "The effect disappears above pH 9"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "catalyst"
+          ],
+          "note_id": "n010",
+          "score": 1.0
+        }
+      ],
+      "probe": "entity_lookup",
+      "query": "catalyst X"
+    },
+    {
+      "false_positives": [],
+      "hits": [
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "catalyst X decreases the yield relative to the empty reactor"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n002",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-a",
+              "locator": "Abstract",
+              "quote": "The effect disappears above pH 9"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n007",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "residence-time distribution"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n008",
+          "score": 1.0
+        },
+        {
+          "anchors": [
+            {
+              "doc_id": "paper-b",
+              "locator": "Results",
+              "quote": "residence-time distribution"
+            }
+          ],
+          "false_positive_suspect": false,
+          "matched_tokens": [
+            "residence-time",
+            "distribution"
+          ],
+          "note_id": "n009",
+          "score": 1.0
+        }
+      ],
+      "probe": "entity_lookup",
+      "query": "residence-time distribution"
     }
   ],
   "vocabulary": [

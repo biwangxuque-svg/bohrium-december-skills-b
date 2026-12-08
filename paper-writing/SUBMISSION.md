@@ -26,3 +26,31 @@
 - 63 条真值断言全过：观察性设计下因果动词/p=0.21 称显著/缺失性过度声称被门控、作者-年份幻影引用与条目年份不一致被抓（DOI 中的年份串不再冒充条目年份）、冲突量未暴露被抓、论断锚点不在本节/讨论无结果锚/研究问题未回答被抓；平台布局模拟中 init→validate→check→finalize→verify 全链通过，篡改交付稿后 verify 必 FAIL，重复 finalize 逐字节一致，缺稿时仍产出诚实的部分交付集。
 
 与通用大模型直接写作相比，本 Skill 的增益在于把"数字从哪来、派生数算得对不对、引用撑不撑得住这句话、结论有没有超过证据、章节齐不齐"变成可机械复核的交付标准：作者拿到的是带来源映射、论断账本和检查报告的初稿，返工从"逐条排查"变成"处理清单上的标记项"。检查脚本、清单与账本模板、章节自查表均可独立复用。
+
+## v3 update (2026-12-09)
+
+v3 keeps the same checker and defect taxonomy, and replaces the
+hand-written manifest/claims workflow with a deterministic mining
+pipeline (`scripts/mine.py`): materials (text, Markdown/CSV tables,
+JSON, BibTeX, HTML, PDF text streams, DOCX) are parsed into
+quantities with sources and match patterns (conflicts surfaced with
+both values), formula-checked derived numbers, references bound to
+in-text citations, figure/table supports, study design, required
+sections, declarations, and an evidence index of anchored material
+sentences. The main path is three absolute-path commands —
+`run-case` (mine + generate + repair + assemble), resolve the
+printed `review_checklist.md` via `overrides.json` or direct
+manuscript edits, then `build` + `verify` — with no shell-variable
+dependence. Contract filling is two-level (exact/alias, then token
+overlap including CJK bigrams). A mechanical repair loop (≤3 rounds)
+corrects numeric mismatches to manifest values, inserts missing
+sections/declarations/captions, surfaces conflicts, and completes
+unreported quantities and unwritten claims, recording every change.
+Self-test: `sample/selftest_v3.py` 61/61 (Chinese observational
+case with numbered citations reaching 0 errors on the lazy-agent
+path, English experimental case reaching `status=complete`,
+overrides, agent-edit repair, determinism, platform layout) and the
+v2 regression `sample/selftest_v2.py` 63/63. Boundaries are
+unchanged in kind: mining is pattern-based, citation support
+remains a reading judgment, and misses surface in the coverage
+reconciliation and checklist rather than disappearing.

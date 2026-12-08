@@ -1,0 +1,253 @@
+{
+  "scenarios": {
+    "exclude_iqr": {
+      "outlier_policy": "exclude_iqr",
+      "missing_policy": "complete_case",
+      "group_flips": [
+        {
+          "comparison": "dose by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "response by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "biomarker by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "lab_measurements.dose by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "lab_measurements.response by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "dose by batch",
+          "base_significant_holm": false,
+          "alt_significant_holm": false,
+          "flipped": false
+        }
+      ],
+      "correlation_flips": [
+        {
+          "pair": "dose~response",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "dose~biomarker",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "response~biomarker",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "dose~lab_measurements.dose",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "dose~lab_measurements.response",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "biomarker~lab_measurements.dose",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        }
+      ],
+      "n_flipped": 0
+    },
+    "winsorize_iqr": {
+      "outlier_policy": "winsorize_iqr",
+      "missing_policy": "complete_case",
+      "group_flips": [
+        {
+          "comparison": "dose by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "response by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "biomarker by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "lab_measurements.dose by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "lab_measurements.response by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "dose by batch",
+          "base_significant_holm": false,
+          "alt_significant_holm": false,
+          "flipped": false
+        }
+      ],
+      "correlation_flips": [
+        {
+          "pair": "dose~response",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "dose~biomarker",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "response~biomarker",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "dose~lab_measurements.dose",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "dose~lab_measurements.response",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "biomarker~lab_measurements.dose",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        }
+      ],
+      "n_flipped": 0
+    },
+    "median_mode_impute": {
+      "outlier_policy": "keep_flagged",
+      "missing_policy": "median_mode_impute",
+      "group_flips": [
+        {
+          "comparison": "dose by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "response by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "biomarker by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "lab_measurements.dose by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "lab_measurements.response by group",
+          "base_significant_holm": true,
+          "alt_significant_holm": true,
+          "flipped": false
+        },
+        {
+          "comparison": "dose by batch",
+          "base_significant_holm": false,
+          "alt_significant_holm": false,
+          "flipped": false
+        }
+      ],
+      "correlation_flips": [
+        {
+          "pair": "dose~response",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "dose~biomarker",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "response~biomarker",
+          "base_significant_bh": true,
+          "alt_significant_bh": true,
+          "flipped": false
+        },
+        {
+          "pair": "dose~lab_measurements.dose",
+          "base_significant_bh": true,
+          "alt_significant_bh": false,
+          "flipped": true
+        },
+        {
+          "pair": "dose~lab_measurements.response",
+          "base_significant_bh": true,
+          "alt_significant_bh": false,
+          "flipped": true
+        },
+        {
+          "pair": "biomarker~lab_measurements.dose",
+          "base_significant_bh": true,
+          "alt_significant_bh": false,
+          "flipped": true
+        }
+      ],
+      "n_flipped": 3
+    }
+  },
+  "fragile_conclusions": [
+    "biomarker~lab_measurements.dose",
+    "dose~lab_measurements.dose",
+    "dose~lab_measurements.response"
+  ],
+  "verdict": "3 headline conclusion(s) flip under alternative policies — flagged fragile, read with the scenario table"
+}

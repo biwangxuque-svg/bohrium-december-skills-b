@@ -1,155 +1,136 @@
 ---
 name: research-topic-novelty-evaluation
-description: Evaluate research-topic candidates for novelty and worth in a checkable way — sharpen each candidate into a testable question (object, variables, baseline, falsifiable condition) before scoring, assess novelty against the closest prior work with the delta typed (new question / new method / new population / new combination / conclusion revision), judge significance and feasibility from stated evidence and constraints, keep a risk register, rank comparatively with criteria and weights declared before scoring, and report "cannot assess" wherever evidence is missing instead of guessing a score. Use when topics must be compared or a single topic vetted before committing resources.
+description: Evaluate research-topic candidates for novelty and worth in a checkable way — the driver first mines the actual case materials (source records, candidate topics, constraint scenarios, search protocol) and drafts the full evaluation mechanically, then the agent reviews and corrects the draft. Each topic is sharpened into a testable question (object, variables, baseline, falsifiable condition), novelty is judged against the closest prior work found by overlap analysis with delta coverage checked by sentence containment, feasibility premises are itemized from constraint text, risks are registered structurally, and every score carries file:line evidence anchors or is reported cannot_assess. Use when topics must be compared or a single topic vetted before committing resources.
 ---
 
 # 科研选题与创新性评估 — Research Topic & Novelty Evaluation
 
 A topic evaluation is only useful if a reader can re-derive every
 judgement from the evidence cited for it. Three failure modes make
-topic evaluations worthless, and this skill blocks them mechanically:
-"we found nothing" reported as "nobody has done this"; an old method
-in a new setting reported as a methodological innovation; and a
-feasibility verdict with no stated premises. The bundled driver
-(`evaluate_topics.py`, Python 3 stdlib only) enforces the gates:
-scores without evidence are invalid, novelty is capped by coverage
-and delta type, feasibility is capped by unitemized/missing
-premises, unmitigated high risks cap the risk score, and missing
-evidence is excluded-and-renormalized, never zeroed.
+topic evaluations worthless: "we found nothing" reported as "nobody
+has done this"; an old method in a new setting reported as a
+methodological innovation; and a feasibility verdict with no stated
+premises. This skill blocks them mechanically — and it does the
+mechanical work itself: `init` reads the actual case materials and
+drafts the complete evaluation (source records, overlap-ranked
+closest prior work, delta-coverage check, premises, risks,
+provisional scores with anchors). Your job is to review the draft
+against the materials and correct what the miner got wrong, not to
+transcribe the case by hand.
 
-## Runtime contract
-
-- Inputs: `/input/case.json` and `task.md`, plus the candidate
-  topics and materials the case provides (literature sets, search
-  records, proposal drafts, constraint scenarios). Read the actual
-  files; never infer content from labels or filenames. Distinguish
-  organizer-provided source records from anything you generate.
-- Skill dir: `SKILL_DIR=/skills/weekly-skill`. Work under
-  `/app/work`. Deliver under `/app/output/`: `result.json`
-  (case_id + every output_contract field), `evaluation.md`,
-  `comparison.md`, `evidence_matrix.md`, `report.json`,
-  `ledger.json`.
-- Budget: 64 requests / 900 s. Write the provisional artifact set
-  first (Step 0), then improve incrementally. Honest status always:
-  `completed`, or `partial` with named limits. Never fabricate
-  literature, prior-work findings, scores, or feasibility premises.
-  "Not found in the provided materials" is reported as exactly
-  that, with the search scope stated — never as "does not exist".
-
-## Step 0 — Write the provisional artifact set (do this first)
-
-Run exactly:
+## Main path (3 steps — do exactly this)
 
 ```
 python3 /skills/weekly-skill/evaluate_topics.py init --case /input/case.json --out-dir /app/output --work-dir /app/work
 ```
 
-This reads the case, writes a contract-complete provisional
-`result.json` (every output_contract field present; unfilled fields
-listed in `unfilled_contract_fields`), stub markdown artifacts, and
-drops `ledger.template.json` into `/app/work`. From this point the
-output dir is never empty, whatever happens later.
+Step 1 mines `/input` (case.json, task.md, and every material file:
+.md/.txt/.csv/.json, PDFs via text extraction) and writes:
+`/app/work/ledger.json` (the drafted evaluation), 
+`/app/work/review_checklist.md` (every MISSING / low-confidence item
+with its exact fix), and a complete artifact set in `/app/output`
+already computed from the draft. From this point the output is a
+full, honest delivery even if you do nothing else.
 
-## Step 1 — Inventory topics and declare criteria before scoring
+Step 2: read `/app/work/review_checklist.md`, check the draft
+against the materials, and write corrections to
+`/app/work/overrides.json` (schema below). Focus on: sharpened
+fields the miner could not ground, delta types typed with low
+confidence, possible delta coverage, premise statuses, and any
+draft score whose anchored evidence does not support it. **Never
+raise a score without evidence references** (source + locator +
+claim). If you sharpen a topic via overrides, also re-score its
+testability with evidence.
 
-1. Read `/input/case.json`, `task.md`, and every material file.
-   List every candidate topic exactly as given, with its source in
-   the materials. Note what evidence accompanies each (literature
-   set, prior-work notes, constraints) and what is absent.
-2. Copy the template to the working ledger:
-   `cp /app/work/ledger.template.json /app/work/ledger.json`
-3. Declare criteria and weights in the ledger **before** scoring
-   any topic. Default: testability 0.15, novelty 0.30,
-   significance 0.20, feasibility 0.20, risk_manageability 0.15.
-   Adjust only with a stated reason tied to the case; log any
-   mid-run change with its effect on the ranking.
-4. Fill `evidence_scope`: the sources that count as the literature
-   basis (ids, descriptions, date ranges) and the search protocol
-   actually used (databases, queries, screening counts:
-   identified / screened / included / excluded_with_reasons —
-   exclusion counts must sum to screened − included). Novelty is
-   always relative to this scope; say so wherever a novelty claim
-   appears.
+```
+python3 /skills/weekly-skill/evaluate_topics.py run --case /input/case.json --ledger /app/work/ledger.json --out-dir /app/output
+python3 /skills/weekly-skill/evaluate_topics.py verify --case /input/case.json --out-dir /app/output
+```
 
-## Step 2 — Sharpen each topic into a testable question
+Step 3 merges overrides (audited in `change_records`), applies the
+hard gates, ranks with sensitivity analysis, fills every
+output_contract field, and self-verifies. Fix every verify FAIL by
+correcting the ledger/overrides and re-running — never hand-edit
+`result.json`. Loop Steps 2–3 until the checklist is empty or every
+remaining item is an honest cannot_assess / needs_sharpening.
 
-For every candidate, fill `sharpened_question` with four fields:
+## What init drafts mechanically
 
-- **object**: the population/system/material studied, bounded.
-- **variables**: what is varied or measured, and the outcome.
-- **baseline**: the comparator the claim must beat (existing
-  method, current practice, null).
-- **falsifiable**: the concrete result that would make the
-  central claim fail.
+- **Source records**: materials are split into records (JSON arrays,
+  CSV rows, headed/reference chunks); each record gets
+  task / method / data / evaluation / conclusion cells — the best
+  cue-matched sentence per dimension, quoted with its file:line
+  anchor. A dimension the record does not state stays empty and
+  marks the comparison non-comparable on that dimension.
+- **Candidate topics**: from case.json topic arrays and candidate /
+  proposal sections in the materials. Each topic's sharpened
+  question (object, variables, baseline, falsifiable) is drafted
+  from cue-matched sentences; a field with no grounding sentence
+  stays empty and is named MISSING in the checklist — the topic is
+  then `needs_sharpening`, never scored as-is.
+- **Overlap analysis**: topic↔source token overlap (Latin tokens +
+  CJK bigrams, stopword-filtered) ranks the closest prior works;
+  per-dimension overlaps are recorded. **Delta coverage**: if a
+  source sentence contains ≥60% of the delta claim's tokens, the
+  delta is provisionally covered (`covers_delta`, coverage locator
+  anchored); 45–60% is flagged "possible coverage" for your review.
+- **Delta typing**: new_question / new_method / new_population /
+  new_combination / conclusion_revision from cue patterns, or
+  none_found when coverage is confirmed. A scenario transfer is
+  new_population, never a method innovation.
+- **Feasibility premises**: data_access, compute, equipment,
+  time_window, skills, ethics_compliance — each evidenced /
+  assumed / missing from constraint text with anchors.
+  Resource-specific constraint sentences (data, equipment) bind a
+  topic only when they share a distinctive token with it or are
+  stated generically; a contradiction about one registry does not
+  block topics that never use it.
+- **Risks**: scoop (from closest-work overlap), dead_end (from
+  missing premises), method (baseline risk), each structured with
+  probability / impact / mitigation. Draft mitigations are
+  provisional — confirm or replace them.
+- **Provisional scores** (0–5, anchors in the table below):
+  testability from sharpened fields present; novelty from overlap
+  bands + coverage + distinct-delta lift; significance from
+  beneficiary / cost / limitation evidence; feasibility from
+  premise statuses; risk_manageability from the risk table. Every
+  score carries anchored evidence and a confidence; missing
+  evidence is `null` (cannot_assess), excluded and renormalized —
+  never zeroed.
+- **Registers**: conflicting evidence (source pairs with opposite
+  polarity on shared claims, resolution basis stated), research
+  gaps (gap/limitation sentences with anchors), and the search
+  protocol (databases, queries, screening counts mined from the
+  materials; counts are never fabricated — absent counts stay
+  absent and the scope statement says novelty is judged only
+  against the provided records).
 
-A topic missing any field is flagged `needs_sharpening` by the
-driver and excluded from ranking — never score it as-is. If the
-materials contain the missing information, fill the field from
-there and cite it; do not invent it. Offer the sharpening as an
-improvement suggestion instead.
+## Hard gates (mechanical, audited in caps_applied)
 
-## Step 3 — Novelty against the closest prior work
+- A score with no usable evidence (source + locator) is invalid →
+  cannot_assess + validation problem.
+- Novelty: delta_type none_found → 0. Any closest work with
+  covers_delta → ≤ 2. new_population / new_combination scored ≥ 4
+  requires a nonobvious_argument, else ≤ 3. Novelty ≥ 3 with no
+  closest-prior-work comparison on record → ≤ 2. Novelty 5 requires
+  ≥ 2 closest entries and delta_type new_question / new_method /
+  conclusion_revision, else ≤ 4.
+- Feasibility: any premise missing → ≤ 2; any assumed → ≤ 4;
+  premises not itemized → ≤ 3. Verdicts are conditional
+  ("feasible if …"), never bare "feasible".
+- Risk: high-probability + high-impact with no mitigation → ≤ 2;
+  unstructured risk entries → ≤ 3; a missing required type
+  (scoop / dead_end / method) → ≤ 4.
+- Criteria and weights are declared before scoring (default
+  testability .15, novelty .30, significance .20, feasibility .20,
+  risk_manageability .15); change weights only via overrides with
+  the change audited. Sensitivity (×0.8/×1.25 perturbations, flip
+  thresholds, Pareto dominance, deciding-evidence thresholds) is
+  computed on every run — read near-ties with margins, not raw
+  decimals. Ties share a rank; never break ties by inventing
+  distinctions.
 
-For each sharpened topic:
-
-1. Identify the 2–4 **closest prior works** in the evidence scope
-   (same task first, then same method, then same population).
-   Record each in `closest_prior_work` with task / method / data /
-   evaluation / conclusion cells, `comparable` (false + reason
-   when a cell cannot be compared), and `covers_delta` (true +
-   `coverage_locator` when the work already contains the claimed
-   delta — check method, appendix, and ablations, not just the
-   abstract).
-2. State the **delta** in one sentence plus its method / data /
-   conclusion dimensions. Type it: `new_question`, `new_method`,
-   `new_population`, `new_combination`, `conclusion_revision`, or
-   `none_found`. A scenario transfer is `new_population`, never a
-   method innovation. A `new_population`/`new_combination` delta
-   scored ≥ 4 requires a `nonobvious_argument` (why the transfer
-   or pairing is non-obvious or newly enabling), or the driver
-   caps novelty at 3.
-3. Register conflicting evidence in `conflicting_evidence`
-   (both sources, the conflict, the resolution, and its basis —
-   score to the stronger, more direct source). Register research
-   gaps in `research_gaps`, each with evidence references.
-4. Search discipline: an empty result supports only "no prior
-   work found within <scope>". Novelty ≥ 3 with no
-   closest-prior-work entry on record is capped at 2 by the
-   driver; novelty 5 requires ≥ 2 closest entries and delta type
-   new_question / new_method / conclusion_revision.
-
-## Step 4 — Significance, feasibility premises, risk register
-
-- **Significance**: argue from the materials — who has the
-  problem, how it is currently handled, what changes if the topic
-  succeeds. Importance asserted without a source is labelled
-  `kind: "inference"` in its evidence entry and graded lower.
-- **Feasibility**: fill `feasibility_premises` for all six
-  premise types (data_access, compute, equipment, time_window,
-  skills, ethics_compliance). Each is `evidenced` (with source +
-  locator + claim), `assumed` (stated assumption), or `missing`.
-  The driver caps the feasibility score: any `missing` → ≤ 2,
-  any `assumed` → ≤ 4, premises not itemized → ≤ 3. The verdict
-  is conditional ("feasible if …"), never a bare "feasible".
-- **Risks**: fill structured risk entries (`type`, `description`,
-  `probability`, `impact`, `mitigation`). The types `scoop`,
-  `dead_end`, and `method` are mandatory. A high-probability,
-  high-impact risk with no mitigation caps risk_manageability
-  at 2; write "none identified" only when true, and expect the
-  cap. Unstructured string risks cap the score at 3.
-
-## Step 5 — Score with evidence (anchors are mandatory)
-
-Score each criterion 0–5, or `null` = cannot assess. Every score
-entry carries ≥ 1 evidence reference (`source`, `locator`,
-`claim`, `kind`: fact / inference / unknown). A score with no
-usable evidence is invalid — the driver converts it to
-cannot_assess and records a validation problem. Missing evidence
-is excluded and weights renormalize; coverage < 1 makes the rank
-provisional. Never score missing evidence as 0.
-
-Anchors (claim the anchor your evidence supports; the driver
-records the anchor text for the effective score):
+Anchors (claim the anchor your evidence supports):
 
 | Score | testability | novelty | significance | feasibility | risk_manageability |
 |---|---|---|---|---|---|
@@ -161,171 +142,155 @@ records the anchor text for the effective score):
 | 0 | No testable content | No delta (restates existing work) | Success changes nothing identifiable | Blocked by a stated constraint | Known fatal risk unaddressed |
 | — | cannot_assess: evidence for this criterion is missing | | | | |
 
-Ties share a rank. Do not break ties by inventing distinctions;
-the driver's deciding-evidence output names which missing
-evidence, at what score, would change a provisional rank.
+## overrides.json schema
 
-## Step 6 — Run the driver
-
-```
-python3 /skills/weekly-skill/evaluate_topics.py run --case /input/case.json --ledger /app/work/ledger.json --out-dir /app/output
-```
-
-The driver validates the ledger, applies the caps (each recorded
-in `caps_applied` with reasons), computes weighted scores with
-coverage and provisional flags, ranks, and runs sensitivity:
-×0.8/×1.25 single-weight perturbations (rank ranges, flips,
-tie-breaks), pairwise flip thresholds (smallest single-criterion
-weight multiplier reversing a pair), Pareto dominance, adjacent
-margins, and deciding-evidence thresholds. It fills every
-output_contract field of `result.json` from the computed facts
-(exact → alias → token match); a field with no honest source stays
-`null`, is listed in `unfilled_contract_fields`, and forces
-`status: partial`. It writes `evaluation.md`, `comparison.md`,
-`evidence_matrix.md`, `report.json`, and `ledger.json`.
-
-## Step 7 — Verify gate (mandatory before finishing)
-
-```
-python3 /skills/weekly-skill/evaluate_topics.py verify --case /input/case.json --out-dir /app/output
+```json
+{
+  "criteria_weights": {"novelty": 0.35},
+  "topics": {
+    "T1": {
+      "sharpened_question": {"baseline": "…"},
+      "delta": {"statement": "…", "dimensions": {"method": "…", "data": "…", "conclusion": "…"}},
+      "covers_delta": {"S3": false},
+      "premises": {"data_access": {"status": "evidenced",
+                    "evidence": {"source": "S1", "locator": "materials.md:12", "claim": "…"}, "note": ""}},
+      "risks": [{"type": "scoop", "description": "…", "probability": "medium", "impact": "high", "mitigation": "…"}],
+      "scores": {"novelty": {"score": 4, "delta_type": "new_method",
+                             "nonobvious_argument": "…",
+                             "evidence": [{"source": "S1", "locator": "sources.md:11", "claim": "…", "kind": "fact"}]}},
+      "conclusion": {"decision": "…", "conditions": "…", "what_would_change": "…"},
+      "improvement_suggestions": ["…"]
+    }
+  },
+  "conflicting_evidence": [{"topic_id": "T1", "source_a": "S3", "source_b": "S5", "conflict": "…", "resolution": "…", "resolution_basis": "…"}],
+  "research_gaps": [{"gap": "…", "related_topics": ["T1"], "evidence": [{"source": "S5", "locator": "sources.md:41", "claim": "…", "kind": "fact"}]}]
+}
 ```
 
-Verify independently recomputes the report from the delivered
-`ledger.json` and checks case_id, contract completeness, scores,
-ranks, coverage flags, sensitivity ranges, one-appearance-per-
-topic, evidence on every delivered score, and status honesty.
-Fix every FAIL using this table, then re-run Step 6 and Step 7:
+Every override is recorded in `change_records` with basis
+`agent_override`. Overridden scores still pass through the hard
+gates — an override cannot restore a capped score without supplying
+the missing structure (comparison, premises, mitigation, evidence).
 
-| FAIL | Fix |
-|---|---|
-| case_id matches case | Re-run Step 0/6 with the real `/input/case.json`; never hand-edit case_id |
-| all contract fields present | Re-run Step 6 (do not hand-write result.json) |
-| unfilled fields are null / no silent null | A field was hand-edited; re-run Step 6 and let the driver fill or list it |
-| validation problems recompute | Fix the named ledger defects (evidence source/locator, screening counts, premise status, risk fields) |
-| caps recompute | Ledger changed after run; re-run Step 6 |
-| scores/ranks/coverage recompute | Ledger or report was hand-edited; re-run Step 6 |
-| every topic appears exactly once | A topic id is duplicated or dropped in the ledger; fix ids |
-| every delivered score carries evidence | Add source+locator evidence, or set the score to null (cannot_assess) |
-| status honest | Do not claim completed with unfilled fields, provisional ranks, or validation problems; supply the missing evidence or accept partial |
-| markdown present | Re-run Step 6 |
+## Runtime contract
 
-## Step 8 — Improvement suggestions and decision summary
+- Inputs: `/input/case.json` and `task.md`, plus the materials the
+  case provides. Read the actual files; never infer content from
+  labels. Distinguish organizer-provided records from anything you
+  generate. "Not found in the provided materials" is reported as
+  exactly that, with the scope stated — never as "does not exist".
+- Deliver under `/app/output/`: `result.json` (case_id + every
+  output_contract field; contract filling is exact → alias
+  (English and Chinese) → token-overlap scoring, and a field with
+  no honest source stays null, is listed in
+  `unfilled_contract_fields`, and forces `status: partial`),
+  `evaluation.md`, `comparison.md`, `evidence_matrix.md`,
+  `report.json`, `ledger.json`. Disposition counts (topics ranked +
+  needs_sharpening = topics total; criterion cells assessed +
+  cannot_assess = cells total) are conserved and verified.
+- Budget: 64 requests / 900 s. init already delivers a complete
+  set; spend remaining effort on checklist corrections with the
+  highest decision value (deciding-evidence items first). Honest
+  status always. Never fabricate literature, prior-work findings,
+  scores, or premises.
 
-For every topic below the top rank, put at least one concrete
-sharpening in `improvement_suggestions`: narrow the object,
-change the baseline, add the missing comparison, reframe a
-population transfer as a resource contribution, or supply the
-named missing evidence. Fill each topic's `conclusion`
-(decision / conditions / what_would_change). The driver assembles
-the decision summary (recommended topic(s) with conditions, what
-would change the recommendation from flip thresholds and
-deciding evidence, and the cannot-assess items limiting
-confidence). Re-run Steps 6–7 after any ledger edit.
+## Worked example (verbatim, bundled sample)
 
-## Worked example (verbatim, using the bundled sample)
-
-The sample case (`sample/case.json`) has 10 contract fields, one
-deliberately unfillable (`journal_submission_id`); the sample
-ledger (`sample/ledger-v2.json`) plants six topics: true novelty
-(GT1), a duplicate (GT2), an infeasible topic (GT3), a high-risk
-topic (GT4), a vague topic (GT5), and a topic with missing
-novelty evidence (GT6). Sources G1–G9 are fictional placeholders.
+`sample/v3-input/` plants five source records (S3 vs S5 conclusion
+conflict; screening 120/80/5) and six topics: T1 true novelty, T2
+duplicate (delta copied from S2), T3 infeasible (registry access
+contradicted), T4 high overlap with S4, T5 vague, T6 strong.
+Contract fields are Chinese names plus one planted unfillable field.
 
 ```
-python3 /skills/weekly-skill/evaluate_topics.py run --case /skills/weekly-skill/sample/case.json --ledger /skills/weekly-skill/sample/ledger-v2.json --out-dir /app/output
+python3 /skills/weekly-skill/evaluate_topics.py init --case /skills/weekly-skill/sample/v3-input/case.json --out-dir /app/output --work-dir /app/work
+python3 /skills/weekly-skill/evaluate_topics.py run --case /skills/weekly-skill/sample/v3-input/case.json --ledger /app/work/ledger.json --out-dir /app/output
 ```
 
 Real output:
 
 ```
-GT6: rank=1 score=5.0 coverage=0.7 provisional=True cannot_assess=['novelty']
-GT1: rank=2 score=4.45 coverage=1.0 provisional=False cannot_assess=[]
-GT4: rank=3 score=3.3 coverage=1.0 provisional=False cannot_assess=[]
-GT3: rank=4 score=3.15 coverage=1.0 provisional=False cannot_assess=[]
-GT2: rank=5 score=2.45 coverage=1.0 provisional=False cannot_assess=[]
-GT5: needs_sharpening gaps=['variables', 'baseline', 'falsifiable']
-status=partial unfilled=['journal_submission_id'] caps=3 problems=0
+init: case_id=SAMPLE-CASE-31-V3 files=3 records=5 topics=6 conflicts=1 gaps=2 checklist_items=7 unfilled=['journal_submission_id'] problems=0
+T1: rank=1 score=3.95 coverage=1.0 provisional=False cannot_assess=[]
+T6: rank=1 score=3.95 coverage=1.0 provisional=False cannot_assess=[]
+T4: rank=3 score=2.95 coverage=1.0 provisional=False cannot_assess=[]
+T3: rank=4 score=2.85 coverage=1.0 provisional=False cannot_assess=[]
+T2: rank=5 score=2.2 coverage=1.0 provisional=False cannot_assess=[]
+T5: needs_sharpening gaps=['variables', 'baseline', 'falsifiable']
+status=partial unfilled=['journal_submission_id'] caps=1 problems=0 overrides_applied=0
 ```
 
-Read it as: GT2's claimed novelty 4 was capped to 0
-(`none_found`); GT3's feasibility 5 capped to 2 (data premise
-missing); GT4's risk score 4 capped to 2 (high/high scoop risk,
-no mitigation); GT6 leads provisionally — its missing novelty
-evidence would need ≥ 3.17 to stay ahead of GT1 (deciding
-evidence); GT3 vs GT4 reverses if the significance weight is
-multiplied by 1.75 (flip threshold). Then:
-
-```
-python3 /skills/weekly-skill/evaluate_topics.py verify --case /skills/weekly-skill/sample/case.json --out-dir /app/output
-```
-
-prints 15 PASS lines and `SELF_CHECK: PASS`. The full assertion
-suite is `sample/selftest_v2.py` (31 checks, all passing; see
-`self-test.md`). Sample outputs are in `sample/out-v2/`.
+Read it as: T2's delta was detected as covered by S2 (containment
+0.90), typed none_found, novelty capped 1 → 0; T3's data premise
+is contradicted by the constraint scenario, feasibility 0; T1 and
+T6 tie at rank 1 (novelty 4 via distinct-delta lift); T5 stays
+needs_sharpening with its three missing fields named in the
+checklist. All Chinese contract fields fill; only the planted
+unfillable field stays null. `verify` prints 18 PASS lines and
+`SELF_CHECK: PASS`. The assertion suite is `sample/selftest_v3.py`
+(42 checks; see `self-test.md`). The v2 hand-written-ledger sample
+(`sample/ledger-v2.json`, `sample/selftest_v2.py`, 31 checks) still
+runs unchanged — `run` accepts any ledger in the documented schema.
 
 ## Failure handling
 
-- **No literature provided for a topic**: novelty is
-  `cannot_assess`; rank provisionally on the other criteria and
-  name the search that would settle it (the deciding-evidence
-  output gives the score threshold). Never infer novelty from
-  the topic's own wording.
+- **No source records in materials**: novelty is cannot_assess;
+  rank provisionally on the other criteria and name the literature
+  basis that would settle it. Never infer novelty from the topic's
+  own wording.
+- **No candidate topics found**: init writes a partial set naming
+  the failure; supply topics via a hand-written ledger
+  (`templates/ledger.template.json` is the schema) or overrides
+  after adding topic text to the materials is not possible — state
+  the limit honestly.
 - **Literature not comparable** (different task definitions,
-  metrics, populations): mark matrix cells `comparable: false`
-  with reasons; judge novelty only on comparable dimensions and
-  state the limit.
-- **Conflicting evidence**: register both sources in
-  `conflicting_evidence`, score to the stronger (more direct)
-  source, state the resolution basis.
+  metrics, populations): matrix cells are marked non-comparable
+  with reasons; judge novelty only on comparable dimensions.
+- **Conflicting evidence**: both sources are registered; score to
+  the stronger, more direct source and state the basis.
 - **Vague topic that cannot be sharpened from materials**: stays
-  `needs_sharpening`; propose the sharpening questions instead
-  of scores.
-- **Constraint scenario missing**: premises are `missing`, the
-  verdict is conditional on named assumptions, and the
-  feasibility cap applies — state it.
-- **All topics cannot-assess on novelty**: deliver the
-  testability/feasibility comparison and say plainly that the
-  novelty ranking awaits a literature basis. Do not manufacture
-  a novelty order.
-- **Unreadable or partial materials / ledger errors**: the
-  driver still writes a contract-complete partial set naming the
-  failure; report what could not be read and which judgements it
-  affects. Never hand-write `result.json` to paper over a
-  driver failure.
+  needs_sharpening; the checklist names the sharpening questions
+  instead of scores.
+- **Constraint scenario missing**: premises are missing/assumed,
+  verdicts conditional, caps apply — state it.
+- **Unreadable materials / ledger errors**: the driver still
+  writes a contract-complete partial set naming the failure. Never
+  hand-write `result.json` to paper over a driver failure.
 
 ## Configuration
 
 All knobs live in the ledger JSON: criteria (id, label, weight),
-`evidence_scope` (sources, search protocol, screening),
-per-topic sharpened question, closest-prior-work matrix, delta,
-per-criterion score entries (`score` 0–5 or null, `evidence`
-with source/locator/claim/kind, `delta_type`,
-`nonobvious_argument`), feasibility premises, structured risks,
-conclusion, improvement suggestions, plus ledger-level
-`conflicting_evidence` and `research_gaps`.
+`evidence_scope` (sources, search protocol, screening), per-topic
+sharpened question, closest-prior-work matrix (with overlap and
+coverage fields), delta, per-criterion score entries (`score` 0–5
+or null, `evidence` with source/locator/claim/kind, `delta_type`,
+`nonobvious_argument`, `provisional`, `confidence`), feasibility
+premises, structured risks, conclusion, improvement suggestions,
+plus ledger-level `conflicting_evidence` and `research_gaps`.
 `templates/ledger.template.json` is the schema;
-`sample/ledger-v2.json` is the worked example;
-`sample/ledger.json` / `sample/ledger-negative.json` are the v1
-samples (the legacy CLI `evaluate_topics.py <ledger.json>
---out report.json --md table.md` still runs them; v2 gates cap
-their unitemized premises and unstructured risks — see
-`self-test.md`).
+`templates/overrides.template.json` shows the correction format;
+`sample/v3-input/` + `sample/selftest_v3.py` are the v3 worked
+example; `sample/ledger-v2.json` is the v2 hand-written example
+(the legacy CLI `evaluate_topics.py <ledger.json> --out report.json
+--md table.md` still runs the v1 samples).
 
 ## Hard rules
 
-- No score without evidence references; no novelty claim without
-  a closest-prior-work comparison inside a stated scope.
-- "Not found" is reported with its scope, never as
-  "does not exist".
-- Criteria and weights are declared before scoring; any mid-run
-  change is logged with its effect on the ranking.
+- No score without evidence references; no novelty claim without a
+  closest-prior-work comparison inside a stated scope.
+- "Not found" is reported with its scope, never as "does not
+  exist".
+- Criteria and weights are declared before scoring; any change is
+  audited in change_records with its effect visible in sensitivity.
 - Missing evidence is excluded and renormalized, never zeroed;
   provisional rankings are labelled provisional.
 - Delta types are honest: transfers and combinations are not
   relabelled as method innovations.
 - Feasibility verdicts name their premises; assumptions are
   labelled assumptions.
-- Caps are mechanical and audited: if the driver caps a score,
-  either supply the missing structure (comparison, premises,
-  mitigation) or report the capped score — never edit outputs
-  to restore the claimed score.
+- Caps are mechanical and audited: supply the missing structure or
+  report the capped score — never edit outputs to restore a
+  claimed score.
+- Drafted judgements are provisional until you confirm them
+  against the materials; the checklist is the contract for what
+  still needs your eyes.

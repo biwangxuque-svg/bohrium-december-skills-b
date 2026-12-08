@@ -64,7 +64,7 @@
       "before": "5.0",
       "after": "5",
       "rule_id": "glucose:format",
-      "reason": "numeric format normalised (value unchanged)"
+      "reason": "numeric format normalised (format; value unchanged)"
     },
     {
       "row_id": 7,
@@ -72,7 +72,7 @@
       "before": "-999",
       "after": "",
       "rule_id": "glucose:missing",
-      "reason": "mechanism=sentinel; normalised to missing marker, value not imputed"
+      "reason": "mechanism=sentinel; normalised to missing marker, value not imputed; sentinel basis: dictionary-declared sentinel token"
     },
     {
       "row_id": 9,
@@ -80,7 +80,7 @@
       "before": "<0.1",
       "after": "",
       "rule_id": "glucose:below_limit",
-      "reason": "below detection limit; recorded as censored, not as 0 and not imputed"
+      "reason": "below detection limit; recorded as censored, not as 0 and not imputed (limit 0.1 mmol/L converted to 0.1 mmol/L)"
     },
     {
       "row_id": 14,
@@ -120,7 +120,7 @@
       "before": "6.0",
       "after": "6",
       "rule_id": "glucose:format",
-      "reason": "numeric format normalised (value unchanged)"
+      "reason": "numeric format normalised (format; value unchanged)"
     },
     {
       "row_id": 16,
@@ -128,7 +128,7 @@
       "before": "6.0",
       "after": "6",
       "rule_id": "glucose:format",
-      "reason": "numeric format normalised (value unchanged)"
+      "reason": "numeric format normalised (format; value unchanged)"
     },
     {
       "row_id": 20,
@@ -144,7 +144,7 @@
       "before": "1.05e1",
       "after": "10.5",
       "rule_id": "glucose:format",
-      "reason": "numeric format normalised (value unchanged)"
+      "reason": "numeric format normalised (format; value unchanged)"
     },
     {
       "row_id": 14,

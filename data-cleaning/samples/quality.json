@@ -75,6 +75,181 @@
     "missing": 2,
     "outlier_consensus": 1
   },
+  "defects_after_basis": "recomputed from delivered rows only (quarantined rows excluded); verify recomputes missing/flag counts from cleaned.csv",
+  "impact": {
+    "per_column": {
+      "glucose": {
+        "before": {
+          "n": 18,
+          "median": 5.95,
+          "q1": 5.2250000000000005,
+          "q3": 6.2749999999999995,
+          "min": -999.0,
+          "max": 94.0
+        },
+        "after": {
+          "n": 15,
+          "median": 5.8,
+          "q1": 5.2085,
+          "q3": 6.15,
+          "min": 4.9,
+          "max": 48.7
+        },
+        "missing_before": 3,
+        "missing_after": 3
+      }
+    },
+    "rows_in": 20,
+    "rows_kept": 18,
+    "rows_quarantined": 2,
+    "cells_changed": 20,
+    "note": "before-side distributions are unit-naive (storage-repaired, pre-conversion) and exclude missing/censored cells; after-side is the delivered table. Descriptive comparison only; no population inference."
+  },
+  "manual_review": [
+    {
+      "row_id": 17,
+      "column": "glucose",
+      "value": "48.7",
+      "original_value": "48.7",
+      "issue": "invalid_out_of_range",
+      "evidence": "adjudication=invalid_out_of_range; verdicts={'range': 'fail', 'iqr': 'flag', 'z': 'flag', 'mad': 'flag'}; iqr_fences=[3.79625,7.56225] z=3.588279435 mad_z=57.8721; valid_range=[1.0, 30.0]; value retained and flagged (quarantine requires a workorder-declared rule)",
+      "decision_options": [
+        "retain flagged (default): value is outside the declared valid range; confirm against source records",
+        "quarantine only under a workorder-declared criterion (rows_kept -1)"
+      ],
+      "impact_if_quarantined": "rows_kept 18 -> 17; conservation and report counts recompute on re-run"
+    },
+    {
+      "row_id": 20,
+      "column": "group",
+      "value": "Unknown",
+      "original_value": "Unknown",
+      "issue": "unknown_category",
+      "evidence": "value not in declared allowed set and not in category_map; retained verbatim, flagged",
+      "decision_options": [
+        "add a category_map entry justified by the dictionary allowed set and re-run",
+        "retain verbatim; resolve before grouping analysis"
+      ],
+      "impact_if_quarantined": "rows_kept 18 -> 17; conservation and report counts recompute on re-run"
+    },
+    {
+      "row_id": 21,
+      "column": "glucose",
+      "value": "10.5",
+      "original_value": "1.05e1",
+      "issue": "outlier_consensus",
+      "evidence": "adjudication=outlier_consensus; verdicts={'range': 'pass', 'iqr': 'flag', 'z': 'pass', 'mad': 'flag'}; iqr_fences=[3.79625,7.56225] z=0.1539341867 mad_z=6.3403; valid_range=[1.0, 30.0]; value retained and flagged (quarantine requires a workorder-declared rule)",
+      "decision_options": [
+        "retain flagged (default) and report sensitivity with and without flagged values",
+        "quarantine only under a workorder-declared criterion (rows_kept -1)"
+      ],
+      "impact_if_quarantined": "rows_kept 18 -> 17; conservation and report counts recompute on re-run"
+    }
+  ],
+  "fault_summary": {
+    "by_fault_class": {
+      "below_detection_limit": {
+        "disposition": "censored",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          9
+        ]
+      },
+      "category_variant": {
+        "disposition": "repaired",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          6
+        ]
+      },
+      "date_format": {
+        "disposition": "repaired",
+        "log_entries": 4,
+        "rows_affected": 4,
+        "example_row_ids": [
+          3,
+          4,
+          5,
+          14
+        ]
+      },
+      "missing_value": {
+        "disposition": "normalised_to_marker",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          7
+        ]
+      },
+      "numeric_format": {
+        "disposition": "repaired",
+        "log_entries": 4,
+        "rows_affected": 4,
+        "example_row_ids": [
+          6,
+          15,
+          16,
+          21
+        ]
+      },
+      "outlier_or_invalid": {
+        "disposition": "flagged_retained",
+        "log_entries": 2,
+        "rows_affected": 2,
+        "example_row_ids": [
+          17,
+          21
+        ]
+      },
+      "quarantine:dup_exact": {
+        "disposition": "quarantined",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          14
+        ]
+      },
+      "quarantine:dup_near": {
+        "disposition": "quarantined",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          16
+        ]
+      },
+      "unit_conversion": {
+        "disposition": "repaired",
+        "log_entries": 5,
+        "rows_affected": 3,
+        "example_row_ids": [
+          3,
+          4,
+          14
+        ]
+      },
+      "unknown_category": {
+        "disposition": "flagged_retained",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          20
+        ]
+      },
+      "whitespace": {
+        "disposition": "repaired",
+        "log_entries": 1,
+        "rows_affected": 1,
+        "example_row_ids": [
+          15
+        ]
+      }
+    },
+    "total_log_entries": 22,
+    "quarantined_rows": 2,
+    "reading": "repaired = storage/format fault deterministically fixed with before/after in changes.json; flagged_retained = value kept verbatim with qc_flag for human judgement; censored = below detection limit, never zero; quarantined = row in quarantine.csv with closed-set reason_code."
+  },
   "missing_matrix": {
     "sample_id": {
       "by_mechanism": {},
@@ -138,6 +313,7 @@
         1.0,
         30.0
       ],
+      "excluded_unknown_scale": 0,
       "distribution_tests": "applied",
       "flagged": [
         {
@@ -162,6 +338,93 @@
             "mad": "flag"
           }
         }
+      ]
+    }
+  },
+  "downstream_notes": {
+    "group": {
+      "kind": "categorical",
+      "distinct": 3,
+      "value_counts": {
+        "Treatment": 9,
+        "Control": 8,
+        "Unknown": 1
+      },
+      "missing": {
+        "by_mechanism": {},
+        "total": 0,
+        "pct_of_data_rows": 0.0,
+        "band": "<5%",
+        "analysis_ready": true,
+        "disposition": "retain missing with mechanism recorded; no imputation"
+      },
+      "chart_recommendation": {
+        "chart": "bar chart",
+        "rationale": "3 distinct categories"
+      },
+      "statistical_assumption_notes": [
+        "unknown_category flags (if any) were retained verbatim; resolve before grouping analysis"
+      ]
+    },
+    "collected_on": {
+      "kind": "date",
+      "range": [
+        "2026-12-01",
+        "2026-12-09"
+      ],
+      "n_dated": 18,
+      "missing": {
+        "by_mechanism": {},
+        "total": 0,
+        "pct_of_data_rows": 0.0,
+        "band": "<5%",
+        "analysis_ready": true,
+        "disposition": "retain missing with mechanism recorded; no imputation"
+      },
+      "chart_recommendation": {
+        "chart": "line chart over time",
+        "rationale": "ISO dates; check gaps before interpolating"
+      },
+      "statistical_assumption_notes": [
+        "unparseable_date flags (if any) retained verbatim and excluded from the range above"
+      ]
+    },
+    "glucose": {
+      "kind": "numeric",
+      "n_values": 15,
+      "censored_below_limit": 1,
+      "flagged_outlier_or_invalid": 2,
+      "missing": {
+        "by_mechanism": {
+          "below_limit": 1,
+          "sentinel": 2
+        },
+        "total": 3,
+        "pct_of_data_rows": 15.0,
+        "band": "5-20%",
+        "analysis_ready": true,
+        "disposition": "retain missing with mechanism recorded; no imputation"
+      },
+      "descriptives_of_delivered_values": {
+        "mean": 8.7878,
+        "median": 5.8,
+        "sd": 11.122935,
+        "q1": 5.2085,
+        "q3": 6.15,
+        "min": 4.9,
+        "max": 48.7,
+        "skew_hint": "right",
+        "bimodal_hint": false,
+        "note": "descriptive summary of the delivered table only; no population inference, no normality claim"
+      },
+      "chart_recommendation": {
+        "chart": "strip plot with censoring marks + censored-share bar",
+        "rationale": "censored values must stay visible, not enter means as 0 or as the limit"
+      },
+      "statistical_assumption_notes": [
+        "normality was NOT verified by cleaning; downstream tests must check distributional assumptions themselves",
+        "1 censored below-limit value(s): exclude from means or use censored-data methods; never treat as 0",
+        "2 value(s) carry outlier/invalid flags and were retained: report sensitivity with and without them"
       ]
     }
   },

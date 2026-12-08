@@ -9,16 +9,110 @@
    "claims": [
     {
      "claim_id": "Q1.c1",
+     "text": "The planned sample size is 150 samples, with 50 samples per site.",
      "layer": "stated",
-     "text": "The current protocol specifies a planned sample size of 150 samples, with 50 samples per site.",
      "citations": [
       {
-       "chunk_id": "protocol_v2.md#p002",
-       "quote": "planned sample size is 150 samples, with 50 samples per site"
+       "chunk_id": "corpus_protocol_v2.md#p002",
+       "quote": "The planned sample size is 150 samples, with 50 samples per site."
       }
-     ]
+     ],
+     "evidence": {
+      "doc_id": "corpus_protocol_v2.md",
+      "path": "corpus/protocol_v2.md",
+      "version": "2",
+      "paragraph": 2,
+      "line_start": 9,
+      "coverage": 0.6,
+      "matched_concepts": [
+       "sample",
+       "size",
+       "specify"
+      ],
+      "stage": "planned"
+     }
     }
    ],
+   "draft": true,
+   "review_status": "pending_agent_review",
+   "retrieval": {
+    "version_policy": "latest",
+    "concepts": [
+     "sample",
+     "size",
+     "current",
+     "protocol",
+     "specify"
+    ],
+    "aspects": [
+     {
+      "aspect": "What sample size does the current protocol specify?",
+      "best_coverage": 0.6
+     }
+    ],
+    "evidence_sentences": [
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "The planned sample size is 150 samples, with 50 samples per site.",
+      "coverage": 0.6,
+      "matched_concepts": [
+       "sample",
+       "size",
+       "specify"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification.",
+      "coverage": 0.4,
+      "matched_concepts": [
+       "sample",
+       "size"
+      ]
+     },
+     {
+      "chunk_id": "corpus_results_memo.md#p001",
+      "sentence": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
+      "coverage": 0.4,
+      "matched_concepts": [
+       "sample",
+       "specify"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Samples are incubated at 30 degrees Celsius for 48 hours before assay.",
+      "coverage": 0.2,
+      "matched_concepts": [
+       "sample"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p001",
+      "sentence": "This study measures enzyme activity in soil samples collected from three field sites, to compare activity levels across sites with different land-use histories.",
+      "coverage": 0.2,
+      "matched_concepts": [
+       "sample"
+      ]
+     }
+    ],
+    "nearest_evidence": [
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "The planned sample size is 150 samples, with 50 samples per site.",
+      "coverage": 0.6
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification.",
+      "coverage": 0.4
+     }
+    ],
+    "linked_conflicts": [],
+    "unreadable_docs": [
+     "corpus_scanned_report.pdf"
+    ]
+   },
    "confidence": "medium"
   },
   {
@@ -30,31 +124,162 @@
    "claims": [
     {
      "claim_id": "Q2.c1",
+     "text": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
      "layer": "stated",
-     "text": "148 samples were collected and processed; two samples from site B were lost in transit.",
      "citations": [
       {
-       "chunk_id": "results_memo.md#p001",
-       "quote": "148 samples were collected and processed"
+       "chunk_id": "corpus_results_memo.md#p001",
+       "quote": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced."
       }
-     ]
+     ],
+     "evidence": {
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus/results_memo.md",
+      "version": null,
+      "paragraph": 1,
+      "line_start": 3,
+      "coverage": 1.0,
+      "matched_concepts": [
+       "samples",
+       "actually"
+      ],
+      "stage": "actual"
+     }
     },
     {
      "claim_id": "Q2.c2",
-     "layer": "synthesized",
-     "text": "The processed count 148 is 2 below the planned 150 samples in the current protocol.",
+     "text": "The planned sample size is 150 samples, with 50 samples per site.",
+     "layer": "stated",
      "citations": [
       {
-       "chunk_id": "results_memo.md#p001",
-       "quote": "148 samples were collected and processed"
+       "chunk_id": "corpus_protocol_v2.md#p002",
+       "quote": "The planned sample size is 150 samples, with 50 samples per site."
+      }
+     ],
+     "evidence": {
+      "doc_id": "corpus_protocol_v2.md",
+      "path": "corpus/protocol_v2.md",
+      "version": "2",
+      "paragraph": 2,
+      "line_start": 9,
+      "coverage": 0.75,
+      "matched_concepts": [
+       "planned",
+       "sample",
+       "size"
+      ],
+      "stage": "planned"
+     }
+    },
+    {
+     "claim_id": "Q2.c3",
+     "text": "148 samples (planned) and 150 samples (planned) differ by 2 samples.",
+     "layer": "synthesized",
+     "citations": [
+      {
+       "chunk_id": "corpus_results_memo.md#p001",
+       "quote": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced."
       },
       {
-       "chunk_id": "protocol_v2.md#p002",
-       "quote": "planned sample size is 150 samples"
+       "chunk_id": "corpus_protocol_v2.md#p002",
+       "quote": "The planned sample size is 150 samples, with 50 samples per site."
       }
-     ]
+     ],
+     "evidence": {
+      "computed_from": [
+       "148",
+       "150"
+      ],
+      "quantity": "samples"
+     }
     }
    ],
+   "draft": true,
+   "review_status": "pending_agent_review",
+   "retrieval": {
+    "version_policy": "latest",
+    "concepts": [
+     "samples",
+     "actually",
+     "compare",
+     "planned",
+     "size"
+    ],
+    "aspects": [
+     {
+      "aspect": "How many samples were actually processed",
+      "best_coverage": 1.0
+     },
+     {
+      "aspect": "how does that compare with the planned sample size",
+      "best_coverage": 0.75
+     }
+    ],
+    "evidence_sentences": [
+     {
+      "chunk_id": "corpus_results_memo.md#p001",
+      "sentence": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
+      "coverage": 0.6,
+      "matched_concepts": [
+       "samples",
+       "actually",
+       "planned"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "The planned sample size is 150 samples, with 50 samples per site.",
+      "coverage": 0.6,
+      "matched_concepts": [
+       "samples",
+       "planned",
+       "size"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification.",
+      "coverage": 0.4,
+      "matched_concepts": [
+       "samples",
+       "size"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p001",
+      "sentence": "This study measures enzyme activity in soil samples collected from three field sites, to compare activity levels across sites with different land-use histories.",
+      "coverage": 0.4,
+      "matched_concepts": [
+       "samples",
+       "compare"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Samples are incubated at 30 degrees Celsius for 48 hours before assay.",
+      "coverage": 0.2,
+      "matched_concepts": [
+       "samples"
+      ]
+     }
+    ],
+    "nearest_evidence": [
+     {
+      "chunk_id": "corpus_results_memo.md#p001",
+      "sentence": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
+      "coverage": 0.6
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "The planned sample size is 150 samples, with 50 samples per site.",
+      "coverage": 0.6
+     }
+    ],
+    "linked_conflicts": [],
+    "unreadable_docs": [
+     "corpus_scanned_report.pdf"
+    ]
+   },
    "confidence": "high"
   },
   {
@@ -62,20 +287,132 @@
    "question": "What was the p-value for the site comparison?",
    "verdict": "not_in_kb",
    "uncertainty": "retrieval",
-   "gap": "No p-value is recorded. The memo states final statistical testing is pending and no p-values are available yet; the completed analysis results would settle it. Coverage note: scanned_report.pdf has no text layer and could not be searched.",
+   "gap": "The knowledge base records that this is not yet available (see cited passage). Missing: comparison; the completed analysis or a document reporting it would settle the question. Coverage note: unreadable files could not be searched: corpus_scanned_report.pdf.",
    "claims": [
     {
      "claim_id": "Q3.c1",
-     "layer": "stated",
      "text": "Final statistical testing is pending the completed dataset, so no p-values are available yet.",
+     "layer": "stated",
      "citations": [
       {
-       "chunk_id": "results_memo.md#p003",
-       "quote": "no p-values are available yet"
+       "chunk_id": "corpus_results_memo.md#p003",
+       "quote": "Final statistical testing is pending the completed dataset, so no p-values are available yet."
       }
-     ]
+     ],
+     "evidence": {
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus/results_memo.md",
+      "version": null,
+      "paragraph": 3,
+      "line_start": 7,
+      "coverage": 0.333,
+      "matched_concepts": [
+       "p-value"
+      ],
+      "stage": "actual"
+     }
+    },
+    {
+     "claim_id": "Q3.c2",
+     "text": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
+     "layer": "stated",
+     "citations": [
+      {
+       "chunk_id": "corpus_results_memo.md#p001",
+       "quote": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced."
+      }
+     ],
+     "evidence": {
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus/results_memo.md",
+      "version": null,
+      "paragraph": 1,
+      "line_start": 3,
+      "coverage": 0.333,
+      "matched_concepts": [
+       "site"
+      ],
+      "stage": "actual"
+     }
     }
    ],
+   "draft": true,
+   "review_status": "pending_agent_review",
+   "retrieval": {
+    "version_policy": "latest",
+    "concepts": [
+     "p-value",
+     "site",
+     "comparison"
+    ],
+    "aspects": [
+     {
+      "aspect": "What was the p-value for the site comparison?",
+      "best_coverage": 1.0
+     }
+    ],
+    "evidence_sentences": [
+     {
+      "chunk_id": "corpus_protocol_v2.md#p003",
+      "sentence": "Enzyme activity will be compared across sites using one-way ANOVA at a significance level of 0.05.",
+      "coverage": 1.0,
+      "matched_concepts": [
+       "p-value",
+       "site",
+       "comparison"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p001",
+      "sentence": "This study measures enzyme activity in soil samples collected from three field sites, to compare activity levels across sites with different land-use histories.",
+      "coverage": 0.667,
+      "matched_concepts": [
+       "site",
+       "comparison"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p003",
+      "sentence": "Site is treated as a fixed effect.",
+      "coverage": 0.333,
+      "matched_concepts": [
+       "site"
+      ]
+     },
+     {
+      "chunk_id": "corpus_results_memo.md#p003",
+      "sentence": "Final statistical testing is pending the completed dataset, so no p-values are available yet.",
+      "coverage": 0.333,
+      "matched_concepts": [
+       "p-value"
+      ]
+     },
+     {
+      "chunk_id": "corpus_results_memo.md#p003",
+      "sentence": "Preliminary analysis shows site C activity roughly 1.8 times site A.",
+      "coverage": 0.333,
+      "matched_concepts": [
+       "site"
+      ]
+     }
+    ],
+    "nearest_evidence": [
+     {
+      "chunk_id": "corpus_protocol_v2.md#p003",
+      "sentence": "Enzyme activity will be compared across sites using one-way ANOVA at a significance level of 0.05.",
+      "coverage": 1.0
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p001",
+      "sentence": "This study measures enzyme activity in soil samples collected from three field sites, to compare activity levels across sites with different land-use histories.",
+      "coverage": 0.667
+     }
+    ],
+    "linked_conflicts": [],
+    "unreadable_docs": [
+     "corpus_scanned_report.pdf"
+    ]
+   },
    "confidence": "none"
   },
   {
@@ -83,32 +420,124 @@
    "question": "At what temperature was incubation performed?",
    "verdict": "conflicting_evidence",
    "uncertainty": "conflict",
-   "gap": "",
+   "gap": "Quantity 'degrees celsius' carries conflicting values ['28', '30'] across sources. Superseded versions state 25 (history, not a live side). Coverage note: unreadable files could not be searched: corpus_scanned_report.pdf.",
    "claims": [
     {
      "claim_id": "Q4.c1",
+     "text": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run.",
      "layer": "stated",
-     "text": "The current protocol specifies incubation at 30 degrees Celsius for 48 hours.",
      "citations": [
       {
-       "chunk_id": "protocol_v2.md#p002",
-       "quote": "incubated at 30 degrees Celsius"
+       "chunk_id": "corpus_results_memo.md#p002",
+       "quote": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run."
       }
-     ]
+     ],
+     "evidence": {
+      "doc_id": "corpus_results_memo.md",
+      "path": "corpus_results_memo.md",
+      "version": null,
+      "paragraph": 2,
+      "line_start": null,
+      "coverage": 1.0,
+      "matched_concepts": [],
+      "stage": "actual"
+     }
     },
     {
      "claim_id": "Q4.c2",
+     "text": "Samples are incubated at 30 degrees Celsius for 48 hours before assay.",
      "layer": "stated",
-     "text": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run.",
      "citations": [
       {
-       "chunk_id": "results_memo.md#p002",
-       "quote": "Incubation was performed at 28 degrees Celsius"
+       "chunk_id": "corpus_protocol_v2.md#p002",
+       "quote": "Samples are incubated at 30 degrees Celsius for 48 hours before assay."
       }
-     ]
+     ],
+     "evidence": {
+      "doc_id": "corpus_protocol_v2.md",
+      "path": "corpus_protocol_v2.md",
+      "version": "2",
+      "paragraph": 2,
+      "line_start": null,
+      "coverage": 1.0,
+      "matched_concepts": [],
+      "stage": "neutral"
+     }
     }
    ],
-   "adjudication": "Planned 30 degrees Celsius (protocol v2) vs performed 28 degrees Celsius (results memo, thermostat fault, affected batch repeated). Presented as planned-vs-actual; the memo itself supplies the warrant, so the performed value is 28 and the specified value is 30.",
+   "draft": true,
+   "review_status": "pending_agent_review",
+   "retrieval": {
+    "version_policy": "latest",
+    "concepts": [
+     "temperature",
+     "incubation",
+     "performed"
+    ],
+    "aspects": [
+     {
+      "aspect": "At what temperature was incubation performed?",
+      "best_coverage": 1.0
+     }
+    ],
+    "evidence_sentences": [
+     {
+      "chunk_id": "corpus_results_memo.md#p002",
+      "sentence": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run.",
+      "coverage": 1.0,
+      "matched_concepts": [
+       "temperature",
+       "incubation",
+       "performed"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification.",
+      "coverage": 0.667,
+      "matched_concepts": [
+       "temperature",
+       "incubation"
+      ]
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Samples are incubated at 30 degrees Celsius for 48 hours before assay.",
+      "coverage": 0.667,
+      "matched_concepts": [
+       "temperature",
+       "incubation"
+      ]
+     },
+     {
+      "chunk_id": "corpus_results_memo.md#p001",
+      "sentence": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
+      "coverage": 0.333,
+      "matched_concepts": [
+       "performed"
+      ]
+     }
+    ],
+    "nearest_evidence": [
+     {
+      "chunk_id": "corpus_results_memo.md#p002",
+      "sentence": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run.",
+      "coverage": 1.0
+     },
+     {
+      "chunk_id": "corpus_protocol_v2.md#p002",
+      "sentence": "Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification.",
+      "coverage": 0.667
+     }
+    ],
+    "linked_conflicts": [
+     "degrees celsius"
+    ],
+    "unreadable_docs": [
+     "corpus_scanned_report.pdf"
+    ]
+   },
+   "adjudication": "Sources disagree: corpus_results_memo.md states 28 degrees celsius (actual stage); corpus_protocol_v2.md states 30 degrees celsius. Both sides are cited; confirm in review whether the corpus itself settles which value governs (e.g. a correction or supersession note).",
    "confidence": "low"
   }
  ]

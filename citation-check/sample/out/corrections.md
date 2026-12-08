@@ -1,16 +1,25 @@
 # Correction list (traceable to ledger rows)
 
-- [S1] C012 (MS §Conclusions ¶1 S1): Rewrite to the supported associational claim ('evening screen time was associated with shorter sleep, SRC-02') or remove the conclusion.
-- [S2] C003 (MS §Introduction ¶1 S1): Supply the Garcia 2018 source and bibliography entry, or delete the 68% statistic.
-- [S2] C005 (MS §Results ¶1 S1): Replace 60 min with the source value 42 min (SRC-02 Results).
-- [S2] C006 (MS §Results ¶1 S2): Restrict to adults ('in adults; adolescent effects untested in SRC-03') or supply adolescent evidence.
-- [S2] C007 (MS §Results ¶1 S3): Remove the meta-analysis claim and r = 0.31, or supply the actual meta-analysis; do not re-point [1-3] at it.
-- [S2] C008 (MS §Results ¶1 S4): Replace 68% with 16.5% (68 of 412, SRC-02 Results).
-- [S2] C009 (MS §Results ¶1 S5): Rewrite associationally with the source statistics: 'screen time was associated with shorter sleep (n = 412; 42 min contrast, p = 0.003, SRC-02)' and reconcile n with the abstract.
-- [S2] F03: Supply the entry and source, or delete the sentence (see C003).
-- [S2] F04: Use n = 412 throughout (SRC-02 Results).
-- [S2] F05: Report the source contrast (p = 0.003) associationally or drop 'significantly' (see C009).
-- [S3] C004 (MS §Introduction ¶1 S2): Remove 'first', or document a systematic search supporting priority; the provided references already contradict priority as written.
-- [S3] C010 (MS §Results ¶1 S6): Supply the SRC-06 full text subgroup results, or delete the subgroup claim.
-- [S3] F01: Delete entry [4] and renumber, or merge into [2].
-- [S3] F02: Cite it where it supports a claim or remove the entry.
+- [S1] C014 (MS §Results ¶2 S3): Add the missing bibliography entry and its source for [7], or remove the citation and any claim that rests on it.
+- [S1] C015 (MS §Conclusions ¶1 S1): Reverse or remove the claim: the cited source reports the opposite direction (SRC-02 ¶2 S1).
+- [S1] F01: Add the missing bibliography entry and source, or remove the citation.
+- [S2] C004 (MS §Introduction ¶1 S2): Remove the primacy/superlative assertion or supply a literature-search record that supports it.
+- [S2] C005 (MS §Results ¶1 S1): Replace the claimed value 60min with the source value 42min (SRC-02 ¶2 S1), or remove the claim.
+- [S2] C008 (MS §Results ¶1 S4): Replace the claimed value 68% with the source value 16.5% (SRC-02 ¶2 S2), or remove the claim.
+- [S2] C009 (MS §Results ¶1 S5): Replace the claimed value 421 with the source value 2 (SRC-02 ¶2 S1), or remove the claim.
+- [S2] C013 (MS §Results ¶2 S2): Correct the quotation to the source's verbatim wording (SRC-02 ¶2 S1), or remove the quotation marks and paraphrase accurately.
+- [S2] F12: Reconcile the sample sizes (subgroups vs contradiction) and correct the wrong one.
+- [S3] C003 (MS §Introduction ¶1 S1): Supply a supporting source — none in the provided set supports this as written — or remove/soften the claim.
+- [S3] C006 (MS §Results ¶1 S2): Restrict the claim to the source's population and conditions, or supply a source covering the claimed scope.
+- [S3] C007 (MS §Results ¶1 S3): Supply a supporting source — none in the provided set supports this as written — or remove/soften the claim.
+- [S3] F02: Correct the marker year or the entry year to the source's actual year.
+- [S3] F03: Cite the entry where it supports a claim or remove it from the bibliography.
+- [S3] F04: Cite the entry where it supports a claim or remove it from the bibliography.
+- [S3] F06: Confirm whether one work is listed twice; merge if so.
+- [S4] C010 (MS §Results ¶1 S6): Provide the full text of the cited source so the deciding detail can be checked.
+- [S4] F05: Unify citation style per journal requirements.
+- [S4] F07: Split the marker so each number is tied to its source.
+- [S4] F08: Split the marker so each number is tied to its source.
+- [S4] F09: Split the marker so each number is tied to its source.
+- [S4] F10: Split the marker so each number is tied to its source.
+- [S4] F11: Split the marker so each number is tied to its source.

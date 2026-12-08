@@ -22,9 +22,9 @@
       "row_id": 10,
       "column": "unit",
       "before": "Î¼g/mL",
-      "after": "Î¼g/mL",
-      "rule_id": "storage:encoding",
-      "reason": "mojibake markers remain after char-map repair; value retained and flagged for human review"
+      "after": "μg/mL",
+      "rule_id": "storage:mojibake_repair",
+      "reason": "mojibake reverse-repaired via latin-1->utf-8 re-decode; repair accepted only because it decodes cleanly and eliminates all mojibake markers"
     },
     {
       "row_id": 32,
@@ -77,10 +77,10 @@
     {
       "row_id": 2,
       "column": "value",
-      "before": "＜2.0",
+      "before": "<2.0",
       "after": "",
       "rule_id": "value:below_limit",
-      "reason": "below detection limit; recorded as censored, not as 0 and not imputed"
+      "reason": "below detection limit; recorded as censored, not as 0 and not imputed (limit 2.0 pg/mL converted to 2 pg/mL)"
     },
     {
       "row_id": 3,
@@ -93,10 +93,10 @@
     {
       "row_id": 4,
       "column": "value",
-      "before": "−999",
+      "before": "-999",
       "after": "",
       "rule_id": "value:missing",
-      "reason": "mechanism=sentinel; normalised to missing marker, value not imputed"
+      "reason": "mechanism=sentinel; normalised to missing marker, value not imputed; sentinel basis: negative storage sentinel"
     },
     {
       "row_id": 5,
@@ -136,7 +136,7 @@
       "before": "6.1 ± 0.8",
       "after": "6.1",
       "rule_id": "value:compound",
-      "reason": "mean±sd compound split: value=6.1, value_sd=0.8"
+      "reason": "mean±sd (declared SD): value=6.1, value_sd=0.8"
     },
     {
       "row_id": 10,
@@ -144,7 +144,7 @@
       "before": "5200",
       "after": "5200",
       "rule_id": "value:unit",
-      "reason": "unit 'Î¼g/mL' not in declared unit_map; numeric part kept, flagged for human review"
+      "reason": "unit 'μg/mL' (canonical 'μg/mL') not in declared unit_map; numeric part kept, flagged for human review"
     },
     {
       "row_id": 11,
@@ -184,7 +184,7 @@
       "before": "16.0",
       "after": "16",
       "rule_id": "value:unit",
-      "reason": "unit 'kPa' not in declared unit_map; numeric part kept, flagged for human review"
+      "reason": "unit 'kPa' (canonical 'kPa') not in declared unit_map; numeric part kept, flagged for human review"
     },
     {
       "row_id": 19,
@@ -192,7 +192,7 @@
       "before": "18",
       "after": "18",
       "rule_id": "value:unit",
-      "reason": "unit 'mm/h' not in declared unit_map; numeric part kept, flagged for human review"
+      "reason": "unit 'mm/h' (canonical 'mm/h') not in declared unit_map; numeric part kept, flagged for human review"
     },
     {
       "row_id": 31,
@@ -200,7 +200,7 @@
       "before": "30.0",
       "after": "30",
       "rule_id": "value:format",
-      "reason": "numeric format normalised (value unchanged)"
+      "reason": "numeric format normalised (format; value unchanged)"
     },
     {
       "row_id": 35,
@@ -208,7 +208,7 @@
       "before": "5.0",
       "after": "5",
       "rule_id": "value:unit",
-      "reason": "unit 'mmol/L' not in declared unit_map; numeric part kept, flagged for human review"
+      "reason": "unit 'mmol/L' (canonical 'mmol/L') not in declared unit_map; numeric part kept, flagged for human review"
     },
     {
       "row_id": 35,
@@ -221,7 +221,7 @@
     {
       "row_id": 36,
       "column": "value",
-      "before": "１２.５",
+      "before": "12.5",
       "after": "125",
       "rule_id": "value:unit",
       "reason": "converted mg/dL -> mg/L (factor 10.0)"
@@ -257,22 +257,6 @@
       "after": "('sbp', 'treatment')",
       "rule_id": "dedupe:tier3",
       "reason": "key conflict with row 16 on key ['metric', 'group']; differing fields — value: row 16='128' vs row 17='131'. Both rows retained and flagged; resolution needs human judgement"
-    },
-    {
-      "row_id": 10,
-      "column": "value",
-      "before": "5200",
-      "after": "5200",
-      "rule_id": "value:outlier",
-      "reason": "adjudication=invalid_out_of_range; verdicts={'range': 'fail', 'iqr': 'insufficient_n', 'z': 'insufficient_n', 'mad': 'insufficient_n'}; ; valid_range=[1.0, 30.0]; value retained and flagged (quarantine requires a workorder-declared rule)"
-    },
-    {
-      "row_id": 18,
-      "column": "value",
-      "before": "16",
-      "after": "16",
-      "rule_id": "value:outlier",
-      "reason": "adjudication=invalid_out_of_range; verdicts={'range': 'fail', 'iqr': 'insufficient_n', 'z': 'insufficient_n', 'mad': 'insufficient_n'}; ; valid_range=[60, 260]; value retained and flagged (quarantine requires a workorder-declared rule)"
     },
     {
       "row_id": 30,

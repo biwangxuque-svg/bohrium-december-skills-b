@@ -1,18 +1,18 @@
 {
- "claims_checked": 6,
+ "claims_checked": 8,
  "results": [
   {
    "claim_id": "Q1.c1",
    "verdict": "supported",
    "layer": "stated",
-   "term_overlap": 0.7,
+   "term_overlap": 1.0,
    "claim_numbers": [
     "150",
     "50"
    ],
    "computed_numbers": [],
    "cited_chunk_ids": [
-    "protocol_v2.md#p002"
+    "corpus_protocol_v2.md#p002"
    ],
    "problems": []
   },
@@ -26,15 +26,30 @@
    ],
    "computed_numbers": [],
    "cited_chunk_ids": [
-    "results_memo.md#p001"
+    "corpus_results_memo.md#p001"
    ],
    "problems": []
   },
   {
    "claim_id": "Q2.c2",
    "verdict": "supported",
+   "layer": "stated",
+   "term_overlap": 1.0,
+   "claim_numbers": [
+    "150",
+    "50"
+   ],
+   "computed_numbers": [],
+   "cited_chunk_ids": [
+    "corpus_protocol_v2.md#p002"
+   ],
+   "problems": []
+  },
+  {
+   "claim_id": "Q2.c3",
+   "verdict": "supported",
    "layer": "synthesized",
-   "term_overlap": 0.5,
+   "term_overlap": 0.667,
    "claim_numbers": [
     "148",
     "150",
@@ -44,8 +59,8 @@
     "2"
    ],
    "cited_chunk_ids": [
-    "results_memo.md#p001",
-    "protocol_v2.md#p002"
+    "corpus_results_memo.md#p001",
+    "corpus_protocol_v2.md#p002"
    ],
    "problems": []
   },
@@ -57,7 +72,21 @@
    "claim_numbers": [],
    "computed_numbers": [],
    "cited_chunk_ids": [
-    "results_memo.md#p003"
+    "corpus_results_memo.md#p003"
+   ],
+   "problems": []
+  },
+  {
+   "claim_id": "Q3.c2",
+   "verdict": "supported",
+   "layer": "stated",
+   "term_overlap": 1.0,
+   "claim_numbers": [
+    "148"
+   ],
+   "computed_numbers": [],
+   "cited_chunk_ids": [
+    "corpus_results_memo.md#p001"
    ],
    "problems": []
   },
@@ -65,14 +94,13 @@
    "claim_id": "Q4.c1",
    "verdict": "supported",
    "layer": "stated",
-   "term_overlap": 0.667,
+   "term_overlap": 1.0,
    "claim_numbers": [
-    "30",
-    "48"
+    "28"
    ],
    "computed_numbers": [],
    "cited_chunk_ids": [
-    "protocol_v2.md#p002"
+    "corpus_results_memo.md#p002"
    ],
    "problems": []
   },
@@ -82,18 +110,19 @@
    "layer": "stated",
    "term_overlap": 1.0,
    "claim_numbers": [
-    "28"
+    "30",
+    "48"
    ],
    "computed_numbers": [],
    "cited_chunk_ids": [
-    "results_memo.md#p002"
+    "corpus_protocol_v2.md#p002"
    ],
    "problems": []
   }
  ],
  "unanchored_claims": [],
  "summary": {
-  "supported": 6,
+  "supported": 8,
   "partially_supported": 0,
   "unsupported": 0
  }

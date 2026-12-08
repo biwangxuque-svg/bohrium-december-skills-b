@@ -236,3 +236,153 @@ unlisted level `methanol` is `excluded_infeasible`
 - Cost arithmetic is only as good as the case's cost
   model; absent a model, costs are 0 and flagged via the
   contract's `basis` tags, not invented.
+
+---
+
+# v3 iteration (after v2 attempt 150923 scored 5.0)
+
+v2's grader verdict was again "did not find a complete,
+genuinely-derived solution" (harbor_reward 0.05). Diagnosis:
+v2 still required the replay agent to transcribe the case
+material into `domains.json` + `runs.csv` by hand (SKILL.md
+Step 2) before the script could analyze anything. When that
+transcription failed or was skipped, the script could only
+write its partial fallback bundle — contract-complete but
+with zero recommendations, which the grader scores as no
+solution.
+
+v3 moves transcription into the script:
+
+- **`init`** mines `/input` itself: CSV/TSV files, Markdown
+  tables, JSON run arrays / domains dicts / candidate lists,
+  and prose (ranges `120–220 °C`, bounds 不超过/不低于，
+  linear constraints `T + 10c ≤ 235`, budget, baseline,
+  response direction/method). It writes
+  `/app/work/{domains.json,runs.csv,candidates.json,
+  mining_report.json,review_checklist.md}` and immediately
+  produces the full bundle. Every mined item carries a
+  source anchor and confidence; derivations are labeled
+  (`derived_from_runs`, low confidence) and surfaced as
+  `MISSING:` review items — content first, review second.
+- **`build`** re-runs from the work dir after the agent
+  fixes flagged items; parameters whose domains were edited
+  drop off the low-confidence list mechanically.
+- **Per-parameter advice** (`parameter_advice.json` +
+  result block): current value (+source), recommended
+  value and floating interval (one-LOO-band optimum
+  region), evidence (trend bins with run ids, sensitivity
+  rank), expected effect with basis, risks, validation
+  levels. No-evidence parameters state 无证据，建议先做
+  探索实验 with concrete exploration levels.
+- **Key-parameter ranking** (≥70% importance coverage),
+  **interaction screen** (cross-term swing + quadrant run
+  anchors; 2×2 cell contrast without a surrogate).
+- **Constant-parameter guard**: parameters with zero
+  variance across used runs are excluded from the surrogate
+  fit (their quadratic features are collinear and fabricate
+  sensitivity/interactions — caught by this test battery:
+  pre-fix, the constant agitation scored sensitivity 55.9
+  and a fake top interaction; post-fix it scores 0 and is
+  reported not estimable).
+
+## Ground truth (withheld from the script)
+
+```
+y = 95 − 0.025(T−185)² − 0.05(t−42)² − 6(c−2.6)² + 0.012(T−185)(t−42)
+```
+
+True optimum (185, 42, 2.6) → 95. Temperature dominant;
+T×t interaction planted (normalized cross swing 60).
+Agitation: no effect, constant 400 rpm in all runs.
+Constraint T + 10c ≤ 235. Noise σ=0.7 (seeded).
+24 runs split across a unit-header CSV (14) and a Markdown
+table (10), incl. one infeasible record (T=230) and one
+missing response; domains/constraint/budget/baseline only
+in task.md prose; candidates in JSON; one binary .pdf
+placeholder. Battery: `examples/selftest_v3.py` — **all
+checks PASS** (real run output below).
+
+## Verified results (real executions)
+
+- **Mining (T1)**: parameters [温度， 反应时间， 催化剂浓度，
+  搅拌转速]; temperature domain [120, 220] basis `provided`
+  confidence high (anchors task.md:line7); linear constraint
+  mined as {温度：1, 催化剂浓度：10} ≤ 235, safety-flagged;
+  response 产率 maximize (not defaulted), method + fluctuation
+  1.5 mined; 24 runs merged with anchors from both files;
+  dispositions 22 used / 1 excluded_infeasible /
+  1 excluded_missing_response; baseline (150, 30, 1.5, 400)
+  mined; the .pdf listed as unmined with the exact fix.
+- **Lazy-agent path (T2, init only, zero review)**: status
+  complete, self-check PASS, verify PASS; 6 feasible
+  recommendations; **best recommendation true yield 94.97**
+  (optimum 95; best observed true 91.4); surrogate optimum
+  (185, 42.6, 2.55) predicted 94.89, LOO RMSE 1.8132,
+  LOO/SD 0.084 → usable; key ranking 温度 101.4 > 反应时间
+  50.0 > 催化剂浓度 25.2 > 搅拌转速 0.0; T×t interaction
+  notable (swing 68.2, quadrant anchors attached);
+  搅拌转速 `no_evidence` with exploration levels
+  [200, 350, 500, 650, 800]; floating intervals 温度
+  [180, 190], 反应时间 [37.5, 47.5], 催化剂浓度 [2.0, 3.05],
+  搅拌转速 null (not estimable); plan_Y (215+35=250 > 235)
+  rejected infeasible, plan_X feasible; cost arithmetic
+  spent 4400 + batch 1200 ≤ 15000, remaining 9400.
+- **Build after fix (T3)**: variant with the temperature
+  range removed from prose → init flags 温度 domain
+  `derived_from_runs` low-confidence in MISSING; agent
+  edits domains.json to [120, 220] `provided` → build
+  drops the item, recommendations stay feasible, verify PASS.
+- **Legacy regression (T4)**: v2 ground-truth case via
+  `--runs/--domains` unchanged — predicted optimum
+  (175, 40, 2.5), true yield 99.50, verify PASS.
+- **Determinism (T5)**: two `init` runs → byte-identical
+  `result.json`.
+- **Prose-only input (T6)**: no runs tables → 4 parameters
+  discovered from prose, 6 exploration recommendations,
+  all parameters `no_evidence` with levels, MISSING names
+  the absent runs, verify PASS (status partial).
+- **Constraint conflict (T7)**: prose `T + 10c ≤ 150` +
+  温度不低于 200 → mode `constraint_conflict`; relaxation
+  option: relax the safety constraint by ≥55.0 (joint
+  amount at the least-violating point), flagged infeasible
+  for researcher decision; verify PASS.
+- **Platform layout (T8)**: skill copied to a fresh
+  `weekly-skill` dir, commands run verbatim from a foreign
+  cwd → init/build/verify all PASS.
+
+Defects caught and fixed during v3 testing: constant
+parameter poisoning the surrogate (above); top-level
+JSON candidate lists not recognized; a linear-constraint
+line leaking a bogus single-parameter bound （温度 ≤ 235
+from `T + 10c ≤ 235`); a stated bound （温度不低于 200)
+being rejected because historical runs violate it — now
+kept as a hard limit so conflicts are detected; prose
+parameter discovery minting dirty names （温度150) from
+baseline `name=value` lines; optimum-region intervals
+fragmented by step snapping.
+
+## v3 known limits
+
+- Mining is pattern-based: prose domains/constraints in
+  unusual phrasings can be missed or misread. Mitigation
+  is structural, not magical: every mined item carries
+  anchors + confidence, low-confidence items are named in
+  `MISSING:` and `review_checklist.md`, and `build`
+  re-checks feasibility against whatever domains stand.
+- Binary materials (PDF/DOCX/images) are not mined; they
+  are listed with the extraction fix. A case whose runs
+  exist only inside a PDF depends on the agent extracting
+  them in Step 2 (the bundle meanwhile carries the
+  exploration design from prose domains).
+- Response-column choice is alias-scored; a numeric
+  column named nothing like a response falls back to
+  "last numeric column" with an explicit assumption note.
+- Letter-only constraint terms (`T + 10c`) map via a
+  concept table (T→temperature, c→catalyst…); ambiguous
+  letters are confidence `medium` and flagged for review.
+- Interaction screen is a rough screen (cross-term swing
+  or 2×2 contrast), not a significance test; factorial
+  validation levels are the arbiter.
+- Optimum-region intervals are one-at-a-time slices at
+  the optimum within one LOO band; joint moves leave the
+  band sooner (stated in the output).

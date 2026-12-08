@@ -1,14 +1,20 @@
 {
  "borderline_margin": 0.08,
  "evidence_type_scores": {
+  "case_control": 0.6,
+  "case_report": 0.25,
   "cohort": 0.7,
+  "conference_abstract": 0.2,
+  "cross_sectional": 0.5,
   "editorial": 0.05,
+  "guideline": 0.6,
   "meta_analysis": 1.0,
   "methods": 0.45,
   "other": 0.2,
   "preprint": 0.35,
   "rct": 0.9,
-  "review": 0.8
+  "review": 0.8,
+  "systematic_review": 0.95
  },
  "exclude_rules": [
   {
@@ -18,8 +24,8 @@
     ]
    },
    "description": "Editorials/opinion pieces report no primary evidence",
-   "id": "E1",
-   "hard": true
+   "hard": true,
+   "id": "E1"
   },
   {
    "conditions": {
@@ -42,19 +48,23 @@
  ],
  "facets": [
   {
+   "core": true,
+   "dimension": "intervention",
+   "exclude_keywords": [
+    "without retrieval",
+    "no retrieval"
+   ],
    "keywords": [
     "retrieval-augmented",
     "retrieval augmentation",
     "retrieval"
    ],
    "name": "intervention: retrieval augmentation",
-   "weight": 1.0,
-   "exclude_keywords": [
-    "without retrieval",
-    "no retrieval"
-   ]
+   "weight": 1.0
   },
   {
+   "core": true,
+   "dimension": "population",
    "keywords": [
     "biomedical",
     "medical",
@@ -64,6 +74,8 @@
    "weight": 1.0
   },
   {
+   "core": true,
+   "dimension": "outcome",
    "keywords": [
     "factual accuracy",
     "accuracy"
@@ -72,6 +84,8 @@
    "weight": 1.0
   },
   {
+   "core": false,
+   "dimension": "topic",
    "keywords": [
     "question answering",
     "questions"
@@ -133,6 +147,7 @@
   "reference_year": 2026,
   "window_years": 8
  },
+ "relevance_threshold": 0.3,
  "tie_break": "score_desc,relevance_desc,year_desc,id_asc",
  "weights": {
   "evidence_type": 0.25,

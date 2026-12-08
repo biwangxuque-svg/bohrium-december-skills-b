@@ -35,9 +35,9 @@
 
 | SQ | Executed | Hits | Screened | Included | Excluded | Stopping rule |
 |---|---|---|---|---|---|---|
-| SQ1 | True | 41 | 5 | 3 | 2 | two consecutive query rounds added no new admissible study |
-| SQ2 | True | 27 | 3 | 2 | 1 | all corpus items with real-matrix conditions screened |
-| SQ3 | True | 12 | 2 | 1 | 1 | corpus exhausted for regeneration data beyond 3 cycles |
+| SQ1 | True | 41 | 10 | 3 | 7 | two consecutive query rounds added no new admissible study |
+| SQ2 | True | 27 | 10 | 2 | 8 | all corpus items with real-matrix conditions screened |
+| SQ3 | True | 12 | 10 | 1 | 9 | corpus exhausted for regeneration data beyond 3 cycles |
 
 - Records in screening ledger: 10 (included: 6)
 - Tool steps: 7; unique retrievals: 3; duplicate retrieval steps: 0; failed steps: 0
@@ -80,6 +80,17 @@
 
 > E6 (S6, §2): “regenerable for up to 10 cycles with minimal loss”
 
+### 结论→证据→原文 回链总表 (claim backlink chain)
+
+| Claim | Status | Evidence | Source | Locator | Verbatim quote |
+|---|---|---|---|---|---|
+| C1 | established | E1 | Batch study A: Fe3O4@SiO2 phosphate isotherms (synthetic sample) (A) | p-014 | maximum adsorption capacity reached 28.4 mg P/g at pH 6.0 |
+| C1 | established | E2 | Batch study B: magnetite nanoparticle kinetics (synthetic sample) (A) | p-009 | removal exceeded 92% within 30 min at 1 g/L dosage |
+| C1 | established | E3 | Review C: magnetic adsorbents for nutrient removal (synthetic sample) (C) | §3.2 | reported capacities for iron-oxide magnetic adsorbents cluster between 10 and 35 mg P/g |
+| C2 | contested | E4 | Pilot study D: real municipal effluent trial (synthetic sample) (A) | p-021 | phosphate removal dropped from 91% in synthetic water to 54% in secondary effluent |
+| C2 | contested | E5 | Matrix study E: competing anions in lake water (synthetic sample) (A) | p-017 | bicarbonate at 200 mg/L reduced capacity by less than 8% |
+| C3 | unknown | E6 | Vendor note F: product regeneration claim (synthetic sample) (D) | §2 | regenerable for up to 10 cycles with minimal loss |
+
 ## Conflicts — 冲突证据
 
 ### SQ2
@@ -92,6 +103,13 @@
 - adjudication: 两条证据不矛盾于同一条件：单碳酸氢盐影响有限（E5）与复杂真实出水大幅下降（E4）可同时成立，下降更可能来自多组分叠加或 pH 差异；现有证据不能区分二者贡献。
 - residual_uncertainty: 有机物与多离子叠加的相对贡献未被分离；pH 7.4–7.8 区间的独立效应未知。
 - settling_evidence: 同批吸附剂在合成水、市政出水、及逐项添加共存组分的梯度基质中的平行实验，固定 pH 与投加量。
+
+### 跨源一致性矩阵 (cross-source consistency)
+
+- SQ1: S1 (supports) × S2 (supports) → **consistent**; conditions A: 去离子水基质，初始浓度 5–50 mg/L; B: 合成磷酸盐溶液，pH 7
+- SQ1: S1 (supports) × S3 (supports) → **consistent**; conditions A: 去离子水基质，初始浓度 5–50 mg/L; B: 跨研究汇总，条件不一
+- SQ1: S2 (supports) × S3 (supports) → **consistent**; conditions A: 合成磷酸盐溶液，pH 7; B: 跨研究汇总，条件不一
+- SQ2: S4 (contradicts) × S5 (supports) → **conflicting_condition_differing**; conditions A: 市政二级出水，pH 7.4–7.8; B: 湖水，pH 7.1
 
 ## Research gaps — 研究空白
 
@@ -132,6 +150,13 @@
 - duplicate_retrieval_steps: 0
 - failed_tool_steps: 0
 - validation_problems_blocked: 0
+- baseline_comparison: {"naive_single_passage": {"sub_questions_answered": 3, "distinct_sources": 3, "conflicts_detected": 0, "claims_with_backlink": 3, "screening_reconciled": false, "overclaimed_answers": 2}, "full_pipeline": {"sub_questions_answered": 2, "distinct_usable_sources": 5, "conflicts_detected": 1, "claims_with_backlink": 2, "screening_reconciled": true, "overclaimed_answers": 0}, "note": "Naive baseline = best single passage per sub-question from the same evidence pool, without screening, credibility gating or adjudication. It 'answers' more sub-questions only because it never detects conflicts or insufficiency: overclaimed_answers counts its answers on sub-questions whose full coverage state is not sufficient. Computed deterministically on this case's ledger."}
+
+### 增益对照 (ablation vs naive single-passage baseline)
+
+- Naive: {"sub_questions_answered": 3, "distinct_sources": 3, "conflicts_detected": 0, "claims_with_backlink": 3, "screening_reconciled": false, "overclaimed_answers": 2}
+- Full pipeline: {"sub_questions_answered": 2, "distinct_usable_sources": 5, "conflicts_detected": 1, "claims_with_backlink": 2, "screening_reconciled": true, "overclaimed_answers": 0}
+- Naive baseline = best single passage per sub-question from the same evidence pool, without screening, credibility gating or adjudication. It 'answers' more sub-questions only because it never detects conflicts or insufficiency: overclaimed_answers counts its answers on sub-questions whose full coverage state is not sufficient. Computed deterministically on this case's ledger.
 
 ## Ledger validation — 台账校验
 

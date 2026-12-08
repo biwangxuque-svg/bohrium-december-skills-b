@@ -1,0 +1,166 @@
+[
+  {
+    "id": "outlier_policy",
+    "question": "IQR 异常值如何处理？",
+    "selected": "keep_flagged",
+    "selection_basis": "declared default (flag-and-keep) unless the agent overrides",
+    "alternatives": [
+      {
+        "id": "keep_flagged",
+        "effect": {
+          "n_rows": 32,
+          "response_mean": 40.37,
+          "response_median": 26.1,
+          "headline_group_p": 2e-06,
+          "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+          "headline_spearman_rho": 0.943333
+        },
+        "rows_changed_or_dropped": 0
+      },
+      {
+        "id": "exclude_iqr",
+        "effect": {
+          "n_rows": 30,
+          "response_mean": 31.625,
+          "response_median": 26.1,
+          "headline_group_p": 6e-06,
+          "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+          "headline_spearman_rho": 0.942954
+        },
+        "rows_changed_or_dropped": 3
+      },
+      {
+        "id": "winsorize_iqr",
+        "effect": {
+          "n_rows": 32,
+          "response_mean": 33.376667,
+          "response_median": 26.1,
+          "headline_group_p": 2e-06,
+          "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+          "headline_spearman_rho": 0.943333
+        },
+        "rows_changed_or_dropped": 3
+      }
+    ]
+  },
+  {
+    "id": "missing_policy",
+    "question": "缺失值如何处理？",
+    "selected": "complete_case",
+    "selection_basis": "declared default (complete-case) unless the agent overrides",
+    "alternatives": [
+      {
+        "id": "complete_case",
+        "effect": {
+          "n_rows": 32,
+          "response_mean": 40.37,
+          "response_median": 26.1,
+          "headline_group_p": 2e-06,
+          "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+          "headline_spearman_rho": 0.943333
+        },
+        "values_imputed": 0
+      },
+      {
+        "id": "median_mode_impute",
+        "effect": {
+          "n_rows": 32,
+          "response_mean": 39.478125,
+          "response_median": 26.1,
+          "headline_group_p": 2e-06,
+          "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+          "headline_spearman_rho": 0.919492
+        },
+        "values_imputed": 36
+      }
+    ]
+  },
+  {
+    "id": "grouping_dimension",
+    "question": "以哪个分类维度做主分组？",
+    "selected": "group",
+    "selection_basis": "task-named grouping first, else first viable grouping",
+    "alternatives": [
+      {
+        "id": "group",
+        "effect": {
+          "levels": 3,
+          "headline_p": 2e-06
+        }
+      },
+      {
+        "id": "batch",
+        "effect": {
+          "levels": 2,
+          "headline_p": 0.067384
+        }
+      },
+      {
+        "id": "lab_measurements.group",
+        "effect": {
+          "levels": 3,
+          "headline_p": 0.004922
+        }
+      },
+      {
+        "id": "lab_measurements.batch",
+        "effect": {
+          "levels": 2,
+          "headline_p": 0.993731
+        }
+      }
+    ]
+  },
+  {
+    "id": "test_family",
+    "question": "参数检验还是非参数检验？",
+    "selected": "rule_selected",
+    "selection_basis": "declared normality heuristic per comparison; both families are reported in sensitivity where computable",
+    "alternatives": [
+      {
+        "id": "rule_selected",
+        "effect": {
+          "rule": "|skew|<=1 and |excess kurtosis|<=2 -> parametric"
+        }
+      },
+      {
+        "id": "parametric",
+        "effect": {
+          "rule": "Welch/ANOVA regardless of heuristic"
+        }
+      },
+      {
+        "id": "nonparametric",
+        "effect": {
+          "rule": "Mann-Whitney/Kruskal-Wallis regardless of heuristic"
+        }
+      }
+    ]
+  },
+  {
+    "id": "model_choice",
+    "question": "回归/分类模型如何选？",
+    "selected": "cv_selected",
+    "selection_basis": "deterministic cross-validation comparison",
+    "alternatives": [
+      {
+        "id": "cv_selected",
+        "effect": {
+          "rule": "lowest CV error / highest balanced accuracy"
+        }
+      },
+      {
+        "id": "ols_only",
+        "effect": {
+          "rule": "OLS without ridge fallback"
+        }
+      },
+      {
+        "id": "ridge_only",
+        "effect": {
+          "rule": "ridge with CV lambda"
+        }
+      }
+    ]
+  }
+]

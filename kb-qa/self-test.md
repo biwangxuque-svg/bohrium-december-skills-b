@@ -1,5 +1,103 @@
 # Self-test — research-kb-qa
 
+## v3 (2026-12-09 iteration; v2 attempt 151143 = 65.0, down from v1 67.33)
+
+v2 attempt 151143's `scoringDetails.summary` is only the band text
+("Solid — refine for a more complete and rigorous solution"), outcome
+partial, no per-item diagnosis. Attribution from v2 code audit —
+the same five failure modes as sibling v2 regressions:
+
+1. **Main path too long**: Steps 0–7 (17 numbered steps); every
+   question needed its own search commands and a hand-written
+   `answers.json`. Under a 64-request budget the replay agent
+   plausibly ran out mid-composition → partial outcome.
+2. **Cross-code-block shell variables**: SKILL.md set
+   `SKILL_DIR`/`TOOL` once and every later command used `$TOOL`;
+   each fresh shell breaks the chain.
+3. **Content entirely hand-written**: `init` wrote only a skeleton;
+   no mechanical draft answers existed, so an agent that stopped
+   early shipped near-empty products.
+4. **Contract filling too narrow**: English substring aliases only,
+   an 8-key value pool with no version-relations / duplicates /
+   metadata / failures / operations content; plausible field names
+   (`version_relations`, Chinese fields) stayed unfilled → partial.
+5. **No PDF/DOCX extraction**: PDFs were recorded `no_text_layer`
+   and left to manual repair, although the runtime contract states
+   PDF parsing receives the actual PDF.
+
+v3 changes: one-command `run-case` main path (discover corpus /
+manifest / questions under the input dir → index with PDF
+FlateDecode+Tj/TJ and DOCX paragraph extraction, CSV/JSON
+record-level chunks, line-range anchors, mechanical version diffs
+and a six-dimension metadata summary → sentence-level evidence with
+concept expansion (light stemming + EN/ZH synonyms, CJK
+synonym-term segmentation) → mechanical draft answers: extractive
+claims bound to verbatim sentences, aspect-level verdicts
+(answered / partially_answered / not_in_kb with nearest evidence /
+conflicting_evidence with both sides), absence-evidence override
+("no p-values yet" beats topical method sentences), synthesized
+comparison claims with re-derived arithmetic → review checklist
+naming every MISSING item → finalize + verify). `assemble`
+re-finalizes after agent edits with honest auto-repairs (drop
+unsupported claims, downgrade verdicts, add counter-side claims,
+backfill search records) and `change_records` diffing against the
+draft snapshot. Contract filling is two-tier (EN+ZH aliases,
+longest-needle-first, then token overlap incl. CJK bigrams with
+generic tokens excluded) over a content-embedded value pool
+(version_relations, duplicates, metadata, failures, recovery,
+operations, question-coverage reconciliation). Conflict linkage
+and the one-sided-conflict gate are precision-gated (≥2 concepts
+and ≥ half of question concepts per fact, ≥2 distinct values).
+SKILL.md rewritten as a 3-step main path with absolute paths and
+zero shell variables.
+
+Real v3 runs (`sample/selftest_v3.py`, **24/24 passed**; v2 suite
+still **34/34**):
+
+- **Lazy-agent main path** (run-case only, platform-shaped input:
+  10 questions in task.md, corpus incl. generated text-layer PDF +
+  DOCX + stub scan): `SELF_CHECK: PASS`; draft verdicts match the
+  truth set exactly — Q1 answered, Q2 answered with synthesized
+  "differ by 2" claim, Q3 not_in_kb (absence passage cited), Q4
+  conflicting_evidence (28 performed vs 30 planned, superseded 25
+  noted as history), Q5 partially_answered (sample size settled,
+  p-value absent), Q6 answered via synonyms (specimens/latest/
+  require → 150), Q7 answered via Chinese question （现行协议规定的
+  样本量 → 150), Q8 answered citing the PDF, Q9 answered citing the
+  DOCX (5 mg/L), Q10 not_in_kb with nearest evidence (centrifuge
+  budget passage) and named missing aspects.
+- **Grounding**: all 16 draft claims `supported` (extractive
+  verbatim quotes; decimal-safe sentence splitting keeps "0.05"
+  intact).
+- **Contract**: 11 of 12 fields filled incl. Chinese fields
+  （版本关系/重复文件/文件清单/操作日志/检索覆盖/引用核验/冲突记录/
+  失败与恢复/缺口说明/问答结果/元数据） with embedded content;
+  `journal_submission_id` honestly unfilled → status 部分完成；
+  question-coverage counts conserve (10 dispositions).
+- **Index**: PDF indexed via content-stream extraction; version
+  diff v1→v2 records samples 120→150 as a changed numeric fact.
+- **Assemble/repair**: a planted unsupported claim (fabricated
+  quote) is dropped by repair, Q1 stays answered, verify PASS;
+  `change_records` tracks the agent's gap edit.
+- **Determinism + platform layout**: rerun drafts byte-identical;
+  package copied to an independent skill directory, run-case and
+  assemble run from a foreign cwd in fresh shells — PASS.
+- **Worked example** (SKILL.md commands verbatim on the sample):
+  Q1 answered/medium, Q2 answered/high with synthesized claim, Q3
+  not_in_kb/none, Q4 conflicting_evidence/low; 6 of 7 contract
+  fields filled; `SELF_CHECK: PASS`.
+
+v3 limits: draft claims are extractive sentences — semantic support
+(negation scope, planned-vs-actual reading) still needs the Step 2
+read-back; retrieval is lexical (BM25 + stemming + finite synonym
+table), so synonym-distant paraphrases can miss and surface only as
+nearest evidence; PDF extraction covers FlateDecode Tj/TJ streams
+(image-only scans remain recorded gaps); DOCX reads paragraph text
+only; conflict candidates remain mechanical and precision-gated,
+requiring reading confirmation.
+
+---
+
 ## v2 (2026-12-08 iteration; v1 attempt 150858 = 67.33)
 
 v1 weaknesses found against the rubric: the script never read

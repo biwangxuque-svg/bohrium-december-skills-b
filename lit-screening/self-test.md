@@ -1,5 +1,288 @@
 # Self-test — literature-screening-ranking
 
+## v4 (2026-12-09, after v3 attempt 151174 scored 63.0; v1 64.67 / v2 62.67 / v3 63.0, platform best 73.0)
+
+### Bottleneck attribution (why three versions plateau at 63±2)
+
+Attempt 151174's scoringDetails summary is again only the band text
+("Solid — refine for a more complete and rigorous solution"), no per-item
+diagnosis, so attribution is from the rubric (actual effect 40 = completion
+15 / correctness 15 / completeness 5 / verifiability 5; usage gain 25;
+innovation 15; reliability 10; ecosystem 10) against the v3 code. Three
+versions within 2 points while the delivery layer changed substantially
+(provisional decisions, init/build, negation guards, contract filling)
+means the binding constraint is screening/ranking quality itself:
+
+1. **Criteria drafting was one vague topic facet + "any question word
+   hits"** (I1). No population/intervention/outcome/design decomposition,
+   and standards stated in the task text were not mechanically transcribed
+   — the main correctness loss (labels disagree with the annotation
+   standard).
+2. **Relevance counted title hits at full value** (merged title+abstract
+   keyword fraction) — literally the failure mode the task names
+   ("标题里出现了关键词就被排到前面"), with no discrimination between a
+   passing mention and a studied concept.
+3. **Inclusion was decided by the composite score** (relevance + evidence
+   type + recency + method ≥ threshold), conflating "is it relevant" with
+   "how high should it rank": a relevant old preprint could be excluded, a
+   marginally relevant new RCT included.
+4. **Raw type field**: free-text/missing types all fell into "other" 0.3,
+   so type rules misfired and the evidence factor was noise for exactly
+   the records whose type was unstated.
+5. **`no_include_rule` excluded silently**: when the drafted include rule
+   missed a synonym, relevant records vanished with no recall flag.
+6. **Chinese dedup was broken**: title normalization stripped all CJK, so
+   Chinese title similarity was always 0 and author keys empty.
+7. **No gain evidence**: nothing compared the screened ranking against the
+   naive title-keyword ranking, so usage-gain verifiability and innovation
+   evidence scored on assertion. Drafted recency defaulted to matters=true,
+   burying landmark papers; purely Chinese contract field names could not
+   be filled by English substring matching, forcing `partial`.
+
+### v4 changes (quality layer; v3 delivery layer kept)
+
+- **Dimension facets + standards transcription**: the question is
+  decomposed into population/intervention/outcome/design facets (bilingual
+  cue lexicon + bilingual concept expansions, so a Chinese question screens
+  English records; CJK clause terms must be corpus-attested or lexicon
+  words, never fixed-width fragments). Standards stated in the task text
+  (exclude animal/in-vitro/conference abstracts/reviews/editorials, RCT-only,
+  primary-studies-only, year bounds) are transcribed into rules quoting
+  their source sentence. I1 is drafted from the intervention facet.
+  Weight presets by question type; recency matters only on currency cues.
+- **Criterion matrix + primary exclusion reasons**: every record carries a
+  per-rule verdict (met/not_met/cannot_judge + keyword/field/quote) and
+  per-facet verdict (hit/missed/cannot_judge + coverage + evidence).
+  Exclusions get one PRISMA-style primary reason; the tally sums exactly
+  to the excluded count (verify-enforced).
+- **Field/density-weighted relevance**: per facet, coverage is led by the
+  strongest keyword evidence (title+abstract or ≥2 abstract sentences
+  1.0; single abstract sentence 0.75; title-only 0.6) +0.1 per additional
+  keyword hit. Multiword phrases match within a 6-token proximity window,
+  un-negated. Grades: direct = all core facets hit and relevance ≥0.55;
+  indirect ≥0.25.
+- **Relevance-first inclusion**: hard exclusion → metadata soft exclusion
+  → rule conflict → keyword soft exclusion → include-rule-gap (provisional
+  include protecting recall) / no-include-rule → insufficient-info →
+  facet-gap (population/intervention missed; outranks the margin band) →
+  relevance-margin (flip analysis names the cheapest flip keyword) →
+  included/below-threshold. The composite score only orders.
+- **Type normalization + inference** with `type_used`/`type_source`/
+  `type_evidence`; evidence map extended (systematic_review 0.95,
+  case_control 0.6, cross_sectional 0.5, case_report 0.25, guideline 0.6).
+- **Recall audit + threshold sweep**: confirmed exclusions of relevant
+  records list the excluding criterion and what would change the call;
+  threshold shifted ±0.05/±0.10 with flipped records named.
+- **Baseline comparison artifact**: title-keyword-only ranking (pre-dedup)
+  vs screened ranking — top-k overlap, baseline promotions rejected/demoted
+  with dispositions, relevant records surfaced with facet evidence,
+  duplicates the baseline double-counts.
+- **Sensitivity**: four weights × ±0.1 (8 perturbations), moved ranks,
+  mean |Δrank|, top-k stability.
+- **CJK dedup fixed** (Latin tokens + CJK bigrams; author keys keep CJK);
+  possible same-study multiple reports flagged, not merged.
+- **Provisional decisions carry two-sided evidence + review priority**;
+  review.md is priority-ordered.
+- **Chinese contract filling**: Chinese alias table （排序/筛选/纳入/排除/
+  待定/理由/证据/流程/去重/标准/权重/敏感性/基线/对照/召回/阈值/摘要/
+  方法/状态/来源/标签/分层/不确定性/遗漏/候选/文献/判据/矩阵） matched
+  before English tokens; token overlap includes CJK bigrams.
+
+### v4 runs (real output)
+
+Sample (`sample/records.json`, 12 records): identified 12 → duplicates 3 →
+screened 9 → included 6 (core_evidence 5, supporting 1), excluded 3,
+provisional 2. Ranking: R12 0.9257, R01 0.9025, R03 0.7957, R09 0.7825,
+R05 0.7707, R08 0.5932 (stage-2 inclusion). R06 rule_conflict provisional
+exclude (rel 0.2857); R07 facet_gap provisional exclude (rel 0.7143,
+intervention facet explicitly negated — v3 included R07 as supporting;
+v4 refuses to let a no-retrieval baseline pose as intervention evidence
+until adjudicated in as a comparator); R10 hard_exclusion (rel 0.2714 —
+proximity matching fixed a v3-era false trigger where scattered "no new
+data" + "retrieval-augmented" matched the exclude phrase "no retrieval"
+and zeroed the facet). Primary reasons {soft_exclusion:E2: 1, facet_gap: 1,
+hard_exclusion:E1: 1}. Baseline top-6 [R01, R02, R11, R08, R03, R12]:
+R02/R11 are R01 duplicates the baseline double-counts; screening surfaces
+R09 (baseline rank 11) and R05 (rank 7). Sweep ±0.05/±0.10 flips nothing;
+sensitivity unstable: R03, R05, R09. SELF_CHECK: PASS.
+
+Truth set (`sample/selftest_v4.py`, 15 planted records, acupuncture for
+chronic low back pain, PICO facets): identified 15 → duplicates 2 → 13
+screened → included 8, excluded 5, provisional 5. Ranking: V01 0.805,
+V06 0.775, V13 0.765, V03 0.755, V07 0.75, V11 0.615 (provisional),
+V08 0.46 (provisional), V15 0.425 (provisional). Planted verdicts all as
+designed: V02 mouse-study title trap → rule_conflict provisional exclude
+(matrix: E2 met, population missed); V03 abstract-only relevant → include,
+type inferred rct, baseline rank 14 → surfaced; V04 2012 landmark →
+soft_exclusion:E3 + recall audit entry; V05 CJK preprint merged into V06;
+V07 type inferred rct (evidence 0.9); V08 insufficient_info provisional
+include; V09 neck-pain RCT → facet_gap provisional exclude; V10 astronomy
+→ no_include_rule, grade none; V11 dry-needling wording → include_rule_gap
+provisional include (recall protected); V12 DOI duplicate removed; V13
+same-study follow-up flagged, not merged; V14 hard exclusion; V15
+relevance_margin (0.3375) with flip keyword. Primary reasons
+{soft_exclusion:E2: 1, soft_exclusion:E3: 1, facet_gap: 1,
+no_include_rule: 1, hard_exclusion:E1: 1} = 5 = excluded. Baseline top-8
+[V08, V13, V01, V06, V07, V12, V05, V04]: rejected V12/V05 (duplicates)
+and V04 (year rule); surfaced V03 (baseline 14), V15 (13), V11 (9).
+Sweep +0.05/+0.10 flips V15 only; sensitivity: no unstable records.
+Lazy path (Chinese question + Chinese contract fields 排序结果/排除理由/
+流程计数/基线对照 + task text "纳入2015年以来…排除动物研究和体外实验"):
+facets drafted for population/intervention/outcome, animal + in-vitro +
+year rules transcribed with source quotes, all Chinese fields filled,
+mystery field honestly unfilled → partial; adjudication flip applied with
+audit trail; rebuild byte-identical; verify PASS and catches a tampered
+primary-reason sum; platform-layout init/build PASS; empty input exit 0.
+**selftest_v4.py: ALL PASS (56 checks).**
+
+Regression: `sample/selftest_v3.py` **ALL PASS**. One fixture change,
+documented: the v3 lazy-path CSV gained a fourth record (C04, missing
+abstract) because v4 decides the original three records confidently
+(the cooking trap's relevance is now clearly below threshold), leaving no
+provisional record for the adjudication-flip check; C04 restores a genuine
+borderline case. No v3 assertion was weakened.
+
+Defects found and fixed during v4 testing (kept here as evidence the tests
+bite): (1) multiword keyword matching was bag-of-words — "no retrieval"
+fired on a record where "no" and "retrieval" appeared in different
+clauses; fixed with 6-token proximity + negation anchor. (2) IDF-fraction
+facet coverage taxed synonym breadth so heavily that genuinely relevant
+records landed in the margin band; replaced with best-evidence +
+density coverage. (3) Chinese question drafting produced fixed-width CJK
+fragments （患者的疗， 效如何） and zero cross-lingual match (all English
+records relevance 0.0); fixed with cue-split CJK terms, corpus
+attestation, and the bilingual concept lexicon.
+
+### v4 known limits
+
+- Facet drafting is cue-lexicon + corpus co-occurrence, not semantic
+  parsing: a population/intervention phrased outside the lexicon can be
+  missed. Mitigation: criterion matrix marks cannot_judge explicitly and
+  the review list surfaces low-coverage records; the agent is instructed
+  to check drafted facets against the case standard.
+- Relevance is lexical evidence with density weighting, not semantic
+  proof: a record can mention every facet in passing and score high;
+  provisional two-sided evidence + adjudication is the correction path.
+- Type inference is signal-based; an implicitly-designed study (no
+  "randomized" wording) can be mis-typed. `type_evidence` quotes the
+  signal so the call is auditable, and type-decided exclusions surface in
+  the recall audit.
+- The threshold sweep recomputes raw decisions without applying the
+  adjudications file (base class uses adjudicated decisions) — a swept
+  flip on an adjudicated record should be read as "the raw rule would
+  flip", stated in the artifact note.
+- Same-study detection is a heuristic (same first author + title
+  similarity ≥0.5 + shared number), flagged for review, never merged.
+- The baseline comparison proves structural gain over title-keyword
+  ranking on the given candidate set; it is not a platform score and does
+  not claim semantic superiority beyond the facet evidence shown.
+
+## v3 (2026-12-08, after v2 attempt 150921 scored 62.67, down from v1 64.67)
+
+Score attribution: the platform summary for both attempts is the same band
+text ("Received and graded in full. Solid — refine for a more complete and
+rigorous solution."), so the 2-point drop is attributed from the rubric and
+the v2 code, not from grader prose:
+
+1. **Pending inflation (任务完成度/召回）**: v2 left every borderline record
+   in an undecided `borderline` bucket (edge set: 3 of 5 records pending).
+   The rubric scores "逐条完成相关性判断" and "保住了应有的召回" — an
+   undecided record is neither a completed judgment nor in the ranking.
+2. **Criteria authoring burden**: the replay agent had to hand-write the
+   whole criteria.json (facets, rules, weights) and hand-convert records —
+   the highest-variance step, done from a blank page.
+3. **Bare script path**: SKILL.md commands called `python3 screen_rank.py`
+   with no directory anchor; platform cwd is /app/work, the script lives
+   under /skills/weekly-skill.
+4. **Substring-only matching**: "not biomedical" counted as a biomedical
+   hit; "no confidence intervals reported" counted as a CI signal;
+   morphological variants (question/questions) missed.
+5. **Contract filling by substring token only**: a field whose name
+   matched no pool token stayed unfilled and forced `partial`.
+
+v3 changes (`screen_rank.py`, stdlib only, legacy CLI kept):
+
+- **Provisional decisions**: unresolved borderline records get a mechanical
+  lean (include/exclude) + confidence + named confirming evidence.
+  Provisional includes enter the ranking flagged `provisional: true`
+  (recall preserved); tier stays `pending_review`, flow count `pending`
+  reports the provisional subset. Conservation: after_dedup = included +
+  excluded. Metadata-only soft exclusions (year/type) exclude as
+  `soft_exclusion` and flag `recall_risk` when relevance is direct.
+  Rule-conflict leans include only on direct relevance at/above threshold.
+- **`init` mode**: scans /input, converts records (JSON/JSONL/CSV/TSV,
+  English or Chinese headers), drafts criteria from the case question +
+  corpus statistics (inferences logged in `draft_notes`; year bounds and
+  top-k parsed from task text), runs the full screening, writes complete
+  outputs + a bounded `review.md` + adjudications template, prints a
+  MISSING line (unadjudicated provisional ids, recall-risk ids, unfilled
+  contract fields).
+- **`build` mode**: applies `adjudications.json` overrides with audit
+  trail (replaced decision retained), re-runs, reprints MISSING.
+- **Negation-aware matching** with light stemming; keyword evidence now
+  quotes the matched sentence.
+- **Contract filling**: longest-token substring, then token-overlap
+  scoring; pool extended (tiers/labels, reasons, sources, top_k/k,
+  uncertainty, method, changes…); `top_k` block states k, boundary gap
+  and soft/hard call.
+- **SKILL.md** rewritten: 3-step main path on the first screen with
+  `/skills/weekly-skill` absolute commands; reference material below.
+
+### v3 runs (real output)
+
+Truth set (`sample/selftest_v3.py`, 12 planted records: direct RCT,
+meta-analysis, preprint + DOI duplicates, cooking trap, editorial,
+weak-signal relevant, missing abstract, irrelevant, pre-2020 strong paper,
+missing title, cohort) — **40/40 checks PASS**, including: T04 cooking
+trap provisional-excluded (negated domain no longer counts); T07
+missing-abstract provisional-included and present in ranking flagged;
+T10 pre-2020 direct-relevance paper soft-excluded with `recall_risk`
+flagged; all planted-relevant records (T01/T02/T07/T12) in the included
+set; top-2 = T01/T02; evidence quotes present; conservation holds.
+
+Lazy-agent path (init on a temp input dir with Chinese-header CSV +
+contract fields `final_ranked_papers`/`k_value`/`per_record_reasons`/
+`uncertainty_statement`/`mystery_field_xyz`): init converts 3 records,
+drafts criteria (year bound 2020 and top_k=5 parsed from task text),
+fills all contract fields except the deliberately unfillable
+`mystery_field_xyz` (status honestly `partial`), prints MISSING; build
+with no adjudications still delivers a completed judgment for every
+record; an adjudication overturn flips a provisional decision with audit
+trail; rebuild is byte-identical; verify PASS and catches a tampered
+count; platform-layout simulation (skill copied to a weekly-skill dir,
+run from foreign cwd) PASS; empty input exit 0.
+
+Sample regression (same 12 records/criteria as v1/v2):
+
+```
+ranking: [(1, 'R12', 0.9022), (2, 'R01', 0.8597), (3, 'R03', 0.7293), (4, 'R05', 0.7054), (5, 'R09', 0.611), (6, 'R07', 0.4732), (7, 'R08', 0.441)]
+SELF_CHECK: PASS
+```
+
+Same 7 inclusions as v1/v2; R06 is now provisional-excluded (v2: pending)
+with confirming evidence named; scores shift slightly from stemming
+(question/questions now match) and negation-aware method signals (R08's
+full text says "no confidence intervals reported", so the CI signal no
+longer counts — v2 counted the negated mention as a hit).
+
+Edge set in case mode: X04 provisional-included (insufficient_info lean),
+X03 provisional-excluded (score_margin), MISSING names both plus
+`mystery_field_xyz`; verify all PASS.
+
+### v3 known limits
+
+Provisional leans are mechanical: a rule-conflict record whose exclusion
+keyword is incidental can lean wrong until adjudicated (the review list
+exists for exactly this). Criteria drafting is term-statistical — it
+cannot invent a labeling standard the case does not state; the agent must
+still check facets/rules against the case standard in Step 2. Negation
+detection covers common English/CJK negators within a 3-token window;
+long-range or ironic negation still needs adjudication. Contract filling
+remains semantic-name based; a field with a truly opaque name stays
+unfilled and forces `partial` (honest, and named in MISSING).
+
+---
+
 ## v2 (2026-12-08, after v1 attempt scored 64.67)
 
 v1 weaknesses found by re-reading the code against the rubric

@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
-"""Research frontier & trend analysis — driver (v2).
+"""Research frontier & trend analysis — driver (v3).
+
+v3 adds a mechanical mining layer: init extracts analyzable
+records from the case materials (JSON/CSV/BibTeX/RIS/Markdown/PDF
+text), mines terms, protocol lines and open questions, and runs
+the full computation immediately — the agent adjudicates via a
+review checklist instead of hand-transcribing the corpus. New
+evidence blocks: term x year matrix with per-term growth and
+inflections, three-window hotspot migration, cooling signals,
+method evolution, stage periods with per-period representatives,
+term lifecycle, counter-records, rename candidates, graded
+forecasts (data-supported / qualitative scenario / indeterminable),
+and claims carrying data anchors + verbatim evidence quotes.
 
 Computes the numbers behind every trend claim and assembles the case
 deliverables: yearly volume/share/growth with slope CIs and gated
@@ -14,19 +26,23 @@ record ids, and an evidence matrix accounting for every input record
 exactly once.
 
 Subcommands:
-    init    --case case.json --out-dir DIR
-            Write a provisional, contract-complete result.json plus
-            artifact skeletons immediately (never zero-product).
+    init    --case case.json --input-dir DIR --work-dir DIR
+            --out-dir DIR
+            Mine the materials, write records.json/config.json/
+            mining.json/review_checklist.md to the work dir, and
+            write the full provisional artifact set to out-dir.
     build   --records records.json [--config config.json]
-            [--case case.json] --out-dir DIR
+            [--case case.json] [--mining mining.json]
+            [--overrides overrides.json] --out-dir DIR
             Full computation -> result.json, trend_tables.json,
             trend_report.md, evidence_matrix.json, claims.json.
             Any failure still writes a field-complete partial set.
     verify  --out-dir DIR [--case case.json]
             Independently recompute from the delivered files and check
             contract completeness, conservation, claim anchors, stage
-            criteria, gap-claim evidence, forecast intervals, and
-            status honesty. Exit 0 only if every check passes.
+            criteria, gap-claim evidence, forecast grades, data
+            anchors, mining accounting, and status honesty. Exit 0
+            only if every check passes.
 
 Legacy mode (v1 compatible):
     trend_analysis.py records.json [--config c.json]
@@ -38,6 +54,7 @@ byte-identical output.
 
 import argparse
 import json
+import re
 import math
 import os
 import sys
@@ -189,17 +206,40 @@ def _norm_key(s):
 
 
 def _tokens(s):
-    out, cur = [], ""
-    for ch in str(s).lower():
-        if ch.isalnum():
+    """Tokenize for contract matching: ASCII words plus CJK bigrams
+    (v2 treated a whole CJK string as one token, so Chinese contract
+    fields could never token-match)."""
+    out = set()
+    s = str(s).lower()
+    cur = ""
+    cjk = ""
+
+    def flush_cjk():
+        nonlocal cjk
+        if len(cjk) == 1:
+            out.add(cjk)
+        for i in range(len(cjk) - 1):
+            out.add(cjk[i:i + 2])
+        cjk = ""
+
+    for ch in s:
+        if "\u4e00" <= ch <= "\u9fff":
+            if cur:
+                out.add(cur)
+                cur = ""
+            cjk += ch
+        elif ch.isalnum():
+            flush_cjk()
             cur += ch
         else:
+            flush_cjk()
             if cur:
-                out.append(cur)
-            cur = ""
+                out.add(cur)
+                cur = ""
+    flush_cjk()
     if cur:
-        out.append(cur)
-    return set(out)
+        out.add(cur)
+    return out
 
 
 FACT_ALIASES = {
@@ -237,14 +277,80 @@ FACT_ALIASES = {
     "screeningprotocol": "screening_protocol",
     "sources": "sources", "sourcelocators": "sources",
     "changelog": "change_log", "status": "status",
+    "timeline": "timeline", "recordtimeline": "timeline",
+    "hotspotmigration": "hotspot_migration",
+    "hotspots": "hotspot_migration",
+    "methodevolution": "method_evolution",
+    "methodsEvolution": "method_evolution",
+    "stageperiods": "stage_periods", "periods": "stage_periods",
+    "periodization": "stage_periods",
+    "termyearmatrix": "term_year_matrix",
+    "yearlymatrix": "term_year_matrix",
+    "miningreport": "mining_report", "mining": "mining_report",
+    "protocoladherence": "protocol_adherence",
+    "adherence": "protocol_adherence",
+    "openquestions": "open_questions",
+    "unansweredquestions": "open_questions",
+    "coolingsignals": "cooling_signals",
+    "lifecycle": "term_lifecycle", "termlifecycle": "term_lifecycle",
+    # Chinese contract fields (normalized keys keep CJK characters)
+    "时间趋势": "yearly_trend", "年度分布": "yearly_trend",
+    "产出趋势": "yearly_trend", "发文趋势": "yearly_trend",
+    "趋势分析": "trend_report_md", "趋势报告": "trend_report_md",
+    "研究报告": "trend_report_md", "综述": "trend_report_md",
+    "主题演化": "topic_evolution", "主题演进": "topic_evolution",
+    "演化分析": "topic_evolution", "主题阶段": "stages",
+    "阶段划分": "stage_periods", "发展阶段": "stage_periods",
+    "新兴主题": "emerging_topics", "前沿方向": "emerging_topics",
+    "研究前沿": "emerging_topics", "热点": "hotspot_migration",
+    "热点迁移": "hotspot_migration", "热点演变": "hotspot_migration",
+    "衰退主题": "declining_topics", "降温": "cooling_signals",
+    "降温信号": "cooling_signals",
+    "代表性工作": "representative_works", "代表作": "representative_works",
+    "代表性文献": "representative_works",
+    "研究空白": "research_gaps", "空白": "research_gaps",
+    "研究缺口": "research_gaps", "未解问题": "open_questions",
+    "开放问题": "open_questions",
+    "证据矩阵": "evidence_matrix", "证据": "evidence_matrix",
+    "证据回链": "evidence_matrix",
+    "不确定性": "uncertainties", "局限": "limitations",
+    "边界": "limitations", "限制": "limitations",
+    "预测": "forecasts", "趋势预测": "forecasts",
+    "结论": "conclusions", "综合结论": "conclusions",
+    "摘要": "summary", "总结": "summary",
+    "方法": "methods", "方法说明": "methods",
+    "方法演进": "method_evolution", "方法演化": "method_evolution",
+    "覆盖": "coverage", "覆盖范围": "coverage",
+    "反例": "counter_evidence", "反证": "counter_evidence",
+    "反面证据": "counter_evidence",
+    "时间线": "timeline", "文献时间线": "timeline",
+    "语料": "corpus_summary", "语料概况": "corpus_summary",
+    "文献集": "corpus_summary",
+    "检索协议": "screening_protocol", "筛选协议": "screening_protocol",
+    "协议": "screening_protocol", "纳排": "screening_protocol",
+    "协议遵循": "protocol_adherence",
+    "别名表": "alias_table", "术语归并": "alias_table",
+    "来源": "sources", "来源定位": "sources",
+    "主题年份矩阵": "term_year_matrix", "逐年统计": "term_year_matrix",
+    "生命周期": "term_lifecycle",
+    "挖掘报告": "mining_report", "材料清单": "mining_report",
+    "变更记录": "change_log", "状态": "status",
+    "研究问题": "research_question",
+    "主张": "claims", "主张登记": "claims",
+    "统计表": "trend_tables", "趋势表": "trend_tables",
 }
 
 
 def fill_contract(contract_fields, facts):
-    """Fill each contract field from facts: exact -> alias -> token
-    overlap -> substring. Unfilled fields get null and are listed."""
+    """Fill each contract field from facts, two tiers:
+    tier 1 exact / alias (longest alias first, so a short alias like
+    'evidence' cannot greedily steal 'evidence_matrix' fields);
+    tier 2 token overlap >= 0.5 (CJK bigrams included), then
+    substring. Unfilled fields get null and are listed."""
     filled, unfilled = {}, []
     fact_norm = {_norm_key(k): k for k in facts}
+    alias_items = sorted(FACT_ALIASES.items(),
+                         key=lambda kv: -len(kv[0]))
     for field in contract_fields:
         nf = _norm_key(field)
         key = None
@@ -253,6 +359,16 @@ def fill_contract(contract_fields, facts):
         elif nf in FACT_ALIASES and FACT_ALIASES[nf] in facts:
             key = FACT_ALIASES[nf]
         else:
+            # tier 1b: longest alias contained in (or containing) the
+            # normalized field name
+            for alias, target in alias_items:
+                if target not in facts:
+                    continue
+                if alias and (alias in nf or nf in alias) \
+                        and len(alias) >= 2:
+                    key = target
+                    break
+        if key is None:
             ft = _tokens(field)
             best, best_score = None, 0.0
             for fk in facts:
@@ -360,6 +476,11 @@ def load_records(path):
             "title": str(r.get("title", "") or ""),
             "date_type": str(r.get("date_type", "") or "").strip().lower(),
             "anchor": anchor,
+            # v3: verbatim evidence carried through for claim quotes
+            # and open-question mining (optional, mined or supplied)
+            "quote": str(r.get("quote", "") or "")[:400],
+            "text": str(r.get("text", r.get("abstract", "")) or "")[:6000],
+            "term_source": str(r.get("term_source", "") or ""),
         })
     return clean, problems, len(records)
 
@@ -409,6 +530,623 @@ def apply_aliases(records, aliases):
                 merged.append(c)
         r["terms"] = merged
     return log
+
+
+# ---------------------------------------------------------------- mining
+# v3: mechanical extraction of analyzable records from the case
+# materials, so the replay agent never has to hand-transcribe the
+# corpus (the v2 delivery-layer failure: nine hand-written steps,
+# outcome partial). Every mined record carries a verbatim quote and
+# a file locator; every unmined file is named with a repair action.
+
+_YEAR_RE = re.compile(r"\b(19[5-9]\d|20[0-4]\d)\b")
+_DOI_RE = re.compile(r"10\.\d{4,9}/[^\s\"'<>)\]]+")
+
+_FIELD_ALIASES = {
+    "year": ("year", "publication_year", "pubyear", "date", "年份",
+             "发表年", "出版年", "py"),
+    "title": ("title", "ti", "标题", "篇名", "题名"),
+    "authors": ("authors", "author", "au", "作者"),
+    "terms": ("terms", "topics", "keywords", "keyword", "kw",
+              "关键词", "主题词", "主题"),
+    "citations": ("citations", "citation_count", "cited_by_count",
+                  "被引", "被引次数", "引用数"),
+    "venue": ("venue", "journal", "source", "jo", "期刊", "会议",
+              "来源", "出版物"),
+    "doi": ("doi", "do"),
+    "abstract": ("abstract", "ab", "摘要"),
+    "date_type": ("date_type", "datetype", "日期类型"),
+    "id": ("id", "record_id", "key", "编号"),
+}
+
+
+def _field_of(d, canon):
+    if not isinstance(d, dict):
+        return None
+    low = {str(k).strip().lower(): v for k, v in d.items()}
+    for alias in _FIELD_ALIASES[canon]:
+        if alias in low and low[alias] not in (None, ""):
+            return low[alias]
+    return None
+
+
+def _looks_like_record(d):
+    if not isinstance(d, dict):
+        return False
+    has_year = _field_of(d, "year") is not None
+    has_title = _field_of(d, "title") is not None
+    has_terms = _field_of(d, "terms") is not None
+    return has_year and (has_title or has_terms)
+
+
+def _read_text(path):
+    with open(path, "rb") as f:
+        data = f.read()
+    for enc in ("utf-8", "utf-8-sig", "gb18030", "latin-1"):
+        try:
+            return data.decode(enc)
+        except Exception:
+            continue
+    return data.decode("utf-8", errors="replace")
+
+
+def _pdf_text(data):
+    """Minimal PDF text extraction: FlateDecode streams + Tj/TJ
+    operators. Returns (text, note). Honest about failure."""
+    import zlib
+    texts = []
+    pos = 0
+    streams = 0
+    while True:
+        i = data.find(b"stream", pos)
+        if i < 0:
+            break
+        j = data.find(b"endstream", i)
+        if j < 0:
+            break
+        raw = data[i + 6:j].strip(b"\r\n")
+        pos = j + 9
+        streams += 1
+        try:
+            dec = zlib.decompress(raw)
+        except Exception:
+            continue
+        # text-showing operators
+        for m in re.finditer(rb"\((?:\\.|[^\\()])*\)\s*Tj", dec):
+            texts.append(m.group(0))
+        for m in re.finditer(rb"\[(.*?)\]\s*TJ", dec, re.S):
+            texts.append(m.group(1))
+    out = []
+    for t in texts:
+        parts = re.findall(rb"\((?:\\.|[^\\()])*\)", t)
+        buf = b""
+        for p in parts:
+            inner = p[1:-1]
+            inner = inner.replace(b"\\(", b"(").replace(b"\\)", b")") \
+                         .replace(b"\\\\", b"\\")
+            buf += inner
+        try:
+            out.append(buf.decode("utf-8"))
+        except Exception:
+            out.append(buf.decode("latin-1", errors="replace"))
+    text = "\n".join(out)
+    note = f"pdf streams={streams} text_ops={len(out)}"
+    if not text.strip():
+        note += "; no extractable text layer (scanned or encoded)"
+    return text, note
+
+
+def _mine_json_obj(obj, source, depth=0):
+    found = []
+    if depth > 6:
+        return found
+    if isinstance(obj, dict):
+        if _looks_like_record(obj):
+            found.append((obj, source))
+            return found
+        for v in obj.values():
+            found.extend(_mine_json_obj(v, source, depth + 1))
+    elif isinstance(obj, list):
+        for item in obj:
+            found.extend(_mine_json_obj(item, source, depth + 1))
+    return found
+
+
+def _mine_csv_text(text, source):
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    if len(lines) < 2:
+        return [], "csv: fewer than 2 non-empty lines"
+    delim = ","
+    for cand in ("\t", ";", ","):
+        if cand in lines[0]:
+            delim = cand
+            break
+    import csv as _csv
+    import io as _io
+    rows = list(_csv.DictReader(_io.StringIO(text), delimiter=delim))
+    out = []
+    for r in rows:
+        if _looks_like_record(r):
+            out.append((r, source))
+    return out, f"csv rows={len(rows)} record-like={len(out)}"
+
+
+def _mine_bibtex(text, source):
+    out = []
+    for m in re.finditer(r"@\w+\s*\{\s*([^,\s]+)\s*,", text):
+        key = m.group(1).strip()
+        # scan to the matching closing brace (entries may be
+        # single-line; a \n\} regex misses those)
+        depth, i = 1, m.end()
+        while i < len(text) and depth > 0:
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+            i += 1
+        body = text[m.end():i - 1]
+        rec = {"id": key}
+        for fm in re.finditer(r"(\w+)\s*=\s*[\{\"](.*?)[\}\"]\s*(?:,|$)",
+                              body, re.S):
+            rec[fm.group(1).lower()] = re.sub(r"\s+", " ",
+                                              fm.group(2)).strip()
+        if _looks_like_record(rec):
+            out.append((rec, source))
+    return out, f"bibtex entries={len(out)}"
+
+
+def _mine_ris(text, source):
+    out, cur = [], {}
+
+    def flush():
+        if cur and _looks_like_record(cur):
+            out.append((dict(cur), source))
+
+    for line in text.splitlines():
+        m = re.match(r"^([A-Z][A-Z0-9])\s+-\s*(.*)$", line)
+        if not m:
+            continue
+        tag, val = m.group(1), m.group(2).strip()
+        if tag == "TY":
+            flush()
+            cur = {}
+        elif tag == "ER":
+            flush()
+            cur = {}
+        elif tag in ("AU", "A1"):
+            cur.setdefault("authors", []).append(val)
+        elif tag in ("KW",):
+            cur.setdefault("keywords", []).append(val)
+        elif tag in ("PY", "Y1"):
+            cur["year"] = val[:4]
+        elif tag in ("TI", "T1"):
+            cur["title"] = val
+        elif tag in ("JO", "JF", "T2"):
+            cur["venue"] = val
+        elif tag == "DO":
+            cur["doi"] = val
+        elif tag == "AB":
+            cur["abstract"] = val
+    flush()
+    return out, f"ris records={len(out)}"
+
+
+def _mine_md_tables(text, source):
+    out = []
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines) - 1:
+        if lines[i].strip().startswith("|") and \
+                re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
+            header = [c.strip() for c in
+                      lines[i].strip().strip("|").split("|")]
+            j = i + 2
+            while j < len(lines) and lines[j].strip().startswith("|"):
+                cells = [c.strip() for c in
+                         lines[j].strip().strip("|").split("|")]
+                rec = dict(zip(header, cells))
+                if _looks_like_record(rec):
+                    out.append((rec, f"{source}:line{j + 1}"))
+                j += 1
+            i = j
+        else:
+            i += 1
+    return out, f"md-table records={len(out)}"
+
+
+_REF_LINE_RE = re.compile(
+    r"^\s*(?:[-*•]|\[\d+\]|\(\d+\)|\d+[.)、])\s*(.+)$")
+
+
+def _mine_ref_lines(text, source):
+    """Reference-list entries: lines with a year and enough text.
+    Extracts year, a title-ish segment, and keeps the verbatim line
+    as the evidence quote."""
+    out = []
+    for ln_no, line in enumerate(text.splitlines(), 1):
+        m = _REF_LINE_RE.match(line)
+        body = m.group(1) if m else line.strip()
+        if len(body) < 30:
+            continue
+        ym = _YEAR_RE.search(body)
+        if not ym:
+            continue
+        if not m:
+            # unmarked prose lines need author-year or DOI evidence,
+            # else protocol/method sentences become fake records
+            if not re.search(r"\((?:19|20)\d{2}\)", body) \
+                    and not _DOI_RE.search(body):
+                continue
+        if not re.search(r"[A-Za-z\u4e00-\u9fff]{4,}", body):
+            continue
+        year = int(ym.group(1))
+        # title-ish: longest segment between year/period boundaries
+        segs = re.split(r"[.。]\s+", body)
+        title = max(segs, key=len) if segs else body
+        if len(title) < 12:
+            continue
+        rec = {"year": year, "title": title.strip()[:200],
+               "quote": body.strip()[:400],
+               "anchor": f"{source}:line{ln_no}"}
+        dm = _DOI_RE.search(body)
+        if dm:
+            rec["doi"] = dm.group(0)
+        out.append((rec, f"{source}:line{ln_no}"))
+    return out, f"ref-line records={len(out)}"
+
+
+def _date_type_cue(text):
+    t = str(text).lower()
+    if any(k in t for k in ("preprint", "arxiv", "预印本")):
+        return "preprint"
+    if any(k in t for k in ("online first", "online-first", "epub",
+                            "在线发表", "网络首发")):
+        return "online"
+    if any(k in t for k in ("issue date", "见刊", "刊期")):
+        return "issue"
+    return ""
+
+
+def _normalize_mined(raw, source, seq):
+    year = _coerce_year(_field_of(raw, "year"))
+    title = str(_field_of(raw, "title") or "").strip()
+    terms = _as_list(_field_of(raw, "terms"))
+    terms = [str(t).strip().lower() for t in
+             re.split(r"[;,；、]", ";".join(terms)) if str(t).strip()]
+    authors = _as_list(_field_of(raw, "authors"))
+    authors = [a.strip() for a in
+               re.split(r"[;,；、]| and ", ";".join(authors)) if a.strip()]
+    doi = str(_field_of(raw, "doi") or "").strip()
+    rid = str(_field_of(raw, "id") or "").strip()
+    if not rid:
+        rid = doi if doi else f"M{seq:03d}"
+    text = str(_field_of(raw, "abstract") or "").strip()
+    quote = str(raw.get("quote", "") or "").strip()
+    if not quote:
+        quote = (title + (f" ({year})" if year else ""))[:400]
+    anchor = str(raw.get("anchor", "") or source)
+    dt = str(_field_of(raw, "date_type") or "").strip().lower()
+    if not dt:
+        dt = _date_type_cue(f"{title} {text} {quote}")
+    return {
+        "id": rid, "year": year, "title": title,
+        "terms": terms, "authors": authors,
+        "citations": _coerce_int(_field_of(raw, "citations")),
+        "venue": str(_field_of(raw, "venue") or "").strip(),
+        "date_type": dt, "anchor": anchor, "quote": quote,
+        "text": text[:6000],
+        "term_source": "supplied" if terms else "",
+        "_mined_from": source,
+    }
+
+
+_STOP_EN = set(
+    "the a an of for and in on to with using based study studies "
+    "research analysis approach method methods model models data "
+    "paper review survey novel new towards toward via from".split())
+
+
+def _mine_terms(records):
+    """For records without supplied terms, mine candidate topic
+    terms from titles/abstracts: EN 2-3 grams and CJK 2-4 char
+    sequences with corpus document frequency >= 2 (>= 1 for
+    title-only phrases in small corpora). Returns term candidates."""
+    doc_terms = []
+    df = Counter()
+    for r in records:
+        text = f"{r.get('title', '')}. {r.get('text', '')}".lower()
+        cands = set()
+        words = re.findall(r"[a-z][a-z\-]{2,}", text)
+        for n in (3, 2):
+            for i in range(len(words) - n + 1):
+                gram = words[i:i + n]
+                if any(w in _STOP_EN for w in gram):
+                    continue
+                cands.add(" ".join(gram))
+        for seq in re.findall(r"[\u4e00-\u9fff]{4,}", text):
+            for n in (4, 3, 2):
+                for i in range(len(seq) - n + 1):
+                    cands.add(seq[i:i + n])
+        doc_terms.append(cands)
+        for c in cands:
+            df[c] += 1
+    small = len(records) < 30
+    min_df = 1 if small else 2
+    assigned = 0
+    for r, cands in zip(records, doc_terms):
+        if r["terms"]:
+            continue
+        ranked = sorted((c for c in cands if df[c] >= min_df),
+                        key=lambda c: (-df[c], -len(c), c))
+        # prefer longer phrases; drop substrings of kept phrases
+        kept = []
+        for c in ranked:
+            if any(c in k or k in c for k in kept):
+                continue
+            kept.append(c)
+            if len(kept) >= 5:
+                break
+        if kept:
+            r["terms"] = kept
+            r["term_source"] = "mined_title_text"
+            assigned += 1
+    candidates = [{"term": t, "doc_freq": c}
+                  for t, c in sorted(df.items(),
+                                     key=lambda kv: (-kv[1], kv[0]))[:40]
+                  if c >= min_df]
+    return {"records_term_mined": assigned,
+            "term_candidates": candidates,
+            "min_doc_freq": min_df}
+
+
+_PROTOCOL_CUES = {
+    "databases": ("pubmed", "scopus", "web of science", "wos",
+                  "embase", "ieee", "acm", "cnki", "知网", "万方",
+                  "google scholar", "arxiv", "crossref", "openalex",
+                  "semantic scholar"),
+    "query": ("search string", "search terms", "query", "检索式",
+              "检索词", "关键词组合"),
+    "search_date": ("searched on", "searched", "search date",
+                    "检索日期", "检索时间", "last searched",
+                    "检索于", "检索截止"),
+    "inclusion": ("inclusion criteria", "included if", "纳入标准",
+                  "纳入条件"),
+    "exclusion": ("exclusion criteria", "excluded if", "排除标准",
+                  "排除条件"),
+}
+
+
+def _mine_protocol(texts):
+    """Extract a screening/search protocol scaffold from materials:
+    verbatim lines matching protocol cues. Used for protocol-
+    adherence reporting and as partial gap exclusion evidence."""
+    scaffold = {k: [] for k in _PROTOCOL_CUES}
+    for source, text in texts:
+        for ln_no, line in enumerate(str(text).splitlines(), 1):
+            low = line.lower()
+            if len(line.strip()) < 8:
+                continue
+            for kind, cues in _PROTOCOL_CUES.items():
+                if any(c in low for c in cues):
+                    scaffold[kind].append(
+                        {"quote": line.strip()[:300],
+                         "anchor": f"{source}:line{ln_no}"})
+                    # no break: one line can evidence several
+                    # protocol fields (e.g. databases + search date)
+    found = {k: v[:5] for k, v in scaffold.items() if v}
+    return {"found": bool(found), "fields": found,
+            "note": "Verbatim protocol lines mined from the "
+                    "materials; the agent verifies completeness "
+                    "against the case protocol before relying on "
+                    "them as exclusion evidence."}
+
+
+_OPENQ_CUES = (
+    "future work", "future research", "remains unclear",
+    "remains unknown", "not yet", "open question", "limitation",
+    "limitations", "unresolved", "gap in", "little is known",
+    "poorly understood", "needs further", "further investigation",
+    "尚不清楚", "仍不清楚", "有待", "局限", "不足", "未解决",
+    "研究空白", "鲜有研究", "缺乏", "未来研究", "进一步研究",
+)
+
+
+def _mine_open_questions(records):
+    """Sentences in record texts that raise unanswered questions or
+    limitations — the 'repeatedly raised but unanswered' gap
+    signal. Clustered by shared content tokens."""
+    items = []
+    for r in records:
+        text = f"{r.get('text', '')} {r.get('quote', '')}"
+        for sent in re.split(r"(?<=[.!?。！？])\s+", text):
+            s = sent.strip()
+            if len(s) < 25:
+                continue
+            if any(c in s.lower() for c in _OPENQ_CUES):
+                items.append({"record_id": r["id"], "year": r["year"],
+                              "quote": s[:300],
+                              "anchor": r.get("anchor", "")})
+    # cluster by shared token overlap
+    clusters = []
+    for it in items:
+        toks = _tokens(it["quote"])
+        placed = False
+        for cl in clusters:
+            if len(toks & cl["_toks"]) >= 2:
+                cl["items"].append(it)
+                cl["_toks"] |= toks
+                placed = True
+                break
+        if not placed:
+            clusters.append({"_toks": set(toks), "items": [it]})
+    out = []
+    for cl in clusters:
+        recs = sorted({i["record_id"] for i in cl["items"]})
+        out.append({
+            "raised_by_records": recs,
+            "n_records": len(recs),
+            "years": sorted({i["year"] for i in cl["items"]}),
+            "quotes": cl["items"][:4],
+            "repeated": len(recs) >= 2,
+            "status": "candidate_open_question",
+            "note": "Raised in the materials; whether later records "
+                    "answer it must be checked before any gap claim.",
+        })
+    out.sort(key=lambda x: (-x["n_records"], x["raised_by_records"]))
+    return out[:15]
+
+
+def mine_inputs(input_dir, case_path=None):
+    """Discover and mine all case materials under input_dir.
+    Returns (records, mining_report, protocol_scaffold,
+    open_questions). Records are in load_records schema."""
+    files = []
+    if input_dir and os.path.isdir(input_dir):
+        for root, dirs, names in os.walk(input_dir):
+            dirs[:] = [d for d in dirs
+                       if d not in ("output", "work", "__pycache__")]
+            for name in sorted(names):
+                files.append(os.path.join(root, name))
+    if case_path and os.path.isfile(case_path) \
+            and case_path not in files:
+        files.append(case_path)
+    raw_records, file_reports, texts = [], [], []
+    seq = [0]
+
+    def add_records(pairs, source):
+        n = 0
+        for raw, src in pairs:
+            seq[0] += 1
+            rec = _normalize_mined(raw, src, seq[0])
+            raw_records.append(rec)
+            n += 1
+        return n
+
+    for path in files:
+        name = os.path.basename(path)
+        rel = os.path.relpath(path, input_dir) if input_dir else name
+        ext = os.path.splitext(name)[1].lower()
+        report = {"file": rel, "kind": ext or "none",
+                  "records_found": 0, "notes": []}
+        try:
+            if ext == ".json":
+                with open(path, encoding="utf-8") as f:
+                    data = json.load(f)
+                pairs = _mine_json_obj(data, rel)
+                report["records_found"] = add_records(pairs, rel)
+                texts.append((rel, json.dumps(data, ensure_ascii=False)
+                              [:20000]))
+                report["notes"].append(
+                    f"json record-like objects: {len(pairs)}")
+                if not pairs and (path == case_path or
+                                  (isinstance(data, dict) and
+                                   any(k in data for k in
+                                       ("aliases", "recent_years",
+                                        "output_contract")))):
+                    report["notes"].append(
+                        "case/config file; not a record source "
+                        "(expected, no repair needed)")
+                    report["not_a_record_source"] = True
+            elif ext in (".csv", ".tsv"):
+                text = _read_text(path)
+                pairs, note = _mine_csv_text(text, rel)
+                report["records_found"] = add_records(pairs, rel)
+                report["notes"].append(note)
+                texts.append((rel, text[:20000]))
+            elif ext in (".bib", ".bibtex"):
+                text = _read_text(path)
+                pairs, note = _mine_bibtex(text, rel)
+                report["records_found"] = add_records(pairs, rel)
+                report["notes"].append(note)
+            elif ext in (".ris",):
+                text = _read_text(path)
+                pairs, note = _mine_ris(text, rel)
+                report["records_found"] = add_records(pairs, rel)
+                report["notes"].append(note)
+            elif ext == ".pdf":
+                with open(path, "rb") as f:
+                    data = f.read()
+                text, note = _pdf_text(data)
+                report["notes"].append(note)
+                texts.append((rel, text[:30000]))
+                n_found = 0
+                # the PDF itself is a source paper: one record
+                # carrying the full text (open-question mining and
+                # evidence quotes depend on it)
+                ym = _YEAR_RE.search(text)
+                first = next((ln.strip() for ln in
+                              text.splitlines() if len(ln.strip()) > 15),
+                             "")
+                if ym and first:
+                    add_records([({"year": int(ym.group(1)),
+                                   "title": first[:200],
+                                   "abstract": text[:6000],
+                                   "quote": first[:400],
+                                   "anchor": rel}, rel)], rel)
+                    n_found += 1
+                    report["notes"].append(
+                        "paper record with full text attached")
+                # reference-list entries only after a references
+                # heading (body lines with years are not records)
+                refm = re.search(
+                    r"(?im)^\s*(references|bibliography|参考文献)\s*$",
+                    text)
+                if refm:
+                    pairs, rnote = _mine_ref_lines(
+                        text[refm.end():], rel)
+                    n_found += add_records(pairs, rel)
+                    report["notes"].append(rnote)
+                report["records_found"] = n_found
+            elif ext in (".md", ".txt", ".text", ""):
+                text = _read_text(path)
+                texts.append((rel, text[:30000]))
+                p1, n1 = _mine_md_tables(text, rel)
+                p2, n2 = _mine_ref_lines(text, rel)
+                report["records_found"] = add_records(p1 + p2, rel)
+                report["notes"].append(n1 + "; " + n2)
+            else:
+                report["notes"].append(
+                    f"unsupported extension {ext}; not mined")
+                report["repair_action"] = (
+                    "Extract records from this file manually into "
+                    "records.json (title/year/terms per record) or "
+                    "convert it to JSON/CSV/BibTeX and re-run init.")
+        except Exception as e:
+            report["notes"].append(f"mining failed: {type(e).__name__}: {e}")
+            report["repair_action"] = (
+                "Inspect this file and transcribe its records into "
+                "records.json manually, then re-run build.")
+        if report["records_found"] == 0 and "repair_action" not in report \
+                and not report.get("not_a_record_source"):
+            report["repair_action"] = (
+                "No record-like content detected; if this file "
+                "contains literature records in another layout, "
+                "transcribe them into records.json and re-run build.")
+        file_reports.append(report)
+    term_mining = _mine_terms(raw_records)
+    protocol = _mine_protocol(texts)
+    open_questions = _mine_open_questions(raw_records)
+    field_cov = {}
+    for fld in ("year", "title", "terms", "authors", "venue",
+                "citations", "date_type", "quote"):
+        field_cov[fld] = sum(1 for r in raw_records
+                             if r.get(fld) not in (None, "", [], 0))
+    mining_report = {
+        "input_dir": input_dir,
+        "files": file_reports,
+        "records_mined": len(raw_records),
+        "field_coverage": field_cov,
+        "term_mining": term_mining,
+        "protocol_mined": protocol["found"],
+        "open_questions_mined": len(open_questions),
+        "note": "Mining is pattern-based: unconventional layouts "
+                "may be missed or misread. Every record carries a "
+                "verbatim quote + locator for verification; unmined "
+                "files name an exact repair action. Verify mined "
+                "years/terms against the quotes before final "
+                "claims (review_checklist.md).",
+    }
+    return raw_records, mining_report, protocol, open_questions
 
 
 # ---------------------------------------------------------------- metrics
@@ -712,7 +1450,8 @@ def concentration(records, field):
         return {"field": field, "hhi": None, "top": [], "n_categories": 0}
     hhi = round(sum((c / total) ** 2 for c in counts.values()), 4)
     top = [{"name": n, "count": c, "share": round(c / total, 4)}
-           for n, c in counts.most_common(5)]
+           for n, c in sorted(counts.items(),
+                              key=lambda kv: (-kv[1], kv[0]))[:5]]
     return {"field": field, "hhi": hhi, "top": top,
             "n_categories": len(counts), "assignments": total}
 
@@ -915,22 +1654,63 @@ def forecasts(records, terms, yearly_rows, cfg, small_n=False):
                                 "unchanged", "no coverage break "
                                 "(backfile addition) in forecast years",
                                 "recent-edge indexing lag not corrected"],
-                "predictions": preds, "tier": "extrapolation"}
+                "predictions": preds, "tier": "extrapolation",
+                "grade": "data_supported_extrapolation",
+                "uncertainty_sources": [
+                    "coverage/composition change in future corpus "
+                    "years", "regime change (new method/dataset) "
+                    "outside the fitted window",
+                    "recent-edge indexing lag in the fitted counts"]}
     if out["corpus"] is None:
         out["corpus"] = {"forecast_status": "insufficient_data",
                          "reason": "fewer than 5 yearly points or "
                                    "small-n descriptive mode; no "
                                    "quantitative corpus forecast is "
                                    "defensible",
-                         "tier": "extrapolation"}
+                         "tier": "extrapolation",
+                         "grade": "indeterminable",
+                         "uncertainty_sources": [
+                             "insufficient yearly points for a "
+                             "defensible interval forecast"]}
     year_totals = Counter(r["year"] for r in records)
     span_years = sorted(year_totals)
     for t in terms:
         if small_n or len(span_years) < 5:
-            out["terms"].append({
-                "term": t["term"], "forecast_status": "insufficient_data",
-                "reason": "small-n descriptive mode or <5 yearly points",
-                "tier": "extrapolation"})
+            # bounded qualitative scenario from stage + signal —
+            # no invented magnitudes
+            if t["signal_grade"] in ("strong", "moderate") and \
+                    t["stage"] in ("emerging", "growing", "declining"):
+                direction = ("keep gaining share" if t["stage"]
+                             in ("emerging", "growing")
+                             else "keep losing share")
+                out["terms"].append({
+                    "term": t["term"],
+                    "forecast_status": "qualitative_scenario",
+                    "grade": "qualitative_scenario",
+                    "scenario": f"If corpus composition stays "
+                                f"comparable, '{t['term']}' "
+                                f"({t['stage']}, {t['signal_grade']} "
+                                f"signal) is positioned to {direction}; "
+                                f"magnitude is indeterminable at "
+                                f"this corpus size.",
+                    "assumptions": ["corpus composition comparable",
+                                    "no regime change (new method/"
+                                    "dataset) in the horizon"],
+                    "uncertainty_sources": [
+                        "small corpus: rates rest on few records",
+                        "recent-edge indexing lag"],
+                    "tier": "scenario"})
+            else:
+                out["terms"].append({
+                    "term": t["term"],
+                    "forecast_status": "insufficient_data",
+                    "grade": "indeterminable",
+                    "reason": "small-n descriptive mode or <5 yearly "
+                              "points and weak signal; no defensible "
+                              "direction statement",
+                    "uncertainty_sources": [
+                        "signal too weak to bound a scenario"],
+                    "tier": "extrapolation"})
             continue
         shares = [(t["by_year"].get(str(y), 0) / year_totals[y])
                   if year_totals.get(y) else 0.0 for y in span_years]
@@ -938,7 +1718,9 @@ def forecasts(records, terms, yearly_rows, cfg, small_n=False):
         if not fit:
             out["terms"].append({
                 "term": t["term"], "forecast_status": "insufficient_data",
+                "grade": "indeterminable",
                 "reason": "share series not fittable",
+                "uncertainty_sources": ["share series not fittable"],
                 "tier": "extrapolation"})
             continue
         last = span_years[-1]
@@ -951,6 +1733,8 @@ def forecasts(records, terms, yearly_rows, cfg, small_n=False):
                     p["pi95"] = [round(min(max(p["pi95"][0], 0.0), 1.0), 4),
                                  round(min(max(p["pi95"][1], 0.0), 1.0), 4)]
                 preds.append(p)
+        ci = fit.get("ci95") or [None, None]
+        slope_confirmed = ci[0] is not None and (ci[0] > 0 or ci[1] < 0)
         out["terms"].append({
             "term": t["term"], "model": "OLS linear extrapolation on "
                                         "yearly share",
@@ -958,16 +1742,459 @@ def forecasts(records, terms, yearly_rows, cfg, small_n=False):
             "slope": fit["slope"], "slope_ci95": fit["ci95"],
             "assumptions": ["term definition and alias merges unchanged",
                             "corpus composition comparable across years"],
-            "predictions": preds, "tier": "extrapolation"})
+            "predictions": preds, "tier": "extrapolation",
+            "grade": "data_supported_extrapolation"
+            if slope_confirmed else "qualitative_scenario",
+            "uncertainty_sources": [
+                "slope CI includes 0: direction not confirmed"
+                if not slope_confirmed else
+                "interval widens with horizon",
+                "regime change outside fitted window",
+                "alias/rename changes would redefine the series"]})
     return out
+
+
+# ------------------------------------------------- v3 evidence blocks
+
+def _series_inflections(years, counts):
+    """MA3 inflection scan on one count series (same gate as the
+    corpus-level scan): claimed needs magnitude + persistence."""
+    if len(counts) < 5:
+        return []
+    ma = []
+    for i in range(len(counts)):
+        w = [counts[j] for j in (i - 1, i, i + 1) if 0 <= j < len(counts)]
+        ma.append(sum(w) / len(w))
+    out = []
+    for i in range(1, len(ma) - 1):
+        d_prev, d_next = ma[i] - ma[i - 1], ma[i + 1] - ma[i]
+        if d_prev == 0 or d_next == 0 or (d_prev > 0) == (d_next > 0):
+            continue
+        kind = "peak" if d_prev > 0 else "trough"
+        gate = max(1.0, 0.5 * math.sqrt(max(ma[i], 0.0)))
+        move_in = abs(ma[i] - ma[max(i - 2, 0)])
+        move_out = abs(ma[min(i + 2, len(ma) - 1)] - ma[i])
+        later = counts[i + 1:i + 3]
+        persists = len(later) >= 2 and (
+            sum(later) / len(later) < counts[i] if kind == "peak"
+            else sum(later) / len(later) > counts[i])
+        out.append({"year": years[i], "kind": kind,
+                    "tier": "claimed" if (move_in >= gate
+                                          and move_out >= gate
+                                          and persists)
+                    else "candidate",
+                    "ma3": [round(ma[i - 1], 2), round(ma[i], 2),
+                            round(ma[i + 1], 2)],
+                    "counts": counts[max(i - 1, 0):i + 2]})
+    return out
+
+
+def term_year_matrix(records, terms):
+    """Term x year counts/shares with YoY growth, per-term CAGR and
+    per-term inflection scan — the recomputable table behind every
+    trend statement."""
+    years = sorted({r["year"] for r in records})
+    if not years:
+        return {"years": [], "rows": []}
+    span = list(range(years[0], years[-1] + 1))
+    totals = Counter(r["year"] for r in records)
+    rows = []
+    for t in terms:
+        counts = [t["by_year"].get(str(y), 0) for y in span]
+        shares = [round(c / totals[y], 4) if totals.get(y) else 0.0
+                  for c, y in zip(counts, span)]
+        yoy = [None]
+        for i in range(1, len(counts)):
+            yoy.append(round((counts[i] - counts[i - 1]) / counts[i - 1], 4)
+                       if counts[i - 1] else None)
+        nz = [(y, c) for y, c in zip(span, counts) if c > 0]
+        cagr = None
+        if len(nz) >= 2 and nz[-1][0] > nz[0][0]:
+            cagr = round((nz[-1][1] / nz[0][1]) ** (1 / (nz[-1][0] - nz[0][0])) - 1, 4)
+        rows.append({"term": t["term"], "counts": counts,
+                     "shares": shares, "yoy": yoy, "cagr": cagr,
+                     "inflections": _series_inflections(span, counts),
+                     "stage": t["stage"],
+                     "signal_grade": t["signal_grade"]})
+    return {"years": span,
+            "corpus_counts": [totals.get(y, 0) for y in span],
+            "rows": rows}
+
+
+def hotspot_migration(records, terms, cfg):
+    """Three-window hotspot comparison: early / mid / recent term
+    rates with CIs, so migration and cooling (mid->recent drops)
+    are visible, not just endpoints."""
+    years = sorted({r["year"] for r in records})
+    if not years:
+        return {"windows": {}, "rows": []}
+    span = list(range(years[0], years[-1] + 1))
+    recent_years = cfg.get("recent_years", 3)
+    recent = span[-recent_years:] if len(span) > recent_years else span[-1:]
+    rest = [y for y in span if y not in recent]
+    if len(rest) >= 2:
+        half = len(rest) // 2
+        early, mid = rest[:half], rest[half:]
+    elif rest:
+        early, mid = rest, []
+    else:
+        early, mid = [], []
+    win = {"early": early, "mid": mid, "recent": recent}
+    totals = {k: sum(1 for r in records if r["year"] in set(v))
+              for k, v in win.items()}
+    rows = []
+    for t in terms:
+        by = t["by_year"]
+        counts = {k: sum(by.get(str(y), 0) for y in v)
+                  for k, v in win.items()}
+        rates = {k: (round(counts[k] / totals[k], 4) if totals[k] else 0.0)
+                 for k in win}
+        d_er = round(rates["recent"] - rates["early"], 4)
+        d_mr = round(rates["recent"] - rates["mid"], 4) if mid else None
+        ci_er = diff_ci_newcombe(counts["recent"], totals["recent"],
+                                 counts["early"], totals["early"]) \
+            if totals["early"] and totals["recent"] else [None, None]
+        if d_er > 0.01 and (d_mr is None or d_mr >= -0.01):
+            direction = "rising"
+        elif d_er > 0.01 and d_mr is not None and d_mr < -0.01:
+            direction = "rose_then_cooling"
+        elif d_er < -0.01:
+            direction = "falling"
+        elif d_mr is not None and d_mr < -0.01:
+            direction = "cooling"
+        else:
+            direction = "stable"
+        rows.append({"term": t["term"], "counts": counts,
+                     "rates": rates, "delta_recent_early": d_er,
+                     "delta_recent_early_ci95": list(ci_er),
+                     "delta_recent_mid": d_mr, "direction": direction,
+                     "stage": t["stage"]})
+    rows.sort(key=lambda r: (-abs(r["delta_recent_early"]), r["term"]))
+    return {"windows": {k: ([v[0], v[-1]] if v else None)
+                        for k, v in win.items()},
+            "window_totals": totals, "rows": rows}
+
+
+def cooling_signals(terms, migration):
+    out = []
+    mig = {r["term"]: r for r in migration.get("rows", [])}
+    for t in terms:
+        reasons = []
+        m = mig.get(t["term"], {})
+        if m.get("direction") in ("cooling", "rose_then_cooling"):
+            reasons.append(
+                f"recent rate below mid-window rate "
+                f"(delta {m.get('delta_recent_mid')})")
+        if t.get("saturation_plateau"):
+            reasons.append("saturation plateau: tail share slope "
+                           "decayed to <=25% of overall slope near peak")
+        slope = t.get("share_slope") or {}
+        ci = slope.get("ci95") or [None, None]
+        if t["burst"] > 0.01 and ci[0] is not None and ci[0] <= 0 <= ci[1]:
+            reasons.append("positive burst but share-slope CI "
+                           "includes 0: growth not confirmed by slope")
+        if t.get("divergence"):
+            reasons.append(f"share/absolute divergence: {t['divergence']}")
+        if reasons:
+            out.append({"term": t["term"], "stage": t["stage"],
+                        "burst": t["burst"],
+                        "burst_ci95": t["burst_ci95"],
+                        "signals": reasons})
+    return out
+
+
+_METHOD_CUES = ("method", "model", "algorithm", "framework",
+                "approach", "technique", "network", "learning",
+                "detection", "recognition", "generation",
+                "optimization", "architecture", "方法", "模型",
+                "算法", "框架", "网络", "学习", "检测", "识别",
+                "生成", "优化", "架构", "技术")
+
+
+def method_evolution(records, terms, migration):
+    mig = {r["term"]: r for r in migration.get("rows", [])}
+    methods = []
+    for t in terms:
+        low = t["term"].lower()
+        if any(c in low for c in _METHOD_CUES):
+            m = mig.get(t["term"], {})
+            methods.append({
+                "term": t["term"], "first_year": t["first_year"],
+                "last_year": t["last_year"], "total": t["total"],
+                "stage": t["stage"],
+                "rates": m.get("rates"),
+                "direction": m.get("direction"),
+                "anchors": t["anchors_recent"][:3]
+                + t["anchors_baseline"][:3]})
+    methods.sort(key=lambda x: (x["first_year"], x["term"]))
+    # successor candidates: method fading while another rises and
+    # they share co-occurring records' other terms
+    co = defaultdict(set)
+    for r in records:
+        for t in r["terms"]:
+            co[t] |= (set(r["terms"]) - {t})
+    successors = []
+    fading = [m for m in methods if m["direction"] in
+              ("falling", "cooling", "rose_then_cooling")]
+    rising = [m for m in methods if m["direction"] == "rising"]
+    for f in fading:
+        for r_ in rising:
+            shared = sorted(co[f["term"]] & co[r_["term"]])
+            if shared:
+                successors.append({
+                    "fading": f["term"], "rising": r_["term"],
+                    "shared_co_terms": shared[:5],
+                    "tier": "candidate",
+                    "note": "Co-term overlap suggests possible "
+                            "succession; confirm by reading whether "
+                            "the rising method replaces the fading "
+                            "one on the same task."})
+    return {"method_terms": methods, "successor_candidates": successors,
+            "note": "Method-like terms identified by lexicon cues in "
+                    "the term text; classification is a candidate "
+                    "for agent confirmation, not a semantic proof."}
+
+
+def stage_periods(records, yearly_summary, cfg):
+    """Periodize the corpus span (claimed inflections / corpus
+    changepoint, else equal thirds) and pick per-period
+    representatives by combined criteria."""
+    years = sorted({r["year"] for r in records})
+    if not years:
+        return {"periods": [], "basis": "empty corpus"}
+    span = list(range(years[0], years[-1] + 1))
+    bounds = sorted({inf["year"] for inf in
+                     yearly_summary.get("claimed_inflections", [])})
+    basis = "claimed corpus inflections"
+    if not bounds:
+        if len(span) >= 3:
+            third = max(1, len(span) // 3)
+            bounds = [span[third], span[2 * third]]
+            basis = "equal thirds of span (no claimed inflection)"
+        else:
+            bounds = []
+            basis = "single period (span < 3 years)"
+    edges = [span[0]] + [b for b in bounds if span[0] < b <= span[-1]] \
+        + [span[-1] + 1]
+    edges = sorted(set(edges))
+    periods = []
+    velocity = {v["id"]: v["velocity"]
+                for v in citation_velocity(records, cfg)}
+    for i in range(len(edges) - 1):
+        lo, hi = edges[i], edges[i + 1] - 1
+        pool = [r for r in records if lo <= r["year"] <= hi]
+        if not pool:
+            continue
+        tc = Counter()
+        for r in pool:
+            for t in set(r["terms"]):
+                tc[t] += 1
+        top_terms = [{"term": t, "count": c,
+                      "share": round(c / len(pool), 4)}
+                     for t, c in sorted(tc.items(),
+                                        key=lambda kv: (-kv[1], kv[0]))[:5]]
+        picks = []
+
+        def add_pick(r, why):
+            if r and all(p["id"] != r["id"] for p in picks):
+                picks.append({"id": r["id"], "year": r["year"],
+                              "citations": r["citations"],
+                              "velocity": velocity.get(r["id"], 0),
+                              "rationale": why,
+                              "anchor": r.get("anchor", ""),
+                              "quote": r.get("quote", "")[:200]})
+
+        add_pick(max(pool, key=lambda r: (velocity.get(r["id"], 0),
+                                          r["citations"])),
+                 "highest citation velocity in period")
+        add_pick(min(pool, key=lambda r: (r["year"], r["id"])),
+                 "earliest record of the period")
+        add_pick(max(pool, key=lambda r: (len(set(r["terms"])),
+                                          velocity.get(r["id"], 0))),
+                 "broadest term coverage in period")
+        periods.append({"period": i + 1, "years": [lo, hi],
+                        "n_records": len(pool),
+                        "top_terms": top_terms,
+                        "representatives": picks})
+    return {"periods": periods, "basis": basis,
+            "note": "Representatives combine velocity, earliness "
+                    "and coverage — never total citations alone; "
+                    "originator status requires reading."}
+
+
+def term_lifecycle(records, terms, insufficient):
+    years = sorted({r["year"] for r in records})
+    span = [years[0], years[-1]] if years else [None, None]
+    seq = {}
+    for r in records:
+        for t in set(r["terms"]):
+            seq.setdefault(t, []).append((r["year"], r["id"]))
+    out = []
+    all_terms = [(t["term"], t["stage"]) for t in terms] + \
+        [(t["term"], "insufficient_data") for t in insufficient]
+    for term, stage in all_terms:
+        s = sorted(seq.get(term, []))
+        if not s:
+            continue
+        first, last = s[0][0], s[-1][0]
+        if len(s) == 1:
+            position = "single_appearance"
+        elif span[1] and last == span[1] and first > span[0]:
+            position = "newcomer_active"
+        elif span[0] and first == span[0] and last < span[1]:
+            position = "early_faded"
+        elif first == span[0] and last == span[1]:
+            position = "persistent"
+        else:
+            position = "mid_span"
+        out.append({"term": term, "stage": stage,
+                    "first_year": first, "last_year": last,
+                    "n_records": len(s),
+                    "record_sequence": [f"{rid}:{y}" for y, rid in s],
+                    "lifecycle_position": position})
+    out.sort(key=lambda x: (x["first_year"], x["term"]))
+    return {"span": span, "terms": out,
+            "note": "Lifecycle positions are descriptive (first/last "
+                    "appearance in this corpus), not field-level "
+                    "birth/death claims."}
+
+
+def counter_records(records, terms, windows):
+    """Records that run against each term's stage direction —
+    named counter-examples, not hidden."""
+    rw = windows.get("recent_window") or [None, None]
+    by_id = {r["id"]: r for r in records}
+    out = {}
+    for t in terms:
+        against = []
+        if t["stage"] in ("emerging", "growing"):
+            against = t["anchors_baseline"][:5]
+            kind = "baseline_records_predating_the_rise"
+        elif t["stage"] == "declining":
+            against = t["anchors_recent"][:5]
+            kind = "recent_records_against_the_decline"
+        else:
+            continue
+        if against:
+            out[t["term"]] = {
+                "kind": kind,
+                "records": [{"id": rid,
+                             "year": by_id[rid]["year"],
+                             "quote": by_id[rid].get("quote", "")[:200]}
+                            for rid in against if rid in by_id]}
+    return out
+
+
+def _edit_ratio(a, b):
+    if not a or not b:
+        return 0.0
+    la, lb = len(a), len(b)
+    prev = list(range(lb + 1))
+    for i in range(1, la + 1):
+        cur = [i] + [0] * lb
+        for j in range(1, lb + 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1,
+                         prev[j - 1] + (0 if a[i - 1] == b[j - 1] else 1))
+        prev = cur
+    return 1 - prev[lb] / max(la, lb)
+
+
+def rename_candidates(records, cfg):
+    """Term pairs with complementary time profiles that may be one
+    renamed line of work. Reported with both readings; merging
+    requires agent justification (config aliases)."""
+    years = sorted({r["year"] for r in records})
+    if len(years) < 3:
+        return []
+    span_len = years[-1] - years[0] + 1
+    stats = {}
+    co = defaultdict(set)
+    for r in records:
+        for t in set(r["terms"]):
+            s = stats.setdefault(t, {"years": [], "ids": [],
+                                     "authors": set(), "venues": set()})
+            s["years"].append(r["year"])
+            s["ids"].append(r["id"])
+            s["authors"] |= set(r["authors"])
+            if r["venue"]:
+                s["venues"].add(r["venue"])
+            co[t] |= (set(r["terms"]) - {t})
+    out = []
+    terms = sorted(stats)
+    for i, a in enumerate(terms):
+        for b in terms[i + 1:]:
+            sa, sb = stats[a], stats[b]
+            a_first, a_last = min(sa["years"]), max(sa["years"])
+            b_first, b_last = min(sb["years"]), max(sb["years"])
+            if a_last > b_first + 1 and b_last > a_first + 1:
+                continue  # overlapping lifetimes: not a rename pair
+            early, late = (a, b) if a_last <= b_last else (b, a)
+            se, sl = stats[early], stats[late]
+            # the early term must actually die as the late one is
+            # born: at most one early record after the late term's
+            # first appearance (kills coexisting-topic false pairs)
+            if sum(1 for y in se["years"] if y > min(sl["years"])) > 1:
+                continue
+            combined = max(sl["years"]) - min(se["years"]) + 1
+            if combined < 0.6 * span_len:
+                continue
+            if len(se["ids"]) < 2 or len(sl["ids"]) < 2:
+                continue
+            shared_co = sorted(co[early] & co[late])
+            shared_auth = sorted(se["authors"] & sl["authors"])
+            shared_ven = sorted(se["venues"] & sl["venues"])
+            sim = round(_edit_ratio(early, late), 3)
+            evidence = []
+            if shared_co:
+                evidence.append(f"shared co-terms: {shared_co[:4]}")
+            if shared_auth:
+                evidence.append(f"shared authors: {shared_auth[:3]}")
+            if shared_ven:
+                evidence.append(f"shared venues: {shared_ven[:3]}")
+            if sim >= 0.5:
+                evidence.append(f"term text similarity {sim}")
+            if not evidence:
+                continue
+            out.append({
+                "early_term": early, "late_term": late,
+                "early_span": [min(se["years"]), max(se["years"])],
+                "late_span": [min(sl["years"]), max(sl["years"])],
+                "early_records": sorted(se["ids"])[:6],
+                "late_records": sorted(sl["ids"])[:6],
+                "similarity_evidence": evidence,
+                "tier": "candidate",
+                "action": "Confirm from the materials (a paper "
+                          "using both names, a review noting the "
+                          "rename) before merging via config "
+                          "aliases; unmerged readings stay in the "
+                          "report either way."})
+    out.sort(key=lambda x: (x["early_term"], x["late_term"]))
+    return out[:12]
 
 
 # ---------------------------------------------------------------- assembly
 
-def build_claims(result):
+def build_claims(result, records=None):
     """Claims register: every quantitative statement the report makes,
-    with numbers, window, anchors, method, and tier. Gap entries stay
-    candidates until exclusion evidence is filled in by the agent."""
+    with numbers, window, anchors, method, and tier. v3: trend claims
+    also carry a data_anchor (the recomputable table row), verbatim
+    evidence quotes, and named counter-records. Gap entries stay
+    candidates until exclusion evidence is completed (a protocol
+    scaffold mined from the materials may prefill part of it)."""
+    by_id = {r["id"]: r for r in (records or [])}
+
+    def quotes_for(ids, cap=3):
+        out = []
+        for rid in ids:
+            r = by_id.get(rid)
+            if r and r.get("quote"):
+                out.append({"record_id": rid, "year": r["year"],
+                            "quote": r["quote"][:240],
+                            "anchor": r.get("anchor", "")})
+            if len(out) >= cap:
+                break
+        return out
+
     claims = []
     n = [0]
 
@@ -1020,8 +2247,26 @@ def build_claims(result):
             "Discrete fluctuation cannot be separated from a real "
             "turn on current data.")
     w = result["windows"]
+    matrix_rows = {r["term"]: r for r in
+                   result.get("term_year_matrix", {}).get("rows", [])}
+    mig_rows = {r["term"]: r for r in
+                result.get("hotspot_migration", {}).get("rows", [])}
     for t in result["terms"]:
         anchors = (t["anchors_recent"][:5] + t["anchors_baseline"][:5])
+        mr = matrix_rows.get(t["term"], {})
+        extra = {
+            "data_anchor": {
+                "table": "term_year_matrix",
+                "term": t["term"],
+                "years": result.get("term_year_matrix", {}).get("years"),
+                "counts": mr.get("counts"),
+                "shares": mr.get("shares"),
+                "cagr": mr.get("cagr"),
+                "inflections": mr.get("inflections")},
+            "evidence_quotes": quotes_for(anchors),
+            "counter_records": result.get("counter_records", {})
+            .get(t["term"], {}).get("records", []),
+        }
         add("topic_stage",
             "supported" if t["signal_grade"] in ("strong", "moderate")
             else "candidate",
@@ -1042,7 +2287,32 @@ def build_claims(result):
             "Stage thresholds are conventions; caliber and alias "
             "sensitivity reported separately. "
             + ("Small-n descriptive basis." if t["statistical_basis"]
-               == "descriptive_only" else ""))
+               == "descriptive_only" else ""),
+            extra=extra)
+        mg = mig_rows.get(t["term"])
+        if mg and mg["direction"] != "stable":
+            add("hotspot_migration",
+                "supported" if mg["delta_recent_early_ci95"][0] is not None
+                and (mg["delta_recent_early_ci95"][0] > 0
+                     or mg["delta_recent_early_ci95"][1] < 0)
+                else "candidate",
+                f"Hotspot migration '{t['term']}': {mg['direction']} "
+                f"(early rate {mg['rates']['early']}, mid "
+                f"{mg['rates']['mid']}, recent {mg['rates']['recent']}; "
+                f"recent-early delta {mg['delta_recent_early']:+.4f} "
+                f"CI {mg['delta_recent_early_ci95']}).",
+                {"counts": mg["counts"], "rates": mg["rates"],
+                 "delta_recent_early": mg["delta_recent_early"],
+                 "delta_recent_mid": mg["delta_recent_mid"]},
+                result.get("hotspot_migration", {}).get("windows"),
+                anchors,
+                "three-window per-record rates (early/mid/recent) "
+                "with Newcombe CI on recent-early",
+                "Window split is a stated convention; mid-window "
+                "drops can reflect indexing lag at the recent edge.",
+                extra={"data_anchor": {"table": "hotspot_migration",
+                                       "term": t["term"]},
+                       "evidence_quotes": quotes_for(anchors)})
         if t.get("divergence"):
             add("counter_evidence", "supported",
                 f"Topic '{t['term']}' diverges: {t['divergence']} "
@@ -1056,7 +2326,40 @@ def build_claims(result):
                 anchors,
                 "share trend vs absolute-count trend comparison",
                 "Share staging must not be reported as absolute "
-                "shrinkage/growth without this pairing.")
+                "shrinkage/growth without this pairing.",
+                extra={"data_anchor": {"table": "term_year_matrix",
+                                       "term": t["term"],
+                                       "counts": mr.get("counts")}})
+    for cs in result.get("cooling_signals", []):
+        t = next((x for x in result["terms"] if x["term"] == cs["term"]),
+                 None)
+        add("cooling", "supported",
+            f"Cooling signals for '{cs['term']}': "
+            + "; ".join(cs["signals"]) + ".",
+            {"burst": cs["burst"], "burst_ci95": cs["burst_ci95"]},
+            {"recent": w["recent_window"],
+             "baseline": w["baseline_window"]},
+            (t["anchors_recent"][:5] if t else []),
+            "mid->recent rate drop, saturation test, slope-CI "
+            "confirmation check, share/absolute divergence",
+            "Cooling is a signal bundle, not proof of field-level "
+            "decline; recent-edge lag can mimic cooling.")
+    for rc in result.get("rename_candidates", []):
+        add("rename_candidate", "candidate",
+            f"Possible rename: '{rc['early_term']}' "
+            f"({rc['early_span']}) -> '{rc['late_term']}' "
+            f"({rc['late_span']}); evidence: "
+            + "; ".join(rc["similarity_evidence"]) + ".",
+            {"early_span": rc["early_span"],
+             "late_span": rc["late_span"]},
+            span, rc["early_records"][:3] + rc["late_records"][:3],
+            "complementary lifetime profiles + similarity evidence "
+            "(co-terms/authors/venues/text)",
+            "Unmerged readings are reported; merging requires "
+            "material evidence of the rename (see action).",
+            extra={"action": rc["action"],
+                   "evidence_quotes": quotes_for(
+                       rc["early_records"][:2] + rc["late_records"][:2])})
     for stage, info in result["representatives"].items():
         for p in info["representatives"]:
             add("representative", "supported",
@@ -1069,6 +2372,30 @@ def build_claims(result):
                 "earliest, most recent (never total citations alone)",
                 "Originator status requires reading verification; "
                 "citation velocity only partly corrects age bias.")
+    scaffold = result.get("protocol_scaffold") or {}
+    scaffold_fields = scaffold.get("fields", {}) if scaffold.get("found") \
+        else {}
+
+    def exclusion_scaffold(required):
+        ev = dict(required)
+        prefilled = {}
+        if scaffold_fields.get("databases"):
+            prefilled["search_sources"] = [
+                q["quote"] for q in scaffold_fields["databases"]][:3]
+        if scaffold_fields.get("query"):
+            prefilled["query"] = scaffold_fields["query"][0]["quote"]
+        if scaffold_fields.get("search_date"):
+            prefilled["search_date"] = \
+                scaffold_fields["search_date"][0]["quote"]
+        ev["scaffold_prefilled_from_materials"] = prefilled
+        ev["scaffold_note"] = (
+            "Fields prefilled verbatim from the case materials' "
+            "protocol lines; the agent must verify they describe "
+            "the actual search behind this corpus and complete "
+            "near_misses + claim_boundary before this candidate "
+            "can be upgraded (overrides.json).")
+        return ev
+
     for g in result["gap_candidates"]["unexplored_intersections"]:
         add("gap", "candidate",
             f"Unexplored-intersection candidate: {g['pair'][0]} x "
@@ -1083,7 +2410,8 @@ def build_claims(result):
             "near-misses and why they do not fill the gap, and the "
             "claim boundary.",
             extra={"exclusion_evidence":
-                   g["exclusion_evidence_required"]})
+                   exclusion_scaffold(g["exclusion_evidence_required"]),
+                   "gap_key": f"{g['pair'][0]} x {g['pair'][1]}"})
     for g in result["gap_candidates"]["abandoned_topics"]:
         add("gap", "candidate",
             f"Abandoned-topic candidate: {g['term']} (last seen "
@@ -1094,7 +2422,41 @@ def build_claims(result):
             "superseded / retrieval miss with exclusion evidence "
             "before claiming a gap.",
             extra={"exclusion_evidence":
-                   g["exclusion_evidence_required"]})
+                   exclusion_scaffold(g["exclusion_evidence_required"]),
+                   "gap_key": f"abandoned:{g['term']}"})
+    for oq in result.get("open_questions", []):
+        add("open_question", "candidate",
+            f"Open-question candidate raised by "
+            f"{oq['n_records']} record(s) "
+            f"({', '.join(oq['raised_by_records'][:4])}): "
+            + (oq["quotes"][0]["quote"][:160] if oq["quotes"] else ""),
+            {"n_records": oq["n_records"], "years": oq["years"],
+             "repeated": oq["repeated"]},
+            span, oq["raised_by_records"][:5],
+            "limitation/future-work sentence mining with verbatim "
+            "quotes, clustered by shared content tokens",
+            "Candidate only: check whether later records in the "
+            "corpus answer it before any gap claim; exclusion "
+            "evidence still required.",
+            extra={"evidence_quotes": oq["quotes"][:3],
+                   "gap_key": "openq:" + "+".join(
+                       oq["raised_by_records"][:3])})
+    for per in result.get("stage_periods", {}).get("periods", []):
+        for p in per["representatives"]:
+            add("period_representative", "supported",
+                f"Period {per['period']} ({per['years'][0]}-"
+                f"{per['years'][1]}) representative {p['id']} "
+                f"({p['year']}): {p['rationale']}.",
+                {"velocity": p["velocity"],
+                 "citations": p["citations"], "year": p["year"],
+                 "period": per["period"]},
+                per["years"], [p["id"]],
+                "per-period combined criteria: velocity, "
+                "earliness, term coverage",
+                "Period boundaries follow the stated basis "
+                f"({result['stage_periods'].get('basis')}); "
+                "originator status requires reading.",
+                extra={"evidence_quotes": quotes_for([p["id"]], cap=1)})
     fc = result["forecasts"]
     if fc.get("corpus", {}).get("predictions"):
         add("forecast", "extrapolation",
@@ -1104,7 +2466,10 @@ def build_claims(result):
             fc["corpus"].get("fitted_window"), ["corpus:yearly_table"],
             fc["corpus"].get("model"),
             "Extrapolation, not a finding: assumes unchanged corpus "
-            "coverage and inclusion rules.")
+            "coverage and inclusion rules.",
+            extra={"grade": fc["corpus"].get("grade"),
+                   "uncertainty_sources":
+                       fc["corpus"].get("uncertainty_sources", [])})
     for tf in fc.get("terms", []):
         if tf.get("predictions"):
             add("forecast", "extrapolation",
@@ -1117,7 +2482,24 @@ def build_claims(result):
                       if t["term"] == tf["term"]), []),
                 tf.get("model"),
                 "Extrapolation under stated assumptions; intervals "
-                "widen with horizon and do not cover regime change.")
+                "widen with horizon and do not cover regime change.",
+                extra={"grade": tf.get("grade"),
+                       "uncertainty_sources":
+                           tf.get("uncertainty_sources", [])})
+        elif tf.get("forecast_status") == "qualitative_scenario":
+            add("forecast", "scenario",
+                tf.get("scenario", ""),
+                {"grade": "qualitative_scenario"},
+                span,
+                next((t["anchors_recent"][:3] for t in result["terms"]
+                      if t["term"] == tf["term"]), []),
+                "bounded qualitative scenario from stage + signal "
+                "grade; no numeric extrapolation at this support",
+                "Scenario, not a finding: assumes comparable corpus "
+                "composition and no regime change.",
+                extra={"grade": "qualitative_scenario",
+                       "uncertainty_sources":
+                           tf.get("uncertainty_sources", [])})
     return claims
 
 
@@ -1189,6 +2571,19 @@ def build_counter_evidence(result):
                           "baseline_count": t["baseline_count"],
                           "recent_count": t["recent_count"],
                           "rate_ratio": t["rate_ratio"]})
+    for cs in result.get("cooling_signals", []):
+        items.append({"kind": "cooling_signal", "term": cs["term"],
+                      "signals": cs["signals"]})
+    for term, cr in result.get("counter_records", {}).items():
+        items.append({"kind": "counter_records", "term": term,
+                      "counter_kind": cr["kind"],
+                      "record_ids": [r["id"] for r in cr["records"]]})
+    for rc in result.get("rename_candidates", []):
+        items.append({"kind": "rename_candidate_unmerged",
+                      "early_term": rc["early_term"],
+                      "late_term": rc["late_term"],
+                      "similarity_evidence":
+                          rc["similarity_evidence"]})
     for flip in result["caliber_sensitivity"].get("stage_flips", []):
         items.append({"kind": "caliber_sensitive_stage", **flip})
     for bw in result["alias_sensitivity"].get("both_ways", []):
@@ -1242,7 +2637,7 @@ def build_uncertainties(result, cfg):
     return u
 
 
-def compute(records_path, cfg, case):
+def compute(records_path, cfg, case, mining=None, overrides=None):
     records, problems, input_count = load_records(records_path)
     records, merges = dedupe(records)
     # keep a no-alias copy for sensitivity before mutating terms
@@ -1313,15 +2708,166 @@ def compute(records_path, cfg, case):
                                                       problems)
     result["coverage"] = build_coverage(records, problems, insufficient,
                                         windows, cfg)
+    # v3 evidence blocks
+    result["term_year_matrix"] = term_year_matrix(records, terms)
+    result["hotspot_migration"] = hotspot_migration(records, terms, cfg)
+    result["cooling_signals"] = cooling_signals(
+        terms, result["hotspot_migration"])
+    result["method_evolution"] = method_evolution(
+        records, terms, result["hotspot_migration"])
+    result["stage_periods"] = stage_periods(records, ysummary, cfg)
+    result["term_lifecycle"] = term_lifecycle(records, terms,
+                                              insufficient)
+    result["counter_records"] = counter_records(records, terms, windows)
+    result["rename_candidates"] = rename_candidates(records, cfg)
+    mining = mining or {}
+    result["mining_report"] = mining.get("report") or {
+        "records_mined": None,
+        "note": "Records were supplied directly (no mining pass "
+                "in this run); run init to mine the case materials."}
+    result["protocol_scaffold"] = mining.get("protocol") or {
+        "found": False, "fields": {},
+        "note": "No protocol lines mined in this run."}
+    result["open_questions"] = mining.get("open_questions") or \
+        _mine_open_questions(records)
+    result["protocol_adherence"] = build_protocol_adherence(
+        case, result["protocol_scaffold"], result)
     result["counter_evidence"] = build_counter_evidence(result)
-    result["claims"] = build_claims(result)
+    result["claims"] = build_claims(result, records)
+    result["change_records"] = apply_overrides(result, overrides or {})
     result["uncertainties"] = build_uncertainties(result, cfg)
-    result["timeline"] = [
-        {"id": r["id"], "year": r["year"], "terms": r["terms"],
-         "citations": r["citations"], "venue": r["venue"],
-         "title": r["title"], "anchor": r.get("anchor", "")}
-        for r in sorted(records, key=lambda x: (x["year"], x["id"]))]
+    result["timeline"] = build_timeline(records)
     return result
+
+
+def build_timeline(records):
+    """Per-record timeline with role flags (earliest/latest carrier
+    of a term, sole carrier) — the primary small-n evidence."""
+    first_of, last_of, carriers = {}, {}, Counter()
+    for r in records:
+        for t in set(r["terms"]):
+            carriers[t] += 1
+            if t not in first_of or r["year"] < first_of[t][0]:
+                first_of[t] = (r["year"], r["id"])
+            if t not in last_of or r["year"] > last_of[t][0]:
+                last_of[t] = (r["year"], r["id"])
+    out = []
+    for r in sorted(records, key=lambda x: (x["year"], x["id"])):
+        roles = []
+        for t in set(r["terms"]):
+            if first_of[t][1] == r["id"]:
+                roles.append(f"earliest_carrier:{t}")
+            if last_of[t][1] == r["id"] and carriers[t] > 1:
+                roles.append(f"latest_carrier:{t}")
+            if carriers[t] == 1:
+                roles.append(f"sole_carrier:{t}")
+        out.append({"id": r["id"], "year": r["year"],
+                    "terms": r["terms"], "citations": r["citations"],
+                    "venue": r["venue"], "title": r["title"],
+                    "anchor": r.get("anchor", ""),
+                    "quote": r.get("quote", "")[:240],
+                    "roles": sorted(roles)})
+    return out
+
+
+def build_protocol_adherence(case, scaffold, result):
+    """Criterion-by-criterion protocol adherence: what the case
+    protocol demands vs what the mined materials evidence. Honest
+    'not verifiable' where the materials do not speak."""
+    criteria = []
+    fields = scaffold.get("fields", {}) if scaffold.get("found") else {}
+    checks = [
+        ("search_sources_documented", "databases",
+         "search sources named in the materials"),
+        ("query_documented", "query",
+         "search query/string recorded"),
+        ("search_date_documented", "search_date",
+         "search date recorded"),
+        ("inclusion_criteria_documented", "inclusion",
+         "inclusion criteria stated"),
+        ("exclusion_criteria_documented", "exclusion",
+         "exclusion criteria stated"),
+    ]
+    for name, key, desc in checks:
+        ev = fields.get(key, [])
+        criteria.append({
+            "criterion": name, "description": desc,
+            "status": "evidenced_in_materials" if ev
+            else "not_verifiable_from_materials",
+            "evidence": ev[:2]})
+    criteria.append({
+        "criterion": "corpus_accounting_complete",
+        "description": "every input record accounted exactly once",
+        "status": "evidenced_in_materials"
+        if result["evidence_matrix"].get("conservation_ok")
+        else "not_verifiable_from_materials",
+        "evidence": [{"quote": f"input={result['corpus']['input_records']} "
+                               f"used={result['corpus']['records_used']} "
+                               f"merged={result['corpus']['duplicates_merged']} "
+                               f"rejected={result['corpus']['records_rejected']}",
+                      "anchor": "evidence_matrix.json"}]})
+    return {"case_protocol_present": case.get("protocol") is not None,
+            "criteria": criteria,
+            "deviations": [],
+            "note": "Deviations from the case protocol must be "
+                    "logged by the agent in overrides.json "
+                    "(protocol_deviations) with their effect on "
+                    "conclusions; bounded-proposal constraints in "
+                    "the case bound all recommendations."}
+
+
+def apply_overrides(result, overrides):
+    """Merge agent adjudications deterministically: gap exclusion
+    evidence completions (upgrade candidate -> supported only when
+    complete), evolution drivers, protocol deviations. Returns
+    change records; never silently rewrites computed numbers."""
+    changes = []
+    gap_ev = overrides.get("gap_exclusion", {}) or {}
+    drivers = overrides.get("drivers", {}) or {}
+    required = ("search_sources", "query", "search_date",
+                "near_misses", "claim_boundary")
+    for c in result["claims"]:
+        if c["type"] in ("gap", "open_question") and \
+                c.get("gap_key") in gap_ev:
+            supplied = gap_ev[c["gap_key"]] or {}
+            ev = dict(c.get("exclusion_evidence") or {})
+            pre = ev.get("scaffold_prefilled_from_materials", {})
+            for k in required:
+                if supplied.get(k):
+                    ev[k] = supplied[k]
+                elif pre.get(k):
+                    ev[k] = pre[k]
+            c["exclusion_evidence"] = ev
+            if all(ev.get(k) for k in required):
+                c["tier"] = "supported"
+                c["type"] = "gap"
+                changes.append({"claim_id": c["claim_id"],
+                                "change": "gap_upgraded_to_supported",
+                                "gap_key": c["gap_key"]})
+            else:
+                changes.append({"claim_id": c["claim_id"],
+                                "change": "gap_exclusion_partial",
+                                "gap_key": c["gap_key"],
+                                "missing": [k for k in required
+                                            if not ev.get(k)]})
+        if c["type"] == "topic_stage":
+            term = (c.get("data_anchor") or {}).get("term")
+            if term in drivers:
+                d = drivers[term] or {}
+                c["evolution_driver"] = {
+                    "driver": d.get("driver", ""),
+                    "tier": d.get("tier", "hypothesized"),
+                    "evidence_records": d.get("evidence_records", []),
+                    "when": d.get("when", "")}
+                changes.append({"claim_id": c["claim_id"],
+                                "change": "evolution_driver_attached",
+                                "term": term})
+    devs = overrides.get("protocol_deviations") or []
+    if devs:
+        result["protocol_adherence"]["deviations"] = devs
+        changes.append({"change": "protocol_deviations_logged",
+                        "count": len(devs)})
+    return changes
 
 
 def make_facts(result, case, report_md):
@@ -1355,10 +2901,26 @@ def make_facts(result, case, report_md):
         "gap_candidates": result["gap_candidates"],
         "research_gaps": {
             "candidates": result["gap_candidates"],
-            "claims": [],
+            "open_questions": result.get("open_questions", []),
+            "claims": [c for c in result["claims"]
+                       if c["type"] == "gap" and c["tier"] == "supported"],
             "note": "No gap is claimed without exclusion evidence; "
                     "candidates require the documented-search "
-                    "procedure (SKILL.md Step 7) before upgrading."},
+                    "procedure (SKILL.md Step 2) before upgrading. "
+                    "Protocol lines mined from the materials "
+                    "prefill part of the evidence scaffold."},
+        "hotspot_migration": result.get("hotspot_migration"),
+        "cooling_signals": result.get("cooling_signals"),
+        "method_evolution": result.get("method_evolution"),
+        "stage_periods": result.get("stage_periods"),
+        "term_year_matrix": result.get("term_year_matrix"),
+        "term_lifecycle": result.get("term_lifecycle"),
+        "timeline": result.get("timeline"),
+        "open_questions": result.get("open_questions"),
+        "mining_report": result.get("mining_report"),
+        "protocol_adherence": result.get("protocol_adherence"),
+        "rename_candidates": result.get("rename_candidates"),
+        "change_records": result.get("change_records"),
         "evidence_matrix": result["evidence_matrix"],
         "claims": result["claims"],
         "counter_evidence": result["counter_evidence"],
@@ -1500,6 +3062,124 @@ def render_md(result):
         L.append("Stages without representatives: " +
                  ", ".join(result["representative_coverage_gaps"]))
         L.append("")
+    mig = result.get("hotspot_migration") or {}
+    if mig.get("rows"):
+        L.append("## Hotspot migration (early / mid / recent rates)")
+        L.append("")
+        L.append(f"Windows: {mig.get('windows')} "
+                 f"(totals {mig.get('window_totals')}). Rates are "
+                 f"per-record shares; direction uses recent-early "
+                 f"and recent-mid deltas.")
+        L.append("")
+        L.append("| term | early | mid | recent | Δ recent-early "
+                 "[CI] | Δ recent-mid | direction |")
+        L.append("|---|---|---|---|---|---|---|")
+        for r in mig["rows"][:20]:
+            ci = r["delta_recent_early_ci95"]
+            ci_s = (f"[{ci[0]:+.4f}, {ci[1]:+.4f}]"
+                    if ci[0] is not None else "—")
+            dm = "—" if r["delta_recent_mid"] is None else \
+                f"{r['delta_recent_mid']:+.4f}"
+            L.append(f"| {r['term']} | {r['rates']['early']} | "
+                     f"{r['rates']['mid']} | {r['rates']['recent']} | "
+                     f"{r['delta_recent_early']:+.4f} {ci_s} | {dm} | "
+                     f"{r['direction']} |")
+        L.append("")
+    if result.get("cooling_signals"):
+        L.append("## Cooling signals (counter-trend watch)")
+        L.append("")
+        for cs in result["cooling_signals"]:
+            L.append(f"- {cs['term']} ({cs['stage']}): "
+                     + "; ".join(cs["signals"]))
+        L.append("")
+    sp = result.get("stage_periods") or {}
+    if sp.get("periods"):
+        L.append(f"## Stage periods (basis: {sp.get('basis')})")
+        L.append("")
+        for per in sp["periods"]:
+            L.append(f"### Period {per['period']} "
+                     f"({per['years'][0]}-{per['years'][1]}, "
+                     f"{per['n_records']} records)")
+            L.append("Top terms: " + ", ".join(
+                f"{t['term']} ({t['count']}, {t['share']:.0%})"
+                for t in per["top_terms"]))
+            for p in per["representatives"]:
+                L.append(f"- {p['id']} ({p['year']}, "
+                         f"{p['citations']} cit, velocity "
+                         f"{p['velocity']}) — {p['rationale']}")
+            L.append("")
+    me = result.get("method_evolution") or {}
+    if me.get("method_terms"):
+        L.append("## Method evolution")
+        L.append("")
+        for m in me["method_terms"]:
+            L.append(f"- {m['term']}: first {m['first_year']}, "
+                     f"last {m['last_year']}, n={m['total']}, "
+                     f"{m['stage']}, direction {m['direction']}")
+        for sc in me.get("successor_candidates", []):
+            L.append(f"- Successor candidate: {sc['fading']} -> "
+                     f"{sc['rising']} (shared co-terms: "
+                     f"{', '.join(sc['shared_co_terms'])})")
+        L.append("")
+    if result["mode"] == "descriptive_small_n":
+        lc = result.get("term_lifecycle") or {}
+        if lc.get("terms"):
+            L.append("## Term lifecycle (descriptive, small-n)")
+            L.append("")
+            for t in lc["terms"]:
+                L.append(f"- {t['term']}: {t['first_year']}-"
+                         f"{t['last_year']}, n={t['n_records']}, "
+                         f"{t['lifecycle_position']} "
+                         f"[{', '.join(t['record_sequence'])}]")
+            L.append("")
+        L.append("## Record timeline (primary small-n evidence)")
+        L.append("")
+        for r in result.get("timeline", []):
+            L.append(f"- {r['id']} ({r['year']}) "
+                     f"[{', '.join(r['terms'])}] "
+                     f"{'; '.join(r['roles'])} — {r['quote'][:120]}")
+        L.append("")
+    if result.get("open_questions"):
+        L.append("## Open-question candidates (raised in materials)")
+        L.append("")
+        for oq in result["open_questions"]:
+            q = oq["quotes"][0]["quote"] if oq["quotes"] else ""
+            L.append(f"- Raised by {oq['n_records']} record(s) "
+                     f"{oq['raised_by_records']}: \"{q[:180]}\"")
+        L.append("")
+        L.append("Candidates only: check whether later records "
+                 "answer them; a gap claim still needs exclusion "
+                 "evidence.")
+        L.append("")
+    if result.get("rename_candidates"):
+        L.append("## Rename candidates (unmerged; confirm first)")
+        L.append("")
+        for rc in result["rename_candidates"]:
+            L.append(f"- '{rc['early_term']}' {rc['early_span']} -> "
+                     f"'{rc['late_term']}' {rc['late_span']}: "
+                     + "; ".join(rc["similarity_evidence"]))
+        L.append("")
+    mr = result.get("mining_report") or {}
+    if mr.get("files"):
+        L.append("## Material mining")
+        L.append("")
+        L.append(f"Mined {mr.get('records_mined')} records from "
+                 f"{len(mr['files'])} files. Field coverage: "
+                 f"{mr.get('field_coverage')}.")
+        for f in mr["files"]:
+            if not f.get("records_found"):
+                L.append(f"- No records from `{f['file']}`: "
+                         f"{f.get('repair_action', '')}")
+        L.append("")
+    pa = result.get("protocol_adherence") or {}
+    if pa.get("criteria"):
+        L.append("## Protocol adherence")
+        L.append("")
+        for crit in pa["criteria"]:
+            L.append(f"- {crit['criterion']}: {crit['status']}")
+        for d in pa.get("deviations", []):
+            L.append(f"- Deviation: {json.dumps(d, ensure_ascii=False)}")
+        L.append("")
     L.append("## Forecasts (extrapolations, not findings)")
     L.append("")
     fc = result["forecasts"]
@@ -1518,11 +3198,23 @@ def render_md(result):
             pts = "; ".join(f"{p['year']}: {p['point']} "
                             f"[{p['pi95'][0]}, {p['pi95'][1]}]"
                             for p in tf["predictions"])
-            L.append(f"- {tf['term']} share: {pts}")
+            L.append(f"- {tf['term']} share "
+                     f"[{tf.get('grade', 'extrapolation')}]: {pts}")
+        elif tf.get("forecast_status") == "qualitative_scenario":
+            L.append(f"- {tf['term']} [qualitative_scenario]: "
+                     f"{tf.get('scenario', '')}")
+        else:
+            L.append(f"- {tf['term']} [indeterminable]: "
+                     f"{tf.get('reason', 'insufficient data')}")
     L.append("")
-    L.append("Forecasts assume unchanged corpus coverage, inclusion "
-             "rules, and term definitions; intervals do not cover "
-             "regime change.")
+    L.append("Forecast grades: data_supported_extrapolation = "
+             "interval forecast with slope CI excluding 0; "
+             "qualitative_scenario = bounded direction statement "
+             "without invented magnitudes; indeterminable = no "
+             "defensible direction at current support. Forecasts "
+             "assume unchanged corpus coverage, inclusion rules, "
+             "and term definitions; intervals do not cover regime "
+             "change.")
     L.append("")
     L.append("## Counter-evidence")
     L.append("")
@@ -1602,27 +3294,203 @@ def _result_skeleton(case, status, unfilled, uncertainties, change_log,
     return result
 
 
+def _write_outputs(out_dir, case, result, change_log):
+    os.makedirs(out_dir, exist_ok=True)
+    report_md = render_md(result)
+    facts = make_facts(result, case, report_md)
+    filled, unfilled = fill_contract(case["contract_fields"], facts)
+    status = "completed"
+    status_reasons = []
+    if unfilled:
+        status = "partial"
+        status_reasons.append(f"unfilled contract fields: {unfilled}")
+    if result["corpus"]["records_used"] == 0:
+        status = "partial"
+        status_reasons.append("empty usable corpus")
+    change_log = change_log + [{
+        "step": "build",
+        "detail": f"records_used={result['corpus']['records_used']} "
+                  f"terms={len(result['terms'])} "
+                  f"claims={len(result['claims'])} status={status}"}]
+    out = _result_skeleton(case, status, unfilled,
+                           result["uncertainties"] + status_reasons,
+                           change_log, filled=filled)
+    out["sources"] = facts["sources"]
+    if "status" in case["contract_fields"]:
+        out["status"] = status
+    _write_json(os.path.join(out_dir, "result.json"), out)
+    _write_json(os.path.join(out_dir, "trend_tables.json"), result)
+    _write_text(os.path.join(out_dir, "trend_report.md"), report_md)
+    _write_json(os.path.join(out_dir, "evidence_matrix.json"),
+                result["evidence_matrix"])
+    _write_json(os.path.join(out_dir, "claims.json"), result["claims"])
+    return status, unfilled
+
+
+def _review_checklist(case, result, mining_report):
+    L = ["# Review checklist — agent adjudication items",
+         "",
+         "The init pass mined the materials and computed the full "
+         "provisional artifact set. Work this list, then re-run "
+         "build (with --overrides if you completed gap evidence "
+         "or drivers). Items are ordered by scoring impact.", ""]
+    mr = mining_report or {}
+    L.append(f"## Corpus (mined {mr.get('records_mined')} records)")
+    for fr in mr.get("files", []):
+        if fr.get("records_found", 0) == 0 \
+                and not fr.get("not_a_record_source"):
+            L.append(f"- MISSING: file `{fr['file']}` yielded no "
+                     f"records. Repair: {fr.get('repair_action', '')}")
+    probs = result["corpus"].get("problems", [])
+    for p in probs[:10]:
+        L.append(f"- MISSING: record {p.get('id')} rejected "
+                 f"({p.get('problem')}: {p.get('value')}). Fix its "
+                 f"year in records.json if the materials state one.")
+    tm = (mr.get("term_mining") or {})
+    if tm.get("records_term_mined"):
+        L.append(f"- Verify mined terms on "
+                 f"{tm['records_term_mined']} record(s) "
+                 f"(term_source=mined_title_text in records.json) "
+                 f"against their quotes; correct wrong terms.")
+    nodt = sum(1 for r in result["timeline"] if not r.get("date_type"))
+    L.append(f"- Date caliber: {nodt} record(s) carry no date_type; "
+             f"set online/issue/preprint in records.json where the "
+             f"materials state it, else caliber sensitivity stays "
+             f"not-computable and recent-edge timing is provisional.")
+    L.append("")
+    L.append("## Rename candidates (confirm before merging)")
+    if result.get("rename_candidates"):
+        for rc in result["rename_candidates"]:
+            L.append(f"- '{rc['early_term']}' {rc['early_span']} -> "
+                     f"'{rc['late_term']}' {rc['late_span']}: "
+                     + "; ".join(rc["similarity_evidence"])
+                     + ". If the materials evidence the rename, add "
+                       "it to config.json aliases and re-run build.")
+    else:
+        L.append("- None detected mechanically. Still check "
+                 "same-name-different-meaning splits by reading.")
+    L.append("")
+    L.append("## Gap candidates (exclusion evidence required)")
+    for c in result["claims"]:
+        if c["type"] in ("gap", "open_question") and \
+                c["tier"] == "candidate":
+            L.append(f"- {c['claim_id']} [{c.get('gap_key', '')}] "
+                     f"{c['statement'][:140]}")
+            L.append("  Complete via overrides.json gap_exclusion "
+                     "with this gap_key: search_sources, query, "
+                     "search_date, near_misses (each with why it "
+                     "does not fill the gap), claim_boundary. "
+                     "Protocol lines mined from the materials may "
+                     "already prefill sources/query/date — verify "
+                     "them, do not just accept.")
+    L.append("")
+    L.append("## Evolution drivers (when + because of what)")
+    for t in result["terms"]:
+        if t["stage"] in ("emerging", "declining") or \
+                t.get("saturation_plateau"):
+            L.append(f"- '{t['term']}' ({t['stage']}): name the "
+                     f"driver visible in the materials (method "
+                     f"paper, dataset, rename, venue shift) via "
+                     f"overrides.json drivers; label evidenced "
+                     f"(record ids) or hypothesized.")
+    L.append("")
+    L.append("## Protocol adherence")
+    for crit in result.get("protocol_adherence", {}).get("criteria", []):
+        if crit["status"] != "evidenced_in_materials":
+            L.append(f"- {crit['criterion']}: not verifiable from "
+                     f"the materials. State this limit; log any "
+                     f"deviation in overrides.json "
+                     f"protocol_deviations with its effect.")
+    L.append("")
+    L.append("## Final gate")
+    L.append("- Re-run build, then verify. Every number in your "
+             "prose must recompute from trend_tables.json; every "
+             "trend/gap statement must trace to claims.json.")
+    return "\n".join(L) + "\n"
+
+
 def cmd_init(args):
-    os.makedirs(args.out_dir, exist_ok=True)
-    case = load_case(args.case)
-    unfilled = list(case["contract_fields"])
-    result = _result_skeleton(
-        case, "partial", unfilled,
-        ["Provisional result written by init before computation; "
-         "all contract fields pending build."],
-        [{"step": "init", "detail": "provisional contract-complete "
-                                    "result written"}])
-    _write_json(os.path.join(args.out_dir, "result.json"), result)
-    _write_text(os.path.join(args.out_dir, "trend_report.md"),
-                "# Trend analysis — provisional\n\nComputation pending "
-                "(build step). Corpus not yet inventoried.\n")
-    _write_json(os.path.join(args.out_dir, "evidence_matrix.json"),
-                {"input_records": 0, "accounted": 0,
-                 "conservation_ok": False, "counts": {}, "records": []})
-    _write_json(os.path.join(args.out_dir, "claims.json"), [])
-    print(f"init: case_id={case.get('case_id')} "
-          f"contract_fields={len(case['contract_fields'])} "
-          f"provisional result written to {args.out_dir}")
+    out_dir = args.out_dir
+    os.makedirs(out_dir, exist_ok=True)
+    case = load_case(args.case) if args.case else load_case(None)
+    input_dir = args.input_dir
+    if not input_dir:
+        input_dir = os.path.dirname(os.path.abspath(args.case)) \
+            if args.case else "/input"
+    work_dir = args.work_dir or "/app/work"
+    os.makedirs(work_dir, exist_ok=True)
+    change_log = [{"step": "init",
+                   "detail": f"mining inputs under {input_dir}"}]
+    try:
+        records, mining_report, protocol, open_questions = \
+            mine_inputs(input_dir, case_path=args.case)
+    except Exception as e:
+        traceback.print_exc(file=sys.stderr)
+        _partial_fallback(out_dir, case,
+                          f"mining failed: {type(e).__name__}: {e}",
+                          change_log)
+        print(f"init: partial fallback written ({e})")
+        return 0
+    mining = {"report": mining_report, "protocol": protocol,
+              "open_questions": open_questions}
+    records_path = os.path.join(work_dir, "records.json")
+    _write_json(records_path, {"records": records})
+    _write_json(os.path.join(work_dir, "mining.json"), mining)
+    config_path = os.path.join(work_dir, "config.json")
+    if not os.path.exists(config_path):
+        _write_json(config_path, {"aliases": {}})
+    if not records:
+        result = _result_skeleton(
+            case, "partial", list(case["contract_fields"]),
+            ["Mining found no analyzable records in the materials; "
+             "see mining report in the work directory and repair "
+             "per-file actions, then re-run build with a "
+             "hand-built records.json.",
+             f"Files scanned: {len(mining_report['files'])}; "
+             + "; ".join(f"{f['file']}: {'; '.join(f['notes'])}"
+                         for f in mining_report["files"][:6])],
+            change_log + [{"step": "init_no_records",
+                           "detail": "0 records mined"}])
+        _write_json(os.path.join(out_dir, "result.json"), result)
+        _write_text(os.path.join(out_dir, "trend_report.md"),
+                    "# Trend analysis — partial\n\nNo analyzable "
+                    "records could be mined from the materials. "
+                    "See mining.json in the work directory for "
+                    "per-file repair actions.\n")
+        _write_json(os.path.join(out_dir, "evidence_matrix.json"),
+                    {"input_records": 0, "accounted": 0,
+                     "conservation_ok": False, "counts": {},
+                     "records": []})
+        _write_json(os.path.join(out_dir, "claims.json"), [])
+        print("init: 0 records mined; honest partial written; "
+              f"see {work_dir}/mining.json")
+        return 0
+    cfg = {}
+    try:
+        with open(config_path, encoding="utf-8") as f:
+            cfg = json.load(f)
+    except Exception:
+        cfg = {}
+    try:
+        result = compute(records_path, cfg, case, mining=mining)
+    except Exception as e:
+        traceback.print_exc(file=sys.stderr)
+        _partial_fallback(out_dir, case,
+                          f"{type(e).__name__}: {e}", change_log)
+        print(f"init: partial fallback written ({e})")
+        return 0
+    status, unfilled = _write_outputs(out_dir, case, result,
+                                      change_log)
+    checklist = _review_checklist(case, result, mining_report)
+    _write_text(os.path.join(work_dir, "review_checklist.md"), checklist)
+    n_missing = checklist.count("MISSING:")
+    print(f"init: mined {len(records)} records from "
+          f"{len(mining_report['files'])} files; "
+          f"records_used={result['corpus']['records_used']} "
+          f"terms={len(result['terms'])} claims={len(result['claims'])} "
+          f"status={status} unfilled={unfilled}; "
+          f"review items in {work_dir}/review_checklist.md "
+          f"(MISSING x{n_missing})")
     return 0
 
 
@@ -1665,47 +3533,35 @@ def cmd_build(args):
             print(f"build: partial (config unreadable: {e})")
             return 0
     try:
-        result = compute(args.records, cfg, case)
+        mining = None
+        mining_path = args.mining
+        if not mining_path and args.records:
+            cand = os.path.join(os.path.dirname(
+                os.path.abspath(args.records)), "mining.json")
+            if os.path.exists(cand):
+                mining_path = cand
+        if mining_path:
+            with open(mining_path, encoding="utf-8") as f:
+                mining = json.load(f)
+        overrides = None
+        if args.overrides:
+            with open(args.overrides, encoding="utf-8") as f:
+                overrides = json.load(f)
+        result = compute(args.records, cfg, case, mining=mining,
+                         overrides=overrides)
     except Exception as e:
         traceback.print_exc(file=sys.stderr)
         _partial_fallback(out_dir, case,
                           f"{type(e).__name__}: {e}", change_log)
         print(f"build: partial fallback written ({e})")
         return 0
-    os.makedirs(out_dir, exist_ok=True)
-    report_md = render_md(result)
-    facts = make_facts(result, case, report_md)
-    filled, unfilled = fill_contract(case["contract_fields"], facts)
-    status = "completed"
-    status_reasons = []
-    if unfilled:
-        status = "partial"
-        status_reasons.append(f"unfilled contract fields: {unfilled}")
-    if result["corpus"]["records_used"] == 0:
-        status = "partial"
-        status_reasons.append("empty usable corpus")
-    change_log.append({"step": "build",
-                       "detail": f"records_used="
-                                 f"{result['corpus']['records_used']} "
-                                 f"terms={len(result['terms'])} "
-                                 f"claims={len(result['claims'])} "
-                                 f"status={status}"})
-    out = _result_skeleton(case, status, unfilled,
-                           result["uncertainties"] + status_reasons,
-                           change_log, filled=filled)
-    out["sources"] = facts["sources"]
-    if "status" in case["contract_fields"]:
-        out["status"] = status
-    _write_json(os.path.join(out_dir, "result.json"), out)
-    _write_json(os.path.join(out_dir, "trend_tables.json"), result)
-    _write_text(os.path.join(out_dir, "trend_report.md"), report_md)
-    _write_json(os.path.join(out_dir, "evidence_matrix.json"),
-                result["evidence_matrix"])
-    _write_json(os.path.join(out_dir, "claims.json"), result["claims"])
+    status, unfilled = _write_outputs(out_dir, case, result,
+                                      change_log)
     if args.out_json:
         _write_json(args.out_json, result)
     if args.out_md:
-        _write_text(args.out_md, report_md)
+        _write_text(args.out_md,
+                    render_md(result))
     stages = Counter(t["stage"] for t in result["terms"])
     print(f"build: status={status} records="
           f"{result['corpus']['records_used']} rejected="
@@ -1812,7 +3668,10 @@ def cmd_verify(args):
             anchors = c.get("anchors", [])
             real = [a for a in anchors
                     if not str(a).startswith("corpus:")]
-            if c.get("tier") == "supported" and not anchors:
+            if c.get("tier") == "supported" and not anchors \
+                    and c.get("type") not in ("gap", "open_question"):
+                # gap claims anchor on their documented search
+                # (exclusion evidence), not on corpus records
                 bad_anchor.append(c.get("claim_id"))
             for a in real:
                 if a not in used_ids:
@@ -1823,14 +3682,67 @@ def cmd_verify(args):
                            ("search_sources", "query", "search_date",
                             "near_misses", "claim_boundary")):
                     bad_gap.append(c.get("claim_id"))
-            if c.get("type") == "forecast" and c.get("tier") != "extrapolation":
+            if c.get("type") == "forecast" and c.get("tier") not in \
+                    ("extrapolation", "scenario"):
                 bad_forecast.append(c.get("claim_id"))
+            if c.get("type") == "forecast" and not c.get("grade"):
+                bad_forecast.append(f"{c.get('claim_id')}:no_grade")
         check("claim_anchors_valid", not bad_anchor,
               f"bad: {bad_anchor[:8]}")
         check("gap_claims_have_exclusion_evidence", not bad_gap,
               f"unsupported gap claims: {bad_gap}")
         check("forecasts_labelled_extrapolation", not bad_forecast,
               f"bad: {bad_forecast}")
+        # v3: every trend claim carries a recomputable data anchor
+        no_anchor = [c.get("claim_id") for c in claims
+                     if c.get("type") in ("topic_stage",
+                                          "hotspot_migration")
+                     and not (c.get("data_anchor") or {}).get("table")]
+        check("trend_claims_have_data_anchor", not no_anchor,
+              f"missing data_anchor: {no_anchor[:8]}")
+        # v3: supported trend claims carry verbatim evidence quotes
+        # when any anchor record has one (checked structurally:
+        # evidence_quotes key present on topic_stage claims)
+        no_quotes_key = [c.get("claim_id") for c in claims
+                         if c.get("type") == "topic_stage"
+                         and "evidence_quotes" not in c]
+        check("trend_claims_carry_evidence_quotes_key",
+              not no_quotes_key, f"missing: {no_quotes_key[:8]}")
+    if tables is not None:
+        mr = tables.get("mining_report") or {}
+        files = mr.get("files")
+        if files is not None:
+            unaccounted = [f.get("file") for f in files
+                           if not f.get("records_found")
+                           and not f.get("repair_action")
+                           and not f.get("not_a_record_source")]
+            check("mining_files_accounted", not unaccounted,
+                  f"files without records or repair action: "
+                  f"{unaccounted[:8]}")
+        check("v3_blocks_present",
+              all(k in tables for k in
+                  ("term_year_matrix", "hotspot_migration",
+                   "cooling_signals", "method_evolution",
+                   "stage_periods", "term_lifecycle",
+                   "counter_records", "rename_candidates",
+                   "open_questions", "protocol_adherence")),
+              "missing v3 evidence blocks")
+        if tables.get("mode") == "descriptive_small_n":
+            check("smalln_timeline_complete",
+                  len(tables.get("timeline", []))
+                  == tables.get("corpus", {}).get("records_used"),
+                  f"timeline={len(tables.get('timeline', []))} "
+                  f"used={tables.get('corpus', {}).get('records_used')}")
+        # term_year_matrix recompute spot-check
+        matrix_rows = {r["term"]: r for r in
+                       tables.get("term_year_matrix", {}).get("rows", [])}
+        bad_matrix = []
+        for t in tables.get("terms", []):
+            mr_row = matrix_rows.get(t["term"])
+            if mr_row is None or sum(mr_row.get("counts", [])) != t["total"]:
+                bad_matrix.append(t["term"])
+        check("term_year_matrix_recompute", not bad_matrix,
+              f"mismatched: {bad_matrix[:8]}")
     all_ok = all(ok for _, ok, _ in checks)
     for name, ok, detail in checks:
         print(f"{'PASS' if ok else 'FAIL'} {name}"
@@ -1849,6 +3761,10 @@ def main():
         ap.add_argument("--case")
         ap.add_argument("--records")
         ap.add_argument("--config")
+        ap.add_argument("--input-dir")
+        ap.add_argument("--work-dir", default="/app/work")
+        ap.add_argument("--mining")
+        ap.add_argument("--overrides")
         ap.add_argument("--out-dir", default="/app/output")
         ap.add_argument("--out-json")
         ap.add_argument("--out-md")
@@ -1872,6 +3788,10 @@ def main():
     args = ap.parse_args(argv)
     args.out_dir = args.out_dir or os.path.dirname(
         os.path.abspath(args.out_json))
+    args.mining = None
+    args.overrides = None
+    args.input_dir = None
+    args.work_dir = "/app/work"
     return cmd_build(args)
 
 

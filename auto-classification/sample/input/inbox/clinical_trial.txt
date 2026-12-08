@@ -1,0 +1,7 @@
+Title: Randomized Trial of Therapy X in Patients with Hypertension
+Authors: Smith, John
+Year: 2022
+Venue: Clinical Medicine
+DOI: 10.1000/clin.2022.014
+Keywords: clinical trial; patients; therapy
+Abstract: In this randomized clinical trial, patients with hypertension received therapy X or placebo. The cohort was followed for two years.

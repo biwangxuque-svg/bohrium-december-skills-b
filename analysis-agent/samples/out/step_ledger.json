@@ -2,117 +2,840 @@
   "case_id": "sample-trial-case",
   "plan": [
     "inventory",
+    "dictionary",
     "profile",
+    "field_alignment",
     "clean",
+    "join",
     "describe",
+    "decisions",
+    "assumptions",
     "group_comparisons",
     "correlations",
     "regression",
+    "classification",
+    "time_series",
+    "sql_queries",
     "charts",
     "conclusions",
-    "report"
+    "sensitivity",
+    "ablation",
+    "verification",
+    "failure_branches",
+    "task_coverage",
+    "report",
+    "finalize"
   ],
   "steps": [
     {
       "id": "inventory",
       "status": "passed",
+      "purpose": "盘点全部输入并建立可复核的来源清单",
+      "method": "递归盘点、SHA-256、SQLite/XLSX/JSON/分隔文本解析",
+      "effect_on_next": "决定哪些表进入后续分析",
       "detail": {
-        "files": 3,
+        "files": 11,
         "tables": [
+          "lab_measurements",
+          "null_case",
           "trial"
         ]
       },
-      "duration_s": 0.003
+      "key_results": {
+        "files": 11,
+        "tables": [
+          "lab_measurements",
+          "null_case",
+          "trial"
+        ]
+      },
+      "duration_s": 0.005,
+      "outputs": []
+    },
+    {
+      "id": "dictionary",
+      "status": "passed",
+      "purpose": "读取数据字典与字段语义",
+      "method": "字典行匹配、单位/范围/主键抽取",
+      "effect_on_next": "为字段对齐、范围检查与角色判定提供依据",
+      "detail": {
+        "fields_matched": 6,
+        "sources": [
+          {
+            "path": "task.md",
+            "fields_matched": 6
+          }
+        ]
+      },
+      "key_results": {
+        "fields_matched": 6,
+        "sources": [
+          {
+            "path": "task.md",
+            "fields_matched": 6
+          }
+        ]
+      },
+      "duration_s": 0.008,
+      "outputs": [
+        "artifacts/data_dictionary.json"
+      ]
     },
     {
       "id": "profile",
       "status": "passed",
+      "purpose": "画像每张表的类型、缺失、分布与角色",
+      "method": "逐列类型/缺失/唯一值/日期/角色推断",
+      "effect_on_next": "决定清洗规则与可用分析变量",
       "detail": {
         "tables_profiled": [
+          "lab_measurements",
+          "null_case",
           "trial"
-        ]
+        ],
+        "roles": {
+          "lab_measurements": {
+            "numeric": [
+              "dose",
+              "response"
+            ],
+            "group": [
+              "group",
+              "batch"
+            ],
+            "identifier": [
+              "sample_id"
+            ],
+            "datetime": [],
+            "target": [
+              "response"
+            ],
+            "text": []
+          },
+          "null_case": {
+            "numeric": [
+              "score"
+            ],
+            "group": [
+              "arm"
+            ],
+            "identifier": [
+              "subject_id"
+            ],
+            "datetime": [],
+            "target": [],
+            "text": []
+          },
+          "trial": {
+            "numeric": [
+              "dose",
+              "response",
+              "biomarker"
+            ],
+            "group": [
+              "group",
+              "batch"
+            ],
+            "identifier": [
+              "sample_id"
+            ],
+            "datetime": [],
+            "target": [
+              "response"
+            ],
+            "text": []
+          }
+        }
       },
-      "duration_s": 0.011
+      "key_results": {
+        "tables_profiled": [
+          "lab_measurements",
+          "null_case",
+          "trial"
+        ],
+        "roles": {
+          "lab_measurements": {
+            "numeric": [
+              "dose",
+              "response"
+            ],
+            "group": [
+              "group",
+              "batch"
+            ],
+            "identifier": [
+              "sample_id"
+            ],
+            "datetime": [],
+            "target": [
+              "response"
+            ],
+            "text": []
+          },
+          "null_case": {
+            "numeric": [
+              "score"
+            ],
+            "group": [
+              "arm"
+            ],
+            "identifier": [
+              "subject_id"
+            ],
+            "datetime": [],
+            "target": [],
+            "text": []
+          },
+          "trial": {
+            "numeric": [
+              "dose",
+              "response",
+              "biomarker"
+            ],
+            "group": [
+              "group",
+              "batch"
+            ],
+            "identifier": [
+              "sample_id"
+            ],
+            "datetime": [],
+            "target": [
+              "response"
+            ],
+            "text": []
+          }
+        }
+      },
+      "duration_s": 0.058,
+      "outputs": [
+        "artifacts/profile.json"
+      ]
+    },
+    {
+      "id": "field_alignment",
+      "status": "passed",
+      "purpose": "对齐多表字段、单位与连接键",
+      "method": "规范名/同义词/类型/单位/取值重叠评分",
+      "effect_on_next": "决定是否连接以及连接键",
+      "detail": {
+        "mappings": 9,
+        "join_candidates": 3,
+        "top_join": {
+          "left_table": "lab_measurements",
+          "left_column": "sample_id",
+          "right_table": "trial",
+          "right_column": "sample_id",
+          "canonical": "sample_id",
+          "name_score": 1.0,
+          "type_match": true,
+          "left_unit": null,
+          "right_unit": null,
+          "unit_dimension": null,
+          "value_overlap": 16,
+          "value_containment": 1.0,
+          "left_distinct": 16,
+          "right_distinct": 32,
+          "join_type": "left",
+          "confidence": 1.0
+        }
+      },
+      "key_results": {
+        "mappings": 9,
+        "join_candidates": 3,
+        "top_join": {
+          "left_table": "lab_measurements",
+          "left_column": "sample_id",
+          "right_table": "trial",
+          "right_column": "sample_id",
+          "canonical": "sample_id",
+          "name_score": 1.0,
+          "type_match": true,
+          "left_unit": null,
+          "right_unit": null,
+          "unit_dimension": null,
+          "value_overlap": 16,
+          "value_containment": 1.0,
+          "left_distinct": 16,
+          "right_distinct": 32,
+          "join_type": "left",
+          "confidence": 1.0
+        }
+      },
+      "duration_s": 0.027,
+      "outputs": [
+        "artifacts/field_alignment.json"
+      ]
     },
     {
       "id": "clean",
       "status": "passed",
+      "purpose": "清洗并保留守恒账目",
+      "method": "精确重复删除、IQR 异常标记、范围与键重复标记",
+      "effect_on_next": "形成可复算的清洗表与异常账目",
       "detail": {
         "accounting": {
+          "lab_measurements": {
+            "rows_in": 16,
+            "rows_cleaned": 16,
+            "excluded_by_code": {},
+            "flagged_by_code": {
+              "OUTLIER_IQR_FLAG": 1
+            },
+            "key_duplicate_groups": [],
+            "conservation": "16 = 16 + 0",
+            "conservation_holds": true,
+            "outlier_flags": 1
+          },
+          "null_case": {
+            "rows_in": 20,
+            "rows_cleaned": 20,
+            "excluded_by_code": {},
+            "flagged_by_code": {},
+            "key_duplicate_groups": [],
+            "conservation": "20 = 20 + 0",
+            "conservation_holds": true,
+            "outlier_flags": 0
+          },
           "trial": {
             "rows_in": 33,
             "rows_cleaned": 32,
             "excluded_by_code": {
               "DUP_EXACT": 1
             },
+            "flagged_by_code": {
+              "OUTLIER_IQR_FLAG": 2
+            },
+            "key_duplicate_groups": [],
             "conservation": "33 = 32 + 1",
             "conservation_holds": true,
             "outlier_flags": 2
           }
         }
       },
-      "duration_s": 0.001
+      "key_results": {
+        "accounting": {
+          "lab_measurements": {
+            "rows_in": 16,
+            "rows_cleaned": 16,
+            "excluded_by_code": {},
+            "flagged_by_code": {
+              "OUTLIER_IQR_FLAG": 1
+            },
+            "key_duplicate_groups": [],
+            "conservation": "16 = 16 + 0",
+            "conservation_holds": true,
+            "outlier_flags": 1
+          },
+          "null_case": {
+            "rows_in": 20,
+            "rows_cleaned": 20,
+            "excluded_by_code": {},
+            "flagged_by_code": {},
+            "key_duplicate_groups": [],
+            "conservation": "20 = 20 + 0",
+            "conservation_holds": true,
+            "outlier_flags": 0
+          },
+          "trial": {
+            "rows_in": 33,
+            "rows_cleaned": 32,
+            "excluded_by_code": {
+              "DUP_EXACT": 1
+            },
+            "flagged_by_code": {
+              "OUTLIER_IQR_FLAG": 2
+            },
+            "key_duplicate_groups": [],
+            "conservation": "33 = 32 + 1",
+            "conservation_holds": true,
+            "outlier_flags": 2
+          }
+        }
+      },
+      "duration_s": 0.004,
+      "outputs": [
+        "artifacts/cleaned_lab_measurements.csv",
+        "artifacts/cleaned_null_case.csv",
+        "artifacts/cleaned_trial.csv",
+        "artifacts/anomalies.json"
+      ]
+    },
+    {
+      "id": "join",
+      "status": "passed",
+      "purpose": "把多表连接成分析数据集",
+      "method": "高置信键左连接、匹配/未匹配/重复键对账",
+      "effect_on_next": "决定主分析表",
+      "detail": {
+        "performed": true,
+        "fact_table": "trial",
+        "joined_tables": [
+          "lab_measurements"
+        ],
+        "accounting": {
+          "lab_measurements": {
+            "fact_table": "trial",
+            "fact_key": "sample_id",
+            "other_key": "sample_id",
+            "matched": 16,
+            "unmatched": 16,
+            "duplicate_key_rows": 0,
+            "confidence": 1.0
+          }
+        },
+        "rows": 32,
+        "columns": [
+          "sample_id",
+          "group",
+          "dose",
+          "response",
+          "biomarker",
+          "batch",
+          "lab_measurements.group",
+          "lab_measurements.dose",
+          "lab_measurements.response",
+          "lab_measurements.batch"
+        ],
+        "task_wants_join": false
+      },
+      "key_results": {
+        "performed": true,
+        "fact_table": "trial",
+        "joined_tables": [
+          "lab_measurements"
+        ],
+        "accounting": {
+          "lab_measurements": {
+            "fact_table": "trial",
+            "fact_key": "sample_id",
+            "other_key": "sample_id",
+            "matched": 16,
+            "unmatched": 16,
+            "duplicate_key_rows": 0,
+            "confidence": 1.0
+          }
+        },
+        "rows": 32,
+        "columns": [
+          "sample_id",
+          "group",
+          "dose",
+          "response",
+          "biomarker",
+          "batch",
+          "lab_measurements.group",
+          "lab_measurements.dose",
+          "lab_measurements.response",
+          "lab_measurements.batch"
+        ],
+        "task_wants_join": false
+      },
+      "duration_s": 0.042,
+      "outputs": [
+        "artifacts/joined_analysis.csv",
+        "artifacts/join_info.json"
+      ]
     },
     {
       "id": "describe",
       "status": "passed",
+      "purpose": "描述分布与中心趋势",
+      "method": "均值/中位数/IQR/偏度/Jarque-Bera",
+      "effect_on_next": "为方法选择与异常决策提供证据",
       "detail": {
         "tables": [
+          "joined_analysis",
+          "lab_measurements",
+          "null_case",
           "trial"
         ]
       },
-      "duration_s": 0.011
+      "key_results": {
+        "tables": [
+          "joined_analysis",
+          "lab_measurements",
+          "null_case",
+          "trial"
+        ]
+      },
+      "duration_s": 0.033,
+      "outputs": [
+        "artifacts/describe.json"
+      ]
+    },
+    {
+      "id": "decisions",
+      "status": "passed",
+      "purpose": "预计算关键分支备选",
+      "method": "异常/缺失/分组/检验/模型敏感性复算",
+      "effect_on_next": "让 Agent 只需复核或推翻默认选择",
+      "detail": {
+        "selected": {
+          "outlier_policy": "keep_flagged",
+          "missing_policy": "complete_case",
+          "grouping_dimension": "auto",
+          "test_family": "rule_selected",
+          "model_choice": "cv_selected"
+        },
+        "analysis_rows": 32,
+        "policy_changes": 0,
+        "headline": {
+          "n_rows": 32,
+          "dose_mean": 5.15625,
+          "dose_median": 5.0,
+          "headline_group_p": 0.0,
+          "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+          "headline_spearman_rho": 0.943333
+        }
+      },
+      "key_results": {
+        "selected": {
+          "outlier_policy": "keep_flagged",
+          "missing_policy": "complete_case",
+          "grouping_dimension": "auto",
+          "test_family": "rule_selected",
+          "model_choice": "cv_selected"
+        },
+        "analysis_rows": 32,
+        "policy_changes": 0,
+        "headline": {
+          "n_rows": 32,
+          "dose_mean": 5.15625,
+          "dose_median": 5.0,
+          "headline_group_p": 0.0,
+          "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+          "headline_spearman_rho": 0.943333
+        }
+      },
+      "duration_s": 0.009,
+      "outputs": [
+        "artifacts/analysis_dataset.csv",
+        "artifacts/decision_points.json",
+        "artifacts/policy_changes.json"
+      ]
+    },
+    {
+      "id": "assumptions",
+      "status": "passed",
+      "purpose": "逐项核查统计前提",
+      "method": "正态性(JB)/方差齐性(Brown-Forsythe)/独立性(重复测量)/样本量与 MDE",
+      "effect_on_next": "为检验选择提供实测依据而非默认",
+      "detail": {
+        "columns_checked": 5,
+        "repeated_measure_candidates": 0
+      },
+      "key_results": {
+        "columns_checked": 5,
+        "repeated_measure_candidates": 0
+      },
+      "duration_s": 0.001,
+      "outputs": [
+        "artifacts/assumptions.json"
+      ]
     },
     {
       "id": "group_comparisons",
       "status": "passed",
+      "purpose": "检验组间差异并量化效应",
+      "method": "按假设规则选 Welch/Mann-Whitney/ANOVA/Kruskal-Wallis/卡方",
+      "effect_on_next": "形成可追溯的组间结论",
       "detail": {
-        "comparisons": 6,
-        "categorical_pairs": 1
+        "comparisons": 20,
+        "categorical_pairs": 5
       },
-      "duration_s": 0.049
+      "key_results": {
+        "comparisons": 20,
+        "categorical_pairs": 5
+      },
+      "duration_s": 0.126,
+      "outputs": [
+        "artifacts/group_comparisons.json"
+      ]
     },
     {
       "id": "correlations",
       "status": "passed",
+      "purpose": "量化数值变量关联",
+      "method": "Pearson/Spearman 双报并按分布定标题系数",
+      "effect_on_next": "形成关联结论与散点图依据",
       "detail": {
-        "pairs_computed": 3,
-        "reported": 3
+        "pairs_computed": 10,
+        "reported": 10
       },
-      "duration_s": 0.001
+      "key_results": {
+        "pairs_computed": 10,
+        "reported": 10
+      },
+      "duration_s": 0.003,
+      "outputs": [
+        "artifacts/correlations.json"
+      ]
     },
     {
       "id": "regression",
       "status": "passed",
+      "purpose": "建立可复核的回归模型",
+      "method": "OLS/岭回归 5 折 CV 比较",
+      "effect_on_next": "形成预测与系数结论",
       "detail": {
         "target": "response",
-        "r_squared": 0.830184
+        "r_squared": 0.933453
       },
-      "duration_s": 0.006
+      "key_results": {
+        "target": "response",
+        "r_squared": 0.933453
+      },
+      "duration_s": 0.011,
+      "outputs": [
+        "artifacts/regression.json"
+      ]
+    },
+    {
+      "id": "classification",
+      "status": "passed",
+      "purpose": "评估分类能力",
+      "method": "分层 5 折 CV 比较质心/kNN/高斯朴素贝叶斯",
+      "effect_on_next": "形成分类性能与特征排序结论",
+      "detail": {
+        "code": "NO_TARGET",
+        "detail": "no categorical classification target identified"
+      },
+      "key_results": {
+        "code": "NO_TARGET",
+        "detail": "no categorical classification target identified"
+      },
+      "duration_s": 0.001,
+      "outputs": []
+    },
+    {
+      "id": "time_series",
+      "status": "passed",
+      "purpose": "分析时间趋势",
+      "method": "周期聚合与周期均值 OLS 趋势",
+      "effect_on_next": "形成趋势结论与折线图依据",
+      "detail": {
+        "code": "NO_TARGET",
+        "detail": "no datetime column identified"
+      },
+      "key_results": {
+        "code": "NO_TARGET",
+        "detail": "no datetime column identified"
+      },
+      "duration_s": 0.0,
+      "outputs": []
+    },
+    {
+      "id": "sql_queries",
+      "status": "passed",
+      "purpose": "用只读 SQL 对账数据库",
+      "method": "SELECT 行数与连接匹配计数",
+      "effect_on_next": "核验数据库口径与连接结果",
+      "detail": {
+        "queries": 0,
+        "detail": "no SQLite inputs"
+      },
+      "key_results": {
+        "queries": 0,
+        "detail": "no SQLite inputs"
+      },
+      "duration_s": 0.0,
+      "outputs": []
     },
     {
       "id": "charts",
       "status": "passed",
+      "purpose": "生成与统计同源的图表",
+      "method": "SVG + PNG（直方图/箱线图/散点图/折线图）",
+      "effect_on_next": "让结论可视化且可回算",
       "detail": {
-        "charts": 7
+        "charts": 11
       },
-      "duration_s": 0.004
+      "key_results": {
+        "charts": 11
+      },
+      "duration_s": 0.665,
+      "outputs": [
+        "artifacts/charts/histogram_dose.svg",
+        "artifacts/charts/histogram_dose.png",
+        "artifacts/charts/histogram_response.svg",
+        "artifacts/charts/histogram_response.png",
+        "artifacts/charts/histogram_biomarker.svg",
+        "artifacts/charts/histogram_biomarker.png",
+        "artifacts/charts/histogram_lab_measurements.dose.svg",
+        "artifacts/charts/histogram_lab_measurements.dose.png",
+        "artifacts/charts/boxplot_dose_by_group.svg",
+        "artifacts/charts/boxplot_response_by_group.svg",
+        "artifacts/charts/boxplot_biomarker_by_group.svg",
+        "artifacts/charts/scatter_response_vs_dose.svg",
+        "artifacts/charts/scatter_response_vs_dose.png",
+        "artifacts/charts/errorbar_dose_by_group.svg",
+        "artifacts/charts/residuals_response.svg",
+        "artifacts/charts/correlation_heatmap.svg",
+        "artifacts/chart_data.json"
+      ]
     },
     {
       "id": "conclusions",
       "status": "passed",
+      "purpose": "把统计结果转成逐条可追溯结论",
+      "method": "结论绑定产物与 JSON 指针",
+      "effect_on_next": "供报告与任务覆盖对账引用",
       "detail": {
-        "conclusions": 10
+        "conclusions": 31
       },
-      "duration_s": 0.001
+      "key_results": {
+        "conclusions": 31
+      },
+      "duration_s": 0.003,
+      "outputs": [
+        "artifacts/conclusions.json"
+      ]
+    },
+    {
+      "id": "sensitivity",
+      "status": "passed",
+      "purpose": "检验结论对分支选择的稳健性",
+      "method": "备选异常/缺失/检验策略下复算标题结论",
+      "effect_on_next": "标注 robust/fragile 结论",
+      "detail": {
+        "scenarios": [
+          "exclude_iqr",
+          "median_mode_impute",
+          "winsorize_iqr"
+        ],
+        "fragile": [
+          "biomarker~lab_measurements.dose",
+          "dose~lab_measurements.dose",
+          "dose~lab_measurements.response"
+        ]
+      },
+      "key_results": {
+        "scenarios": [
+          "exclude_iqr",
+          "median_mode_impute",
+          "winsorize_iqr"
+        ],
+        "fragile": [
+          "biomarker~lab_measurements.dose",
+          "dose~lab_measurements.dose",
+          "dose~lab_measurements.response"
+        ]
+      },
+      "duration_s": 0.588,
+      "outputs": [
+        "artifacts/sensitivity.json"
+      ]
+    },
+    {
+      "id": "ablation",
+      "status": "passed",
+      "purpose": "用朴素基线对照证明增益",
+      "method": "同数据无清洗无校正基线 vs 完整管线",
+      "effect_on_next": "量化假阳性削减与结论翻转",
+      "detail": {
+        "baseline_only_group": 1,
+        "baseline_only_corr": 0
+      },
+      "key_results": {
+        "baseline_only_group": 1,
+        "baseline_only_corr": 0
+      },
+      "duration_s": 0.034,
+      "outputs": [
+        "artifacts/ablation.json"
+      ]
+    },
+    {
+      "id": "verification",
+      "status": "passed",
+      "purpose": "双路径独立复算标题统计量",
+      "method": "异公式重算均值/相关/t/R² 并比对",
+      "effect_on_next": "不一致点名、一致给证据",
+      "detail": {
+        "checks": 15,
+        "disagree": 0
+      },
+      "key_results": {
+        "checks": 15,
+        "disagree": 0
+      },
+      "duration_s": 0.007,
+      "outputs": [
+        "artifacts/verification.json"
+      ]
+    },
+    {
+      "id": "failure_branches",
+      "status": "passed",
+      "purpose": "汇总失败与降级分支",
+      "method": "reason code + 处置 + 对结论影响",
+      "effect_on_next": "异常不静默、失败可定位",
+      "detail": {
+        "branches": 2
+      },
+      "key_results": {
+        "branches": 2
+      },
+      "duration_s": 0.002,
+      "outputs": [
+        "artifacts/failure_branches.json"
+      ]
+    },
+    {
+      "id": "task_coverage",
+      "status": "passed",
+      "purpose": "逐项核对任务问题是否被回答",
+      "method": "任务子问题抽取与证据映射",
+      "effect_on_next": "暴露未答项与不可计算项",
+      "detail": {
+        "asks": 5,
+        "answered": 5,
+        "partial": 0,
+        "not_computable": 0
+      },
+      "key_results": {
+        "asks": 5,
+        "answered": 5,
+        "partial": 0,
+        "not_computable": 0
+      },
+      "duration_s": 0.004,
+      "outputs": [
+        "artifacts/task_coverage.json"
+      ]
     },
     {
       "id": "report",
       "status": "passed",
+      "purpose": "组装可交回报告",
+      "method": "数字全部从产物回填",
+      "effect_on_next": "形成最终阅读版交付",
       "detail": {
         "report": "report.md"
       },
-      "duration_s": 0.0
+      "key_results": {
+        "report": "report.md"
+      },
+      "duration_s": 0.002,
+      "outputs": [
+        "report.md"
+      ]
+    },
+    {
+      "id": "finalize",
+      "status": "passed",
+      "purpose": "填充输出契约并写台账",
+      "method": "语义映射（含中文别名与字段规格）",
+      "effect_on_next": "形成 result.json",
+      "detail": {
+        "status": "complete"
+      },
+      "key_results": {
+        "status": "complete"
+      },
+      "duration_s": 0.036,
+      "outputs": []
     }
   ],
   "decisions": [
@@ -138,6 +861,30 @@
       "decision": {
         "rule": "normality heuristic failed -> Kruskal-Wallis",
         "approx_normal_all": false
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "lab_measurements.dose by group",
+      "decision": {
+        "rule": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption)",
+        "approx_normal": false,
+        "skewness": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "lab_measurements.response by group",
+      "decision": {
+        "rule": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption)",
+        "approx_normal": false,
+        "skewness": [
+          0.012268,
+          1.778401
+        ]
       }
     },
     {
@@ -177,10 +924,914 @@
       }
     },
     {
+      "step": "group_comparisons",
+      "comparison": "lab_measurements.dose by batch",
+      "decision": {
+        "rule": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test",
+        "approx_normal": true,
+        "skewness": [
+          0.418055,
+          0.25612
+        ]
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "lab_measurements.response by batch",
+      "decision": {
+        "rule": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption)",
+        "approx_normal": false,
+        "skewness": [
+          2.174903,
+          -0.69655
+        ]
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "dose by lab_measurements.group",
+      "decision": {
+        "rule": "normality heuristic failed -> Kruskal-Wallis",
+        "approx_normal_all": false
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "response by lab_measurements.group",
+      "decision": {
+        "rule": "all groups pass normality heuristic -> one-way ANOVA",
+        "approx_normal_all": true
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "biomarker by lab_measurements.group",
+      "decision": {
+        "rule": "all groups pass normality heuristic -> one-way ANOVA",
+        "approx_normal_all": true
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "lab_measurements.dose by lab_measurements.group",
+      "decision": {
+        "rule": "normality heuristic failed -> Kruskal-Wallis",
+        "approx_normal_all": false
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "lab_measurements.response by lab_measurements.group",
+      "decision": {
+        "rule": "normality heuristic failed -> Kruskal-Wallis",
+        "approx_normal_all": false
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "dose by lab_measurements.batch",
+      "decision": {
+        "rule": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test",
+        "approx_normal": true,
+        "skewness": [
+          0.516398,
+          0.516398
+        ]
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "response by lab_measurements.batch",
+      "decision": {
+        "rule": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test",
+        "approx_normal": true,
+        "skewness": [
+          0.490144,
+          0.417236
+        ]
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "biomarker by lab_measurements.batch",
+      "decision": {
+        "rule": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test",
+        "approx_normal": true,
+        "skewness": [
+          0.511611,
+          0.694081
+        ]
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "lab_measurements.dose by lab_measurements.batch",
+      "decision": {
+        "rule": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test",
+        "approx_normal": true,
+        "skewness": [
+          0.378899,
+          0.351433
+        ]
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "lab_measurements.response by lab_measurements.batch",
+      "decision": {
+        "rule": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption)",
+        "approx_normal": false,
+        "skewness": [
+          0.103259,
+          1.67916
+        ]
+      }
+    },
+    {
       "step": "regression",
       "decision": {
-        "rule": "target 'response' identified from task/column naming"
+        "rule": "target 'response'; OLS/ridge compared by deterministic 5-fold CV",
+        "selected_model": "ridge_1",
+        "cv_comparison": {
+          "ols": {
+            "lambda": 0.0,
+            "cv_rmse": 4.128433,
+            "computable": true
+          },
+          "ridge_1": {
+            "lambda": 1.0,
+            "cv_rmse": 1.315626,
+            "computable": true
+          },
+          "ridge_10": {
+            "lambda": 10.0,
+            "cv_rmse": 1.496674,
+            "computable": true
+          },
+          "ridge_100": {
+            "lambda": 100.0,
+            "cv_rmse": 2.371996,
+            "computable": true
+          }
+        }
       }
+    }
+  ],
+  "analysis_chain": [
+    {
+      "step": "inventory",
+      "status": "passed",
+      "purpose": "盘点全部输入并建立可复核的来源清单",
+      "method": "递归盘点、SHA-256、SQLite/XLSX/JSON/分隔文本解析",
+      "key_results": {
+        "files": 11,
+        "tables": [
+          "lab_measurements",
+          "null_case",
+          "trial"
+        ]
+      },
+      "outputs": [],
+      "effect_on_next": "决定哪些表进入后续分析",
+      "duration_s": 0.005
+    },
+    {
+      "step": "dictionary",
+      "status": "passed",
+      "purpose": "读取数据字典与字段语义",
+      "method": "字典行匹配、单位/范围/主键抽取",
+      "key_results": {
+        "fields_matched": 6,
+        "sources": [
+          {
+            "path": "task.md",
+            "fields_matched": 6
+          }
+        ]
+      },
+      "outputs": [
+        "artifacts/data_dictionary.json"
+      ],
+      "effect_on_next": "为字段对齐、范围检查与角色判定提供依据",
+      "duration_s": 0.008
+    },
+    {
+      "step": "profile",
+      "status": "passed",
+      "purpose": "画像每张表的类型、缺失、分布与角色",
+      "method": "逐列类型/缺失/唯一值/日期/角色推断",
+      "key_results": {
+        "tables_profiled": [
+          "lab_measurements",
+          "null_case",
+          "trial"
+        ],
+        "roles": {
+          "lab_measurements": {
+            "numeric": [
+              "dose",
+              "response"
+            ],
+            "group": [
+              "group",
+              "batch"
+            ],
+            "identifier": [
+              "sample_id"
+            ],
+            "datetime": [],
+            "target": [
+              "response"
+            ],
+            "text": []
+          },
+          "null_case": {
+            "numeric": [
+              "score"
+            ],
+            "group": [
+              "arm"
+            ],
+            "identifier": [
+              "subject_id"
+            ],
+            "datetime": [],
+            "target": [],
+            "text": []
+          },
+          "trial": {
+            "numeric": [
+              "dose",
+              "response",
+              "biomarker"
+            ],
+            "group": [
+              "group",
+              "batch"
+            ],
+            "identifier": [
+              "sample_id"
+            ],
+            "datetime": [],
+            "target": [
+              "response"
+            ],
+            "text": []
+          }
+        }
+      },
+      "outputs": [
+        "artifacts/profile.json"
+      ],
+      "effect_on_next": "决定清洗规则与可用分析变量",
+      "duration_s": 0.058
+    },
+    {
+      "step": "field_alignment",
+      "status": "passed",
+      "purpose": "对齐多表字段、单位与连接键",
+      "method": "规范名/同义词/类型/单位/取值重叠评分",
+      "key_results": {
+        "mappings": 9,
+        "join_candidates": 3,
+        "top_join": {
+          "left_table": "lab_measurements",
+          "left_column": "sample_id",
+          "right_table": "trial",
+          "right_column": "sample_id",
+          "canonical": "sample_id",
+          "name_score": 1.0,
+          "type_match": true,
+          "left_unit": null,
+          "right_unit": null,
+          "unit_dimension": null,
+          "value_overlap": 16,
+          "value_containment": 1.0,
+          "left_distinct": 16,
+          "right_distinct": 32,
+          "join_type": "left",
+          "confidence": 1.0
+        }
+      },
+      "outputs": [
+        "artifacts/field_alignment.json"
+      ],
+      "effect_on_next": "决定是否连接以及连接键",
+      "duration_s": 0.027
+    },
+    {
+      "step": "clean",
+      "status": "passed",
+      "purpose": "清洗并保留守恒账目",
+      "method": "精确重复删除、IQR 异常标记、范围与键重复标记",
+      "key_results": {
+        "accounting": {
+          "lab_measurements": {
+            "rows_in": 16,
+            "rows_cleaned": 16,
+            "excluded_by_code": {},
+            "flagged_by_code": {
+              "OUTLIER_IQR_FLAG": 1
+            },
+            "key_duplicate_groups": [],
+            "conservation": "16 = 16 + 0",
+            "conservation_holds": true,
+            "outlier_flags": 1
+          },
+          "null_case": {
+            "rows_in": 20,
+            "rows_cleaned": 20,
+            "excluded_by_code": {},
+            "flagged_by_code": {},
+            "key_duplicate_groups": [],
+            "conservation": "20 = 20 + 0",
+            "conservation_holds": true,
+            "outlier_flags": 0
+          },
+          "trial": {
+            "rows_in": 33,
+            "rows_cleaned": 32,
+            "excluded_by_code": {
+              "DUP_EXACT": 1
+            },
+            "flagged_by_code": {
+              "OUTLIER_IQR_FLAG": 2
+            },
+            "key_duplicate_groups": [],
+            "conservation": "33 = 32 + 1",
+            "conservation_holds": true,
+            "outlier_flags": 2
+          }
+        }
+      },
+      "outputs": [
+        "artifacts/cleaned_lab_measurements.csv",
+        "artifacts/cleaned_null_case.csv",
+        "artifacts/cleaned_trial.csv",
+        "artifacts/anomalies.json"
+      ],
+      "effect_on_next": "形成可复算的清洗表与异常账目",
+      "duration_s": 0.004
+    },
+    {
+      "step": "join",
+      "status": "passed",
+      "purpose": "把多表连接成分析数据集",
+      "method": "高置信键左连接、匹配/未匹配/重复键对账",
+      "key_results": {
+        "performed": true,
+        "fact_table": "trial",
+        "joined_tables": [
+          "lab_measurements"
+        ],
+        "accounting": {
+          "lab_measurements": {
+            "fact_table": "trial",
+            "fact_key": "sample_id",
+            "other_key": "sample_id",
+            "matched": 16,
+            "unmatched": 16,
+            "duplicate_key_rows": 0,
+            "confidence": 1.0
+          }
+        },
+        "rows": 32,
+        "columns": [
+          "sample_id",
+          "group",
+          "dose",
+          "response",
+          "biomarker",
+          "batch",
+          "lab_measurements.group",
+          "lab_measurements.dose",
+          "lab_measurements.response",
+          "lab_measurements.batch"
+        ],
+        "task_wants_join": false
+      },
+      "outputs": [
+        "artifacts/joined_analysis.csv",
+        "artifacts/join_info.json"
+      ],
+      "effect_on_next": "决定主分析表",
+      "duration_s": 0.042
+    },
+    {
+      "step": "describe",
+      "status": "passed",
+      "purpose": "描述分布与中心趋势",
+      "method": "均值/中位数/IQR/偏度/Jarque-Bera",
+      "key_results": {
+        "tables": [
+          "joined_analysis",
+          "lab_measurements",
+          "null_case",
+          "trial"
+        ]
+      },
+      "outputs": [
+        "artifacts/describe.json"
+      ],
+      "effect_on_next": "为方法选择与异常决策提供证据",
+      "duration_s": 0.033
+    },
+    {
+      "step": "decisions",
+      "status": "passed",
+      "purpose": "预计算关键分支备选",
+      "method": "异常/缺失/分组/检验/模型敏感性复算",
+      "key_results": {
+        "selected": {
+          "outlier_policy": "keep_flagged",
+          "missing_policy": "complete_case",
+          "grouping_dimension": "auto",
+          "test_family": "rule_selected",
+          "model_choice": "cv_selected"
+        },
+        "analysis_rows": 32,
+        "policy_changes": 0,
+        "headline": {
+          "n_rows": 32,
+          "dose_mean": 5.15625,
+          "dose_median": 5.0,
+          "headline_group_p": 0.0,
+          "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+          "headline_spearman_rho": 0.943333
+        }
+      },
+      "outputs": [
+        "artifacts/analysis_dataset.csv",
+        "artifacts/decision_points.json",
+        "artifacts/policy_changes.json"
+      ],
+      "effect_on_next": "让 Agent 只需复核或推翻默认选择",
+      "duration_s": 0.009
+    },
+    {
+      "step": "assumptions",
+      "status": "passed",
+      "purpose": "逐项核查统计前提",
+      "method": "正态性(JB)/方差齐性(Brown-Forsythe)/独立性(重复测量)/样本量与 MDE",
+      "key_results": {
+        "columns_checked": 5,
+        "repeated_measure_candidates": 0
+      },
+      "outputs": [
+        "artifacts/assumptions.json"
+      ],
+      "effect_on_next": "为检验选择提供实测依据而非默认",
+      "duration_s": 0.001
+    },
+    {
+      "step": "group_comparisons",
+      "status": "passed",
+      "purpose": "检验组间差异并量化效应",
+      "method": "按假设规则选 Welch/Mann-Whitney/ANOVA/Kruskal-Wallis/卡方",
+      "key_results": {
+        "comparisons": 20,
+        "categorical_pairs": 5
+      },
+      "outputs": [
+        "artifacts/group_comparisons.json"
+      ],
+      "effect_on_next": "形成可追溯的组间结论",
+      "duration_s": 0.126
+    },
+    {
+      "step": "correlations",
+      "status": "passed",
+      "purpose": "量化数值变量关联",
+      "method": "Pearson/Spearman 双报并按分布定标题系数",
+      "key_results": {
+        "pairs_computed": 10,
+        "reported": 10
+      },
+      "outputs": [
+        "artifacts/correlations.json"
+      ],
+      "effect_on_next": "形成关联结论与散点图依据",
+      "duration_s": 0.003
+    },
+    {
+      "step": "regression",
+      "status": "passed",
+      "purpose": "建立可复核的回归模型",
+      "method": "OLS/岭回归 5 折 CV 比较",
+      "key_results": {
+        "target": "response",
+        "r_squared": 0.933453
+      },
+      "outputs": [
+        "artifacts/regression.json"
+      ],
+      "effect_on_next": "形成预测与系数结论",
+      "duration_s": 0.011
+    },
+    {
+      "step": "classification",
+      "status": "passed",
+      "purpose": "评估分类能力",
+      "method": "分层 5 折 CV 比较质心/kNN/高斯朴素贝叶斯",
+      "key_results": {
+        "code": "NO_TARGET",
+        "detail": "no categorical classification target identified"
+      },
+      "outputs": [],
+      "effect_on_next": "形成分类性能与特征排序结论",
+      "duration_s": 0.001
+    },
+    {
+      "step": "time_series",
+      "status": "passed",
+      "purpose": "分析时间趋势",
+      "method": "周期聚合与周期均值 OLS 趋势",
+      "key_results": {
+        "code": "NO_TARGET",
+        "detail": "no datetime column identified"
+      },
+      "outputs": [],
+      "effect_on_next": "形成趋势结论与折线图依据",
+      "duration_s": 0.0
+    },
+    {
+      "step": "sql_queries",
+      "status": "passed",
+      "purpose": "用只读 SQL 对账数据库",
+      "method": "SELECT 行数与连接匹配计数",
+      "key_results": {
+        "queries": 0,
+        "detail": "no SQLite inputs"
+      },
+      "outputs": [],
+      "effect_on_next": "核验数据库口径与连接结果",
+      "duration_s": 0.0
+    },
+    {
+      "step": "charts",
+      "status": "passed",
+      "purpose": "生成与统计同源的图表",
+      "method": "SVG + PNG（直方图/箱线图/散点图/折线图）",
+      "key_results": {
+        "charts": 11
+      },
+      "outputs": [
+        "artifacts/charts/histogram_dose.svg",
+        "artifacts/charts/histogram_dose.png",
+        "artifacts/charts/histogram_response.svg",
+        "artifacts/charts/histogram_response.png",
+        "artifacts/charts/histogram_biomarker.svg",
+        "artifacts/charts/histogram_biomarker.png",
+        "artifacts/charts/histogram_lab_measurements.dose.svg",
+        "artifacts/charts/histogram_lab_measurements.dose.png",
+        "artifacts/charts/boxplot_dose_by_group.svg",
+        "artifacts/charts/boxplot_response_by_group.svg",
+        "artifacts/charts/boxplot_biomarker_by_group.svg",
+        "artifacts/charts/scatter_response_vs_dose.svg",
+        "artifacts/charts/scatter_response_vs_dose.png",
+        "artifacts/charts/errorbar_dose_by_group.svg",
+        "artifacts/charts/residuals_response.svg",
+        "artifacts/charts/correlation_heatmap.svg",
+        "artifacts/chart_data.json"
+      ],
+      "effect_on_next": "让结论可视化且可回算",
+      "duration_s": 0.665
+    },
+    {
+      "step": "conclusions",
+      "status": "passed",
+      "purpose": "把统计结果转成逐条可追溯结论",
+      "method": "结论绑定产物与 JSON 指针",
+      "key_results": {
+        "conclusions": 31
+      },
+      "outputs": [
+        "artifacts/conclusions.json"
+      ],
+      "effect_on_next": "供报告与任务覆盖对账引用",
+      "duration_s": 0.003
+    },
+    {
+      "step": "sensitivity",
+      "status": "passed",
+      "purpose": "检验结论对分支选择的稳健性",
+      "method": "备选异常/缺失/检验策略下复算标题结论",
+      "key_results": {
+        "scenarios": [
+          "exclude_iqr",
+          "median_mode_impute",
+          "winsorize_iqr"
+        ],
+        "fragile": [
+          "biomarker~lab_measurements.dose",
+          "dose~lab_measurements.dose",
+          "dose~lab_measurements.response"
+        ]
+      },
+      "outputs": [
+        "artifacts/sensitivity.json"
+      ],
+      "effect_on_next": "标注 robust/fragile 结论",
+      "duration_s": 0.588
+    },
+    {
+      "step": "ablation",
+      "status": "passed",
+      "purpose": "用朴素基线对照证明增益",
+      "method": "同数据无清洗无校正基线 vs 完整管线",
+      "key_results": {
+        "baseline_only_group": 1,
+        "baseline_only_corr": 0
+      },
+      "outputs": [
+        "artifacts/ablation.json"
+      ],
+      "effect_on_next": "量化假阳性削减与结论翻转",
+      "duration_s": 0.034
+    },
+    {
+      "step": "verification",
+      "status": "passed",
+      "purpose": "双路径独立复算标题统计量",
+      "method": "异公式重算均值/相关/t/R² 并比对",
+      "key_results": {
+        "checks": 15,
+        "disagree": 0
+      },
+      "outputs": [
+        "artifacts/verification.json"
+      ],
+      "effect_on_next": "不一致点名、一致给证据",
+      "duration_s": 0.007
+    },
+    {
+      "step": "failure_branches",
+      "status": "passed",
+      "purpose": "汇总失败与降级分支",
+      "method": "reason code + 处置 + 对结论影响",
+      "key_results": {
+        "branches": 2
+      },
+      "outputs": [
+        "artifacts/failure_branches.json"
+      ],
+      "effect_on_next": "异常不静默、失败可定位",
+      "duration_s": 0.002
+    },
+    {
+      "step": "task_coverage",
+      "status": "passed",
+      "purpose": "逐项核对任务问题是否被回答",
+      "method": "任务子问题抽取与证据映射",
+      "key_results": {
+        "asks": 5,
+        "answered": 5,
+        "partial": 0,
+        "not_computable": 0
+      },
+      "outputs": [
+        "artifacts/task_coverage.json"
+      ],
+      "effect_on_next": "暴露未答项与不可计算项",
+      "duration_s": 0.004
+    },
+    {
+      "step": "report",
+      "status": "passed",
+      "purpose": "组装可交回报告",
+      "method": "数字全部从产物回填",
+      "key_results": {
+        "report": "report.md"
+      },
+      "outputs": [
+        "report.md"
+      ],
+      "effect_on_next": "形成最终阅读版交付",
+      "duration_s": 0.002
+    },
+    {
+      "step": "finalize",
+      "status": "passed",
+      "purpose": "填充输出契约并写台账",
+      "method": "语义映射（含中文别名与字段规格）",
+      "key_results": {
+        "status": "complete"
+      },
+      "outputs": [],
+      "effect_on_next": "形成 result.json",
+      "duration_s": 0.036
+    }
+  ],
+  "decision_points": [
+    {
+      "id": "outlier_policy",
+      "question": "IQR 异常值如何处理？",
+      "selected": "keep_flagged",
+      "selection_basis": "declared default (flag-and-keep) unless the agent overrides",
+      "alternatives": [
+        {
+          "id": "keep_flagged",
+          "effect": {
+            "n_rows": 32,
+            "response_mean": 40.37,
+            "response_median": 26.1,
+            "headline_group_p": 2e-06,
+            "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+            "headline_spearman_rho": 0.943333
+          },
+          "rows_changed_or_dropped": 0
+        },
+        {
+          "id": "exclude_iqr",
+          "effect": {
+            "n_rows": 30,
+            "response_mean": 31.625,
+            "response_median": 26.1,
+            "headline_group_p": 6e-06,
+            "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+            "headline_spearman_rho": 0.942954
+          },
+          "rows_changed_or_dropped": 3
+        },
+        {
+          "id": "winsorize_iqr",
+          "effect": {
+            "n_rows": 32,
+            "response_mean": 33.376667,
+            "response_median": 26.1,
+            "headline_group_p": 2e-06,
+            "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+            "headline_spearman_rho": 0.943333
+          },
+          "rows_changed_or_dropped": 3
+        }
+      ]
+    },
+    {
+      "id": "missing_policy",
+      "question": "缺失值如何处理？",
+      "selected": "complete_case",
+      "selection_basis": "declared default (complete-case) unless the agent overrides",
+      "alternatives": [
+        {
+          "id": "complete_case",
+          "effect": {
+            "n_rows": 32,
+            "response_mean": 40.37,
+            "response_median": 26.1,
+            "headline_group_p": 2e-06,
+            "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+            "headline_spearman_rho": 0.943333
+          },
+          "values_imputed": 0
+        },
+        {
+          "id": "median_mode_impute",
+          "effect": {
+            "n_rows": 32,
+            "response_mean": 39.478125,
+            "response_median": 26.1,
+            "headline_group_p": 2e-06,
+            "headline_group_test": "Kruskal-Wallis H test (tie-corrected)",
+            "headline_spearman_rho": 0.919492
+          },
+          "values_imputed": 36
+        }
+      ]
+    },
+    {
+      "id": "grouping_dimension",
+      "question": "以哪个分类维度做主分组？",
+      "selected": "group",
+      "selection_basis": "task-named grouping first, else first viable grouping",
+      "alternatives": [
+        {
+          "id": "group",
+          "effect": {
+            "levels": 3,
+            "headline_p": 2e-06
+          }
+        },
+        {
+          "id": "batch",
+          "effect": {
+            "levels": 2,
+            "headline_p": 0.067384
+          }
+        },
+        {
+          "id": "lab_measurements.group",
+          "effect": {
+            "levels": 3,
+            "headline_p": 0.004922
+          }
+        },
+        {
+          "id": "lab_measurements.batch",
+          "effect": {
+            "levels": 2,
+            "headline_p": 0.993731
+          }
+        }
+      ]
+    },
+    {
+      "id": "test_family",
+      "question": "参数检验还是非参数检验？",
+      "selected": "rule_selected",
+      "selection_basis": "declared normality heuristic per comparison; both families are reported in sensitivity where computable",
+      "alternatives": [
+        {
+          "id": "rule_selected",
+          "effect": {
+            "rule": "|skew|<=1 and |excess kurtosis|<=2 -> parametric"
+          }
+        },
+        {
+          "id": "parametric",
+          "effect": {
+            "rule": "Welch/ANOVA regardless of heuristic"
+          }
+        },
+        {
+          "id": "nonparametric",
+          "effect": {
+            "rule": "Mann-Whitney/Kruskal-Wallis regardless of heuristic"
+          }
+        }
+      ]
+    },
+    {
+      "id": "model_choice",
+      "question": "回归/分类模型如何选？",
+      "selected": "cv_selected",
+      "selection_basis": "deterministic cross-validation comparison",
+      "alternatives": [
+        {
+          "id": "cv_selected",
+          "effect": {
+            "rule": "lowest CV error / highest balanced accuracy"
+          }
+        },
+        {
+          "id": "ols_only",
+          "effect": {
+            "rule": "OLS without ridge fallback"
+          }
+        },
+        {
+          "id": "ridge_only",
+          "effect": {
+            "rule": "ridge with CV lambda"
+          }
+        }
+      ]
+    }
+  ],
+  "task_coverage": [
+    {
+      "ask": "1. 清洗数据：处理缺失、重复与异常，账目可复核。",
+      "status": "answered",
+      "evidence": [
+        "artifacts/analysis_dataset.csv",
+        "artifacts/anomalies.json"
+      ]
+    },
+    {
+      "ask": "2. 比较三组 response 是否有差异，给出效应量与不确定度。",
+      "status": "answered",
+      "evidence": [
+        "C01",
+        "C02",
+        "C03"
+      ]
+    },
+    {
+      "ask": "3. 分析 dose 与 response 的关系。",
+      "status": "answered",
+      "evidence": [
+        "C21",
+        "C22",
+        "C23"
+      ]
+    },
+    {
+      "ask": "4. 建立回归模型预测 response，报告拟合质量。",
+      "status": "answered",
+      "evidence": [
+        "artifacts/regression.json",
+        "report.md"
+      ]
+    },
+    {
+      "ask": "5. 出图并写一份可交回的报告，结论逐条可追溯。",
+      "status": "answered",
+      "evidence": [
+        "artifacts/charts/histogram_biomarker.svg",
+        "artifacts/charts/histogram_dose.svg",
+        "artifacts/charts/histogram_response.svg",
+        "report.md"
+      ]
     }
   ],
   "reason_codes": {
@@ -192,7 +1843,15 @@
     "STEP_EXCEPTION": "analysis step raised; degraded with diagnosis",
     "INSUFFICIENT_N": "too few observations for the requested statistic",
     "ZERO_VARIANCE": "column has zero variance; statistic not computable",
-    "NO_TARGET": "no regression target identifiable from task/columns",
-    "SINGULAR_DESIGN": "regression design matrix singular; degraded"
+    "NO_TARGET": "no regression/classification target identifiable from task/columns",
+    "SINGULAR_DESIGN": "regression design matrix singular; ridge fallback used or degraded",
+    "OUTLIER_EXCLUDED": "IQR outlier excluded under the selected outlier policy",
+    "OUTLIER_WINSORIZED": "IQR outlier winsorized to the fence under the selected policy",
+    "VALUE_IMPUTED": "missing value imputed under the selected missing-data policy",
+    "JOIN_UNMATCHED": "row has no matching key on the other side of a join",
+    "JOIN_DUPLICATE_KEY": "join key is duplicated; match multiplicity is recorded",
+    "UNIT_CONVERTED": "value converted to the canonical unit during field alignment",
+    "RANGE_VIOLATION": "value outside the dictionary-declared valid range",
+    "TASK_NOT_COMPUTABLE": "task ask cannot be computed from the supplied materials"
   }
 }

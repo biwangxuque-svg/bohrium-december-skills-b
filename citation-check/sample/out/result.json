@@ -1,307 +1,403 @@
 {
-  "case_id": "SAMPLE-CITATION-V2",
-  "status": "completed",
+  "case_id": "SAMPLE-CITATION-V3",
+  "status": "partial",
   "summary": {
-    "claims_total": 12,
-    "claims_with_verdict": 12,
+    "claims_total": 15,
+    "claims_with_verdict": 15,
     "unchecked_claims": [],
+    "provisional_verdicts": [
+      "C001",
+      "C002",
+      "C003",
+      "C004",
+      "C006",
+      "C007",
+      "C011",
+      "C012"
+    ],
     "verdict_counts": {
-      "supported": 3,
-      "partially_supported": 2,
-      "unsupported": 2,
-      "contradicted": 3,
-      "unverifiable_from_provided_sources": 2
+      "supported": 4,
+      "partially_supported": 1,
+      "unsupported": 4,
+      "contradicted": 5,
+      "unverifiable_from_provided_sources": 1
     },
     "severity_counts": {
-      "S1": 1,
-      "S2": 9,
-      "S3": 4,
-      "S4": 3
+      "S1": 3,
+      "S2": 6,
+      "S3": 7,
+      "S4": 11
     },
-    "findings_total": 5,
-    "numbers_total": 7,
-    "numbers_dispositioned": 6,
+    "status_breakdown": {
+      "pass": 4,
+      "problem": 10,
+      "pending_review": 9,
+      "unchecked": 0
+    },
+    "findings_total": 12,
+    "numbers_total": 16,
+    "numbers_dispositioned": 14,
     "sources_total": 6,
     "sources_by_material": {
-      "full_text": 4,
-      "not_provided": 1,
+      "full_text": 3,
+      "not_provided": 2,
       "abstract_only": 1
     },
-    "candidate_claims_extracted": 12,
-    "total_sentences": 12
+    "candidate_claims_extracted": 15,
+    "total_sentences": 15
   },
   "ledger": [
     {
+      "claim_id": "C001",
+      "claim_text": "Adolescent sleep duration declined by 38 min over the past decade [1].",
+      "manuscript_anchor": "MS §Abstract ¶1 S1",
+      "markers": [
+        "[1]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "high",
+      "confirmation_evidence": "semantic support of excerpt at SRC-01 ¶2 S1 for the full sentence (numbers already recomputed)",
       "checks": {
         "number_match": {
           "numbers": [
             {
-              "claim_unit": "min",
               "claim_value": "38",
-              "source_anchor": "SRC-01 Abstract",
-              "source_unit": "min",
+              "claim_unit": "min",
               "source_value": "38",
+              "source_unit": "min",
+              "source_anchor": "SRC-01 ¶2 S1",
+              "source_sentence": "SRC-01 — Chen & Wang 2021 (bibliography [1], full text provided)  Abstract: \"Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
+              "source_id": "SRC-01",
               "recomputed_result": "match",
               "recomputed_detail": "source 38 rounds to claim 38 at 0 dp"
             }
           ],
-          "result": "match"
+          "result": "match",
+          "basis": "38min: source 38 rounds to claim 38 at 0 dp"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "adolescents, decade trend, same direction",
-          "result": "match"
+          "result": "match",
+          "basis": "best source excerpt overlap 0.75 at SRC-01 ¶2 S1"
         },
         "strength_match": {
-          "basis": "decline statement matches trend-survey design; no causal verb",
-          "result": "match"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-01"
       ],
-      "claim_id": "C001",
-      "claim_period": {
-        "end_year": 2020,
-        "start_year": 2010
-      },
-      "claim_text": "Adolescent sleep duration declined by 38 min over the past decade [1].",
+      "severity": "S4",
       "correction": "",
       "finding_type": "citation_support",
-      "manuscript_anchor": "MS §Abstract ¶1 S1",
-      "severity": "S4",
-      "source_anchor": "SRC-01 Abstract",
-      "source_excerpt": "mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade",
-      "verdict": "supported"
+      "verdict": "supported",
+      "judgment_basis": "1 claim number(s) recompute as match against SRC-01 ¶2 S1; excerpt overlap 0.75",
+      "source_excerpt": "Abstract: \"Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
+      "source_anchor": "SRC-01 ¶2 S1"
     },
     {
+      "claim_id": "C002",
+      "claim_text": "In our cohort (n = 412), evening screen time was associated with shorter sleep [2].",
+      "manuscript_anchor": "MS §Abstract ¶1 S2",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "high",
+      "confirmation_evidence": "semantic support of excerpt at SRC-02 ¶2 S1 for the full sentence (numbers already recomputed)",
       "checks": {
         "number_match": {
           "numbers": [
             {
-              "claim_unit": "",
               "claim_value": "412",
-              "source_anchor": "SRC-02 Results",
-              "source_unit": "",
+              "claim_unit": "",
               "source_value": "412",
+              "source_unit": "",
+              "source_anchor": "SRC-02 ¶2 S1",
+              "source_sentence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+              "source_id": "SRC-02",
               "recomputed_result": "match",
               "recomputed_detail": "source 412 rounds to claim 412 at 0 dp"
             }
           ],
-          "result": "match"
+          "result": "match",
+          "basis": "412: source 412 rounds to claim 412 at 0 dp"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "school cohort, evening screen time, shorter sleep",
-          "result": "match"
+          "result": "match",
+          "basis": "best source excerpt overlap 0.62 at SRC-02 ¶2 S1"
         },
         "strength_match": {
-          "basis": "'associated' matches observational design",
-          "result": "match"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-02"
       ],
-      "claim_id": "C002",
-      "claim_text": "In our cohort (n = 412), evening screen time was associated with shorter sleep [2].",
+      "severity": "S4",
       "correction": "",
       "finding_type": "citation_support",
-      "manuscript_anchor": "MS §Abstract ¶1 S2",
+      "verdict": "supported",
+      "judgment_basis": "1 claim number(s) recompute as match against SRC-02 ¶2 S1; excerpt overlap 0.62",
+      "source_excerpt": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "source_anchor": "SRC-02 ¶2 S1",
       "quantity_key": "cohort_n",
-      "severity": "S4",
-      "source_anchor": "SRC-02 Results",
-      "source_excerpt": "In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights",
-      "verdict": "supported"
+      "quantity_values": [
+        412.0
+      ]
     },
     {
-      "checks": {
-        "number_match": {
-          "numbers": [],
-          "result": "na"
-        },
-        "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
-        },
-        "scope_match": {
-          "basis": "no source material to compare",
-          "result": "na"
-        },
-        "strength_match": {
-          "basis": "no source material to compare",
-          "result": "na"
-        }
-      },
-      "cited_sources": [],
       "claim_id": "C003",
       "claim_text": "One large survey found that 68% of students use phones in bed (Garcia, 2018).",
-      "correction": "Supply the Garcia 2018 source and bibliography entry, or delete the 68% statistic.",
-      "endangered_conclusion": "the introduction's prevalence motivation (68% phone use) rests on an unresolvable reference",
-      "finding_type": "citation_support",
       "manuscript_anchor": "MS §Introduction ¶1 S1",
-      "missing_material": "Garcia 2018 source material and bibliography entry were not provided (audit flags (Garcia, 2018) as year_mismatch: surname matches Garcia 2020 [3], but no 2018 work exists in the bibliography); the 68% figure cannot be judged until the survey is supplied",
-      "severity": "S2",
-      "source_anchor": "",
-      "source_excerpt": "",
-      "verdict": "unverifiable_from_provided_sources"
-    },
-    {
+      "markers": [
+        "(Garcia, 2018)"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "medium",
+      "confirmation_evidence": "a source passage supporting the claim, or confirmation that the mechanical search missed a paraphrased passage",
       "checks": {
         "number_match": {
-          "numbers": [],
-          "result": "na"
+          "numbers": [
+            {
+              "claim_value": "68",
+              "claim_unit": "%",
+              "source_value": null,
+              "source_unit": null,
+              "source_anchor": "",
+              "recomputed_result": "unverifiable",
+              "recomputed_detail": "no counterpart value located in cited source text"
+            }
+          ],
+          "result": "unverifiable",
+          "basis": "68%: no counterpart value located in cited source text"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "priority claim spans the whole field; provided set already contains SRC-01 (2021) and SRC-02 (2022) linking screen time/sleep trends in adolescents",
-          "result": "mismatch"
+          "result": "excess",
+          "basis": "population widened: claim addresses ['students'] but cited source studied ['adolescents', 'adults']"
         },
         "strength_match": {
-          "basis": "'first' is an absolute priority assertion with no supporting search evidence",
-          "result": "mismatch"
+          "result": "unverifiable",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
-      "cited_sources": [],
+      "cited_sources": [
+        "SRC-03"
+      ],
+      "severity": "S3",
+      "correction": "Supply a supporting source — none in the provided set supports this as written — or remove/soften the claim.",
+      "finding_type": "citation_support",
+      "year_mismatch": [
+        "(Garcia, 2018) vs entry year 2020"
+      ],
+      "verdict": "unsupported",
+      "judgment_basis": "searched provided source text; best excerpt overlap 0.11 at SRC-03 ¶1 S1 does not support the claim",
+      "source_excerpt": "SRC-03 — Garcia & Smith 2020 (bibliography [3], full text provided)",
+      "source_anchor": "SRC-03 ¶1 S1",
+      "searched_scope": [
+        "SRC-03"
+      ]
+    },
+    {
       "claim_id": "C004",
       "claim_text": "This is the first study to link evening screen time with adolescent sleep.",
-      "correction": "Remove 'first', or document a systematic search supporting priority; the provided references already contradict priority as written.",
-      "finding_type": "factual",
       "manuscript_anchor": "MS §Introduction ¶1 S2",
+      "markers": [],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "medium",
+      "confirmation_evidence": "a literature-search record or prior-art comparison covering the claimed scope",
+      "checks": {},
+      "cited_sources": [],
+      "severity": "S2",
+      "correction": "Remove the primacy/superlative assertion or supply a literature-search record that supports it.",
+      "finding_type": "argument_chain",
+      "verdict": "unsupported",
+      "judgment_basis": "superlative/primacy claim carries no citation and no provided source establishes it",
       "searched_scope": [
         "SRC-01",
         "SRC-02",
         "SRC-03",
         "SRC-06"
       ],
-      "severity": "S3",
-      "source_anchor": "",
-      "source_excerpt": "",
-      "verdict": "unsupported"
+      "endangered_conclusion": "the claim itself at MS §Introduction ¶1 S2 (Introduction): \"This is the first study to link evening screen time with adolescent sleep.\""
     },
     {
+      "claim_id": "C005",
+      "claim_text": "Students with more than 2 h of evening screen time slept 60 min less on school nights [2].",
+      "manuscript_anchor": "MS §Results ¶1 S1",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
       "checks": {
         "number_match": {
           "numbers": [
             {
-              "claim_unit": "min",
+              "claim_value": "2",
+              "claim_unit": "h",
+              "source_value": "2",
+              "source_unit": "h",
+              "source_anchor": "SRC-02 ¶2 S1",
+              "source_sentence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+              "source_id": "SRC-02",
+              "recomputed_result": "match",
+              "recomputed_detail": "source 2 rounds to claim 2 at 0 dp"
+            },
+            {
               "claim_value": "60",
-              "source_anchor": "SRC-02 Results",
-              "source_unit": "min",
+              "claim_unit": "min",
               "source_value": "42",
+              "source_unit": "min",
+              "source_anchor": "SRC-02 ¶2 S1",
+              "source_sentence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+              "counterpart_inferred": true,
+              "source_id": "SRC-02",
               "recomputed_result": "mismatch",
               "recomputed_detail": "source 42 does not round to claim 60 at 0 dp"
             }
           ],
-          "result": "mismatch"
+          "result": "mismatch",
+          "basis": "2h: source 2 rounds to claim 2 at 0 dp; 60min: source 42 does not round to claim 60 at 0 dp"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "same cohort, exposure and outcome",
-          "result": "match"
+          "result": "match",
+          "basis": "best source excerpt overlap 0.91 at SRC-02 ¶2 S1"
         },
         "strength_match": {
-          "basis": "associational wording retained",
-          "result": "match"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-02"
       ],
-      "claim_id": "C005",
-      "claim_text": "Students with more than 2 h of evening screen time slept 60 min less on school nights [2].",
-      "correction": "Replace 60 min with the source value 42 min (SRC-02 Results).",
-      "endangered_conclusion": "the headline effect size (60 min) overstates the source value (42 min) by 43%",
-      "finding_type": "numeric_statistical",
-      "manuscript_anchor": "MS §Results ¶1 S1",
       "severity": "S2",
-      "source_anchor": "SRC-02 Results",
-      "source_excerpt": "students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003)",
-      "verdict": "contradicted"
+      "correction": "Replace the claimed value 60min with the source value 42min (SRC-02 ¶2 S1), or remove the claim.",
+      "finding_type": "citation_support",
+      "verdict": "contradicted",
+      "judgment_basis": "number recomputation mismatch: source 42 does not round to claim 60 at 0 dp",
+      "source_excerpt": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "endangered_conclusion": "the claim itself at MS §Results ¶1 S1 (Results): \"Students with more than 2 h of evening screen time slept 60 min less on school nights [2].\""
     },
     {
+      "claim_id": "C006",
+      "claim_text": "Evening light exposure delays melatonin onset by about 30 min in adolescents [3].",
+      "manuscript_anchor": "MS §Results ¶1 S2",
+      "markers": [
+        "[3]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "medium",
+      "confirmation_evidence": "semantic confirmation that the excess is real: compare claim scope/strength with SRC-03 ¶2 S1",
       "checks": {
         "number_match": {
           "numbers": [
             {
-              "claim_unit": "min",
               "claim_value": "30",
-              "source_anchor": "SRC-03 Results",
-              "source_unit": "min",
+              "claim_unit": "min",
               "source_value": "30",
+              "source_unit": "min",
+              "source_anchor": "SRC-03 ¶2 S1",
+              "source_sentence": "SRC-03 — Garcia & Smith 2020 (bibliography [3], full text provided)  Results: \"In 24 healthy adults aged 18-30, two hours of controlled evening light exposure delayed melatonin onset by 30 min compared with dim-light control.",
+              "source_id": "SRC-03",
               "recomputed_result": "match",
               "recomputed_detail": "source 30 rounds to claim 30 at 0 dp"
             }
           ],
-          "result": "match"
+          "result": "match",
+          "basis": "30min: source 30 rounds to claim 30 at 0 dp"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "source studied 24 healthy adults aged 18-30 and states adolescent effects were not studied; claim asserts the adolescent population",
-          "result": "excess"
+          "result": "excess",
+          "basis": "population explicitly not studied by the cited source: ['adolescents']"
         },
         "strength_match": {
-          "basis": "experimental delay wording matches controlled design",
-          "result": "match"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-03"
       ],
-      "claim_id": "C006",
-      "claim_text": "Evening light exposure delays melatonin onset by about 30 min in adolescents [3].",
-      "correction": "Restrict to adults ('in adults; adolescent effects untested in SRC-03') or supply adolescent evidence.",
-      "endangered_conclusion": "the mechanistic bridge from melatonin delay to adolescent sleep is asserted without adolescent evidence",
+      "severity": "S3",
+      "correction": "Restrict the claim to the source's population and conditions, or supply a source covering the claimed scope.",
       "finding_type": "citation_support",
-      "manuscript_anchor": "MS §Results ¶1 S2",
-      "severity": "S2",
-      "source_anchor": "SRC-03 Results",
-      "source_excerpt": "In 24 healthy adults aged 18-30, two hours of controlled evening light exposure delayed melatonin onset by 30 min compared with dim-light control. Effects in adolescents were not studied.",
-      "unsupported_part": "the adolescent population: the 30 min delay was measured in adults only",
-      "verdict": "partially_supported"
+      "verdict": "partially_supported",
+      "judgment_basis": "core assertion located in cited source but exceeds it: population explicitly not studied by the cited source: ['adolescents']",
+      "source_excerpt": "Results: \"In 24 healthy adults aged 18-30, two hours of controlled evening light exposure delayed melatonin onset by 30 min compared with dim-light control.",
+      "source_anchor": "SRC-03 ¶2 S1",
+      "unsupported_part": "population explicitly not studied by the cited source: ['adolescents']"
     },
     {
+      "claim_id": "C007",
+      "claim_text": "A meta-analysis reported a pooled correlation of r = 0.31 between screen time and poor sleep quality [1-3].",
+      "manuscript_anchor": "MS §Results ¶1 S3",
+      "markers": [
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "medium",
+      "confirmation_evidence": "a source passage supporting the claim, or confirmation that the mechanical search missed a paraphrased passage",
       "checks": {
         "number_match": {
           "numbers": [
             {
-              "claim_unit": "",
               "claim_value": "0.31",
+              "claim_unit": "",
+              "source_value": null,
+              "source_unit": null,
               "source_anchor": "",
-              "source_unit": "",
-              "source_value": "",
               "recomputed_result": "unverifiable",
-              "recomputed_detail": "claim or source value missing/non-numeric"
+              "recomputed_detail": "no counterpart value located in cited source text"
             }
           ],
-          "result": "mismatch"
+          "result": "unverifiable",
+          "basis": "0.31: no counterpart value located in cited source text"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "no provided source is a meta-analysis; none pools correlations",
-          "result": "mismatch"
+          "result": "unverifiable",
+          "basis": "best source excerpt overlap 0.18 at SRC-02 ¶2 S1"
         },
         "strength_match": {
-          "basis": "'meta-analysis reported' attributes a synthesis none of the cited works performed",
-          "result": "mismatch"
+          "result": "unverifiable",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
@@ -309,409 +405,1013 @@
         "SRC-02",
         "SRC-03"
       ],
-      "claim_id": "C007",
-      "claim_text": "A meta-analysis reported a pooled correlation of r = 0.31 between screen time and poor sleep quality [1-3].",
-      "correction": "Remove the meta-analysis claim and r = 0.31, or supply the actual meta-analysis; do not re-point [1-3] at it.",
-      "endangered_conclusion": "the pooled effect r = 0.31 is used as quantitative support although no cited source reports it",
+      "severity": "S3",
+      "correction": "Supply a supporting source — none in the provided set supports this as written — or remove/soften the claim.",
       "finding_type": "citation_support",
-      "manuscript_anchor": "MS §Results ¶1 S3",
+      "verdict": "unsupported",
+      "judgment_basis": "searched provided source text; best excerpt overlap 0.18 at SRC-02 ¶2 S1 does not support the claim",
+      "source_excerpt": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "source_anchor": "SRC-02 ¶2 S1",
       "searched_scope": [
         "SRC-01",
         "SRC-02",
         "SRC-03"
-      ],
-      "severity": "S2",
-      "source_anchor": "",
-      "source_excerpt": "",
-      "verdict": "unsupported"
+      ]
     },
     {
+      "claim_id": "C008",
+      "claim_text": "In the cohort, 68% of students use phones in bed [2].",
+      "manuscript_anchor": "MS §Results ¶1 S4",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
       "checks": {
         "number_match": {
           "numbers": [
             {
-              "claim_unit": "%",
               "claim_value": "68",
-              "counts": {
-                "denominator": 412,
-                "numerator": 68
-              },
-              "source_anchor": "SRC-02 Results",
-              "source_unit": "%",
+              "claim_unit": "%",
               "source_value": "16.5",
+              "source_unit": "%",
+              "counts": {
+                "numerator": 68.0,
+                "denominator": 412.0
+              },
+              "source_anchor": "SRC-02 ¶2 S2",
+              "source_sentence": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+              "count_read_as_percent": true,
+              "source_id": "SRC-02",
               "recomputed_result": "mismatch",
               "recomputed_detail": "percent base: 68/412 = 16.5%, claim says 68%"
             }
           ],
-          "result": "mismatch"
+          "result": "mismatch",
+          "basis": "68%: percent base: 68/412 = 16.5%, claim says 68%"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "same cohort and behavior",
-          "result": "match"
+          "result": "match",
+          "basis": "best source excerpt overlap 1.00 at SRC-02 ¶2 S2"
         },
         "strength_match": {
-          "basis": "descriptive prevalence wording",
-          "result": "match"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-02"
       ],
-      "claim_id": "C008",
-      "claim_text": "In the cohort, 68% of students use phones in bed [2].",
-      "correction": "Replace 68% with 16.5% (68 of 412, SRC-02 Results).",
-      "endangered_conclusion": "phone-use prevalence is overstated fourfold (68% vs 16.5%); the count 68 was read as a percentage",
-      "finding_type": "numeric_statistical",
-      "manuscript_anchor": "MS §Results ¶1 S4",
       "severity": "S2",
-      "source_anchor": "SRC-02 Results",
+      "correction": "Replace the claimed value 68% with the source value 16.5% (SRC-02 ¶2 S2), or remove the claim.",
+      "finding_type": "citation_support",
+      "verdict": "contradicted",
+      "judgment_basis": "number recomputation mismatch: percent base: 68/412 = 16.5%, claim says 68%",
       "source_excerpt": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
-      "verdict": "contradicted"
+      "source_anchor": "SRC-02 ¶2 S2",
+      "endangered_conclusion": "the claim itself at MS §Results ¶1 S4 (Results): \"In the cohort, 68% of students use phones in bed [2].\""
     },
     {
+      "claim_id": "C009",
+      "claim_text": "In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0.08) [2].",
+      "manuscript_anchor": "MS §Results ¶1 S5",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
       "checks": {
         "number_match": {
-          "numbers": [
-            {
-              "claim_unit": "",
-              "claim_value": "421",
-              "source_anchor": "SRC-02 Results",
-              "source_unit": "",
-              "source_value": "412",
-              "recomputed_result": "mismatch",
-              "recomputed_detail": "source 412 does not round to claim 421 at 0 dp"
-            }
-          ],
           "p_ci": {
             "claim_significant": true,
             "p_value": "0.08",
             "recomputed_result": "mismatch",
             "recomputed_detail": "significance wording contradicts p=0.08"
           },
-          "result": "mismatch"
+          "numbers": [
+            {
+              "claim_value": "421",
+              "claim_unit": "",
+              "source_value": "2",
+              "source_unit": "",
+              "source_anchor": "SRC-02 ¶2 S1",
+              "source_sentence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+              "counterpart_inferred": true,
+              "source_id": "SRC-02",
+              "recomputed_result": "mismatch",
+              "recomputed_detail": "source 2 does not round to claim 421 at 0 dp"
+            },
+            {
+              "claim_value": "0.08",
+              "claim_unit": "",
+              "source_value": "2",
+              "source_unit": "",
+              "source_anchor": "SRC-02 ¶2 S1",
+              "source_sentence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+              "counterpart_inferred": true,
+              "source_id": "SRC-02",
+              "recomputed_result": "mismatch",
+              "recomputed_detail": "source 2 does not round to claim 0.08 at 2 dp"
+            }
+          ],
+          "result": "mismatch",
+          "basis": "421: source 2 does not round to claim 421 at 0 dp; 0.08: source 2 does not round to claim 0.08 at 2 dp"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "same cohort and outcome",
-          "result": "match"
+          "result": "match",
+          "basis": "best source excerpt overlap 0.33 at SRC-02 ¶2 S1"
         },
         "strength_match": {
-          "basis": "causal verb 'reduced' on an observational design whose source explicitly warns against causal reading; 'significantly' contradicts the reported p = 0.08",
-          "result": "excess"
+          "result": "excess",
+          "basis": "causal wording on an observational/associational source design"
         }
       },
       "cited_sources": [
         "SRC-02"
       ],
-      "claim_id": "C009",
-      "claim_text": "In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0.08) [2].",
-      "correction": "Rewrite associationally with the source statistics: 'screen time was associated with shorter sleep (n = 412; 42 min contrast, p = 0.003, SRC-02)' and reconcile n with the abstract.",
-      "endangered_conclusion": "the Results section asserts a significant causal reduction the source neither shows nor licenses",
-      "finding_type": "numeric_statistical",
-      "manuscript_anchor": "MS §Results ¶1 S5",
-      "quantity_key": "cohort_n",
       "severity": "S2",
-      "source_anchor": "SRC-02 Results",
-      "source_excerpt": "Because the study is observational, this association should not be read as a causal effect.",
-      "unsupported_part": "causal wording 'reduced', the significance claim at p = 0.08, and n = 421 (source and abstract both give n = 412)",
-      "verdict": "partially_supported"
+      "correction": "Replace the claimed value 421 with the source value 2 (SRC-02 ¶2 S1), or remove the claim.",
+      "finding_type": "statistical_reporting",
+      "verdict": "contradicted",
+      "judgment_basis": "number recomputation mismatch: source 2 does not round to claim 421 at 0 dp",
+      "source_excerpt": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "endangered_conclusion": "the claim itself at MS §Results ¶1 S5 (Results): \"In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0.08) [2].\"",
+      "quantity_key": "cohort_n",
+      "quantity_values": [
+        421.0
+      ]
     },
     {
+      "claim_id": "C010",
+      "claim_text": "The association was stronger in girls [6].",
+      "manuscript_anchor": "MS §Results ¶1 S6",
+      "markers": [
+        "[6]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
       "checks": {
-        "number_match": {
-          "numbers": [],
-          "result": "na"
-        },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "abstract reports no subgroup analysis to compare",
-          "result": "na"
+          "result": "unverifiable",
+          "basis": "best source excerpt overlap 0.00 at "
         },
         "strength_match": {
-          "basis": "no deciding fragment provided",
-          "result": "na"
+          "result": "unverifiable",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-06"
       ],
-      "claim_id": "C010",
-      "claim_text": "The association was stronger in girls [6].",
-      "correction": "Supply the SRC-06 full text subgroup results, or delete the subgroup claim.",
+      "severity": "S4",
+      "correction": "Provide the full text of the cited source so the deciding detail can be checked.",
       "finding_type": "citation_support",
-      "manuscript_anchor": "MS §Results ¶1 S6",
-      "missing_material": "full text of SRC-06 (Lee 2021): only the abstract was provided and it reports no sex-subgroup results",
-      "severity": "S3",
-      "source_anchor": "",
-      "source_excerpt": "",
-      "verdict": "unverifiable_from_provided_sources"
+      "verdict": "unverifiable_from_provided_sources",
+      "judgment_basis": "provided abstract does not carry the deciding detail (best excerpt overlap 0.00)",
+      "missing_material": "full text of [6] (abstract silent on the claimed detail)"
     },
     {
+      "claim_id": "C011",
+      "claim_text": "Sleep duration declined among adolescents aged 12-18 between 2010 and 2020 [1].",
+      "manuscript_anchor": "MS §Results ¶1 S7",
+      "markers": [
+        "[1]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "high",
+      "confirmation_evidence": "semantic support of excerpt at SRC-01 ¶2 S1 for the full sentence (numbers already recomputed)",
       "checks": {
         "number_match": {
-          "numbers": [],
-          "result": "na"
+          "numbers": [
+            {
+              "claim_value": "12",
+              "claim_unit": "",
+              "source_value": "12",
+              "source_unit": "",
+              "source_anchor": "SRC-01 ¶2 S1",
+              "source_sentence": "SRC-01 — Chen & Wang 2021 (bibliography [1], full text provided)  Abstract: \"Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
+              "source_id": "SRC-01",
+              "recomputed_result": "match",
+              "recomputed_detail": "source 12 rounds to claim 12 at 0 dp"
+            },
+            {
+              "claim_value": "18",
+              "claim_unit": "",
+              "source_value": "18",
+              "source_unit": "",
+              "source_anchor": "SRC-01 ¶2 S1",
+              "source_sentence": "SRC-01 — Chen & Wang 2021 (bibliography [1], full text provided)  Abstract: \"Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
+              "source_id": "SRC-01",
+              "recomputed_result": "match",
+              "recomputed_detail": "source 18 rounds to claim 18 at 0 dp"
+            }
+          ],
+          "result": "match",
+          "basis": "12: source 12 rounds to claim 12 at 0 dp; 18: source 18 rounds to claim 18 at 0 dp"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "ages 12-18 and 2010-2020 window match the source surveys",
-          "result": "match"
+          "result": "match",
+          "basis": "best source excerpt overlap 1.00 at SRC-01 ¶2 S1"
         },
         "strength_match": {
-          "basis": "trend wording, no causal verb",
-          "result": "match"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-01"
       ],
-      "claim_id": "C011",
-      "claim_period": {
-        "end_year": 2020,
-        "start_year": 2010
-      },
-      "claim_text": "Sleep duration declined among adolescents aged 12-18 between 2010 and 2020 [1].",
+      "severity": "S4",
       "correction": "",
       "finding_type": "citation_support",
-      "manuscript_anchor": "MS §Results ¶1 S7",
-      "severity": "S4",
-      "source_anchor": "SRC-01 Abstract",
-      "source_excerpt": "Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
-      "verdict": "supported"
+      "verdict": "supported",
+      "judgment_basis": "2 claim number(s) recompute as match against SRC-01 ¶2 S1; excerpt overlap 1.00",
+      "source_excerpt": "Abstract: \"Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
+      "source_anchor": "SRC-01 ¶2 S1"
     },
     {
+      "claim_id": "C012",
+      "claim_text": "The cohort report states that \"68 of 412 students (16.5%) reported using phones in bed\" [2].",
+      "manuscript_anchor": "MS §Results ¶2 S1",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "high",
+      "confirmation_evidence": "semantic support of excerpt at SRC-02 ¶2 S2 for the full sentence (numbers already recomputed)",
       "checks": {
         "number_match": {
-          "numbers": [],
-          "result": "na"
+          "numbers": [
+            {
+              "claim_value": "68",
+              "claim_unit": "",
+              "source_value": "68",
+              "source_unit": "",
+              "source_anchor": "SRC-02 ¶2 S2",
+              "source_sentence": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+              "source_id": "SRC-02",
+              "recomputed_result": "match",
+              "recomputed_detail": "source 68 rounds to claim 68 at 0 dp"
+            },
+            {
+              "claim_value": "412",
+              "claim_unit": "s",
+              "source_value": "412",
+              "source_unit": "s",
+              "source_anchor": "SRC-02 ¶2 S2",
+              "source_sentence": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+              "source_id": "SRC-02",
+              "recomputed_result": "match",
+              "recomputed_detail": "source 412 rounds to claim 412 at 0 dp"
+            },
+            {
+              "claim_value": "16.5",
+              "claim_unit": "%",
+              "source_value": "16.5",
+              "source_unit": "%",
+              "counts": {
+                "numerator": 68.0,
+                "denominator": 412.0
+              },
+              "source_anchor": "SRC-02 ¶2 S2",
+              "source_sentence": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+              "source_id": "SRC-02",
+              "recomputed_result": "match",
+              "recomputed_detail": "percent recomputed 68/412 = 16.5%"
+            }
+          ],
+          "result": "match",
+          "basis": "68: source 68 rounds to claim 68 at 0 dp; 412s: source 412 rounds to claim 412 at 0 dp; 16.5%: percent recomputed 68/412 = 16.5%"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "match",
+          "basis": "quoted text found verbatim in cited source"
         },
         "scope_match": {
-          "basis": "direction reversed: source links more screen time to less sleep",
-          "result": "mismatch"
+          "result": "match",
+          "basis": "best source excerpt overlap 0.80 at SRC-02 ¶2 S2"
         },
         "strength_match": {
-          "basis": "causal benefit claim on observational evidence of the opposite association",
-          "result": "mismatch"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-02"
       ],
-      "claim_id": "C012",
-      "claim_text": "Evening screen time improves sleep quality in adolescents [2].",
-      "correction": "Rewrite to the supported associational claim ('evening screen time was associated with shorter sleep, SRC-02') or remove the conclusion.",
-      "endangered_conclusion": "the paper's concluding claim asserts the opposite of its cited evidence; every downstream recommendation inherits the reversal",
-      "finding_type": "argument_chain",
-      "load_bearing": true,
-      "manuscript_anchor": "MS §Conclusions ¶1 S1",
+      "severity": "S4",
+      "correction": "",
+      "finding_type": "citation_support",
+      "verdict": "supported",
+      "judgment_basis": "3 claim number(s) recompute as match against SRC-02 ¶2 S2; excerpt overlap 0.80",
+      "source_excerpt": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+      "source_anchor": "SRC-02 ¶2 S2"
+    },
+    {
+      "claim_id": "C013",
+      "claim_text": "The cohort report states that \"students slept 42 min more on school nights\" [2].",
+      "manuscript_anchor": "MS §Results ¶2 S2",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
+      "checks": {
+        "number_match": {
+          "numbers": [
+            {
+              "claim_value": "42",
+              "claim_unit": "min",
+              "source_value": "42",
+              "source_unit": "min",
+              "source_anchor": "SRC-02 ¶2 S1",
+              "source_sentence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+              "source_id": "SRC-02",
+              "recomputed_result": "match",
+              "recomputed_detail": "source 42 rounds to claim 42 at 0 dp"
+            }
+          ],
+          "result": "match",
+          "basis": "42min: source 42 rounds to claim 42 at 0 dp"
+        },
+        "quotation_match": {
+          "result": "mismatch",
+          "basis": "quoted text not found verbatim in cited source: \"students slept 42 min more on school nights...\""
+        },
+        "scope_match": {
+          "result": "match",
+          "basis": "best source excerpt overlap 0.80 at SRC-02 ¶2 S1"
+        },
+        "strength_match": {
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
+        }
+      },
+      "cited_sources": [
+        "SRC-02"
+      ],
+      "severity": "S2",
+      "correction": "Correct the quotation to the source's verbatim wording (SRC-02 ¶2 S1), or remove the quotation marks and paraphrase accurately.",
+      "finding_type": "citation_support",
+      "verdict": "contradicted",
+      "judgment_basis": "quoted text not found verbatim in cited source: \"students slept 42 min more on school nights...\"",
+      "source_excerpt": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "endangered_conclusion": "the claim itself at MS §Results ¶2 S2 (Results): \"The cohort report states that \"students slept 42 min more on school nights\" [2].\""
+    },
+    {
+      "claim_id": "C014",
+      "claim_text": "Weekend catch-up sleep fully offsets weekday sleep debt [7].",
+      "manuscript_anchor": "MS §Results ¶2 S3",
+      "markers": [
+        "[7]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
+      "checks": {},
+      "cited_sources": [],
       "severity": "S1",
-      "source_anchor": "SRC-02 Results",
-      "source_excerpt": "students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h",
-      "verdict": "contradicted"
+      "correction": "Add the missing bibliography entry and its source for [7], or remove the citation and any claim that rests on it.",
+      "finding_type": "citation_support",
+      "verdict": "unsupported",
+      "judgment_basis": "marker(s) [7] resolve to no bibliography entry; the reference as presented cannot be confirmed in the provided material",
+      "searched_scope": [
+        "bibliography (no entry for [7])"
+      ],
+      "endangered_conclusion": "the claim itself at MS §Results ¶2 S3 (Results): \"Weekend catch-up sleep fully offsets weekday sleep debt [7].\""
+    },
+    {
+      "claim_id": "C015",
+      "claim_text": "Evening screen time improves sleep quality in adolescents [2].",
+      "manuscript_anchor": "MS §Conclusions ¶1 S1",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
+      "checks": {
+        "quotation_match": {
+          "result": "na",
+          "basis": "no quotation"
+        },
+        "scope_match": {
+          "result": "excess",
+          "basis": "population widened: claim addresses ['adolescents'] but cited source studied ['students']"
+        },
+        "strength_match": {
+          "result": "excess",
+          "basis": "causal wording on an observational/associational source design"
+        }
+      },
+      "cited_sources": [
+        "SRC-02"
+      ],
+      "severity": "S1",
+      "correction": "Reverse or remove the claim: the cited source reports the opposite direction (SRC-02 ¶2 S1).",
+      "finding_type": "method_design",
+      "verdict": "contradicted",
+      "judgment_basis": "claim direction is opposite to the cited source excerpt at SRC-02 ¶2 S1",
+      "source_excerpt": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "endangered_conclusion": "the claim itself at MS §Conclusions ¶1 S1 (Conclusions): \"Evening screen time improves sleep quality in adolescents [2].\""
     }
   ],
   "findings": [
     {
-      "anchors": [
-        "MS References [2]",
-        "MS References [4]"
-      ],
-      "correction": "Delete entry [4] and renumber, or merge into [2].",
-      "detail": "Patel & Nguyen 2022 is listed twice under keys [2] and [4] (audit: probable_duplicate_reference; [4] is also uncited); one work must carry one key.",
       "finding_id": "F01",
-      "location": "References [2] and [4]",
-      "related_claims": [],
-      "severity": "S3",
-      "type": "academic_norm"
+      "type": "dangling_marker",
+      "location": "[7]",
+      "anchors": [
+        "[7]"
+      ],
+      "severity": "S1",
+      "detail": "in-text numeric marker has no bibliography entry",
+      "correction": "Add the missing bibliography entry and source, or remove the citation.",
+      "related_claims": [
+        "C014"
+      ],
+      "basis": "mechanical audit (citation_audit.py)"
     },
     {
-      "anchors": [
-        "MS References [5]"
-      ],
-      "correction": "Cite it where it supports a claim or remove the entry.",
-      "detail": "Kim 2019 [5] is never cited (audit: uncited_entry) and no source material was provided for it.",
       "finding_id": "F02",
-      "location": "References [5]",
-      "related_claims": [],
-      "severity": "S3",
-      "type": "citation_support"
-    },
-    {
+      "type": "year_mismatch",
+      "location": "(Garcia, 2018)",
       "anchors": [
-        "MS §Introduction ¶1 S1"
+        "(Garcia, 2018)"
       ],
-      "correction": "Supply the entry and source, or delete the sentence (see C003).",
-      "detail": "In-text marker (Garcia, 2018) resolves to no bibliography entry: the audit flags year_mismatch (surname matches Garcia 2020 [3]; no 2018 Garcia work is listed or provided).",
-      "finding_id": "F03",
-      "location": "MS §Introduction ¶1 S1",
+      "severity": "S3",
+      "detail": "surname matches bibliography entry Garcia 2020 but the year differs",
+      "correction": "Correct the marker year or the entry year to the source's actual year.",
       "related_claims": [
         "C003"
       ],
-      "severity": "S2",
-      "type": "citation_support"
+      "basis": "mechanical audit (citation_audit.py)"
     },
     {
+      "finding_id": "F03",
+      "type": "uncited_entry",
+      "location": "4",
       "anchors": [
-        "MS §Abstract ¶1 S2",
-        "MS §Results ¶1 S5",
-        "SRC-02 Results"
+        "4"
       ],
-      "correction": "Use n = 412 throughout (SRC-02 Results).",
-      "detail": "Cohort size is n = 412 in the abstract and source but n = 421 in Results; one quantity, two values.",
+      "severity": "S3",
+      "detail": "bibliography entry is never cited in the text",
+      "correction": "Cite the entry where it supports a claim or remove it from the bibliography.",
+      "related_claims": [],
+      "basis": "mechanical audit (citation_audit.py)"
+    },
+    {
       "finding_id": "F04",
-      "location": "MS §Abstract ¶1 S2 vs §Results ¶1 S5",
-      "related_claims": [
-        "C002",
-        "C009"
+      "type": "uncited_entry",
+      "location": "5",
+      "anchors": [
+        "5"
       ],
-      "severity": "S2",
-      "type": "numeric_statistical"
+      "severity": "S3",
+      "detail": "bibliography entry is never cited in the text",
+      "correction": "Cite the entry where it supports a claim or remove it from the bibliography.",
+      "related_claims": [],
+      "basis": "mechanical audit (citation_audit.py)"
     },
     {
-      "anchors": [
-        "MS §Results ¶1 S5"
-      ],
-      "correction": "Report the source contrast (p = 0.003) associationally or drop 'significantly' (see C009).",
-      "detail": "'significantly reduced' is asserted at p = 0.08; significance language contradicts the reported statistic.",
       "finding_id": "F05",
-      "location": "MS §Results ¶1 S5",
-      "related_claims": [
-        "C009"
+      "type": "mixed_citation_styles",
+      "location": "",
+      "anchors": [],
+      "severity": "S4",
+      "detail": "both numeric and author-year markers appear; confirm the journal style allows this",
+      "correction": "Unify citation style per journal requirements.",
+      "related_claims": [],
+      "basis": "mechanical audit (citation_audit.py)"
+    },
+    {
+      "finding_id": "F06",
+      "type": "probable_duplicate_reference",
+      "location": "2, 4",
+      "anchors": [
+        "2, 4"
       ],
+      "severity": "S3",
+      "detail": "entry texts are 1.00 token-similar; confirm whether one work is listed twice",
+      "correction": "Confirm whether one work is listed twice; merge if so.",
+      "related_claims": [],
+      "basis": "mechanical audit (citation_audit.py)"
+    },
+    {
+      "finding_id": "F07",
+      "type": "marker_covers_multiple_numeric_claims",
+      "location": "# Evening Screen Time and Adolescent Sleep (v2 self-test sample, fictional)  ## ",
+      "anchors": [
+        "# Evening Screen Time and Adolescent Sleep (v2 self-test sample, fictional)  ## "
+      ],
+      "severity": "S4",
+      "detail": "one marker group carries 2 numbers; confirm each number is supported by that source",
+      "correction": "Split the marker so each number is tied to its source.",
+      "related_claims": [],
+      "basis": "mechanical audit (citation_audit.py)"
+    },
+    {
+      "finding_id": "F08",
+      "type": "marker_covers_multiple_numeric_claims",
+      "location": "## Results  Students with more than 2 h of evening screen time slept 60 min less",
+      "anchors": [
+        "## Results  Students with more than 2 h of evening screen time slept 60 min less"
+      ],
+      "severity": "S4",
+      "detail": "one marker group carries 2 numbers; confirm each number is supported by that source",
+      "correction": "Split the marker so each number is tied to its source.",
+      "related_claims": [],
+      "basis": "mechanical audit (citation_audit.py)"
+    },
+    {
+      "finding_id": "F09",
+      "type": "marker_covers_multiple_numeric_claims",
+      "location": "In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0",
+      "anchors": [
+        "In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0"
+      ],
+      "severity": "S4",
+      "detail": "one marker group carries 2 numbers; confirm each number is supported by that source",
+      "correction": "Split the marker so each number is tied to its source.",
+      "related_claims": [],
+      "basis": "mechanical audit (citation_audit.py)"
+    },
+    {
+      "finding_id": "F10",
+      "type": "marker_covers_multiple_numeric_claims",
+      "location": "Sleep duration declined among adolescents aged 12-18 between 2010 and 2020 [1].",
+      "anchors": [
+        "Sleep duration declined among adolescents aged 12-18 between 2010 and 2020 [1]."
+      ],
+      "severity": "S4",
+      "detail": "one marker group carries 2 numbers; confirm each number is supported by that source",
+      "correction": "Split the marker so each number is tied to its source.",
+      "related_claims": [],
+      "basis": "mechanical audit (citation_audit.py)"
+    },
+    {
+      "finding_id": "F11",
+      "type": "marker_covers_multiple_numeric_claims",
+      "location": "The cohort report states that \"68 of 412 students (16.5%) reported using phones ",
+      "anchors": [
+        "The cohort report states that \"68 of 412 students (16.5%) reported using phones "
+      ],
+      "severity": "S4",
+      "detail": "one marker group carries 3 numbers; confirm each number is supported by that source",
+      "correction": "Split the marker so each number is tied to its source.",
+      "related_claims": [],
+      "basis": "mechanical audit (citation_audit.py)"
+    },
+    {
+      "finding_id": "F12",
+      "type": "possible_sample_size_inconsistency",
+      "location": "",
+      "anchors": [],
       "severity": "S2",
-      "type": "numeric_statistical"
+      "detail": "several distinct n values appear; adjudicate whether they are subgroups or a contradiction",
+      "correction": "Reconcile the sample sizes (subgroups vs contradiction) and correct the wrong one.",
+      "related_claims": [],
+      "basis": "mechanical audit (citation_audit.py)"
+    }
+  ],
+  "issue_list": [
+    {
+      "id": "C003",
+      "location": "MS §Introduction ¶1 S1",
+      "original_text": "One large survey found that 68% of students use phones in bed (Garcia, 2018).",
+      "verdict": "unsupported",
+      "severity": "S3",
+      "evidence": "SRC-03 — Garcia & Smith 2020 (bibliography [3], full text provided)",
+      "evidence_anchor": "SRC-03 ¶1 S1",
+      "basis": "searched provided source text; best excerpt overlap 0.11 at SRC-03 ¶1 S1 does not support the claim",
+      "correction": "Supply a supporting source — none in the provided set supports this as written — or remove/soften the claim.",
+      "provisional": true
+    },
+    {
+      "id": "C004",
+      "location": "MS §Introduction ¶1 S2",
+      "original_text": "This is the first study to link evening screen time with adolescent sleep.",
+      "verdict": "unsupported",
+      "severity": "S2",
+      "evidence": "",
+      "evidence_anchor": "",
+      "basis": "superlative/primacy claim carries no citation and no provided source establishes it",
+      "correction": "Remove the primacy/superlative assertion or supply a literature-search record that supports it.",
+      "provisional": true
+    },
+    {
+      "id": "C005",
+      "location": "MS §Results ¶1 S1",
+      "original_text": "Students with more than 2 h of evening screen time slept 60 min less on school nights [2].",
+      "verdict": "contradicted",
+      "severity": "S2",
+      "evidence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "evidence_anchor": "SRC-02 ¶2 S1",
+      "basis": "number recomputation mismatch: source 42 does not round to claim 60 at 0 dp",
+      "correction": "Replace the claimed value 60min with the source value 42min (SRC-02 ¶2 S1), or remove the claim.",
+      "provisional": false
+    },
+    {
+      "id": "C006",
+      "location": "MS §Results ¶1 S2",
+      "original_text": "Evening light exposure delays melatonin onset by about 30 min in adolescents [3].",
+      "verdict": "partially_supported",
+      "severity": "S3",
+      "evidence": "Results: \"In 24 healthy adults aged 18-30, two hours of controlled evening light exposure delayed melatonin onset by 30 min compared with dim-light control.",
+      "evidence_anchor": "SRC-03 ¶2 S1",
+      "basis": "core assertion located in cited source but exceeds it: population explicitly not studied by the cited source: ['adolescents']",
+      "correction": "Restrict the claim to the source's population and conditions, or supply a source covering the claimed scope.",
+      "provisional": true
+    },
+    {
+      "id": "C007",
+      "location": "MS §Results ¶1 S3",
+      "original_text": "A meta-analysis reported a pooled correlation of r = 0.31 between screen time and poor sleep quality [1-3].",
+      "verdict": "unsupported",
+      "severity": "S3",
+      "evidence": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "evidence_anchor": "SRC-02 ¶2 S1",
+      "basis": "searched provided source text; best excerpt overlap 0.18 at SRC-02 ¶2 S1 does not support the claim",
+      "correction": "Supply a supporting source — none in the provided set supports this as written — or remove/soften the claim.",
+      "provisional": true
+    },
+    {
+      "id": "C008",
+      "location": "MS §Results ¶1 S4",
+      "original_text": "In the cohort, 68% of students use phones in bed [2].",
+      "verdict": "contradicted",
+      "severity": "S2",
+      "evidence": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+      "evidence_anchor": "SRC-02 ¶2 S2",
+      "basis": "number recomputation mismatch: percent base: 68/412 = 16.5%, claim says 68%",
+      "correction": "Replace the claimed value 68% with the source value 16.5% (SRC-02 ¶2 S2), or remove the claim.",
+      "provisional": false
+    },
+    {
+      "id": "C009",
+      "location": "MS §Results ¶1 S5",
+      "original_text": "In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0.08) [2].",
+      "verdict": "contradicted",
+      "severity": "S2",
+      "evidence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "evidence_anchor": "SRC-02 ¶2 S1",
+      "basis": "number recomputation mismatch: source 2 does not round to claim 421 at 0 dp",
+      "correction": "Replace the claimed value 421 with the source value 2 (SRC-02 ¶2 S1), or remove the claim.",
+      "provisional": false
+    },
+    {
+      "id": "C010",
+      "location": "MS §Results ¶1 S6",
+      "original_text": "The association was stronger in girls [6].",
+      "verdict": "unverifiable_from_provided_sources",
+      "severity": "S4",
+      "evidence": "",
+      "evidence_anchor": "",
+      "basis": "provided abstract does not carry the deciding detail (best excerpt overlap 0.00)",
+      "correction": "Provide the full text of the cited source so the deciding detail can be checked.",
+      "provisional": false
+    },
+    {
+      "id": "C013",
+      "location": "MS §Results ¶2 S2",
+      "original_text": "The cohort report states that \"students slept 42 min more on school nights\" [2].",
+      "verdict": "contradicted",
+      "severity": "S2",
+      "evidence": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "evidence_anchor": "SRC-02 ¶2 S1",
+      "basis": "quoted text not found verbatim in cited source: \"students slept 42 min more on school nights...\"",
+      "correction": "Correct the quotation to the source's verbatim wording (SRC-02 ¶2 S1), or remove the quotation marks and paraphrase accurately.",
+      "provisional": false
+    },
+    {
+      "id": "C014",
+      "location": "MS §Results ¶2 S3",
+      "original_text": "Weekend catch-up sleep fully offsets weekday sleep debt [7].",
+      "verdict": "unsupported",
+      "severity": "S1",
+      "evidence": "",
+      "evidence_anchor": "",
+      "basis": "marker(s) [7] resolve to no bibliography entry; the reference as presented cannot be confirmed in the provided material",
+      "correction": "Add the missing bibliography entry and its source for [7], or remove the citation and any claim that rests on it.",
+      "provisional": false
+    },
+    {
+      "id": "C015",
+      "location": "MS §Conclusions ¶1 S1",
+      "original_text": "Evening screen time improves sleep quality in adolescents [2].",
+      "verdict": "contradicted",
+      "severity": "S1",
+      "evidence": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "evidence_anchor": "SRC-02 ¶2 S1",
+      "basis": "claim direction is opposite to the cited source excerpt at SRC-02 ¶2 S1",
+      "correction": "Reverse or remove the claim: the cited source reports the opposite direction (SRC-02 ¶2 S1).",
+      "provisional": false
+    },
+    {
+      "id": "F01",
+      "location": "[7]",
+      "original_text": "in-text numeric marker has no bibliography entry",
+      "verdict": "dangling_marker",
+      "severity": "S1",
+      "evidence": "[7]",
+      "evidence_anchor": "[7]",
+      "basis": "mechanical audit (citation_audit.py)",
+      "correction": "Add the missing bibliography entry and source, or remove the citation.",
+      "provisional": false
+    },
+    {
+      "id": "F02",
+      "location": "(Garcia, 2018)",
+      "original_text": "surname matches bibliography entry Garcia 2020 but the year differs",
+      "verdict": "year_mismatch",
+      "severity": "S3",
+      "evidence": "(Garcia, 2018)",
+      "evidence_anchor": "(Garcia, 2018)",
+      "basis": "mechanical audit (citation_audit.py)",
+      "correction": "Correct the marker year or the entry year to the source's actual year.",
+      "provisional": false
+    },
+    {
+      "id": "F03",
+      "location": "4",
+      "original_text": "bibliography entry is never cited in the text",
+      "verdict": "uncited_entry",
+      "severity": "S3",
+      "evidence": "4",
+      "evidence_anchor": "4",
+      "basis": "mechanical audit (citation_audit.py)",
+      "correction": "Cite the entry where it supports a claim or remove it from the bibliography.",
+      "provisional": false
+    },
+    {
+      "id": "F04",
+      "location": "5",
+      "original_text": "bibliography entry is never cited in the text",
+      "verdict": "uncited_entry",
+      "severity": "S3",
+      "evidence": "5",
+      "evidence_anchor": "5",
+      "basis": "mechanical audit (citation_audit.py)",
+      "correction": "Cite the entry where it supports a claim or remove it from the bibliography.",
+      "provisional": false
+    },
+    {
+      "id": "F05",
+      "location": "",
+      "original_text": "both numeric and author-year markers appear; confirm the journal style allows this",
+      "verdict": "mixed_citation_styles",
+      "severity": "S4",
+      "evidence": "",
+      "evidence_anchor": "",
+      "basis": "mechanical audit (citation_audit.py)",
+      "correction": "Unify citation style per journal requirements.",
+      "provisional": false
+    },
+    {
+      "id": "F06",
+      "location": "2, 4",
+      "original_text": "entry texts are 1.00 token-similar; confirm whether one work is listed twice",
+      "verdict": "probable_duplicate_reference",
+      "severity": "S3",
+      "evidence": "2, 4",
+      "evidence_anchor": "2, 4",
+      "basis": "mechanical audit (citation_audit.py)",
+      "correction": "Confirm whether one work is listed twice; merge if so.",
+      "provisional": false
+    },
+    {
+      "id": "F07",
+      "location": "# Evening Screen Time and Adolescent Sleep (v2 self-test sample, fictional)  ## ",
+      "original_text": "one marker group carries 2 numbers; confirm each number is supported by that source",
+      "verdict": "marker_covers_multiple_numeric_claims",
+      "severity": "S4",
+      "evidence": "# Evening Screen Time and Adolescent Sleep (v2 self-test sample, fictional)  ## ",
+      "evidence_anchor": "# Evening Screen Time and Adolescent Sleep (v2 self-test sample, fictional)  ## ",
+      "basis": "mechanical audit (citation_audit.py)",
+      "correction": "Split the marker so each number is tied to its source.",
+      "provisional": false
+    },
+    {
+      "id": "F08",
+      "location": "## Results  Students with more than 2 h of evening screen time slept 60 min less",
+      "original_text": "one marker group carries 2 numbers; confirm each number is supported by that source",
+      "verdict": "marker_covers_multiple_numeric_claims",
+      "severity": "S4",
+      "evidence": "## Results  Students with more than 2 h of evening screen time slept 60 min less",
+      "evidence_anchor": "## Results  Students with more than 2 h of evening screen time slept 60 min less",
+      "basis": "mechanical audit (citation_audit.py)",
+      "correction": "Split the marker so each number is tied to its source.",
+      "provisional": false
+    },
+    {
+      "id": "F09",
+      "location": "In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0",
+      "original_text": "one marker group carries 2 numbers; confirm each number is supported by that source",
+      "verdict": "marker_covers_multiple_numeric_claims",
+      "severity": "S4",
+      "evidence": "In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0",
+      "evidence_anchor": "In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0",
+      "basis": "mechanical audit (citation_audit.py)",
+      "correction": "Split the marker so each number is tied to its source.",
+      "provisional": false
+    },
+    {
+      "id": "F10",
+      "location": "Sleep duration declined among adolescents aged 12-18 between 2010 and 2020 [1].",
+      "original_text": "one marker group carries 2 numbers; confirm each number is supported by that source",
+      "verdict": "marker_covers_multiple_numeric_claims",
+      "severity": "S4",
+      "evidence": "Sleep duration declined among adolescents aged 12-18 between 2010 and 2020 [1].",
+      "evidence_anchor": "Sleep duration declined among adolescents aged 12-18 between 2010 and 2020 [1].",
+      "basis": "mechanical audit (citation_audit.py)",
+      "correction": "Split the marker so each number is tied to its source.",
+      "provisional": false
+    },
+    {
+      "id": "F11",
+      "location": "The cohort report states that \"68 of 412 students (16.5%) reported using phones ",
+      "original_text": "one marker group carries 3 numbers; confirm each number is supported by that source",
+      "verdict": "marker_covers_multiple_numeric_claims",
+      "severity": "S4",
+      "evidence": "The cohort report states that \"68 of 412 students (16.5%) reported using phones ",
+      "evidence_anchor": "The cohort report states that \"68 of 412 students (16.5%) reported using phones ",
+      "basis": "mechanical audit (citation_audit.py)",
+      "correction": "Split the marker so each number is tied to its source.",
+      "provisional": false
+    },
+    {
+      "id": "F12",
+      "location": "",
+      "original_text": "several distinct n values appear; adjudicate whether they are subgroups or a contradiction",
+      "verdict": "possible_sample_size_inconsistency",
+      "severity": "S2",
+      "evidence": "",
+      "evidence_anchor": "",
+      "basis": "mechanical audit (citation_audit.py)",
+      "correction": "Reconcile the sample sizes (subgroups vs contradiction) and correct the wrong one.",
+      "provisional": false
     }
   ],
   "sources": [
     {
-      "bibliographic_match": {
-        "authors": "match",
-        "doi": "not_checked",
-        "title": "match",
-        "venue": "match",
-        "year": "match"
-      },
-      "bibliography_key": "[1]",
-      "data_period": {
-        "end_year": 2020,
-        "start_year": 2010
-      },
-      "existence_status": "confirmed_in_provided_material",
-      "material_available": "full_text",
       "source_id": "SRC-01",
-      "status_evidence_anchor": "SRC-01 header in provided excerpts",
-      "version_status": "published"
-    },
-    {
+      "bibliography_key": "[1]",
+      "entry_text": "Chen L, Wang M. Trends in adolescent sleep duration, 2010-2020. J Adolesc Health. 2021;68(4):612-618.",
+      "surname": "Chen",
+      "year": "2010",
+      "material_available": "full_text",
+      "existence_status": "confirmed_in_provided_material",
+      "status_evidence_anchor": "SRC-01 material in sources.md (chunk 'SRC-01')",
+      "material_origin": "sources.md",
       "bibliographic_match": {
         "authors": "match",
-        "doi": "not_checked",
+        "year": "match",
         "title": "match",
-        "venue": "match",
-        "year": "match"
+        "venue": "not_checked",
+        "doi": "not_checked"
       },
-      "bibliography_key": "[2]",
-      "data_period": null,
-      "existence_status": "confirmed_in_provided_material",
-      "material_available": "full_text",
+      "version_status": "published",
+      "data_period": {
+        "start_year": 2010,
+        "end_year": 2021
+      }
+    },
+    {
       "source_id": "SRC-02",
-      "status_evidence_anchor": "SRC-02 header in provided excerpts",
+      "bibliography_key": "[2]",
+      "entry_text": "Patel R, Nguyen T. Evening screen use and sleep onset in a school cohort. Sleep Med. 2022;91:44-51.",
+      "surname": "Patel",
+      "year": "2022",
+      "material_available": "full_text",
+      "existence_status": "confirmed_in_provided_material",
+      "status_evidence_anchor": "SRC-02 material in sources.md (chunk 'SRC-02')",
+      "material_origin": "sources.md",
+      "bibliographic_match": {
+        "authors": "match",
+        "year": "match",
+        "title": "match",
+        "venue": "not_checked",
+        "doi": "not_checked"
+      },
       "version_status": "published"
     },
     {
-      "bibliographic_match": {
-        "authors": "match",
-        "doi": "not_checked",
-        "title": "match",
-        "venue": "match",
-        "year": "match"
-      },
-      "bibliography_key": "[3]",
-      "data_period": null,
-      "existence_status": "confirmed_in_provided_material",
-      "material_available": "full_text",
       "source_id": "SRC-03",
-      "status_evidence_anchor": "SRC-03 header in provided excerpts",
-      "version_status": "published"
-    },
-    {
+      "bibliography_key": "[3]",
+      "entry_text": "Garcia A, Smith J. Controlled evening light exposure and melatonin onset. Chronobiol Int. 2020;37(9):1280-1291.",
+      "surname": "Garcia",
+      "year": "2020",
+      "material_available": "full_text",
+      "existence_status": "confirmed_in_provided_material",
+      "status_evidence_anchor": "SRC-03 material in sources.md (chunk 'SRC-03')",
+      "material_origin": "sources.md",
       "bibliographic_match": {
         "authors": "match",
-        "doi": "not_checked",
+        "year": "match",
         "title": "match",
-        "venue": "match",
-        "year": "match"
+        "venue": "not_checked",
+        "doi": "not_checked"
       },
-      "bibliography_key": "[4]",
-      "data_period": null,
-      "existence_status": "confirmed_in_provided_material",
-      "material_available": "full_text",
-      "source_id": "SRC-04",
-      "status_evidence_anchor": "bibliography [4] is text-identical to [2]",
       "version_status": "published"
     },
     {
+      "source_id": "SRC-04",
+      "bibliography_key": "[4]",
+      "entry_text": "Patel R, Nguyen T. Evening screen use and sleep onset in a school cohort. Sleep Med. 2022;91:44-51.",
+      "surname": "Patel",
+      "year": "2022",
+      "material_available": "not_provided",
+      "existence_status": "bibliographic_entry_only",
+      "status_evidence_anchor": "bibliography entry present; no source material provided",
       "bibliographic_match": {
         "authors": "not_checked",
-        "doi": "not_checked",
+        "year": "not_checked",
         "title": "not_checked",
         "venue": "not_checked",
-        "year": "not_checked"
+        "doi": "not_checked"
       },
-      "bibliography_key": "[5]",
-      "data_period": null,
-      "existence_status": "bibliographic_entry_only",
-      "material_available": "not_provided",
-      "source_id": "SRC-05",
-      "status_evidence_anchor": "no source material provided for [5]",
       "version_status": "unknown"
     },
     {
+      "source_id": "SRC-05",
+      "bibliography_key": "[5]",
+      "entry_text": "Kim J. Weekend sleep extension in adolescents. Sleep Health. 2019;5(2):120-126.",
+      "surname": "Kim",
+      "year": "2019",
+      "material_available": "not_provided",
+      "existence_status": "bibliographic_entry_only",
+      "status_evidence_anchor": "bibliography entry present; no source material provided",
+      "bibliographic_match": {
+        "authors": "not_checked",
+        "year": "not_checked",
+        "title": "not_checked",
+        "venue": "not_checked",
+        "doi": "not_checked"
+      },
+      "version_status": "unknown"
+    },
+    {
+      "source_id": "SRC-06",
+      "bibliography_key": "[6]",
+      "entry_text": "Lee K. Evening light exposure and melatonin onset: a crossover trial. Chronobiol Int. 2021;38(2):210-219.",
+      "surname": "Lee",
+      "year": "2021",
+      "material_available": "abstract_only",
+      "existence_status": "confirmed_in_provided_material",
+      "status_evidence_anchor": "SRC-06 material in sources.md (chunk 'SRC-06')",
+      "material_origin": "sources.md",
       "bibliographic_match": {
         "authors": "match",
-        "doi": "not_checked",
+        "year": "match",
         "title": "match",
-        "venue": "match",
-        "year": "match"
+        "venue": "not_checked",
+        "doi": "not_checked"
       },
-      "bibliography_key": "[6]",
-      "data_period": null,
-      "existence_status": "confirmed_in_provided_material",
-      "material_available": "abstract_only",
-      "source_id": "SRC-06",
-      "status_evidence_anchor": "SRC-06 header in provided excerpts (abstract only)",
       "version_status": "published"
     }
   ],
   "coverage_checklist": {
-    "academic_norms": "checked",
-    "argument_chain": "checked",
-    "citation_support": "checked",
-    "factual_verification": "checked",
-    "method_design": "checked",
-    "statistical_reporting": "checked"
+    "factual_verification": "checked: every extracted claim received a mechanical verdict (number/quote recomputation, source search)",
+    "citation_support": "checked: markers resolved against the bibliography and each claim judged against its cited source text",
+    "statistical_reporting": "checked: p/CI coherence recomputed per claim; sample-size consistency scanned across the manuscript",
+    "method_design": "checked: causal wording screened against source design signals (2 excess flagged); full design re-review is out of scope for this audit",
+    "argument_chain": "checked: conclusion/abstract claims cross-checked against cited excerpts for direction and support (5 contradicted); selective-citation and circular-support patterns require reviewer confirmation",
+    "academic_norms": "checked: statement-presence scan for ethics/funding/conflict/data-availability (found: none of the four); source version/retraction signals taken only from provided material"
   },
   "uncertainties": [
-    "SRC-06 subgroup results cannot be judged from the abstract alone (C010).",
-    "Garcia 2018 material was not provided; C003 stays unverifiable until supplied.",
-    "Bibliographic DOI checks were not performed: no DOI or metadata responses were included in the provided materials."
+    "Mechanical support judgment is evidence search over the provided source text (number/quote/direction/scope/strength signals), not semantic proof; provisional verdicts name their confirmation evidence.",
+    "Verification is limited to provided sources; absent material yields unverifiable, never a guess from memory of the literature."
   ],
   "unchecked_items": [],
   "gate_failures": [],
@@ -719,279 +1419,361 @@
     "C009: p/CI incoherence — significance wording contradicts p=0.08",
     "quantity 'cohort_n' carries conflicting claim values: {'C002': 412.0, 'C009': 421.0}"
   ],
-  "unfilled_contract_fields": [],
+  "unfilled_contract_fields": [
+    "journal_submission_id"
+  ],
   "verification_ledger": [
     {
+      "claim_id": "C001",
+      "claim_text": "Adolescent sleep duration declined by 38 min over the past decade [1].",
+      "manuscript_anchor": "MS §Abstract ¶1 S1",
+      "markers": [
+        "[1]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "high",
+      "confirmation_evidence": "semantic support of excerpt at SRC-01 ¶2 S1 for the full sentence (numbers already recomputed)",
       "checks": {
         "number_match": {
           "numbers": [
             {
-              "claim_unit": "min",
               "claim_value": "38",
-              "source_anchor": "SRC-01 Abstract",
-              "source_unit": "min",
+              "claim_unit": "min",
               "source_value": "38",
+              "source_unit": "min",
+              "source_anchor": "SRC-01 ¶2 S1",
+              "source_sentence": "SRC-01 — Chen & Wang 2021 (bibliography [1], full text provided)  Abstract: \"Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
+              "source_id": "SRC-01",
               "recomputed_result": "match",
               "recomputed_detail": "source 38 rounds to claim 38 at 0 dp"
             }
           ],
-          "result": "match"
+          "result": "match",
+          "basis": "38min: source 38 rounds to claim 38 at 0 dp"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "adolescents, decade trend, same direction",
-          "result": "match"
+          "result": "match",
+          "basis": "best source excerpt overlap 0.75 at SRC-01 ¶2 S1"
         },
         "strength_match": {
-          "basis": "decline statement matches trend-survey design; no causal verb",
-          "result": "match"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-01"
       ],
-      "claim_id": "C001",
-      "claim_period": {
-        "end_year": 2020,
-        "start_year": 2010
-      },
-      "claim_text": "Adolescent sleep duration declined by 38 min over the past decade [1].",
+      "severity": "S4",
       "correction": "",
       "finding_type": "citation_support",
-      "manuscript_anchor": "MS §Abstract ¶1 S1",
-      "severity": "S4",
-      "source_anchor": "SRC-01 Abstract",
-      "source_excerpt": "mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade",
-      "verdict": "supported"
+      "verdict": "supported",
+      "judgment_basis": "1 claim number(s) recompute as match against SRC-01 ¶2 S1; excerpt overlap 0.75",
+      "source_excerpt": "Abstract: \"Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
+      "source_anchor": "SRC-01 ¶2 S1"
     },
     {
+      "claim_id": "C002",
+      "claim_text": "In our cohort (n = 412), evening screen time was associated with shorter sleep [2].",
+      "manuscript_anchor": "MS §Abstract ¶1 S2",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "high",
+      "confirmation_evidence": "semantic support of excerpt at SRC-02 ¶2 S1 for the full sentence (numbers already recomputed)",
       "checks": {
         "number_match": {
           "numbers": [
             {
-              "claim_unit": "",
               "claim_value": "412",
-              "source_anchor": "SRC-02 Results",
-              "source_unit": "",
+              "claim_unit": "",
               "source_value": "412",
+              "source_unit": "",
+              "source_anchor": "SRC-02 ¶2 S1",
+              "source_sentence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+              "source_id": "SRC-02",
               "recomputed_result": "match",
               "recomputed_detail": "source 412 rounds to claim 412 at 0 dp"
             }
           ],
-          "result": "match"
+          "result": "match",
+          "basis": "412: source 412 rounds to claim 412 at 0 dp"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "school cohort, evening screen time, shorter sleep",
-          "result": "match"
+          "result": "match",
+          "basis": "best source excerpt overlap 0.62 at SRC-02 ¶2 S1"
         },
         "strength_match": {
-          "basis": "'associated' matches observational design",
-          "result": "match"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-02"
       ],
-      "claim_id": "C002",
-      "claim_text": "In our cohort (n = 412), evening screen time was associated with shorter sleep [2].",
+      "severity": "S4",
       "correction": "",
       "finding_type": "citation_support",
-      "manuscript_anchor": "MS §Abstract ¶1 S2",
+      "verdict": "supported",
+      "judgment_basis": "1 claim number(s) recompute as match against SRC-02 ¶2 S1; excerpt overlap 0.62",
+      "source_excerpt": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "source_anchor": "SRC-02 ¶2 S1",
       "quantity_key": "cohort_n",
-      "severity": "S4",
-      "source_anchor": "SRC-02 Results",
-      "source_excerpt": "In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights",
-      "verdict": "supported"
+      "quantity_values": [
+        412.0
+      ]
     },
     {
-      "checks": {
-        "number_match": {
-          "numbers": [],
-          "result": "na"
-        },
-        "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
-        },
-        "scope_match": {
-          "basis": "no source material to compare",
-          "result": "na"
-        },
-        "strength_match": {
-          "basis": "no source material to compare",
-          "result": "na"
-        }
-      },
-      "cited_sources": [],
       "claim_id": "C003",
       "claim_text": "One large survey found that 68% of students use phones in bed (Garcia, 2018).",
-      "correction": "Supply the Garcia 2018 source and bibliography entry, or delete the 68% statistic.",
-      "endangered_conclusion": "the introduction's prevalence motivation (68% phone use) rests on an unresolvable reference",
-      "finding_type": "citation_support",
       "manuscript_anchor": "MS §Introduction ¶1 S1",
-      "missing_material": "Garcia 2018 source material and bibliography entry were not provided (audit flags (Garcia, 2018) as year_mismatch: surname matches Garcia 2020 [3], but no 2018 work exists in the bibliography); the 68% figure cannot be judged until the survey is supplied",
-      "severity": "S2",
-      "source_anchor": "",
-      "source_excerpt": "",
-      "verdict": "unverifiable_from_provided_sources"
-    },
-    {
+      "markers": [
+        "(Garcia, 2018)"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "medium",
+      "confirmation_evidence": "a source passage supporting the claim, or confirmation that the mechanical search missed a paraphrased passage",
       "checks": {
         "number_match": {
-          "numbers": [],
-          "result": "na"
+          "numbers": [
+            {
+              "claim_value": "68",
+              "claim_unit": "%",
+              "source_value": null,
+              "source_unit": null,
+              "source_anchor": "",
+              "recomputed_result": "unverifiable",
+              "recomputed_detail": "no counterpart value located in cited source text"
+            }
+          ],
+          "result": "unverifiable",
+          "basis": "68%: no counterpart value located in cited source text"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "priority claim spans the whole field; provided set already contains SRC-01 (2021) and SRC-02 (2022) linking screen time/sleep trends in adolescents",
-          "result": "mismatch"
+          "result": "excess",
+          "basis": "population widened: claim addresses ['students'] but cited source studied ['adolescents', 'adults']"
         },
         "strength_match": {
-          "basis": "'first' is an absolute priority assertion with no supporting search evidence",
-          "result": "mismatch"
+          "result": "unverifiable",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
-      "cited_sources": [],
+      "cited_sources": [
+        "SRC-03"
+      ],
+      "severity": "S3",
+      "correction": "Supply a supporting source — none in the provided set supports this as written — or remove/soften the claim.",
+      "finding_type": "citation_support",
+      "year_mismatch": [
+        "(Garcia, 2018) vs entry year 2020"
+      ],
+      "verdict": "unsupported",
+      "judgment_basis": "searched provided source text; best excerpt overlap 0.11 at SRC-03 ¶1 S1 does not support the claim",
+      "source_excerpt": "SRC-03 — Garcia & Smith 2020 (bibliography [3], full text provided)",
+      "source_anchor": "SRC-03 ¶1 S1",
+      "searched_scope": [
+        "SRC-03"
+      ]
+    },
+    {
       "claim_id": "C004",
       "claim_text": "This is the first study to link evening screen time with adolescent sleep.",
-      "correction": "Remove 'first', or document a systematic search supporting priority; the provided references already contradict priority as written.",
-      "finding_type": "factual",
       "manuscript_anchor": "MS §Introduction ¶1 S2",
+      "markers": [],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "medium",
+      "confirmation_evidence": "a literature-search record or prior-art comparison covering the claimed scope",
+      "checks": {},
+      "cited_sources": [],
+      "severity": "S2",
+      "correction": "Remove the primacy/superlative assertion or supply a literature-search record that supports it.",
+      "finding_type": "argument_chain",
+      "verdict": "unsupported",
+      "judgment_basis": "superlative/primacy claim carries no citation and no provided source establishes it",
       "searched_scope": [
         "SRC-01",
         "SRC-02",
         "SRC-03",
         "SRC-06"
       ],
-      "severity": "S3",
-      "source_anchor": "",
-      "source_excerpt": "",
-      "verdict": "unsupported"
+      "endangered_conclusion": "the claim itself at MS §Introduction ¶1 S2 (Introduction): \"This is the first study to link evening screen time with adolescent sleep.\""
     },
     {
+      "claim_id": "C005",
+      "claim_text": "Students with more than 2 h of evening screen time slept 60 min less on school nights [2].",
+      "manuscript_anchor": "MS §Results ¶1 S1",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
       "checks": {
         "number_match": {
           "numbers": [
             {
-              "claim_unit": "min",
+              "claim_value": "2",
+              "claim_unit": "h",
+              "source_value": "2",
+              "source_unit": "h",
+              "source_anchor": "SRC-02 ¶2 S1",
+              "source_sentence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+              "source_id": "SRC-02",
+              "recomputed_result": "match",
+              "recomputed_detail": "source 2 rounds to claim 2 at 0 dp"
+            },
+            {
               "claim_value": "60",
-              "source_anchor": "SRC-02 Results",
-              "source_unit": "min",
+              "claim_unit": "min",
               "source_value": "42",
+              "source_unit": "min",
+              "source_anchor": "SRC-02 ¶2 S1",
+              "source_sentence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+              "counterpart_inferred": true,
+              "source_id": "SRC-02",
               "recomputed_result": "mismatch",
               "recomputed_detail": "source 42 does not round to claim 60 at 0 dp"
             }
           ],
-          "result": "mismatch"
+          "result": "mismatch",
+          "basis": "2h: source 2 rounds to claim 2 at 0 dp; 60min: source 42 does not round to claim 60 at 0 dp"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "same cohort, exposure and outcome",
-          "result": "match"
+          "result": "match",
+          "basis": "best source excerpt overlap 0.91 at SRC-02 ¶2 S1"
         },
         "strength_match": {
-          "basis": "associational wording retained",
-          "result": "match"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-02"
       ],
-      "claim_id": "C005",
-      "claim_text": "Students with more than 2 h of evening screen time slept 60 min less on school nights [2].",
-      "correction": "Replace 60 min with the source value 42 min (SRC-02 Results).",
-      "endangered_conclusion": "the headline effect size (60 min) overstates the source value (42 min) by 43%",
-      "finding_type": "numeric_statistical",
-      "manuscript_anchor": "MS §Results ¶1 S1",
       "severity": "S2",
-      "source_anchor": "SRC-02 Results",
-      "source_excerpt": "students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003)",
-      "verdict": "contradicted"
+      "correction": "Replace the claimed value 60min with the source value 42min (SRC-02 ¶2 S1), or remove the claim.",
+      "finding_type": "citation_support",
+      "verdict": "contradicted",
+      "judgment_basis": "number recomputation mismatch: source 42 does not round to claim 60 at 0 dp",
+      "source_excerpt": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "endangered_conclusion": "the claim itself at MS §Results ¶1 S1 (Results): \"Students with more than 2 h of evening screen time slept 60 min less on school nights [2].\""
     },
     {
+      "claim_id": "C006",
+      "claim_text": "Evening light exposure delays melatonin onset by about 30 min in adolescents [3].",
+      "manuscript_anchor": "MS §Results ¶1 S2",
+      "markers": [
+        "[3]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "medium",
+      "confirmation_evidence": "semantic confirmation that the excess is real: compare claim scope/strength with SRC-03 ¶2 S1",
       "checks": {
         "number_match": {
           "numbers": [
             {
-              "claim_unit": "min",
               "claim_value": "30",
-              "source_anchor": "SRC-03 Results",
-              "source_unit": "min",
+              "claim_unit": "min",
               "source_value": "30",
+              "source_unit": "min",
+              "source_anchor": "SRC-03 ¶2 S1",
+              "source_sentence": "SRC-03 — Garcia & Smith 2020 (bibliography [3], full text provided)  Results: \"In 24 healthy adults aged 18-30, two hours of controlled evening light exposure delayed melatonin onset by 30 min compared with dim-light control.",
+              "source_id": "SRC-03",
               "recomputed_result": "match",
               "recomputed_detail": "source 30 rounds to claim 30 at 0 dp"
             }
           ],
-          "result": "match"
+          "result": "match",
+          "basis": "30min: source 30 rounds to claim 30 at 0 dp"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "source studied 24 healthy adults aged 18-30 and states adolescent effects were not studied; claim asserts the adolescent population",
-          "result": "excess"
+          "result": "excess",
+          "basis": "population explicitly not studied by the cited source: ['adolescents']"
         },
         "strength_match": {
-          "basis": "experimental delay wording matches controlled design",
-          "result": "match"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-03"
       ],
-      "claim_id": "C006",
-      "claim_text": "Evening light exposure delays melatonin onset by about 30 min in adolescents [3].",
-      "correction": "Restrict to adults ('in adults; adolescent effects untested in SRC-03') or supply adolescent evidence.",
-      "endangered_conclusion": "the mechanistic bridge from melatonin delay to adolescent sleep is asserted without adolescent evidence",
+      "severity": "S3",
+      "correction": "Restrict the claim to the source's population and conditions, or supply a source covering the claimed scope.",
       "finding_type": "citation_support",
-      "manuscript_anchor": "MS §Results ¶1 S2",
-      "severity": "S2",
-      "source_anchor": "SRC-03 Results",
-      "source_excerpt": "In 24 healthy adults aged 18-30, two hours of controlled evening light exposure delayed melatonin onset by 30 min compared with dim-light control. Effects in adolescents were not studied.",
-      "unsupported_part": "the adolescent population: the 30 min delay was measured in adults only",
-      "verdict": "partially_supported"
+      "verdict": "partially_supported",
+      "judgment_basis": "core assertion located in cited source but exceeds it: population explicitly not studied by the cited source: ['adolescents']",
+      "source_excerpt": "Results: \"In 24 healthy adults aged 18-30, two hours of controlled evening light exposure delayed melatonin onset by 30 min compared with dim-light control.",
+      "source_anchor": "SRC-03 ¶2 S1",
+      "unsupported_part": "population explicitly not studied by the cited source: ['adolescents']"
     },
     {
+      "claim_id": "C007",
+      "claim_text": "A meta-analysis reported a pooled correlation of r = 0.31 between screen time and poor sleep quality [1-3].",
+      "manuscript_anchor": "MS §Results ¶1 S3",
+      "markers": [
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "medium",
+      "confirmation_evidence": "a source passage supporting the claim, or confirmation that the mechanical search missed a paraphrased passage",
       "checks": {
         "number_match": {
           "numbers": [
             {
-              "claim_unit": "",
               "claim_value": "0.31",
+              "claim_unit": "",
+              "source_value": null,
+              "source_unit": null,
               "source_anchor": "",
-              "source_unit": "",
-              "source_value": "",
               "recomputed_result": "unverifiable",
-              "recomputed_detail": "claim or source value missing/non-numeric"
+              "recomputed_detail": "no counterpart value located in cited source text"
             }
           ],
-          "result": "mismatch"
+          "result": "unverifiable",
+          "basis": "0.31: no counterpart value located in cited source text"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "no provided source is a meta-analysis; none pools correlations",
-          "result": "mismatch"
+          "result": "unverifiable",
+          "basis": "best source excerpt overlap 0.18 at SRC-02 ¶2 S1"
         },
         "strength_match": {
-          "basis": "'meta-analysis reported' attributes a synthesis none of the cited works performed",
-          "result": "mismatch"
+          "result": "unverifiable",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
@@ -999,224 +1781,636 @@
         "SRC-02",
         "SRC-03"
       ],
-      "claim_id": "C007",
-      "claim_text": "A meta-analysis reported a pooled correlation of r = 0.31 between screen time and poor sleep quality [1-3].",
-      "correction": "Remove the meta-analysis claim and r = 0.31, or supply the actual meta-analysis; do not re-point [1-3] at it.",
-      "endangered_conclusion": "the pooled effect r = 0.31 is used as quantitative support although no cited source reports it",
+      "severity": "S3",
+      "correction": "Supply a supporting source — none in the provided set supports this as written — or remove/soften the claim.",
       "finding_type": "citation_support",
-      "manuscript_anchor": "MS §Results ¶1 S3",
+      "verdict": "unsupported",
+      "judgment_basis": "searched provided source text; best excerpt overlap 0.18 at SRC-02 ¶2 S1 does not support the claim",
+      "source_excerpt": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "source_anchor": "SRC-02 ¶2 S1",
       "searched_scope": [
         "SRC-01",
         "SRC-02",
         "SRC-03"
-      ],
-      "severity": "S2",
-      "source_anchor": "",
-      "source_excerpt": "",
-      "verdict": "unsupported"
+      ]
     },
     {
+      "claim_id": "C008",
+      "claim_text": "In the cohort, 68% of students use phones in bed [2].",
+      "manuscript_anchor": "MS §Results ¶1 S4",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
       "checks": {
         "number_match": {
           "numbers": [
             {
-              "claim_unit": "%",
               "claim_value": "68",
-              "counts": {
-                "denominator": 412,
-                "numerator": 68
-              },
-              "source_anchor": "SRC-02 Results",
-              "source_unit": "%",
+              "claim_unit": "%",
               "source_value": "16.5",
+              "source_unit": "%",
+              "counts": {
+                "numerator": 68.0,
+                "denominator": 412.0
+              },
+              "source_anchor": "SRC-02 ¶2 S2",
+              "source_sentence": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+              "count_read_as_percent": true,
+              "source_id": "SRC-02",
               "recomputed_result": "mismatch",
               "recomputed_detail": "percent base: 68/412 = 16.5%, claim says 68%"
             }
           ],
-          "result": "mismatch"
+          "result": "mismatch",
+          "basis": "68%: percent base: 68/412 = 16.5%, claim says 68%"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "same cohort and behavior",
-          "result": "match"
+          "result": "match",
+          "basis": "best source excerpt overlap 1.00 at SRC-02 ¶2 S2"
         },
         "strength_match": {
-          "basis": "descriptive prevalence wording",
-          "result": "match"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-02"
       ],
-      "claim_id": "C008",
-      "claim_text": "In the cohort, 68% of students use phones in bed [2].",
-      "correction": "Replace 68% with 16.5% (68 of 412, SRC-02 Results).",
-      "endangered_conclusion": "phone-use prevalence is overstated fourfold (68% vs 16.5%); the count 68 was read as a percentage",
-      "finding_type": "numeric_statistical",
-      "manuscript_anchor": "MS §Results ¶1 S4",
       "severity": "S2",
-      "source_anchor": "SRC-02 Results",
+      "correction": "Replace the claimed value 68% with the source value 16.5% (SRC-02 ¶2 S2), or remove the claim.",
+      "finding_type": "citation_support",
+      "verdict": "contradicted",
+      "judgment_basis": "number recomputation mismatch: percent base: 68/412 = 16.5%, claim says 68%",
       "source_excerpt": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
-      "verdict": "contradicted"
+      "source_anchor": "SRC-02 ¶2 S2",
+      "endangered_conclusion": "the claim itself at MS §Results ¶1 S4 (Results): \"In the cohort, 68% of students use phones in bed [2].\""
     },
     {
+      "claim_id": "C009",
+      "claim_text": "In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0.08) [2].",
+      "manuscript_anchor": "MS §Results ¶1 S5",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
       "checks": {
         "number_match": {
-          "numbers": [
-            {
-              "claim_unit": "",
-              "claim_value": "421",
-              "source_anchor": "SRC-02 Results",
-              "source_unit": "",
-              "source_value": "412",
-              "recomputed_result": "mismatch",
-              "recomputed_detail": "source 412 does not round to claim 421 at 0 dp"
-            }
-          ],
           "p_ci": {
             "claim_significant": true,
             "p_value": "0.08",
             "recomputed_result": "mismatch",
             "recomputed_detail": "significance wording contradicts p=0.08"
           },
-          "result": "mismatch"
+          "numbers": [
+            {
+              "claim_value": "421",
+              "claim_unit": "",
+              "source_value": "2",
+              "source_unit": "",
+              "source_anchor": "SRC-02 ¶2 S1",
+              "source_sentence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+              "counterpart_inferred": true,
+              "source_id": "SRC-02",
+              "recomputed_result": "mismatch",
+              "recomputed_detail": "source 2 does not round to claim 421 at 0 dp"
+            },
+            {
+              "claim_value": "0.08",
+              "claim_unit": "",
+              "source_value": "2",
+              "source_unit": "",
+              "source_anchor": "SRC-02 ¶2 S1",
+              "source_sentence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+              "counterpart_inferred": true,
+              "source_id": "SRC-02",
+              "recomputed_result": "mismatch",
+              "recomputed_detail": "source 2 does not round to claim 0.08 at 2 dp"
+            }
+          ],
+          "result": "mismatch",
+          "basis": "421: source 2 does not round to claim 421 at 0 dp; 0.08: source 2 does not round to claim 0.08 at 2 dp"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "same cohort and outcome",
-          "result": "match"
+          "result": "match",
+          "basis": "best source excerpt overlap 0.33 at SRC-02 ¶2 S1"
         },
         "strength_match": {
-          "basis": "causal verb 'reduced' on an observational design whose source explicitly warns against causal reading; 'significantly' contradicts the reported p = 0.08",
-          "result": "excess"
+          "result": "excess",
+          "basis": "causal wording on an observational/associational source design"
         }
       },
       "cited_sources": [
         "SRC-02"
       ],
-      "claim_id": "C009",
-      "claim_text": "In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0.08) [2].",
-      "correction": "Rewrite associationally with the source statistics: 'screen time was associated with shorter sleep (n = 412; 42 min contrast, p = 0.003, SRC-02)' and reconcile n with the abstract.",
-      "endangered_conclusion": "the Results section asserts a significant causal reduction the source neither shows nor licenses",
-      "finding_type": "numeric_statistical",
-      "manuscript_anchor": "MS §Results ¶1 S5",
-      "quantity_key": "cohort_n",
       "severity": "S2",
-      "source_anchor": "SRC-02 Results",
-      "source_excerpt": "Because the study is observational, this association should not be read as a causal effect.",
-      "unsupported_part": "causal wording 'reduced', the significance claim at p = 0.08, and n = 421 (source and abstract both give n = 412)",
-      "verdict": "partially_supported"
+      "correction": "Replace the claimed value 421 with the source value 2 (SRC-02 ¶2 S1), or remove the claim.",
+      "finding_type": "statistical_reporting",
+      "verdict": "contradicted",
+      "judgment_basis": "number recomputation mismatch: source 2 does not round to claim 421 at 0 dp",
+      "source_excerpt": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "endangered_conclusion": "the claim itself at MS §Results ¶1 S5 (Results): \"In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0.08) [2].\"",
+      "quantity_key": "cohort_n",
+      "quantity_values": [
+        421.0
+      ]
     },
     {
+      "claim_id": "C010",
+      "claim_text": "The association was stronger in girls [6].",
+      "manuscript_anchor": "MS §Results ¶1 S6",
+      "markers": [
+        "[6]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
       "checks": {
-        "number_match": {
-          "numbers": [],
-          "result": "na"
-        },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "abstract reports no subgroup analysis to compare",
-          "result": "na"
+          "result": "unverifiable",
+          "basis": "best source excerpt overlap 0.00 at "
         },
         "strength_match": {
-          "basis": "no deciding fragment provided",
-          "result": "na"
+          "result": "unverifiable",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-06"
       ],
-      "claim_id": "C010",
-      "claim_text": "The association was stronger in girls [6].",
-      "correction": "Supply the SRC-06 full text subgroup results, or delete the subgroup claim.",
+      "severity": "S4",
+      "correction": "Provide the full text of the cited source so the deciding detail can be checked.",
       "finding_type": "citation_support",
-      "manuscript_anchor": "MS §Results ¶1 S6",
-      "missing_material": "full text of SRC-06 (Lee 2021): only the abstract was provided and it reports no sex-subgroup results",
-      "severity": "S3",
-      "source_anchor": "",
-      "source_excerpt": "",
-      "verdict": "unverifiable_from_provided_sources"
+      "verdict": "unverifiable_from_provided_sources",
+      "judgment_basis": "provided abstract does not carry the deciding detail (best excerpt overlap 0.00)",
+      "missing_material": "full text of [6] (abstract silent on the claimed detail)"
     },
     {
+      "claim_id": "C011",
+      "claim_text": "Sleep duration declined among adolescents aged 12-18 between 2010 and 2020 [1].",
+      "manuscript_anchor": "MS §Results ¶1 S7",
+      "markers": [
+        "[1]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "high",
+      "confirmation_evidence": "semantic support of excerpt at SRC-01 ¶2 S1 for the full sentence (numbers already recomputed)",
       "checks": {
         "number_match": {
-          "numbers": [],
-          "result": "na"
+          "numbers": [
+            {
+              "claim_value": "12",
+              "claim_unit": "",
+              "source_value": "12",
+              "source_unit": "",
+              "source_anchor": "SRC-01 ¶2 S1",
+              "source_sentence": "SRC-01 — Chen & Wang 2021 (bibliography [1], full text provided)  Abstract: \"Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
+              "source_id": "SRC-01",
+              "recomputed_result": "match",
+              "recomputed_detail": "source 12 rounds to claim 12 at 0 dp"
+            },
+            {
+              "claim_value": "18",
+              "claim_unit": "",
+              "source_value": "18",
+              "source_unit": "",
+              "source_anchor": "SRC-01 ¶2 S1",
+              "source_sentence": "SRC-01 — Chen & Wang 2021 (bibliography [1], full text provided)  Abstract: \"Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
+              "source_id": "SRC-01",
+              "recomputed_result": "match",
+              "recomputed_detail": "source 18 rounds to claim 18 at 0 dp"
+            }
+          ],
+          "result": "match",
+          "basis": "12: source 12 rounds to claim 12 at 0 dp; 18: source 18 rounds to claim 18 at 0 dp"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "na",
+          "basis": "no quotation"
         },
         "scope_match": {
-          "basis": "ages 12-18 and 2010-2020 window match the source surveys",
-          "result": "match"
+          "result": "match",
+          "basis": "best source excerpt overlap 1.00 at SRC-01 ¶2 S1"
         },
         "strength_match": {
-          "basis": "trend wording, no causal verb",
-          "result": "match"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-01"
       ],
-      "claim_id": "C011",
-      "claim_period": {
-        "end_year": 2020,
-        "start_year": 2010
-      },
-      "claim_text": "Sleep duration declined among adolescents aged 12-18 between 2010 and 2020 [1].",
+      "severity": "S4",
       "correction": "",
       "finding_type": "citation_support",
-      "manuscript_anchor": "MS §Results ¶1 S7",
-      "severity": "S4",
-      "source_anchor": "SRC-01 Abstract",
-      "source_excerpt": "Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
-      "verdict": "supported"
+      "verdict": "supported",
+      "judgment_basis": "2 claim number(s) recompute as match against SRC-01 ¶2 S1; excerpt overlap 1.00",
+      "source_excerpt": "Abstract: \"Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
+      "source_anchor": "SRC-01 ¶2 S1"
     },
     {
+      "claim_id": "C012",
+      "claim_text": "The cohort report states that \"68 of 412 students (16.5%) reported using phones in bed\" [2].",
+      "manuscript_anchor": "MS §Results ¶2 S1",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": true,
+      "confidence": "high",
+      "confirmation_evidence": "semantic support of excerpt at SRC-02 ¶2 S2 for the full sentence (numbers already recomputed)",
       "checks": {
         "number_match": {
-          "numbers": [],
-          "result": "na"
+          "numbers": [
+            {
+              "claim_value": "68",
+              "claim_unit": "",
+              "source_value": "68",
+              "source_unit": "",
+              "source_anchor": "SRC-02 ¶2 S2",
+              "source_sentence": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+              "source_id": "SRC-02",
+              "recomputed_result": "match",
+              "recomputed_detail": "source 68 rounds to claim 68 at 0 dp"
+            },
+            {
+              "claim_value": "412",
+              "claim_unit": "s",
+              "source_value": "412",
+              "source_unit": "s",
+              "source_anchor": "SRC-02 ¶2 S2",
+              "source_sentence": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+              "source_id": "SRC-02",
+              "recomputed_result": "match",
+              "recomputed_detail": "source 412 rounds to claim 412 at 0 dp"
+            },
+            {
+              "claim_value": "16.5",
+              "claim_unit": "%",
+              "source_value": "16.5",
+              "source_unit": "%",
+              "counts": {
+                "numerator": 68.0,
+                "denominator": 412.0
+              },
+              "source_anchor": "SRC-02 ¶2 S2",
+              "source_sentence": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+              "source_id": "SRC-02",
+              "recomputed_result": "match",
+              "recomputed_detail": "percent recomputed 68/412 = 16.5%"
+            }
+          ],
+          "result": "match",
+          "basis": "68: source 68 rounds to claim 68 at 0 dp; 412s: source 412 rounds to claim 412 at 0 dp; 16.5%: percent recomputed 68/412 = 16.5%"
         },
         "quotation_match": {
-          "basis": "no quotation",
-          "result": "na"
+          "result": "match",
+          "basis": "quoted text found verbatim in cited source"
         },
         "scope_match": {
-          "basis": "direction reversed: source links more screen time to less sleep",
-          "result": "mismatch"
+          "result": "match",
+          "basis": "best source excerpt overlap 0.80 at SRC-02 ¶2 S2"
         },
         "strength_match": {
-          "basis": "causal benefit claim on observational evidence of the opposite association",
-          "result": "mismatch"
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
         }
       },
       "cited_sources": [
         "SRC-02"
       ],
-      "claim_id": "C012",
-      "claim_text": "Evening screen time improves sleep quality in adolescents [2].",
-      "correction": "Rewrite to the supported associational claim ('evening screen time was associated with shorter sleep, SRC-02') or remove the conclusion.",
-      "endangered_conclusion": "the paper's concluding claim asserts the opposite of its cited evidence; every downstream recommendation inherits the reversal",
-      "finding_type": "argument_chain",
-      "load_bearing": true,
-      "manuscript_anchor": "MS §Conclusions ¶1 S1",
+      "severity": "S4",
+      "correction": "",
+      "finding_type": "citation_support",
+      "verdict": "supported",
+      "judgment_basis": "3 claim number(s) recompute as match against SRC-02 ¶2 S2; excerpt overlap 0.80",
+      "source_excerpt": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+      "source_anchor": "SRC-02 ¶2 S2"
+    },
+    {
+      "claim_id": "C013",
+      "claim_text": "The cohort report states that \"students slept 42 min more on school nights\" [2].",
+      "manuscript_anchor": "MS §Results ¶2 S2",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
+      "checks": {
+        "number_match": {
+          "numbers": [
+            {
+              "claim_value": "42",
+              "claim_unit": "min",
+              "source_value": "42",
+              "source_unit": "min",
+              "source_anchor": "SRC-02 ¶2 S1",
+              "source_sentence": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+              "source_id": "SRC-02",
+              "recomputed_result": "match",
+              "recomputed_detail": "source 42 rounds to claim 42 at 0 dp"
+            }
+          ],
+          "result": "match",
+          "basis": "42min: source 42 rounds to claim 42 at 0 dp"
+        },
+        "quotation_match": {
+          "result": "mismatch",
+          "basis": "quoted text not found verbatim in cited source: \"students slept 42 min more on school nights...\""
+        },
+        "scope_match": {
+          "result": "match",
+          "basis": "best source excerpt overlap 0.80 at SRC-02 ¶2 S1"
+        },
+        "strength_match": {
+          "result": "match",
+          "basis": "claim strength consistent with cited source design signals"
+        }
+      },
+      "cited_sources": [
+        "SRC-02"
+      ],
+      "severity": "S2",
+      "correction": "Correct the quotation to the source's verbatim wording (SRC-02 ¶2 S1), or remove the quotation marks and paraphrase accurately.",
+      "finding_type": "citation_support",
+      "verdict": "contradicted",
+      "judgment_basis": "quoted text not found verbatim in cited source: \"students slept 42 min more on school nights...\"",
+      "source_excerpt": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "endangered_conclusion": "the claim itself at MS §Results ¶2 S2 (Results): \"The cohort report states that \"students slept 42 min more on school nights\" [2].\""
+    },
+    {
+      "claim_id": "C014",
+      "claim_text": "Weekend catch-up sleep fully offsets weekday sleep debt [7].",
+      "manuscript_anchor": "MS §Results ¶2 S3",
+      "markers": [
+        "[7]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
+      "checks": {},
+      "cited_sources": [],
       "severity": "S1",
-      "source_anchor": "SRC-02 Results",
-      "source_excerpt": "students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h",
-      "verdict": "contradicted"
+      "correction": "Add the missing bibliography entry and its source for [7], or remove the citation and any claim that rests on it.",
+      "finding_type": "citation_support",
+      "verdict": "unsupported",
+      "judgment_basis": "marker(s) [7] resolve to no bibliography entry; the reference as presented cannot be confirmed in the provided material",
+      "searched_scope": [
+        "bibliography (no entry for [7])"
+      ],
+      "endangered_conclusion": "the claim itself at MS §Results ¶2 S3 (Results): \"Weekend catch-up sleep fully offsets weekday sleep debt [7].\""
+    },
+    {
+      "claim_id": "C015",
+      "claim_text": "Evening screen time improves sleep quality in adolescents [2].",
+      "manuscript_anchor": "MS §Conclusions ¶1 S1",
+      "markers": [
+        "[2]"
+      ],
+      "verdict_basis": "mechanical",
+      "provisional": false,
+      "confidence": "high",
+      "confirmation_evidence": "",
+      "checks": {
+        "quotation_match": {
+          "result": "na",
+          "basis": "no quotation"
+        },
+        "scope_match": {
+          "result": "excess",
+          "basis": "population widened: claim addresses ['adolescents'] but cited source studied ['students']"
+        },
+        "strength_match": {
+          "result": "excess",
+          "basis": "causal wording on an observational/associational source design"
+        }
+      },
+      "cited_sources": [
+        "SRC-02"
+      ],
+      "severity": "S1",
+      "correction": "Reverse or remove the claim: the cited source reports the opposite direction (SRC-02 ¶2 S1).",
+      "finding_type": "method_design",
+      "verdict": "contradicted",
+      "judgment_basis": "claim direction is opposite to the cited source excerpt at SRC-02 ¶2 S1",
+      "source_excerpt": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "endangered_conclusion": "the claim itself at MS §Conclusions ¶1 S1 (Conclusions): \"Evening screen time improves sleep quality in adolescents [2].\""
     }
   ],
-  "corrections": "# Correction list (traceable to ledger rows)\n\n- [S1] C012 (MS §Conclusions ¶1 S1): Rewrite to the supported associational claim ('evening screen time was associated with shorter sleep, SRC-02') or remove the conclusion.\n- [S2] C003 (MS §Introduction ¶1 S1): Supply the Garcia 2018 source and bibliography entry, or delete the 68% statistic.\n- [S2] C005 (MS §Results ¶1 S1): Replace 60 min with the source value 42 min (SRC-02 Results).\n- [S2] C006 (MS §Results ¶1 S2): Restrict to adults ('in adults; adolescent effects untested in SRC-03') or supply adolescent evidence.\n- [S2] C007 (MS §Results ¶1 S3): Remove the meta-analysis claim and r = 0.31, or supply the actual meta-analysis; do not re-point [1-3] at it.\n- [S2] C008 (MS §Results ¶1 S4): Replace 68% with 16.5% (68 of 412, SRC-02 Results).\n- [S2] C009 (MS §Results ¶1 S5): Rewrite associationally with the source statistics: 'screen time was associated with shorter sleep (n = 412; 42 min contrast, p = 0.003, SRC-02)' and reconcile n with the abstract.\n- [S2] F03: Supply the entry and source, or delete the sentence (see C003).\n- [S2] F04: Use n = 412 throughout (SRC-02 Results).\n- [S2] F05: Report the source contrast (p = 0.003) associationally or drop 'significantly' (see C009).\n- [S3] C004 (MS §Introduction ¶1 S2): Remove 'first', or document a systematic search supporting priority; the provided references already contradict priority as written.\n- [S3] C010 (MS §Results ¶1 S6): Supply the SRC-06 full text subgroup results, or delete the subgroup claim.\n- [S3] F01: Delete entry [4] and renumber, or merge into [2].\n- [S3] F02: Cite it where it supports a claim or remove the entry.\n",
-  "report_markdown": "# Citation & fact verification — findings\n\nClaims: 12 (with verdict: 12); verdicts: {'supported': 3, 'partially_supported': 2, 'unsupported': 2, 'contradicted': 3, 'unverifiable_from_provided_sources': 2}; severity: {'S1': 1, 'S2': 9, 'S3': 4, 'S4': 3}.\n\n## Claim ledger (summary view)\n\n| ID | Anchor | Verdict | Severity | Correction |\n|---|---|---|---|---|\n| C001 | MS §Abstract ¶1 S1 | supported | S4 | — |\n| C002 | MS §Abstract ¶1 S2 | supported | S4 | — |\n| C003 | MS §Introduction ¶1 S1 | unverifiable_from_provided_sources | S2 | Supply the Garcia 2018 source and bibliography entry, or delete the 68% statistic. |\n| C004 | MS §Introduction ¶1 S2 | unsupported | S3 | Remove 'first', or document a systematic search supporting priority; the provided references already contradict priority |\n| C005 | MS §Results ¶1 S1 | contradicted | S2 | Replace 60 min with the source value 42 min (SRC-02 Results). |\n| C006 | MS §Results ¶1 S2 | partially_supported | S2 | Restrict to adults ('in adults; adolescent effects untested in SRC-03') or supply adolescent evidence. |\n| C007 | MS §Results ¶1 S3 | unsupported | S2 | Remove the meta-analysis claim and r = 0.31, or supply the actual meta-analysis; do not re-point [1-3] at it. |\n| C008 | MS §Results ¶1 S4 | contradicted | S2 | Replace 68% with 16.5% (68 of 412, SRC-02 Results). |\n| C009 | MS §Results ¶1 S5 | partially_supported | S2 | Rewrite associationally with the source statistics: 'screen time was associated with shorter sleep (n = 412; 42 min cont |\n| C010 | MS §Results ¶1 S6 | unverifiable_from_provided_sources | S3 | Supply the SRC-06 full text subgroup results, or delete the subgroup claim. |\n| C011 | MS §Results ¶1 S7 | supported | S4 | — |\n| C012 | MS §Conclusions ¶1 S1 | contradicted | S1 | Rewrite to the supported associational claim ('evening screen time was associated with shorter sleep, SRC-02') or remove |\n\n## Findings\n\n- **F01** [S3] academic_norm: Patel & Nguyen 2022 is listed twice under keys [2] and [4] (audit: probable_duplicate_reference; [4] is also uncited); one work must carry one key. (anchors: MS References [2]; MS References [4]; claims: ) Correction: Delete entry [4] and renumber, or merge into [2].\n- **F02** [S3] citation_support: Kim 2019 [5] is never cited (audit: uncited_entry) and no source material was provided for it. (anchors: MS References [5]; claims: ) Correction: Cite it where it supports a claim or remove the entry.\n- **F03** [S2] citation_support: In-text marker (Garcia, 2018) resolves to no bibliography entry: the audit flags year_mismatch (surname matches Garcia 2020 [3]; no 2018 Garcia work is listed or provided). (anchors: MS §Introduction ¶1 S1; claims: C003) Correction: Supply the entry and source, or delete the sentence (see C003).\n- **F04** [S2] numeric_statistical: Cohort size is n = 412 in the abstract and source but n = 421 in Results; one quantity, two values. (anchors: MS §Abstract ¶1 S2; MS §Results ¶1 S5; SRC-02 Results; claims: C002, C009) Correction: Use n = 412 throughout (SRC-02 Results).\n- **F05** [S2] numeric_statistical: 'significantly reduced' is asserted at p = 0.08; significance language contradicts the reported statistic. (anchors: MS §Results ¶1 S5; claims: C009) Correction: Report the source contrast (p = 0.003) associationally or drop 'significantly' (see C009).\n\n## Coverage checklist\n\n- factual_verification: checked\n- citation_support: checked\n- method_design: checked\n- statistical_reporting: checked\n- argument_chain: checked\n- academic_norms: checked\n"
+  "corrections": "# Correction list (traceable to ledger rows)\n\n- [S1] C014 (MS §Results ¶2 S3): Add the missing bibliography entry and its source for [7], or remove the citation and any claim that rests on it.\n- [S1] C015 (MS §Conclusions ¶1 S1): Reverse or remove the claim: the cited source reports the opposite direction (SRC-02 ¶2 S1).\n- [S1] F01: Add the missing bibliography entry and source, or remove the citation.\n- [S2] C004 (MS §Introduction ¶1 S2): Remove the primacy/superlative assertion or supply a literature-search record that supports it.\n- [S2] C005 (MS §Results ¶1 S1): Replace the claimed value 60min with the source value 42min (SRC-02 ¶2 S1), or remove the claim.\n- [S2] C008 (MS §Results ¶1 S4): Replace the claimed value 68% with the source value 16.5% (SRC-02 ¶2 S2), or remove the claim.\n- [S2] C009 (MS §Results ¶1 S5): Replace the claimed value 421 with the source value 2 (SRC-02 ¶2 S1), or remove the claim.\n- [S2] C013 (MS §Results ¶2 S2): Correct the quotation to the source's verbatim wording (SRC-02 ¶2 S1), or remove the quotation marks and paraphrase accurately.\n- [S2] F12: Reconcile the sample sizes (subgroups vs contradiction) and correct the wrong one.\n- [S3] C003 (MS §Introduction ¶1 S1): Supply a supporting source — none in the provided set supports this as written — or remove/soften the claim.\n- [S3] C006 (MS §Results ¶1 S2): Restrict the claim to the source's population and conditions, or supply a source covering the claimed scope.\n- [S3] C007 (MS §Results ¶1 S3): Supply a supporting source — none in the provided set supports this as written — or remove/soften the claim.\n- [S3] F02: Correct the marker year or the entry year to the source's actual year.\n- [S3] F03: Cite the entry where it supports a claim or remove it from the bibliography.\n- [S3] F04: Cite the entry where it supports a claim or remove it from the bibliography.\n- [S3] F06: Confirm whether one work is listed twice; merge if so.\n- [S4] C010 (MS §Results ¶1 S6): Provide the full text of the cited source so the deciding detail can be checked.\n- [S4] F05: Unify citation style per journal requirements.\n- [S4] F07: Split the marker so each number is tied to its source.\n- [S4] F08: Split the marker so each number is tied to its source.\n- [S4] F09: Split the marker so each number is tied to its source.\n- [S4] F10: Split the marker so each number is tied to its source.\n- [S4] F11: Split the marker so each number is tied to its source.\n",
+  "report_markdown": "# Citation & fact verification — findings\n\nClaims: 15 (with verdict: 15); verdicts: {'supported': 4, 'partially_supported': 1, 'unsupported': 4, 'contradicted': 5, 'unverifiable_from_provided_sources': 1}; severity: {'S1': 3, 'S2': 6, 'S3': 7, 'S4': 11}; provisional verdicts awaiting review: 8.\n\n## Claim ledger (summary view)\n\n| ID | Anchor | Verdict | Severity | Correction |\n|---|---|---|---|---|\n| C001 | MS §Abstract ¶1 S1 | supported (provisional) | S4 | — |\n| C002 | MS §Abstract ¶1 S2 | supported (provisional) | S4 | — |\n| C003 | MS §Introduction ¶1 S1 | unsupported (provisional) | S3 | Supply a supporting source — none in the provided set supports this as written — or remove/soften the claim. |\n| C004 | MS §Introduction ¶1 S2 | unsupported (provisional) | S2 | Remove the primacy/superlative assertion or supply a literature-search record that supports it. |\n| C005 | MS §Results ¶1 S1 | contradicted | S2 | Replace the claimed value 60min with the source value 42min (SRC-02 ¶2 S1), or remove the claim. |\n| C006 | MS §Results ¶1 S2 | partially_supported (provisional) | S3 | Restrict the claim to the source's population and conditions, or supply a source covering the claimed scope. |\n| C007 | MS §Results ¶1 S3 | unsupported (provisional) | S3 | Supply a supporting source — none in the provided set supports this as written — or remove/soften the claim. |\n| C008 | MS §Results ¶1 S4 | contradicted | S2 | Replace the claimed value 68% with the source value 16.5% (SRC-02 ¶2 S2), or remove the claim. |\n| C009 | MS §Results ¶1 S5 | contradicted | S2 | Replace the claimed value 421 with the source value 2 (SRC-02 ¶2 S1), or remove the claim. |\n| C010 | MS §Results ¶1 S6 | unverifiable_from_provided_sources | S4 | Provide the full text of the cited source so the deciding detail can be checked. |\n| C011 | MS §Results ¶1 S7 | supported (provisional) | S4 | — |\n| C012 | MS §Results ¶2 S1 | supported (provisional) | S4 | — |\n| C013 | MS §Results ¶2 S2 | contradicted | S2 | Correct the quotation to the source's verbatim wording (SRC-02 ¶2 S1), or remove the quotation marks and paraphrase accu |\n| C014 | MS §Results ¶2 S3 | unsupported | S1 | Add the missing bibliography entry and its source for [7], or remove the citation and any claim that rests on it. |\n| C015 | MS §Conclusions ¶1 S1 | contradicted | S1 | Reverse or remove the claim: the cited source reports the opposite direction (SRC-02 ¶2 S1). |\n\n## Findings\n\n- **F01** [S1] dangling_marker: in-text numeric marker has no bibliography entry (anchors: [7]; claims: C014) Correction: Add the missing bibliography entry and source, or remove the citation.\n- **F02** [S3] year_mismatch: surname matches bibliography entry Garcia 2020 but the year differs (anchors: (Garcia, 2018); claims: C003) Correction: Correct the marker year or the entry year to the source's actual year.\n- **F03** [S3] uncited_entry: bibliography entry is never cited in the text (anchors: 4; claims: ) Correction: Cite the entry where it supports a claim or remove it from the bibliography.\n- **F04** [S3] uncited_entry: bibliography entry is never cited in the text (anchors: 5; claims: ) Correction: Cite the entry where it supports a claim or remove it from the bibliography.\n- **F05** [S4] mixed_citation_styles: both numeric and author-year markers appear; confirm the journal style allows this (anchors: ; claims: ) Correction: Unify citation style per journal requirements.\n- **F06** [S3] probable_duplicate_reference: entry texts are 1.00 token-similar; confirm whether one work is listed twice (anchors: 2, 4; claims: ) Correction: Confirm whether one work is listed twice; merge if so.\n- **F07** [S4] marker_covers_multiple_numeric_claims: one marker group carries 2 numbers; confirm each number is supported by that source (anchors: # Evening Screen Time and Adolescent Sleep (v2 self-test sample, fictional)  ## ; claims: ) Correction: Split the marker so each number is tied to its source.\n- **F08** [S4] marker_covers_multiple_numeric_claims: one marker group carries 2 numbers; confirm each number is supported by that source (anchors: ## Results  Students with more than 2 h of evening screen time slept 60 min less; claims: ) Correction: Split the marker so each number is tied to its source.\n- **F09** [S4] marker_covers_multiple_numeric_claims: one marker group carries 2 numbers; confirm each number is supported by that source (anchors: In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0; claims: ) Correction: Split the marker so each number is tied to its source.\n- **F10** [S4] marker_covers_multiple_numeric_claims: one marker group carries 2 numbers; confirm each number is supported by that source (anchors: Sleep duration declined among adolescents aged 12-18 between 2010 and 2020 [1].; claims: ) Correction: Split the marker so each number is tied to its source.\n- **F11** [S4] marker_covers_multiple_numeric_claims: one marker group carries 3 numbers; confirm each number is supported by that source (anchors: The cohort report states that \"68 of 412 students (16.5%) reported using phones ; claims: ) Correction: Split the marker so each number is tied to its source.\n- **F12** [S2] possible_sample_size_inconsistency: several distinct n values appear; adjudicate whether they are subgroups or a contradiction (anchors: ; claims: ) Correction: Reconcile the sample sizes (subgroups vs contradiction) and correct the wrong one.\n\n## Coverage checklist\n\n- factual_verification: checked: every extracted claim received a mechanical verdict (number/quote recomputation, source search)\n- citation_support: checked: markers resolved against the bibliography and each claim judged against its cited source text\n- method_design: checked: causal wording screened against source design signals (2 excess flagged); full design re-review is out of scope for this audit\n- statistical_reporting: checked: p/CI coherence recomputed per claim; sample-size consistency scanned across the manuscript\n- argument_chain: checked: conclusion/abstract claims cross-checked against cited excerpts for direction and support (5 contradicted); selective-citation and circular-support patterns require reviewer confirmation\n- academic_norms: checked: statement-presence scan for ethics/funding/conflict/data-availability (found: none of the four); source version/retraction signals taken only from provided material\n",
+  "evidence_basis": [
+    {
+      "claim_id": "C001",
+      "manuscript_anchor": "MS §Abstract ¶1 S1",
+      "verdict": "supported",
+      "source_anchor": "SRC-01 ¶2 S1",
+      "source_excerpt": "Abstract: \"Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
+      "searched_scope": [],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "high"
+    },
+    {
+      "claim_id": "C002",
+      "manuscript_anchor": "MS §Abstract ¶1 S2",
+      "verdict": "supported",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "source_excerpt": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "searched_scope": [],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "high"
+    },
+    {
+      "claim_id": "C003",
+      "manuscript_anchor": "MS §Introduction ¶1 S1",
+      "verdict": "unsupported",
+      "source_anchor": "SRC-03 ¶1 S1",
+      "source_excerpt": "SRC-03 — Garcia & Smith 2020 (bibliography [3], full text provided)",
+      "searched_scope": [
+        "SRC-03"
+      ],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "medium"
+    },
+    {
+      "claim_id": "C004",
+      "manuscript_anchor": "MS §Introduction ¶1 S2",
+      "verdict": "unsupported",
+      "source_anchor": "",
+      "source_excerpt": "",
+      "searched_scope": [
+        "SRC-01",
+        "SRC-02",
+        "SRC-03",
+        "SRC-06"
+      ],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "medium"
+    },
+    {
+      "claim_id": "C005",
+      "manuscript_anchor": "MS §Results ¶1 S1",
+      "verdict": "contradicted",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "source_excerpt": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "searched_scope": [],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "high"
+    },
+    {
+      "claim_id": "C006",
+      "manuscript_anchor": "MS §Results ¶1 S2",
+      "verdict": "partially_supported",
+      "source_anchor": "SRC-03 ¶2 S1",
+      "source_excerpt": "Results: \"In 24 healthy adults aged 18-30, two hours of controlled evening light exposure delayed melatonin onset by 30 min compared with dim-light control.",
+      "searched_scope": [],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "medium"
+    },
+    {
+      "claim_id": "C007",
+      "manuscript_anchor": "MS §Results ¶1 S3",
+      "verdict": "unsupported",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "source_excerpt": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "searched_scope": [
+        "SRC-01",
+        "SRC-02",
+        "SRC-03"
+      ],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "medium"
+    },
+    {
+      "claim_id": "C008",
+      "manuscript_anchor": "MS §Results ¶1 S4",
+      "verdict": "contradicted",
+      "source_anchor": "SRC-02 ¶2 S2",
+      "source_excerpt": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+      "searched_scope": [],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "high"
+    },
+    {
+      "claim_id": "C009",
+      "manuscript_anchor": "MS §Results ¶1 S5",
+      "verdict": "contradicted",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "source_excerpt": "SRC-02 — Patel & Nguyen 2022 (bibliography [2], full text provided)  Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "searched_scope": [],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "high"
+    },
+    {
+      "claim_id": "C010",
+      "manuscript_anchor": "MS §Results ¶1 S6",
+      "verdict": "unverifiable_from_provided_sources",
+      "source_anchor": "",
+      "source_excerpt": "",
+      "searched_scope": [],
+      "missing_material": "full text of [6] (abstract silent on the claimed detail)",
+      "verdict_basis": "mechanical",
+      "confidence": "high"
+    },
+    {
+      "claim_id": "C011",
+      "manuscript_anchor": "MS §Results ¶1 S7",
+      "verdict": "supported",
+      "source_anchor": "SRC-01 ¶2 S1",
+      "source_excerpt": "Abstract: \"Using repeated cross-sectional surveys from 2010 to 2020, we found that mean school-night sleep duration among adolescents aged 12-18 declined by 38 min over the decade.",
+      "searched_scope": [],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "high"
+    },
+    {
+      "claim_id": "C012",
+      "manuscript_anchor": "MS §Results ¶2 S1",
+      "verdict": "supported",
+      "source_anchor": "SRC-02 ¶2 S2",
+      "source_excerpt": "In the cohort, 68 of 412 students (16.5%) reported using phones in bed.",
+      "searched_scope": [],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "high"
+    },
+    {
+      "claim_id": "C013",
+      "manuscript_anchor": "MS §Results ¶2 S2",
+      "verdict": "contradicted",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "source_excerpt": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "searched_scope": [],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "high"
+    },
+    {
+      "claim_id": "C014",
+      "manuscript_anchor": "MS §Results ¶2 S3",
+      "verdict": "unsupported",
+      "source_anchor": "",
+      "source_excerpt": "",
+      "searched_scope": [
+        "bibliography (no entry for [7])"
+      ],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "high"
+    },
+    {
+      "claim_id": "C015",
+      "manuscript_anchor": "MS §Conclusions ¶1 S1",
+      "verdict": "contradicted",
+      "source_anchor": "SRC-02 ¶2 S1",
+      "source_excerpt": "Results: \"In a school-based cohort (n = 412), students reporting more than 2 h of evening screen time slept on average 42 min less on school nights than peers reporting under 1 h (p = 0.003).",
+      "searched_scope": [],
+      "missing_material": "",
+      "verdict_basis": "mechanical",
+      "confidence": "high"
+    }
+  ],
+  "result_status": {
+    "pass": 4,
+    "problem": 10,
+    "pending_review": 9,
+    "unchecked": 0
+  },
+  "journal_submission_id": null,
+  "change_records": []
 }

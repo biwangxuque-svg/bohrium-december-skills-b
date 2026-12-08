@@ -2,7 +2,7 @@
 
 - Documents: 3 · Notes: 10 · Links: 4
 - Annotation coverage: 3/4 (0.75)
-- Validation: 13 errors, 9 warnings
+- Validation: 13 errors, 7 warnings
 
 ## Coverage by document
 
@@ -40,17 +40,17 @@
 
 ## Test searches
 
-- [case_question] 'Does catalyst X raise yield in batch reactors, and under what conditions?': 5 hits
-  - n001 (score 0.7143)
-  - n008 (score 0.7143)
-  - n007 (score 0.5714)
-  - n010 (score 0.5714)
-  - n002 (score 0.4286)
-  - false-positive suspects: 5
-- [case_question] 'Do batch and flow results agree after residence-time correction?': 7 hits
+- [case_question] 'Does catalyst X raise yield in batch reactors, and under what conditions?': 6 hits
+  - n001 (score 0.8571)
+  - n008 (score 0.8571)
   - n007 (score 0.7143)
-  - n008 (score 0.7143)
-  - n002 (score 0.4286)
+  - n010 (score 0.7143)
+  - n002 (score 0.5714)
+  - false-positive suspects: 4
+- [case_question] 'Do batch and flow results agree after residence-time correction?': 7 hits
+  - n008 (score 0.8571)
+  - n007 (score 0.7143)
+  - n002 (score 0.5714)
   - n009 (score 0.2857)
   - n001 (score 0.1429)
 - [case_question] 'What is the catalyst deactivation rate constant?': 0 hits
@@ -58,10 +58,27 @@
   - false-positive suspects: 10
 - [all_method_notes] 'method procedure protocol': 0 hits
   - miss: query terms absent from index vocabulary; nearest: 
-- [contradictions] 'contradicts opposite decrease': 1 hits
+- [contradictions] 'contradicts opposite decrease': 2 hits
+  - n002 (score 0.3333)
   - n007 (score 0.3333)
 - [open_questions] 'question unknown verify': 1 hits
   - n003 (score 0.3333)
+- [concept_lookup] 'Concept: residence-time distribution': 4 hits
+  - n009 (score 1.0)
+  - n002 (score 0.6667)
+  - n007 (score 0.6667)
+  - n008 (score 0.6667)
+- [entity_lookup] 'catalyst X': 10 hits
+  - n001 (score 1.0)
+  - n002 (score 1.0)
+  - n003 (score 1.0)
+  - n004 (score 1.0)
+  - n005 (score 1.0)
+- [entity_lookup] 'residence-time distribution': 4 hits
+  - n002 (score 1.0)
+  - n007 (score 1.0)
+  - n008 (score 1.0)
+  - n009 (score 1.0)
 
 ## Same-input gain evidence
 
@@ -70,7 +87,11 @@
 - over_connection_avoided: 33
 - anchor_quotes_checked: 10
 - quotes_failing_verification: 1
+- quotes_machine_verified: 9
 - duplicate_files_merged: 1
+- annotations_total: 4
+- anchor_corrections_applied: 0
+- notes_machine_drafted: 0
 - note: same-input baseline: keyword-overlap linking and unverified quote copying computed on this run's own notes; gated linking and quote verification are the skill's mechanisms
 
 ## Errors
@@ -96,7 +117,5 @@
 - [atomicity_length] n007: body is 826 chars (> 600)
 - [atomicity_multi_claim] n007: body has 7 sentences
 - [duplicate_anchor] n009: same quote+document as n008
-- [duplicate_anchor] n010: same quote+document as n001
-- [duplicate_anchor] n010: same quote+document as n007
 - [document_without_notes] batch-study: document has no notes and no skip reason
 - [contradiction_candidate] n002: possible contradiction with n007 (shared: catalysis, catalyst X)

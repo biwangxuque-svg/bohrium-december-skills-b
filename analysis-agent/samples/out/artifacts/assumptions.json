@@ -1,0 +1,64 @@
+{
+  "normality_by_column": {
+    "dose": {
+      "n": 32,
+      "skewness": -0.056958,
+      "excess_kurtosis": -1.471794,
+      "jarque_bera": {
+        "jb": 2.905539,
+        "p": 0.233922
+      },
+      "approx_normal_heuristic": true
+    },
+    "response": {
+      "n": 30,
+      "skewness": 4.696222,
+      "excess_kurtosis": 21.643595,
+      "jarque_bera": {
+        "jb": 695.829015,
+        "p": 0.0
+      },
+      "approx_normal_heuristic": false
+    },
+    "biomarker": {
+      "n": 32,
+      "skewness": 1.472884,
+      "excess_kurtosis": 2.365679,
+      "jarque_bera": {
+        "jb": 19.031983,
+        "p": 7.4e-05
+      },
+      "approx_normal_heuristic": false
+    },
+    "lab_measurements.dose": {
+      "n": 16,
+      "skewness": 0.360138,
+      "excess_kurtosis": -1.680233,
+      "jarque_bera": {
+        "jb": 2.227986,
+        "p": 0.328246
+      },
+      "approx_normal_heuristic": true
+    },
+    "lab_measurements.response": {
+      "n": 14,
+      "skewness": 2.383765,
+      "excess_kurtosis": 5.321701,
+      "jarque_bera": {
+        "jb": 29.779082,
+        "p": 0.0
+      },
+      "approx_normal_heuristic": false
+    }
+  },
+  "independence": {
+    "repeated_measure_candidates": []
+  },
+  "multiplicity_policy": {
+    "group_comparisons": "Holm step-down across all numeric-by-group tests in the run (family), plus Holm pairwise within significant omnibus tests",
+    "correlations": "Benjamini-Hochberg FDR across all computed pairs; conclusions report raw p and q",
+    "regression_terms": "classical p reported with HC3 robust p; flips flagged in diagnostics"
+  },
+  "sample_size_note": "per-group n and MDE (Cohen's d at 80% power) are recorded per comparison in group_comparisons.json",
+  "method_selection_rule": "Welch t / ANOVA when every group passes the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) with Jarque-Bera reported alongside; otherwise Mann-Whitney / Kruskal-Wallis; variance homogeneity measured by Brown-Forsythe and recorded per comparison"
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "ask": "1. 清洗数据：处理缺失、重复与异常，账目可复核。",
+    "status": "answered",
+    "evidence": [
+      "artifacts/analysis_dataset.csv",
+      "artifacts/anomalies.json"
+    ]
+  },
+  {
+    "ask": "2. 比较三组 response 是否有差异，给出效应量与不确定度。",
+    "status": "answered",
+    "evidence": [
+      "C01",
+      "C02",
+      "C03"
+    ]
+  },
+  {
+    "ask": "3. 分析 dose 与 response 的关系。",
+    "status": "answered",
+    "evidence": [
+      "C21",
+      "C22",
+      "C23"
+    ]
+  },
+  {
+    "ask": "4. 建立回归模型预测 response，报告拟合质量。",
+    "status": "answered",
+    "evidence": [
+      "artifacts/regression.json",
+      "report.md"
+    ]
+  },
+  {
+    "ask": "5. 出图并写一份可交回的报告，结论逐条可追溯。",
+    "status": "answered",
+    "evidence": [
+      "artifacts/charts/histogram_biomarker.svg",
+      "artifacts/charts/histogram_dose.svg",
+      "artifacts/charts/histogram_response.svg",
+      "report.md"
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+Title: Nanoparticle Catalyst Synthesis for Hydrogen Production — Supplementary Information
+Authors: Wang Fang
+Year: 2024
+Venue: Materials Chemistry
+DOI: 10.1000/mat.2024.007
+Type: supplementary
+Keywords: catalyst; synthesis
+Abstract: Supplementary synthesis procedures and spectroscopy data for the nanoparticle catalyst study.

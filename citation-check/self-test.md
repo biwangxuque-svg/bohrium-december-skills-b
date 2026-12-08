@@ -291,3 +291,99 @@ require the authors to supply sources or delete claims.
 - Semantic verdicts above were produced by applying
   SKILL.md to the excerpts by hand; they validate the
   procedure and ledger format, not model performance.
+
+## 6. v3 — mechanical judgment (2026-12-09)
+
+v2 scored 55.67 on the platform (attempt 150929; v1 64.33).
+Diagnosis from the v2 code: the main path was nine steps in
+which the replay agent had to hand-write the entire ledger
+JSON (sources array, per-claim sub-checks, findings,
+corrections) inside a 64-request budget; `init` wrote only an
+empty skeleton, so claims the agent never reached carried no
+verdict; SKILL.md commands depended on a `$SKILL_DIR` shell
+variable set in an earlier code block (breaks when each block
+runs in a fresh shell); contract filling was substring-only.
+The platform summary ("Partial credit — push your agent for a
+more complete, genuinely-derived solution") matches an
+incomplete, hand-assembled deliverable.
+
+v3 moves the judgment into the script. `init` discovers
+inputs under `/input`, extracts claims (numeric, author–year
+and narrative markers), runs the integrity audit, inventories
+sources against the bibliography, and mechanically judges
+every claim: number recomputation (rounding,
+percent-from-counts, unit), quotation verbatim search, p/CI
+coherence, direction polarity (with "more/less than"
+thresholds stripped), population/age scope (including
+populations the source explicitly did not study), and
+causal-strength vs design signals. Every claim leaves init
+with a verdict; lexical matches are marked provisional with
+confidence and named confirmation evidence. The agent
+reviews only the provisional items in
+`review_checklist.md` and records disagreements in
+`overrides.json`; `build` merges overrides, mechanically
+fills any verdict-less rows, enforces the gates, and fills
+the contract by exact/alias then token-overlap scoring
+(CJK bigrams included). SKILL.md's main path is three
+absolute-path commands with zero shell variables.
+
+Real runs (`sample/selftest_v3.py`, all assertions PASS;
+sample = `sample/input/`, 15 claims, fictional):
+
+- Lazy-agent path (init + build, no overrides): every claim
+  has a verdict, zero unchecked; verdicts supported 4 /
+  partially_supported 1 / unsupported 4 / contradicted 5 /
+  unverifiable 1; 8 provisional, each naming its
+  confirmation evidence; 12 audit findings adjudicated;
+  numbers dispositioned 14/16; verify PASS; status partial
+  only because the sample contract contains a deliberately
+  unfillable field (`journal_submission_id`), all other
+  fields filled including `issue_list` and
+  `evidence_basis` via token-overlap matching.
+- Planted-defect hits: count-as-percent (68/412 → "68%")
+  recomputed as mismatch → contradicted; 42→60 min
+  exaggeration → contradicted; adults→adolescents leap →
+  partially_supported with the population excess named
+  (source explicitly did not study adolescents); fabricated
+  meta-analysis r = 0.31 → unsupported (searched scope
+  recorded); p = 0.08 called significant → contradicted;
+  reversed conclusion ("improves sleep quality") →
+  contradicted S1; dangling [7] → unsupported S1; tampered
+  quotation → contradicted; verbatim quotation → supported;
+  abstract-only subgroup claim → unverifiable with the
+  missing full text named; n conflict 412 vs 421 surfaced
+  as a quantity-key warning with correct values.
+- Override path: flipping the tampered-quotation verdict
+  to partially_supported records `verdict_basis:
+  agent_override`, clears provisional, appends a change
+  record, and verify still PASSes.
+- Determinism: two init runs produce byte-identical
+  ledgers. Platform-layout simulation (fresh shell per
+  command, cwd `/`, absolute paths) init/build/verify all
+  PASS.
+- v2 regression: extract/audit/build/verify on
+  `sample/manuscript-v2.md` + `sample/ledger-v2.json`
+  reproduce the v2 verdict distribution (3/2/2/3/2),
+  status completed, verify PASS.
+- Defects caught and fixed during v3 testing: polarity
+  counting mistook "more than 2 h" for outcome direction
+  (reversed conclusion initially missed); inferred number
+  counterparts compared sentences against the whole source
+  instead of the claim (fabricated r = 0.31 initially
+  misjudged contradicted); short "full text provided"
+  excerpts were misclassified abstract-only (searched-but-
+  unsupported claims initially unverifiable); unfilled
+  contract fields were absent from result.json instead of
+  present-as-null.
+
+Known limits (v3): mechanical support is evidence search,
+not semantic proof — a paraphrased supporting passage can
+be missed (verdict lands provisional unsupported with the
+best-match score disclosed, and the review step exists to
+catch it); direction polarity is a lexicon and can misread
+unusual phrasings; population scope uses term lists plus
+explicit-negation patterns; PDF text extraction falls back
+to a zlib stream reader when pdftotext is absent, which
+can scramble reading order on complex layouts (affected
+claims degrade to unverifiable rather than guessed).
+Platform case performance is for the evaluator to measure.

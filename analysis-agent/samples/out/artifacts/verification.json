@@ -1,0 +1,112 @@
+{
+  "checks": [
+    {
+      "check": "mean[dose]",
+      "status": "agree",
+      "primary": 5.15625,
+      "second_path": 5.15625,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "variance[dose]",
+      "status": "agree",
+      "primary": 16.910282,
+      "second_path": 16.910282,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "mean[response]",
+      "status": "agree",
+      "primary": 40.37,
+      "second_path": 40.37,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "variance[response]",
+      "status": "agree",
+      "primary": 2565.222862,
+      "second_path": 2565.222862,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "mean[biomarker]",
+      "status": "agree",
+      "primary": 3.4125,
+      "second_path": 3.4125,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "variance[biomarker]",
+      "status": "agree",
+      "primary": 6.848871,
+      "second_path": 6.848871,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "mean[lab_measurements.dose]",
+      "status": "agree",
+      "primary": 9.0625,
+      "second_path": 9.0625,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "variance[lab_measurements.dose]",
+      "status": "agree",
+      "primary": 80.729167,
+      "second_path": 80.729167,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "mean[lab_measurements.response]",
+      "status": "agree",
+      "primary": 26.342857,
+      "second_path": 26.342857,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "variance[lab_measurements.response]",
+      "status": "agree",
+      "primary": 380.262637,
+      "second_path": 380.262637,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "pearson[dose~response]",
+      "status": "agree",
+      "primary": 0.448529,
+      "second_path": 0.448529,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "pearson[dose~biomarker]",
+      "status": "agree",
+      "primary": 0.843598,
+      "second_path": 0.843598,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "pearson[response~biomarker]",
+      "status": "agree",
+      "primary": 0.806969,
+      "second_path": 0.806969,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "pearson[dose~lab_measurements.dose]",
+      "status": "agree",
+      "primary": 0.973852,
+      "second_path": 0.973852,
+      "abs_diff": 0.0
+    },
+    {
+      "check": "regression_r_squared[corr(y,yhat)^2]",
+      "status": "agree",
+      "primary": 0.933453,
+      "second_path": 0.935431,
+      "abs_diff": 0.001978
+    }
+  ],
+  "n_checks": 15,
+  "n_disagree": 0,
+  "verdict": "all second-path recomputations agree"
+}

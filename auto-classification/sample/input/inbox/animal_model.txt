@@ -1,0 +1,6 @@
+Title: Therapy X in an Animal Model of Hypertension
+Authors: Smith, John
+Year: 2021
+Venue: Laboratory Reports
+Keywords: therapy; animal model only
+Abstract: Therapy X was tested in an animal model only. No patients were enrolled and no clinical trial was conducted.

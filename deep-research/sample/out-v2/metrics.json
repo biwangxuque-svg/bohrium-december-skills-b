@@ -15,5 +15,24 @@
   "unique_retrievals": 3,
   "duplicate_retrieval_steps": 0,
   "failed_tool_steps": 0,
-  "validation_problems_blocked": 0
+  "validation_problems_blocked": 0,
+  "baseline_comparison": {
+    "naive_single_passage": {
+      "sub_questions_answered": 3,
+      "distinct_sources": 3,
+      "conflicts_detected": 0,
+      "claims_with_backlink": 3,
+      "screening_reconciled": false,
+      "overclaimed_answers": 2
+    },
+    "full_pipeline": {
+      "sub_questions_answered": 2,
+      "distinct_usable_sources": 5,
+      "conflicts_detected": 1,
+      "claims_with_backlink": 2,
+      "screening_reconciled": true,
+      "overclaimed_answers": 0
+    },
+    "note": "Naive baseline = best single passage per sub-question from the same evidence pool, without screening, credibility gating or adjudication. It 'answers' more sub-questions only because it never detects conflicts or insufficiency: overclaimed_answers counts its answers on sub-questions whose full coverage state is not sufficient. Computed deterministically on this case's ledger."
+  }
 }

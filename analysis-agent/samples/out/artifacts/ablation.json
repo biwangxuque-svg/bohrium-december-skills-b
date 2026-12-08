@@ -1,0 +1,56 @@
+{
+  "baseline_method": "naive: raw rows, default Welch t / ANOVA without assumption checks, raw p<0.05, no multiplicity correction",
+  "baseline": {
+    "group_significant_raw": [
+      "response by group",
+      "biomarker by group",
+      "lab_measurements.dose by group",
+      "lab_measurements.response by group",
+      "biomarker by batch"
+    ],
+    "corr_significant_raw": [
+      "dose~response",
+      "dose~biomarker",
+      "dose~lab_measurements.dose",
+      "dose~lab_measurements.response",
+      "response~biomarker",
+      "response~lab_measurements.dose",
+      "response~lab_measurements.response",
+      "biomarker~lab_measurements.dose",
+      "biomarker~lab_measurements.response",
+      "lab_measurements.dose~lab_measurements.response"
+    ],
+    "method": "naive: raw rows, default Welch t / ANOVA without assumption checks, raw p<0.05, no multiplicity correction"
+  },
+  "pipeline": {
+    "group_significant_holm": [
+      "biomarker by group",
+      "biomarker by lab_measurements.group",
+      "dose by group",
+      "dose by lab_measurements.group",
+      "lab_measurements.dose by group",
+      "lab_measurements.dose by lab_measurements.group",
+      "lab_measurements.response by group",
+      "lab_measurements.response by lab_measurements.group",
+      "response by group",
+      "response by lab_measurements.group"
+    ],
+    "corr_significant_bh": [
+      "biomarker~lab_measurements.dose",
+      "biomarker~lab_measurements.response",
+      "dose~biomarker",
+      "dose~lab_measurements.dose",
+      "dose~lab_measurements.response",
+      "dose~response",
+      "lab_measurements.dose~lab_measurements.response",
+      "response~biomarker",
+      "response~lab_measurements.dose",
+      "response~lab_measurements.response"
+    ]
+  },
+  "baseline_only_group_claims": [
+    "biomarker by batch"
+  ],
+  "baseline_only_corr_claims": [],
+  "interpretation": "claims the naive baseline reports but the pipeline's assumption-checked, multiplicity-corrected analysis does not support — these are the false-positive-prone claims the pipeline removes; claims both report are supported under both readings"
+}

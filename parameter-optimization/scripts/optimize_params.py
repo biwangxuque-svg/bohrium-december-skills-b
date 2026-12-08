@@ -1,25 +1,52 @@
 #!/usr/bin/env python3
-"""Parameter-optimization advisor core v2 (stdlib only).
+"""Parameter-optimization advisor core v3 (stdlib only).
 
-Given prior experiment runs (CSV), a parameter-domain contract (JSON) and
-optionally the platform case.json, produce a complete, machine-checkable
-advice bundle in an output directory:
+v3 adds input mining: the script itself scans the case materials
+(/input: case.json, task.md, CSV/TSV/JSON/Markdown tables, prose),
+discovers parameters, domains, constraints, the response and prior
+runs, and produces a content-complete advice bundle on the first
+command — the replay agent no longer has to transcribe domains.json
+and runs.csv by hand before anything can run (that transcription
+step is what zeroed v1 and left v2 at 5 points: contract-complete
+but content-empty fallback bundles).
 
+Commands:
+  init   mine /input -> /app/work/{domains.json,runs.csv,...} ->
+         full bundle in /app/output + mining_report.json +
+         review_checklist.md; prints MISSING lines naming every
+         low-confidence or absent item the agent should review.
+  build  re-run the analysis from /app/work (after the agent edits
+         flagged items); prints MISSING again.
+  (legacy) --runs/--domains direct analysis, unchanged from v2.
+  --verify  bundle gate, unchanged in spirit.
+
+Bundle artifacts:
   result.json          case_id + every output_contract field + status +
-                       the three required blocks (experiment plan /
-                       evidence & risks / confirmation items) + self_check
+                       the three required blocks + parameter_advice +
+                       key_parameters + missing + self_check
   evidence_table.json  parameter-response evidence table: one entry per
   evidence_table.csv   input row, with source anchor and disposition
   recommendations.json next-batch recommendations, each with evidence
                        anchors, expected-gain basis, risk and a concrete
                        validation design
+  parameter_advice.json per-parameter advice: current value, recommended
+                       value/interval, evidence anchors, expected effect,
+                       risks, validation levels; no-evidence parameters
+                       carry an explicit exploration design
   validation_plan.md   validation experiment plan with explicit design
                        matrices (confirmation / single-variable / factorial)
   advice.json          full analysis (superset of v1)
   advice.md            human-readable advice document
+  mining_report.json   (init/build) every mined item with source anchor
+                       and confidence; what was not mined and why
 
-Design rules (v2, after a v1 zero-score replay):
-  * Never exit without artifacts: any analysis failure still writes a
+Design rules (v3, after v2 attempt 150923 scored 5.0):
+  * Content first: the first command already yields real
+    recommendations derived from the case material. Mining
+    uncertainty is labeled (basis/confidence/anchors), never hidden,
+    and surfaced as MISSING review items — but it never blocks the
+    bundle.
+  * Never exit without artifacts: any failure still writes a
     field-complete partial result naming the failure and the fix.
   * Every input row appears in the evidence table with a disposition;
     nothing is silently dropped.
@@ -30,16 +57,17 @@ Design rules (v2, after a v1 zero-score replay):
     space and hard constraints before delivery (self_check).
 
 Usage:
+  python3 optimize_params.py init [--input-dir /input] \
+      [--work-dir /app/work] [--out-dir /app/output] [--batch 6]
+  python3 optimize_params.py build [--work-dir /app/work] \
+      [--out-dir /app/output] [--case /input/case.json]
   python3 optimize_params.py --runs runs.csv --domains domains.json \
       [--candidates candidates.json] [--case /input/case.json] \
       [--batch 6] [--seed 7] --out-dir /app/output
   python3 optimize_params.py --verify --out-dir /app/output
 
-Legacy flags --out-json/--out-md are still honored (advice files are
-also written to those paths).
-
 Exit codes: 0 = artifacts written (status inside result.json says
-complete/partial/failed); 1 = --verify found failures; 2 = output
+complete/partial); 1 = --verify found failures; 2 = output
 directory unwritable.
 """
 
@@ -299,10 +327,11 @@ def predict(coef, x):
     return sum(c * f for c, f in zip(coef, quad_features(x)))
 
 
-def surrogate_optimum(dom, coef, rng, tries=4000, observed_norm=None):
+def surrogate_optimum(dom, predict_fn, rng, tries=4000, observed_norm=None):
     """Search the surrogate optimum. When observed_norm is given, also find
     the best point inside the observed box: exploitation must stay where
-    the surrogate has evidence; an out-of-box optimum becomes exploration."""
+    the surrogate has evidence; an out-of-box optimum becomes exploration.
+    predict_fn maps a full normalized point to a predicted response."""
     best, best_val = None, None
     best_in, best_in_val = None, None
     box = None
@@ -318,7 +347,7 @@ def surrogate_optimum(dom, coef, rng, tries=4000, observed_norm=None):
         if dom.violations(pt):
             continue
         x = dom.normalize(pt)
-        val = predict(coef, x)
+        val = predict_fn(x)
         if best_val is None or (val > best_val if dom.maximize else val < best_val):
             best, best_val = pt, val
         if in_box(x) and (best_in_val is None or (val > best_in_val if dom.maximize else val < best_in_val)):
@@ -343,7 +372,7 @@ def surrogate_optimum(dom, coef, rng, tries=4000, observed_norm=None):
                             continue
                         if keep_in_box and not in_box(dom.normalize(trial)):
                             continue
-                        val = predict(coef, dom.normalize(trial))
+                        val = predict_fn(dom.normalize(trial))
                         if (val > cur_val + 1e-12) if dom.maximize else (val < cur_val - 1e-12):
                             cur, cur_val, improved = trial, val, True
         return cur, cur_val
@@ -353,10 +382,12 @@ def surrogate_optimum(dom, coef, rng, tries=4000, observed_norm=None):
     return best, best_val, best_in, best_in_val
 
 
-def sensitivity_ranking(dom, coef, reference_point):
+def sensitivity_ranking(dom, predict_fn, reference_point):
     """Per-parameter response range when sweeping that parameter across its
-    domain with the others held at the reference point (surrogate-based)."""
-    if coef is None or reference_point is None:
+    domain with the others held at the reference point (surrogate-based).
+    Parameters excluded from the surrogate (constant in prior runs) get
+    range 0 — their effect is not estimable, never fabricated."""
+    if predict_fn is None or reference_point is None:
         return []
     out = []
     for p in dom.params:
@@ -365,7 +396,7 @@ def sensitivity_ranking(dom, coef, reference_point):
             for lv in p["levels"]:
                 pt = dict(reference_point); pt[p["name"]] = lv
                 if not dom.violations(pt):
-                    vals.append(predict(coef, dom.normalize(pt)))
+                    vals.append(predict_fn(dom.normalize(pt)))
             rng_ = (max(vals) - min(vals)) if len(vals) >= 2 else 0.0
         else:
             vals = []
@@ -374,7 +405,7 @@ def sensitivity_ranking(dom, coef, reference_point):
                 pt[p["name"]] = float(p["min"]) + dom.span(p) * i / 10
                 pt = dom.snap(pt)
                 if not dom.violations(pt):
-                    vals.append(predict(coef, dom.normalize(pt)))
+                    vals.append(predict_fn(dom.normalize(pt)))
             rng_ = (max(vals) - min(vals)) if vals else 0.0
         out.append({"parameter": p["name"], "surrogate_response_range": round(rng_, 4)})
     return sorted(out, key=lambda d: -d["surrogate_response_range"])
@@ -473,7 +504,9 @@ def load_runs_tolerant(path, dom):
             disposition, reason = "used", ""
         entries.append({
             "run_id": run_id,
-            "source_anchor": f"{base}:row{idx + 2}",
+            # a miner-written _source column preserves the original
+            # material anchor (file:row) through the merged runs.csv
+            "source_anchor": conditions.get("_source") or f"{base}:row{idx + 2}",
             "settings": point,
             "response": resp,
             "response_name": dom.resp_name,
@@ -639,8 +672,8 @@ def feasible_region(dom, rng, samples=20000):
     return region
 
 
-def propose_batch(dom, coef, opt_point, norm_points, batch_n, rng, loo=None, best_response=None,
-                  extra_explore=None):
+def propose_batch(dom, predict_fn, opt_point, norm_points, batch_n, rng, loo=None, best_response=None,
+                  extra_explore=None, fixed_dims=()):
     proposals = []
     chosen_norm = list(norm_points)
     n_exploit = batch_n // 2 if opt_point else 0
@@ -657,8 +690,8 @@ def propose_batch(dom, coef, opt_point, norm_points, batch_n, rng, loo=None, bes
             "expected_information_gain": rationale,
             "predicted_response": None, "prediction_band": None,
         }
-        if coef is not None:
-            pred = predict(coef, x)
+        if predict_fn is not None:
+            pred = predict_fn(x)
             if "outside observed range" in entry["extrapolation"]:
                 entry["prediction_note"] = ("surrogate prediction withheld: point lies "
                                             "outside the observed parameter range")
@@ -683,7 +716,7 @@ def propose_batch(dom, coef, opt_point, norm_points, batch_n, rng, loo=None, bes
             tries += 1
             pt = {}
             for p in dom.params:
-                if p.get("type") == "categorical":
+                if p.get("type") == "categorical" or p["name"] in fixed_dims:
                     pt[p["name"]] = opt_point[p["name"]]
                 else:
                     pt[p["name"]] = float(opt_point[p["name"]]) + rng.uniform(-0.08, 0.08) * dom.span(p)
@@ -850,7 +883,407 @@ def build_recommendations(dom, batch, used_entries, trends, noise, sensitivity,
     return recs
 
 
-def analyze(dom, entries, candidates, batch_n, seed):
+def interaction_check(dom, used_entries, coef, varying, noise_sd, resp_sd):
+    """Rough interaction screen. With a surrogate: rank parameter pairs by
+    the quadratic cross-term swing (reduced space: constant parameters
+    are excluded and their pairs reported as not estimable) and anchor
+    the top pair with quadrant run ids. Without one: 2x2 median-split
+    cell contrast when data allow."""
+    pairs = []
+    if coef is not None and len(varying) >= 2:
+        m = len(varying)
+        cross_start = 1 + 2 * m
+        idx = cross_start
+        scored = []
+        for a in range(m):
+            for b in range(a + 1, m):
+                c = coef[idx]
+                idx += 1
+                scored.append((abs(c), dom.params[varying[a]]["name"],
+                               dom.params[varying[b]]["name"], c))
+        scored.sort(reverse=True)
+        bar = max(noise_sd or 0.0, 0.1 * (resp_sd or 0.0))
+        for swing, na, nb, c in scored[:3]:
+            entry = {"parameters": [na, nb], "method": "surrogate cross-term swing",
+                     "interaction_swing": round(swing, 4),
+                     "notable": bool(swing > bar and swing > 0),
+                     "note": ("cross-term swing exceeds the noise/10%-SD bar: the effect of one "
+                              "parameter depends on the other; single-variable conclusions for "
+                              "this pair are unsafe" if swing > bar and swing > 0 else
+                              "cross-term swing at/below the noise bar: no interaction claim")}
+            # quadrant anchors for the top pair
+            if used_entries and scored and (na, nb) == (scored[0][1], scored[0][2]):
+                def med(vals):
+                    s = sorted(vals)
+                    return s[len(s) // 2] if s else None
+                pa = next(p for p in dom.params if p["name"] == na)
+                pb = next(p for p in dom.params if p["name"] == nb)
+                if pa.get("type") != "categorical" and pb.get("type") != "categorical":
+                    ma = med([float(e["settings"][na]) for e in used_entries])
+                    mb = med([float(e["settings"][nb]) for e in used_entries])
+                    quad = {}
+                    for e in used_entries:
+                        key = ("hi" if float(e["settings"][na]) >= ma else "lo") + "/" + \
+                              ("hi" if float(e["settings"][nb]) >= mb else "lo")
+                        quad.setdefault(key, []).append(e["run_id"])
+                    entry["quadrant_run_ids"] = quad
+                    entry["median_split"] = {na: ma, nb: mb}
+            pairs.append(entry)
+        const_names = [dom.params[i]["name"] for i in range(len(dom.params)) if i not in varying]
+        for cn in const_names:
+            pairs.append({"parameters": [cn], "method": "not estimable",
+                          "interaction_swing": 0.0, "notable": False,
+                          "note": f"{cn} is constant in prior runs: its main effect and interactions "
+                                  "are not estimable; exploration levels will measure them"})
+        return pairs
+    if len(used_entries) >= 8 and len(dom.params) >= 2:
+        numeric = [p for p in dom.params if p.get("type") != "categorical"]
+        ys = [e["response"] for e in used_entries]
+        bar = 2 * noise_sd if noise_sd else 0.2 * (resp_sd or 0.0)
+        scored = []
+        for i in range(len(numeric)):
+            for j in range(i + 1, len(numeric)):
+                na, nb = numeric[i]["name"], numeric[j]["name"]
+                def med(vals):
+                    s = sorted(vals)
+                    return s[len(s) // 2]
+                ma = med([float(e["settings"][na]) for e in used_entries])
+                mb = med([float(e["settings"][nb]) for e in used_entries])
+                cells = {}
+                for e in used_entries:
+                    key = (float(e["settings"][na]) >= ma, float(e["settings"][nb]) >= mb)
+                    cells.setdefault(key, []).append(e["response"])
+                if len(cells) < 4 or any(len(v) < 1 for v in cells.values()):
+                    continue
+                m = {k: sum(v) / len(v) for k, v in cells.items()}
+                contrast = (m[(True, True)] + m[(False, False)]) - (m[(True, False)] + m[(False, True)])
+                scored.append((abs(contrast), na, nb, contrast))
+        scored.sort(reverse=True)
+        for swing, na, nb, contrast in scored[:3]:
+            pairs.append({"parameters": [na, nb], "method": "2x2 median-split cell contrast",
+                          "interaction_swing": round(swing, 4),
+                          "notable": bool(swing > bar),
+                          "note": ("cell contrast exceeds the bar: interaction suspected; "
+                                   "confirm with factorial levels" if swing > bar else
+                                   "cell contrast at/below the bar: no interaction claim")})
+        return pairs
+    return [{"parameters": [], "method": "not run",
+             "note": "insufficient data for an interaction screen; the exploration/factorial "
+                     "validation levels are designed to expose interactions"}]
+
+
+def optimum_region(dom, predict_fn, opt_point, loo, resp_sd):
+    """Per-parameter interval around the surrogate optimum where the
+    prediction stays within one LOO band of the optimum value (others
+    held at the optimum). One-at-a-time slice; the joint region is
+    smaller — stated in the output."""
+    if predict_fn is None or opt_point is None:
+        return None
+    opt_val = predict_fn(dom.normalize(opt_point))
+    band = loo if loo is not None else 0.05 * (resp_sd or 0.0)
+    region = {}
+    not_estimable = []
+    for p in dom.params:
+        name = p["name"]
+        if p.get("type") == "categorical":
+            ok_levels = []
+            for lv in p["levels"]:
+                pt = dict(opt_point); pt[name] = lv
+                if dom.violations(pt):
+                    continue
+                v = predict_fn(dom.normalize(pt))
+                if (v >= opt_val - band) if dom.maximize else (v <= opt_val + band):
+                    ok_levels.append(lv)
+            region[name] = ok_levels
+            continue
+        lo_v, hi_v = float(p["min"]), float(p["max"])
+        center = float(opt_point[name])
+        good, preds = [], []
+        for i in range(41):
+            v = lo_v + (hi_v - lo_v) * i / 40
+            pt = dict(opt_point); pt[name] = v
+            pt = dom.snap(pt)
+            if dom.violations(pt):
+                continue
+            pred = predict_fn(dom.normalize(pt))
+            preds.append(pred)
+            if (pred >= opt_val - band) if dom.maximize else (pred <= opt_val + band):
+                good.append(float(pt[name]))
+        if preds and max(preds) - min(preds) < 1e-9:
+            region[name] = None
+            not_estimable.append(name)
+            continue
+        if good:
+            # contiguous block containing the center (nearest grid point);
+            # tolerance accounts for step snapping of the swept values
+            grid_step = (hi_v - lo_v) / 40
+            tol = max(grid_step, float(p["step"]) if p.get("step") else 0.0) * 1.6
+            good_sorted = sorted(set(good))
+            near = min(good_sorted, key=lambda v: abs(v - center))
+            lo_i = good_sorted.index(near)
+            while lo_i > 0 and good_sorted[lo_i - 1] >= good_sorted[lo_i] - tol:
+                lo_i -= 1
+            hi_i = good_sorted.index(near)
+            while hi_i < len(good_sorted) - 1 and good_sorted[hi_i + 1] <= good_sorted[hi_i] + tol:
+                hi_i += 1
+            region[name] = [round(good_sorted[lo_i], 4), round(good_sorted[hi_i], 4)]
+        else:
+            region[name] = [round(center, 4), round(center, 4)]
+    return {"per_parameter_interval": region,
+            "not_estimable_parameters": not_estimable,
+            "band_basis": f"predicted response within {round(band, 4)} (one LOO band) of the optimum value",
+            "note": "one-at-a-time slices at the optimum; moving several parameters to their "
+                    "interval edges at once leaves the band — confirm with validation runs; "
+                    "null interval = parameter excluded from the surrogate (constant in prior runs), "
+                    "its floating range is not estimable yet"}
+
+
+def exploration_levels(dom, p):
+    """Concrete exploration levels for a parameter with no/weak evidence."""
+    if p.get("type") == "categorical":
+        return list(p["levels"])
+    lo, hi = float(p["min"]), float(p["max"])
+    raw = [lo, lo + 0.25 * (hi - lo), lo + 0.5 * (hi - lo), lo + 0.75 * (hi - lo), hi]
+    levels = []
+    for v in raw:
+        pt = dom.snap({p["name"]: v, **{q["name"]: (q["levels"][0] if q.get("type") == "categorical"
+                                                     else float(q["min"])) for q in dom.params if q["name"] != p["name"]}})
+        levels.append(pt[p["name"]])
+    return sorted(set(levels))
+
+
+def build_parameter_advice(dom, advice, coef, loo, used_entries, mining_params=None):
+    """Per-parameter advice: current value, recommended value/interval,
+    evidence anchors, expected effect, risks, validation levels.
+    Parameters without usable evidence get an explicit exploration
+    design instead of a fabricated recommendation."""
+    trends = {t["parameter"]: t for t in advice["trends"]}
+    sens = {s["parameter"]: s["surrogate_response_range"] for s in advice["sensitivity"]}
+    sens_rank = {s["parameter"]: i + 1 for i, s in enumerate(advice["sensitivity"])}
+    noise_sd = advice["noise"].get("pooled_sd")
+    ys = [e["response"] for e in used_entries]
+    resp_sd = math.sqrt(sum((y - sum(ys) / len(ys)) ** 2 for y in ys) / len(ys)) if ys else 0.0
+    best = advice["best_observed"]
+    baseline = (advice.get("baseline") or {}).get("settings") or {}
+    surrogate = advice.get("surrogate") or {}
+    opt_point = surrogate.get("predicted_optimum")
+    region = advice.get("optimum_region") or {}
+    region_map = region.get("per_parameter_interval", {}) if isinstance(region, dict) else {}
+    interactions = advice.get("interactions") or []
+    notable_pairs = [tuple(x["parameters"]) for x in interactions if x.get("notable")]
+    conflict_mode = advice["mode"] == "constraint_conflict"
+    least_point = {}
+    if conflict_mode:
+        least_point = (advice["parameter_space"]["feasible_region"].get("conflict", {})
+                       .get("least_violating_point", {}))
+
+    out = []
+    scores = {}
+    for p in dom.params:
+        name = p["name"]
+        t = trends.get(name, {})
+        distinct = sorted({e["settings"].get(name) for e in used_entries
+                           if e["settings"].get(name) is not None}, key=lambda v: str(v))
+        n_distinct = len(distinct)
+        monotone = t.get("verdict", "").startswith(("increasing", "decreasing"))
+        sens_range = sens.get(name)
+        # evidence status
+        if not used_entries or n_distinct <= 1:
+            status = "no_evidence"
+        elif monotone or (surrogate.get("quality") == "usable" and sens_range is not None
+                          and sens_range > (noise_sd or 0.0)):
+            status = "supported"
+        else:
+            status = "weak"
+        # importance score for key-parameter ranking
+        if sens_range is not None:
+            scores[name] = sens_range
+        elif t.get("pearson_r_with_response") is not None:
+            scores[name] = abs(t["pearson_r_with_response"]) * resp_sd
+        elif t.get("bins"):
+            means = [b["mean_response"] for b in t["bins"]]
+            scores[name] = (max(means) - min(means)) if means else 0.0
+        else:
+            scores[name] = 0.0
+
+        current = baseline.get(name)
+        current_source = "case baseline (mined)" if current is not None else None
+        if current is None and best:
+            current = best["settings"].get(name)
+            current_source = f"best observed run {best['run_id']}"
+        if current is None and conflict_mode:
+            current = least_point.get(name)
+            current_source = "least-violating sampled point (no feasible recommendation yet)"
+
+        rec_value, rec_interval, rec_basis = None, None, None
+        expected = {"basis": "coverage_information",
+                    "statement": "effect unknown — the exploration levels below measure it"}
+        if conflict_mode:
+            rec_basis = "constraint"
+            expected = {"basis": "constraint_relaxation",
+                        "statement": "no feasible value exists until the constraint conflict is resolved; "
+                                     "see relaxation options"}
+        elif status == "no_evidence":
+            rec_basis = "exploration"
+        elif opt_point is not None and surrogate.get("quality") == "usable":
+            rec_value = opt_point.get(name)
+            rec_interval = region_map.get(name)
+            rec_basis = "surrogate"
+            if sens_range is not None:
+                expected = {"basis": "surrogate_band",
+                            "statement": f"sweeping {name} across its domain at the optimum moves the "
+                                         f"predicted response by {round(sens_range, 4)} {dom.response.get('unit','')} "
+                                         f"(surrogate, LOO band ±{round(loo, 4) if loo is not None else 'n/a'})",
+                            "sweep_delta": round(sens_range, 4)}
+        elif monotone and t.get("bins"):
+            favorable = t["bins"][-1] if (t["verdict"].startswith("increasing") == dom.maximize) else t["bins"][0]
+            unfavorable = t["bins"][0] if favorable is t["bins"][-1] else t["bins"][-1]
+            rec_interval = favorable.get("bin") or ([favorable["level"]] if "level" in favorable else None)
+            if best and best["settings"].get(name) is not None and p.get("type") != "categorical" \
+                    and rec_interval and rec_interval[0] - 1e-9 <= float(best["settings"][name]) <= rec_interval[1] + 1e-9:
+                rec_value = best["settings"][name]
+            elif rec_interval and p.get("type") != "categorical":
+                rec_value = dom.snap({name: (rec_interval[0] + rec_interval[1]) / 2,
+                                      **{q["name"]: (q["levels"][0] if q.get("type") == "categorical"
+                                                     else float(q["min"])) for q in dom.params if q["name"] != name}})[name]
+            elif "level" in favorable:
+                rec_value = favorable["level"]
+            rec_basis = "observed"
+            delta = favorable["mean_response"] - unfavorable["mean_response"]
+            expected = {"basis": "observed_trend",
+                        "statement": f"favorable-bin mean exceeds the opposite bin by {round(delta, 4)} "
+                                     f"{dom.response.get('unit','')} (runs {favorable['run_ids']} vs {unfavorable['run_ids']})",
+                        "bin_delta": round(delta, 4)}
+        elif best:
+            rec_value = best["settings"].get(name)
+            if p.get("type") != "categorical" and rec_value is not None:
+                half = 0.1 * dom.span(p)
+                rec_interval = [round(max(float(p["min"]), float(rec_value) - half), 4),
+                                round(min(float(p["max"]), float(rec_value) + half), 4)]
+            rec_basis = "observed"
+            expected = {"basis": "observed_trend",
+                        "statement": "champion value from the best observed run; neighborhood unproven "
+                                     "until validation replicates run"}
+
+        risks = []
+        if status == "no_evidence":
+            risks.append("无证据，建议先做探索实验：prior runs do not vary this parameter "
+                         f"({n_distinct} distinct observed value(s)); any recommended value would be fabricated")
+        if status == "weak":
+            risks.append("weak evidence: trend/surrogate support is thin; treat the recommendation as provisional")
+        if p.get("type") != "categorical" and rec_value is not None:
+            if abs(float(rec_value) - float(p["min"])) < 1e-9 or abs(float(rec_value) - float(p["max"])) < 1e-9:
+                risks.append("recommended value at the domain edge: the true optimum may lie outside; "
+                             "domain extension needs equipment/material/safety re-confirmation")
+            obs = t.get("observed_range")
+            if obs and not (obs[0] - 1e-9 <= float(rec_value) <= obs[1] + 1e-9):
+                risks.append("recommended value outside the observed range (extrapolation); "
+                             "validate before adopting")
+        for pair in notable_pairs:
+            if name in pair:
+                risks.append(f"interaction with {pair[0] if pair[1] == name else pair[1]}: "
+                             "do not tune this parameter alone; use the factorial validation levels")
+        for f in advice["confounding_flags"]:
+            if name in f:
+                risks.append("confounded with run order in prior data: effect estimate may be drift")
+        if mining_params:
+            mp = next((m for m in mining_params if m["name"] == name), None)
+            if mp and mp.get("confidence") == "low":
+                risks.append(f"domain mined at low confidence (basis {mp.get('basis')}, anchors "
+                             f"{mp.get('anchors')}): confirm the allowable range against the material")
+        if not risks:
+            risks.append("no parameter-specific risk flagged; standard interaction/confounding risks apply")
+
+        if status == "no_evidence" or conflict_mode:
+            val_levels = exploration_levels(dom, p)
+            validation = {"type": "exploration_levels", "levels": val_levels,
+                          "decision_rule": "run these levels (other parameters at the current best settings); "
+                                           "the level whose response beats the champion beyond noise becomes "
+                                           "the new center; flat response across levels retires this parameter "
+                                           "from the key set"}
+        else:
+            if p.get("type") == "categorical":
+                val_levels = list(p["levels"])
+            else:
+                step = float(p["step"]) if p.get("step") else 0.1 * dom.span(p)
+                cand = [float(rec_value) - step, float(rec_value), float(rec_value) + step] \
+                    if rec_value is not None else exploration_levels(dom, p)
+                val_levels = sorted({round(dom.snap({name: v, **{q["name"]: (q["levels"][0] if q.get("type") == "categorical"
+                                                                       else float(q["min"])) for q in dom.params
+                                                           if q["name"] != name}})[name], 4) for v in cand})
+            validation = {"type": "single_variable_levels", "levels": val_levels,
+                          "decision_rule": "hold all other parameters at the recommended settings; adopt the "
+                                           "level with the best confirmed response (replicates first); if a "
+                                           "neighbor beats the center beyond noise, re-center there"}
+
+        out.append({
+            "name": name,
+            "unit": p.get("unit", ""),
+            "type": p.get("type", "continuous"),
+            "feasible_interval": ([p.get("min"), p.get("max")] if p.get("type") != "categorical" else p["levels"]),
+            "step": p.get("step"),
+            "domain_basis": p.get("basis", "provided"),
+            "current_value": current,
+            "current_value_source": current_source,
+            "recommended_value": (round(float(rec_value), 4) if isinstance(rec_value, (int, float)) else rec_value),
+            "recommended_interval": rec_interval,
+            "recommendation_basis": rec_basis,
+            "evidence_status": status,
+            "evidence": {
+                "trend_verdict": t.get("verdict"),
+                "bins": t.get("bins"),
+                "pearson_r_with_response": t.get("pearson_r_with_response"),
+                "observed_range": t.get("observed_range"),
+                "domain_coverage": t.get("domain_coverage"),
+                "distinct_observed_values": n_distinct,
+                "surrogate_sensitivity_range": (round(sens_range, 4) if sens_range is not None else None),
+                "sensitivity_rank": sens_rank.get(name),
+                "best_observed_run": ({"run_id": best["run_id"], "value": best["settings"].get(name),
+                                       "response": best["response"]} if best else None),
+            },
+            "expected_effect": expected,
+            "risks": risks,
+            "validation": validation,
+        })
+
+    total = sum(scores.values())
+    ranked = sorted(scores.items(), key=lambda kv: -kv[1])
+    key_params, cum = [], 0.0
+    for name, sc in ranked:
+        if total > 0 and cum >= 0.7 * total and key_params:
+            break
+        key_params.append(name)
+        cum += sc
+        if total <= 0:
+            break
+    key_block = {
+        "ranking": [{"parameter": n, "importance_score": round(s, 4),
+                     "method": ("surrogate sweep range" if sens.get(n) is not None else
+                                "|Pearson r| x response SD / bin spread")} for n, s in ranked],
+        "key_parameters": key_params,
+        "criterion": "smallest set covering >=70% of total importance score (at least one)",
+        "note": "importance is evidence-relative: a parameter with no variation in prior runs "
+                "scores 0 here and is handled by exploration, not declared unimportant",
+    }
+    return out, key_block
+
+
+def enrich_advice(dom, advice, predict_fn, coef, varying, loo, used_entries):
+    """Attach interactions, optimum region and per-parameter advice."""
+    ys = [e["response"] for e in used_entries]
+    resp_sd = math.sqrt(sum((y - sum(ys) / len(ys)) ** 2 for y in ys) / len(ys)) if ys else 0.0
+    advice["interactions"] = interaction_check(dom, used_entries, coef, varying,
+                                               advice["noise"].get("pooled_sd"), resp_sd)
+    opt_point = (advice.get("surrogate") or {}).get("predicted_optimum")
+    advice["optimum_region"] = optimum_region(dom, predict_fn, opt_point, loo, resp_sd)
+    mining_params = (advice.get("mining") or {}).get("parameters")
+    pa, key_block = build_parameter_advice(dom, advice, coef, loo, used_entries, mining_params)
+    advice["parameter_advice"] = pa
+    advice["key_parameters"] = key_block
+    return advice
+
+
+def analyze(dom, entries, candidates, batch_n, seed, baseline=None, mining=None):
     rng = random.Random(seed)
     used = [e for e in entries if e["disposition"] == "used"]
     norm_points = [dom.normalize(e["settings"]) for e in used]
@@ -885,6 +1318,13 @@ def analyze(dom, entries, candidates, batch_n, seed):
         "confounding_flags": [],
         "mode": "normal",
         "notes": [],
+        "parameter_advice": [],
+        "key_parameters": {},
+        "interactions": [],
+        "optimum_region": None,
+        "baseline": baseline,
+        "mining": mining,
+        "missing": [],
     }
 
     # confounding: run order vs parameters / response
@@ -934,7 +1374,7 @@ def analyze(dom, entries, candidates, batch_n, seed):
                                                        "then rerun this skill with the revised domain"},
             })
         advice["recommendations"] = recs
-        return advice
+        return enrich_advice(dom, advice, None, None, [], None, used)
 
     if not used:
         advice["mode"] = "exploration_design"
@@ -943,7 +1383,7 @@ def analyze(dom, entries, candidates, batch_n, seed):
         batch = propose_batch(dom, None, None, [], batch_n, rng)
         advice["next_batch"] = batch
         advice["recommendations"] = build_recommendations(dom, batch, used, trends, noise, [], None, None, None, "exploration_design")
-        return advice
+        return enrich_advice(dom, advice, None, None, [], None, used)
 
     best_entry = max(used, key=lambda e: e["response"]) if dom.maximize else min(used, key=lambda e: e["response"])
     advice["best_observed"] = {
@@ -952,15 +1392,33 @@ def analyze(dom, entries, candidates, batch_n, seed):
         "cost": best_entry["cost"],
     }
 
-    coef, loo = fit_surrogate(norm_points, ys)
+    # Constant parameters (zero variance across used runs) are excluded
+    # from the surrogate: their quadratic features are collinear with the
+    # intercept/other terms and would fabricate sensitivity/interactions.
+    varying = [i for i in range(len(dom.params))
+               if len({round(x[i], 9) for x in norm_points}) > 1]
+    const_dims = {dom.params[i]["name"]: used[0]["settings"][dom.params[i]["name"]]
+                  for i in range(len(dom.params)) if i not in varying}
+    reduced_points = [[x[i] for i in varying] for x in norm_points]
+    coef, loo = fit_surrogate(reduced_points, ys) if varying else (None, None)
+    predict_fn = None
+    if coef is not None:
+        def predict_fn(x_full, _coef=coef, _varying=varying):
+            return predict(_coef, [x_full[i] for i in _varying])
     opt_point, opt_val = (None, None)
     global_opt, global_opt_val = (None, None)
     sparse_threshold = max(6, 2 * (len(dom.params) + 1))
     if coef is not None:
         global_opt, global_opt_val, opt_point, opt_val = surrogate_optimum(
-            dom, coef, rng, observed_norm=norm_points)
+            dom, predict_fn, rng, observed_norm=norm_points)
         if opt_point is None:
             opt_point, opt_val = global_opt, global_opt_val
+        # hold constant parameters at their observed value: no evidence
+        # supports moving them in an exploitation point
+        for pt in (opt_point, global_opt):
+            if pt:
+                for cname, cval in const_dims.items():
+                    pt[cname] = cval
         on_boundary = []
         if opt_point:
             for p in dom.params:
@@ -970,8 +1428,9 @@ def analyze(dom, entries, candidates, batch_n, seed):
                 if abs(v - float(p["min"])) < 1e-6 or abs(v - float(p["max"])) < 1e-6:
                     on_boundary.append(p["name"])
         advice["surrogate"] = {
-            "model": "quadratic (ridge 1e-6) on normalized parameters",
+            "model": "quadratic (ridge 1e-6) on normalized varying parameters",
             "n_points": len(ys),
+            "excluded_constant_parameters": sorted(const_dims.keys()),
             "loo_rmse": round(loo, 4) if loo is not None else None,
             "predicted_optimum": opt_point,
             "predicted_optimum_response": round(opt_val, 4) if opt_val is not None else None,
@@ -983,7 +1442,7 @@ def analyze(dom, entries, candidates, batch_n, seed):
         }
         resp_sd = math.sqrt(sum((y - sum(ys) / len(ys)) ** 2 for y in ys) / len(ys)) if ys else 0.0
         ratio = (loo / resp_sd) if (loo is not None and resp_sd > 0) else None
-        m_params = len(quad_features(norm_points[0])) if norm_points else 0
+        m_params = len(quad_features(reduced_points[0])) if reduced_points else 0
         obs_best = max(ys) if dom.maximize else min(ys)
         overfit_gap = (opt_val is not None and loo is not None and
                        ((opt_val > obs_best + 2 * loo) if dom.maximize else (opt_val < obs_best - 2 * loo)))
@@ -1007,7 +1466,7 @@ def analyze(dom, entries, candidates, batch_n, seed):
                 "The unconstrained surrogate optimum lies outside the observed parameter box; "
                 "exploitation targets the best in-box point and the out-of-box optimum is "
                 "proposed only as an exploration point with its prediction withheld.")
-        advice["sensitivity"] = sensitivity_ranking(dom, coef, best_entry["settings"])
+        advice["sensitivity"] = sensitivity_ranking(dom, predict_fn, best_entry["settings"])
         if on_boundary:
             advice["notes"].append(
                 f"Surrogate optimum sits on the domain boundary for {on_boundary}: "
@@ -1036,7 +1495,7 @@ def analyze(dom, entries, candidates, batch_n, seed):
             "verdict": "reject_infeasible" if viol else "evaluate",
         }
         if coef is not None and not viol:
-            pred = predict(coef, dom.normalize(point))
+            pred = predict_fn(dom.normalize(point))
             if "outside observed range" not in entry["extrapolation"]:
                 entry["predicted_response"] = round(pred, 4)
                 if loo is not None:
@@ -1052,9 +1511,9 @@ def analyze(dom, entries, candidates, batch_n, seed):
         extra = opt_point  # demoted surrogate optimum -> exploration
     elif global_opt is not None and global_opt != opt_point:
         extra = global_opt
-    batch = propose_batch(dom, coef, exploit_center, norm_points, batch_n, rng,
+    batch = propose_batch(dom, predict_fn, exploit_center, norm_points, batch_n, rng,
                           loo=loo, best_response=best_entry["response"],
-                          extra_explore=extra)
+                          extra_explore=extra, fixed_dims=tuple(const_dims.keys()))
     if weak_surrogate:
         for b in batch:
             if b["kind"] == "exploit":
@@ -1105,7 +1564,1080 @@ def analyze(dom, entries, candidates, batch_n, seed):
             "check": "surrogate LOO RMSE", "value": round(loo, 4),
             "threshold": st["max_loo_rmse"], "met": loo <= float(st["max_loo_rmse"]),
         })
-    return advice
+    return enrich_advice(dom, advice, predict_fn, coef, varying, loo, used)
+
+
+# ------------------------------------------------------------- input mining
+
+CONCEPTS = {
+    "temperature": ["温度", "temperature", "temp", "反应温度", "气温"],
+    "time": ["时间", "time", "duration", "时长", "反应时间", "保温时间"],
+    "concentration": ["浓度", "concentration", "conc", "含量"],
+    "catalyst": ["催化剂", "catalyst", "催化剂量", "催化剂浓度"],
+    "pressure": ["压力", "pressure", "压强"],
+    "flow": ["流量", "flow", "流速", "流率"],
+    "agitation": ["转速", "agitation", "搅拌", "rpm", "speed", "搅拌速度"],
+    "ph": ["ph", "酸碱", "ph值"],
+    "voltage": ["电压", "voltage"],
+    "current": ["电流", "current"],
+    "power": ["功率", "power"],
+    "humidity": ["湿度", "humidity"],
+    "dose": ["剂量", "dose", "用量", "添加量", "投加量"],
+    "ratio": ["比例", "ratio", "配比", "摩尔比"],
+    "solvent": ["溶剂", "solvent"],
+    "volume": ["体积", "volume"],
+    "mass": ["质量", "mass", "重量"],
+    "wavelength": ["波长", "wavelength"],
+    "frequency": ["频率", "frequency"],
+}
+LETTER_CONCEPTS = {"T": "temperature", "t": "time", "c": "catalyst",
+                   "P": "pressure", "p": "pressure", "V": "voltage", "I": "current"}
+RESPONSE_ALIASES = ["yield", "产率", "收率", "得率", "转化率", "response", "result",
+                    "outcome", "响应", "结果", "效率", "efficiency", "纯度", "purity",
+                    "性能", "performance", "活性", "activity", "选择性", "selectivity",
+                    "误差", "error", "损失", "loss", "能耗", "强度", "strength",
+                    "容量", "capacity", "准确率", "accuracy", "评分", "score", "指标"]
+COST_ALIASES = {"cost", "成本", "价格", "price", "费用", "fee", "花费"}
+ID_ALIASES = {"id", "编号", "run", "run_id", "实验号", "序号", "no", "index",
+              "批次", "batch", "名称", "name", "方案", "plan", "label", "标签"}
+UNIT_RE = r"(°C|℃|K|min|h|s|g/L|mg/L|mg|g|kg|mL|L|%|MPa|kPa|Pa|rpm|V|A|W|mol/L|mm|cm|m|nm|Hz)"
+NUM_RE = r"(\d+(?:\.\d+)?)"
+
+
+def clean_header(h):
+    """Canonical parameter name + unit from a raw table header."""
+    raw = str(h).strip()
+    unit = ""
+    m = re.search(r"[（(]([^）)]*)[）)]", raw)
+    if m:
+        unit = m.group(1).strip()
+    name = re.sub(r"[（(].*?[）)]", "", raw).strip()
+    name = re.sub(r"[\s\-]+", "_", name)
+    name = re.sub(r"[^0-9A-Za-z_一-鿿]", "", name).strip("_")
+    return name or norm_header(raw), unit
+
+
+def param_aliases(name):
+    aliases = {name, norm_header(name)}
+    nname = norm_header(name)
+    for concept, syns in CONCEPTS.items():
+        if any(norm_header(s) and (norm_header(s) in nname or nname in norm_header(s)) for s in syns):
+            aliases.update(syns)
+            aliases.add(concept)
+    return {a for a in aliases if a}
+
+
+def extract_number(s):
+    if s is None or isinstance(s, (dict, list)):
+        return None
+    v = fnum(s)
+    if v is not None:
+        return v
+    m = re.search(r"-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?", str(s))
+    return float(m.group(0)) if m else None
+
+
+def list_input_files(input_dir):
+    found = []
+    for root, dirs, files in os.walk(input_dir):
+        dirs.sort()
+        for fn in sorted(files):
+            path = os.path.join(root, fn)
+            rel = os.path.relpath(path, input_dir)
+            found.append((rel, path))
+    return found
+
+
+def read_text(path):
+    with open(path, encoding="utf-8-sig", errors="replace") as f:
+        return f.read()
+
+
+def parse_md_tables(text, source):
+    tables = []
+    lines = text.splitlines()
+    i = 0
+    tno = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if line.startswith("|") and line.endswith("|") and i + 1 < len(lines):
+            sep = lines[i + 1].strip()
+            if re.match(r"^\|[\s:\-\|]+\|$", sep) and "---" in sep.replace(" ", ""):
+                headers = [c.strip() for c in line.strip("|").split("|")]
+                rows, anchors = [], []
+                j = i + 2
+                while j < len(lines) and lines[j].strip().startswith("|"):
+                    cells = [c.strip() for c in lines[j].strip().strip("|").split("|")]
+                    if len(cells) == len(headers):
+                        rows.append(dict(zip(headers, cells)))
+                        anchors.append(f"{source}:line{j + 1}")
+                    j += 1
+                if rows:
+                    tno += 1
+                    tables.append({"source": f"{source}:table{tno}", "headers": headers,
+                                   "rows": rows, "anchors": anchors})
+                i = j
+                continue
+        i += 1
+    return tables
+
+
+def parse_delimited_text(text, source):
+    lines = [l for l in text.splitlines() if l.strip()]
+    if len(lines) < 2:
+        return None
+    try:
+        dialect = csv.Sniffer().sniff("\n".join(lines[:5]), delimiters=",;\t")
+    except csv.Error:
+        return None
+    reader = csv.DictReader(lines, dialect=dialect)
+    if not reader.fieldnames or len(reader.fieldnames) < 2:
+        return None
+    rows = list(reader)
+    if not rows:
+        return None
+    return {"source": source, "headers": list(reader.fieldnames), "rows": rows,
+            "anchors": [f"{source}:row{k + 2}" for k in range(len(rows))]}
+
+
+def walk_json(obj, source, found, path="$"):
+    """Collect domains dicts, run tables, candidates and prose strings."""
+    if isinstance(obj, dict):
+        keys = {norm_header(k) for k in obj.keys()}
+        if isinstance(obj.get("settings"), dict) and obj["settings"] and \
+                any(extract_number(v) is not None for v in obj["settings"].values()):
+            found["candidates"].append({"source": f"{source}:{path}", "item": obj})
+        if "parameters" in keys:
+            params = next(v for k, v in obj.items() if norm_header(k) == "parameters")
+            if isinstance(params, list) and params and isinstance(params[0], dict) and "name" in params[0]:
+                found["domains"].append({"source": f"{source}:{path}", "spec": obj})
+        for k, v in obj.items():
+            nk = norm_header(k)
+            if nk in ("candidates", "plans", "候选", "候选方案", "candidate_plans") and isinstance(v, list):
+                for item in v:
+                    if isinstance(item, dict):
+                        found["candidates"].append({"source": f"{source}:{path}.{k}", "item": item})
+            walk_json(v, source, found, f"{path}.{k}")
+    elif isinstance(obj, list):
+        # list of candidate-shaped dicts ({"name":..., "settings": {...}})
+        if obj and all(isinstance(x, dict) and isinstance(x.get("settings"), dict) for x in obj):
+            for i, x in enumerate(obj):
+                found["candidates"].append({"source": f"{source}:{path}[{i}]", "item": x})
+            return
+        if len(obj) >= 2 and all(isinstance(x, dict) for x in obj):
+            headers = []
+            for x in obj:
+                for k in x.keys():
+                    if k not in headers:
+                        headers.append(k)
+            numeric_keys = [h for h in headers
+                            if sum(1 for x in obj if extract_number(x.get(h)) is not None) >= max(1, int(0.6 * len(obj)))]
+            if len(numeric_keys) >= 2:
+                found["tables"].append({
+                    "source": f"{source}:{path}", "headers": headers,
+                    "rows": [{h: ("" if x.get(h) is None else str(x.get(h))) for h in headers} for x in obj],
+                    "anchors": [f"{source}:{path}[{i}]" for i in range(len(obj))]})
+                return
+        for i, x in enumerate(obj):
+            walk_json(x, source, found, f"{path}[{i}]")
+    elif isinstance(obj, str) and len(obj) > 20:
+        found["prose"].append({"source": f"{source}:{path}", "text": obj})
+
+
+def prose_lines(texts):
+    """Yield (source, line_no, line) for every prose line."""
+    for t in texts:
+        for i, line in enumerate(t["text"].splitlines(), 1):
+            if line.strip():
+                yield t["source"], i, line
+
+
+def mine_prose_domain(texts, aliases, observed):
+    """Find domain range/step/unit for one parameter in prose."""
+    found = {"min": None, "max": None, "step": None, "unit": "", "anchors": [],
+             "range_found": False, "bound_found": False}
+    obs_lo = min(observed) if observed else None
+    obs_hi = max(observed) if observed else None
+
+    def plausible(a, b):
+        if obs_lo is None:
+            return True
+        span = (obs_hi - obs_lo) or abs(obs_lo) or 1.0
+        return a <= obs_hi + span and b >= obs_lo - span and a < b
+
+    alias_res = [re.escape(a) for a in sorted(aliases, key=len, reverse=True) if len(a) >= 2]
+    alias_pat = "(?:" + "|".join(alias_res) + ")" if alias_res else None
+    for source, lno, line in prose_lines(texts):
+        low = line.lower()
+        if alias_pat and not re.search(alias_pat, low):
+            continue
+        anchor = f"{source}:line{lno}"
+
+        def set_range(a, b):
+            # merge with any bounds already found (bounds tighten ranges)
+            found["range_lo"], found["range_hi"] = a, b
+            lo = a if found["min"] is None else max(a, found["min"])
+            hi = b if found["max"] is None else min(b, found["max"])
+            found["min"], found["max"] = lo, hi
+            found["range_found"] = True
+            found["anchors"].append(anchor)
+
+        # sandwich A <= X <= B
+        if alias_pat:
+            m = re.search(NUM_RE + r"\s*[≤<]\s*" + alias_pat + r"\s*[≤<]\s*" + NUM_RE, low)
+            if m and plausible(float(m.group(1)), float(m.group(2))):
+                set_range(float(m.group(1)), float(m.group(2)))
+        # bracket [A, B]
+        if not found["range_found"]:
+            m = re.search(r"\[\s*" + NUM_RE + r"\s*[,，]\s*" + NUM_RE + r"\s*\]", line)
+            if m and plausible(float(m.group(1)), float(m.group(2))):
+                set_range(float(m.group(1)), float(m.group(2)))
+        # A-B range
+        if not found["range_found"]:
+            m = re.search(NUM_RE + r"\s*(?:[–—~～\-－]|至|到)\s*" + NUM_RE, line)
+            if m and plausible(float(m.group(1)), float(m.group(2))):
+                set_range(float(m.group(1)), float(m.group(2)))
+        # bounds: symbol form requires the alias adjacent to the symbol
+        # (so a linear-constraint line like "T + 10c <= 235 (温度...)"
+        # cannot leak a bogus single-parameter bound); keyword form is
+        # an explicit stated limit and applies even when historical
+        # runs violate it (that violation is exactly a conflict case).
+        if alias_pat:
+            m = re.search(alias_pat + r"\s*[≤<]\s*" + NUM_RE, low)
+            if m:
+                v = float(m.group(1))
+                if found["max"] is None or v < found["max"]:
+                    found["max"] = v
+                    found["bound_found"] = True
+                    found["anchors"].append(anchor)
+            m = re.search(alias_pat + r"\s*[≥>]\s*" + NUM_RE, low)
+            if m:
+                v = float(m.group(1))
+                if found["min"] is None or v > found["min"]:
+                    found["min"] = v
+                    found["bound_found"] = True
+                    found["anchors"].append(anchor)
+        m = re.search(r"(?:不超过|不高于|不得超过|不得高于|上限|最高|最大|max(?:imum)?)\s*[:：为是]?\s*" + NUM_RE, low)
+        if m:
+            v = float(m.group(1))
+            if found["max"] is None or v < found["max"]:
+                found["max"] = v
+                found["bound_found"] = True
+                found["anchors"].append(anchor)
+        m = re.search(r"(?:不低于|不得低于|下限|最低|最小|min(?:imum)?)\s*[:：为是]?\s*" + NUM_RE, low)
+        if m:
+            v = float(m.group(1))
+            if found["min"] is None or v > found["min"]:
+                found["min"] = v
+                found["bound_found"] = True
+                found["anchors"].append(anchor)
+        m = re.search(r"(?:步进|步长|间隔|step)\s*[:：为是]?\s*" + NUM_RE, low)
+        if m and found["step"] is None:
+            found["step"] = float(m.group(1))
+            found["anchors"].append(anchor)
+        if not found["unit"]:
+            m = re.search(UNIT_RE, line)
+            if m:
+                found["unit"] = m.group(1)
+    return found
+
+
+def mine_constraints(texts, params):
+    """Linear constraints from prose: sum of coeff*param <= rhs etc."""
+    alias_map = {}
+    for p in params:
+        for a in param_aliases(p["name"]):
+            alias_map.setdefault(norm_header(a), p["name"])
+    letter_map = {}
+    for letter, concept in LETTER_CONCEPTS.items():
+        for p in params:
+            if concept in param_aliases(p["name"]):
+                letter_map.setdefault(letter, p["name"])
+    constraints = []
+    seen = set()
+    for source, lno, line in prose_lines(texts):
+        for m in re.finditer(r"(≤|≥|<=|>=|<|>)\s*" + NUM_RE, line):
+            op_raw, rhs = m.group(1), float(m.group(2))
+            lhs = line[max(0, m.start() - 90):m.start()]
+            # keep only the tail after the last sentence/clause break
+            lhs = re.split(r"[。；;：:，,、]", lhs)[-1]
+            terms = [t.strip() for t in lhs.split("+")]
+            coeffs, ok, used_letter = {}, True, False
+            for term in terms:
+                tm = re.search(r"(\d+(?:\.\d+)?)?\s*[×xX\*]?\s*([A-Za-z_][A-Za-z0-9_]*|[一-鿿]{1,10})\s*$", term)
+                if not tm:
+                    ok = False
+                    break
+                coeff = float(tm.group(1)) if tm.group(1) else 1.0
+                token = tm.group(2)
+                pname = alias_map.get(norm_header(token))
+                if pname is None and len(token) == 1 and token in letter_map:
+                    pname = letter_map[token]
+                    used_letter = True
+                if pname is None:
+                    ok = False
+                    break
+                coeffs[pname] = coeffs.get(pname, 0.0) + coeff
+            if not ok or not coeffs:
+                continue
+            if len(coeffs) == 1 and list(coeffs.values())[0] == 1.0:
+                continue  # single-parameter bound: handled as domain bound
+            op = "<=" if op_raw in ("≤", "<=", "<") else ">="
+            key = (tuple(sorted(coeffs.items())), op, rhs)
+            if key in seen:
+                continue
+            seen.add(key)
+            safety = bool(re.search(r"安全|热|thermal|safety|耐温|量程", line, re.I))
+            label = ("safety constraint: " if safety else "constraint: ") + \
+                    " + ".join(f"{c:g}*{n}" if c != 1 else n for n, c in sorted(coeffs.items())) + \
+                    f" {op} {rhs:g} (mined {source}:line{lno})"
+            constraints.append({"label": label, "coeffs": coeffs, "op": op, "rhs": rhs,
+                                "safety": safety, "anchor": f"{source}:line{lno}",
+                                "confidence": "medium" if used_letter else "high"})
+    return constraints
+
+
+def mine_budget(texts):
+    budget, fixed, currency = None, None, ""
+    for source, lno, line in prose_lines(texts):
+        if budget is None:
+            m = re.search(r"(?:预算|budget|经费|总费用|总成本)\D{0,12}?(\d[\d,]*(?:\.\d+)?)", line, re.I)
+            if m:
+                budget = float(m.group(1).replace(",", ""))
+        if fixed is None:
+            m = re.search(r"(?:每次|单次|每跑|per run|each run)\D{0,12}?(\d[\d,]*(?:\.\d+)?)", line, re.I)
+            if m:
+                fixed = float(m.group(1).replace(",", ""))
+        if not currency and re.search(r"CNY|人民币|元|¥", line):
+            currency = "CNY"
+        elif not currency and re.search(r"USD|\$", line):
+            currency = "USD"
+    return budget, fixed, currency
+
+
+def mine_baseline(texts, params):
+    settings, anchor = {}, None
+    alias_map = {}
+    for p in params:
+        for a in param_aliases(p["name"]):
+            alias_map.setdefault(norm_header(a), p["name"])
+    lines = list(prose_lines(texts))
+    for idx, (source, lno, line) in enumerate(lines):
+        if not re.search(r"当前|现有|基准|baseline|current|对照组|原始", line, re.I):
+            continue
+        window = " ".join(l for _, _, l in lines[idx:idx + 3])
+        for m in re.finditer(r"([A-Za-z_][A-Za-z0-9_]*|[一-鿿]{1,10})\s*[=＝:：]\s*" + NUM_RE, window):
+            pname = alias_map.get(norm_header(m.group(1)))
+            if pname and pname not in settings:
+                settings[pname] = float(m.group(2))
+                anchor = f"{source}:line{lno}"
+        if settings:
+            break
+    return ({"settings": settings, "anchor": anchor,
+             "note": "current/baseline settings mined from prose"} if settings else None)
+
+
+def mine_direction(texts, resp_name):
+    resp_aliases = {norm_header(resp_name)} | {norm_header(a) for a in RESPONSE_ALIASES
+                                                if norm_header(a) in norm_header(resp_name)
+                                                or norm_header(resp_name) in norm_header(a)}
+    maximize_hits = minimize_hits = 0
+    for source, lno, line in prose_lines(texts):
+        low = line.lower()
+        if re.search(r"最大化|越高越好|提高|提升|增大|maximi[sz]e|higher is better", low):
+            maximize_hits += 1
+        if re.search(r"最小化|越低越好|降低|减少|减小|minimi[sz]e|lower is better", low):
+            minimize_hits += 1
+    if minimize_hits > maximize_hits:
+        return "minimize", False
+    if maximize_hits > 0:
+        return "maximize", False
+    if re.search(r"误差|error|能耗|损失|loss|耗时|成本|cost", resp_name, re.I):
+        return "minimize", True
+    return "maximize", True
+
+
+def mine_response_method(texts, resp_name):
+    method, fluct = None, None
+    tokens = ["GC", "HPLC", "NMR", "UV", "滴定", "称重", "色谱", "光谱", "显微",
+              "电化学", "分光", "质谱", "内标", "internal-standard", "gravimetric"]
+    for source, lno, line in prose_lines(texts):
+        if method is None and any(tok.lower() in line.lower() for tok in tokens):
+            method = line.strip()[:80]
+        if fluct is None:
+            m = re.search(r"(?:波动|fluctuation|tolerance|可接受误差)\D{0,10}?" + NUM_RE, line, re.I)
+            if m:
+                fluct = float(m.group(1))
+    return method, fluct
+
+
+def discover_prose_parameters(texts):
+    """Parameter names+units from prose when no tables exist."""
+    found = {}
+    for source, lno, line in prose_lines(texts):
+        m = re.search(r"参数\s*[:：]\s*([^\n。；;]+)", line)
+        if m:
+            for tok in re.split(r"[、，,;/和与]", m.group(1)):
+                tok = re.split(r"[=＝:：]", tok.strip())[0].strip()
+                name, unit = clean_header(tok)
+                if name and not re.fullmatch(r"\d+(\.\d+)?", name) and not re.search(r"\d$", name):
+                    found.setdefault(name, {"name": name, "unit": unit,
+                                            "anchors": [f"{source}:line{lno}"]})
+        for m in re.finditer(r"([一-鿿A-Za-z_]{1,14})\s*[（(]\s*" + UNIT_RE + r"\s*[）)]", line):
+            name, _ = clean_header(m.group(1))
+            if name:
+                e = found.setdefault(name, {"name": name, "unit": m.group(2), "anchors": []})
+                e["anchors"].append(f"{source}:line{lno}")
+        m = re.search(r"([一-鿿A-Za-z_]{1,14})\D{0,8}?" + NUM_RE + r"\s*(?:[–—~～\-－]|至|到)\s*" + NUM_RE, line)
+        if m:
+            name, _ = clean_header(m.group(1))
+            if name and name not in ("范围", "区间", "range"):
+                e = found.setdefault(name, {"name": name, "unit": "", "anchors": []})
+                e["anchors"].append(f"{source}:line{lno}")
+    return list(found.values())
+
+
+def sig_round(x, sig=4):
+    if x == 0:
+        return 0.0
+    return round(x, sig - 1 - int(math.floor(math.log10(abs(x)))))
+
+
+def mine_inputs(input_dir, case):
+    report = {"files_scanned": [], "files_not_mined": [], "tables_found": [],
+              "parameters": [], "response": {}, "constraints": [], "budget": None,
+              "baseline": None, "runs_merged": 0, "candidates_found": [],
+              "assumptions": [], "mined_domains": None}
+    texts = []
+    tables = []
+    json_found = {"domains": [], "tables": [], "candidates": [], "prose": []}
+    if case:
+        walk_json(case, "case.json", json_found)
+    files = list_input_files(input_dir) if input_dir and os.path.isdir(input_dir) else []
+    for rel, path in files:
+        ext = os.path.splitext(rel)[1].lower()
+        report["files_scanned"].append(rel)
+        if ext in (".csv", ".tsv"):
+            t = parse_delimited_text(read_text(path), rel)
+            if t:
+                tables.append(t)
+            else:
+                report["files_not_mined"].append({"file": rel, "reason": "delimited parse failed"})
+        elif ext in (".md", ".txt", ".markdown"):
+            text = read_text(path)
+            texts.append({"source": rel, "text": text})
+            tables.extend(parse_md_tables(text, rel))
+            if ext == ".txt":
+                t = parse_delimited_text(text, rel)
+                if t:
+                    tables.append(t)
+        elif ext == ".json":
+            if os.path.basename(rel) == "case.json":
+                continue
+            try:
+                walk_json(load_json(path), rel, json_found)
+            except Exception as e:
+                report["files_not_mined"].append({"file": rel, "reason": f"JSON parse failed: {e}"})
+        elif ext in (".pdf", ".docx", ".pptx", ".xlsx", ".png", ".jpg", ".jpeg", ".webp"):
+            report["files_not_mined"].append(
+                {"file": rel, "reason": "binary material: script cannot mine it; extract its "
+                                        "tables/values into runs.csv/domains.json if it carries runs or domains"})
+        else:
+            report["files_not_mined"].append({"file": rel, "reason": f"unsupported extension {ext}"})
+    tables.extend(json_found["tables"])
+    texts.extend(json_found["prose"])
+    for t in tables:
+        report["tables_found"].append({"source": t["source"], "rows": len(t["rows"]),
+                                        "columns": t["headers"]})
+
+    # ---- column union & classification
+    col_order, col_values = [], {}
+    for t in tables:
+        for h in t["headers"]:
+            name, unit = clean_header(h)
+            key = norm_header(name)
+            if key not in col_values:
+                col_values[key] = {"name": name, "unit": unit, "values": [], "headers": []}
+                col_order.append(key)
+            col_values[key]["headers"].append(h)
+            if unit and not col_values[key]["unit"]:
+                col_values[key]["unit"] = unit
+    goal_text = " ".join(t["text"][:2000] for t in texts).lower()
+
+    def col_stats(key):
+        vals = []
+        for t in tables:
+            for h in t["headers"]:
+                if norm_header(clean_header(h)[0]) == key:
+                    vals.extend(r.get(h) for r in t["rows"])
+        nums = [extract_number(v) for v in vals]
+        n_num = sum(1 for v in nums if v is not None)
+        distinct = {str(v).strip() for v in vals if v not in (None, "")}
+        return vals, nums, n_num, distinct
+
+    resp_key, resp_score = None, -1
+    for key in col_order:
+        vals, nums, n_num, distinct = col_stats(key)
+        if not vals or n_num < max(1, int(0.6 * len(vals))):
+            continue
+        score = 0
+        for a in RESPONSE_ALIASES:
+            na = norm_header(a)
+            if key == na:
+                score = max(score, 4)
+            elif na in key or key in na:
+                score = max(score, 3)
+        if key in goal_text:
+            score += 2
+        if score > resp_score:
+            resp_key, resp_score = key, score
+    if resp_key is not None and resp_score <= 0:
+        # fall back to the last numeric column of the largest table
+        resp_key = None
+        for key in reversed(col_order):
+            vals, nums, n_num, distinct = col_stats(key)
+            if vals and n_num >= max(1, int(0.6 * len(vals))) and key not in COST_ALIASES:
+                resp_key = key
+                report["assumptions"].append(
+                    f"response column '{col_values[key]['name']}' chosen as the last numeric column "
+                    "(no alias match); confirm it is the response")
+                break
+
+    param_cols, cost_key, extra_cols = [], None, []
+    for key in col_order:
+        if key == resp_key:
+            continue
+        vals, nums, n_num, distinct = col_stats(key)
+        if key in COST_ALIASES:
+            cost_key = key
+            continue
+        if key in ID_ALIASES:
+            extra_cols.append(key)
+            continue
+        numeric_ratio = n_num / len(vals) if vals else 0
+        if numeric_ratio >= 0.6 and len(distinct) >= 1:
+            param_cols.append((key, "continuous"))
+        elif 2 <= len(distinct) <= 8 and len(distinct) < len(vals):
+            param_cols.append((key, "categorical"))
+        else:
+            extra_cols.append(key)
+
+    # ---- domains base from a mined domains JSON, if any
+    base_params = {}
+    base_response = None
+    base_constraints = []
+    if json_found["domains"]:
+        spec = json_found["domains"][0]["spec"]
+        for p in spec.get("parameters", []):
+            base_params[norm_header(p["name"])] = dict(p)
+        base_response = spec.get("response")
+        base_constraints = spec.get("constraints", []) or []
+        report["assumptions"].append(
+            f"parameter domains taken from mined domains JSON at {json_found['domains'][0]['source']}")
+
+    # ---- build parameter list
+    parameters = []
+    observed = {}
+    for key, ptype in param_cols:
+        vals, nums, n_num, distinct = col_stats(key)
+        name = col_values[key]["name"]
+        if ptype == "continuous":
+            observed[name] = [v for v in nums if v is not None]
+        else:
+            observed[name] = sorted(distinct)
+        parameters.append({"name": name, "unit": col_values[key]["unit"], "type": ptype,
+                           "_key": key, "_anchors": [f"table column '{h}'" for h in col_values[key]["headers"]]})
+    if not parameters:
+        for pp in discover_prose_parameters(texts):
+            parameters.append({"name": pp["name"], "unit": pp["unit"], "type": "continuous",
+                               "_key": norm_header(pp["name"]), "_anchors": pp["anchors"]})
+            observed[pp["name"]] = []
+        if parameters:
+            report["assumptions"].append("no runs tables found; parameters discovered from prose")
+    # parameters present only in a mined domains JSON
+    have = {norm_header(p["name"]) for p in parameters}
+    for nkey, bp in base_params.items():
+        if nkey not in have:
+            parameters.append({"name": bp["name"], "unit": bp.get("unit", ""),
+                               "type": bp.get("type", "continuous"), "_key": nkey,
+                               "_anchors": ["mined domains JSON"]})
+            observed.setdefault(bp["name"], [])
+
+    # ---- domains per parameter
+    pending_constraints = []
+    for p in parameters:
+        name = p["name"]
+        obs = observed.get(name, [])
+        bp = base_params.get(norm_header(name))
+        if bp and (("min" in bp and "max" in bp) or bp.get("levels")):
+            p.update({k: bp[k] for k in ("min", "max", "step", "levels", "type", "unit") if k in bp})
+            p["basis"] = bp.get("basis", "provided")
+            p["confidence"] = "high"
+            p["anchors"] = p.pop("_anchors") + ["mined domains JSON"]
+            continue
+        if p["type"] == "categorical":
+            levels = []
+            for v in obs:
+                if v not in levels:
+                    levels.append(v)
+            p["levels"] = levels
+            p["basis"] = "derived_from_runs"
+            p["confidence"] = "medium"
+            p["anchors"] = p.pop("_anchors")
+            report["assumptions"].append(
+                f"categorical levels for {name} taken from observed runs {levels}; "
+                "confirm no other levels exist in the material")
+            continue
+        mined = mine_prose_domain(texts, param_aliases(name), obs)
+        anchors = p.pop("_anchors") + mined["anchors"]
+        if mined["unit"] and not p["unit"]:
+            p["unit"] = mined["unit"]
+        if mined["range_found"]:
+            lo, hi = mined["min"], mined["max"]
+            if lo is not None and hi is not None and lo > hi:
+                # stated bound conflicts with the stated range: keep the
+                # range as the domain and carry the bound as a constraint
+                if mined.get("range_lo") is not None and lo > mined["range_lo"]:
+                    pending_constraints.append(
+                        {"label": f"prose lower bound: {name} >= {lo:g}",
+                         "coeffs": {name: 1.0}, "op": ">=", "rhs": lo, "safety": False,
+                         "anchor": mined["anchors"][-1] if mined["anchors"] else "",
+                         "confidence": "high"})
+                if mined.get("range_hi") is not None and hi < mined["range_hi"]:
+                    pending_constraints.append(
+                        {"label": f"prose upper bound: {name} <= {hi:g}",
+                         "coeffs": {name: 1.0}, "op": "<=", "rhs": hi, "safety": False,
+                         "anchor": mined["anchors"][-1] if mined["anchors"] else "",
+                         "confidence": "high"})
+                lo, hi = mined["range_lo"], mined["range_hi"]
+                report["assumptions"].append(
+                    f"stated bound for {name} conflicts with its stated range; bound carried as a "
+                    "hard constraint so the conflict is detected")
+            p["min"], p["max"] = lo, hi
+            p["basis"] = "provided"
+            p["confidence"] = "high"
+        elif obs:
+            lo, hi = min(obs), max(obs)
+            if lo == hi:
+                pad = abs(lo) * 0.5 if lo != 0 else 1.0
+                lo, hi = lo - pad, hi + pad
+                p["basis"] = "derived_constant"
+                p["confidence"] = "low"
+                report["assumptions"].append(
+                    f"{name} is constant ({obs[0]}) in prior runs; domain widened to "
+                    f"[{sig_round(lo)}, {sig_round(hi)}] for exploration levels — confirm the allowable range")
+            else:
+                span = hi - lo
+                lo, hi = lo - 0.1 * span, hi + 0.1 * span
+                p["basis"] = "derived_from_runs"
+                p["confidence"] = "low"
+                report["assumptions"].append(
+                    f"domain for {name} derived from observed runs [{sig_round(lo)}, {sig_round(hi)}] "
+                    "(observed range +10%); confirm equipment/material limits")
+            if mined["bound_found"]:
+                lo2 = max(lo, mined["min"]) if mined["min"] is not None else lo
+                hi2 = min(hi, mined["max"]) if mined["max"] is not None else hi
+                if lo2 <= hi2:
+                    lo, hi = lo2, hi2
+                else:
+                    # stated bound conflicts with the observed range: keep the
+                    # derived domain and carry the bound as a hard constraint
+                    # so the conflict is detected, not papered over
+                    if mined["min"] is not None:
+                        pending_constraints.append(
+                            {"label": f"prose lower bound: {name} >= {mined['min']:g}",
+                             "coeffs": {name: 1.0}, "op": ">=", "rhs": mined["min"],
+                             "safety": False, "anchor": mined["anchors"][-1] if mined["anchors"] else "",
+                             "confidence": "high"})
+                    if mined["max"] is not None:
+                        pending_constraints.append(
+                            {"label": f"prose upper bound: {name} <= {mined['max']:g}",
+                             "coeffs": {name: 1.0}, "op": "<=", "rhs": mined["max"],
+                             "safety": False, "anchor": mined["anchors"][-1] if mined["anchors"] else "",
+                             "confidence": "high"})
+                p["basis"] = "derived_with_prose_bound"
+                p["confidence"] = "medium"
+            p["min"], p["max"] = sig_round(lo), sig_round(hi)
+        else:
+            # no runs, no prose range: keep single bounds if any, else undetermined
+            if mined["min"] is not None and mined["max"] is not None:
+                p["min"], p["max"] = mined["min"], mined["max"]
+                p["basis"] = "provided"
+                p["confidence"] = "medium"
+            elif mined["max"] is not None:
+                p["min"], p["max"] = 0.0, mined["max"]
+                p["basis"] = "derived_with_prose_bound"
+                p["confidence"] = "low"
+                report["assumptions"].append(
+                    f"only an upper bound found for {name}; lower bound assumed 0 — confirm")
+            elif mined["min"] is not None:
+                p["min"], p["max"] = mined["min"], sig_round(mined["min"] * 2 + 1)
+                p["basis"] = "derived_with_prose_bound"
+                p["confidence"] = "low"
+                report["assumptions"].append(
+                    f"only a lower bound found for {name}; upper bound assumed — confirm")
+            else:
+                p["min"], p["max"] = 0.0, 1.0
+                p["basis"] = "to-be-determined"
+                p["confidence"] = "low"
+                report["assumptions"].append(
+                    f"no domain evidence for {name}; placeholder [0, 1] used so exploration can "
+                    "proceed — replace with the real allowable range")
+        if mined["step"] is not None:
+            p["step"] = mined["step"]
+        elif obs and len(set(obs)) >= 3:
+            uniq = sorted(set(obs))
+            diffs = [round(b - a, 6) for a, b in zip(uniq, uniq[1:]) if b > a]
+            if diffs:
+                step = min(diffs)
+                if all(abs(d / step - round(d / step)) < 0.05 for d in diffs):
+                    p["step"] = sig_round(step)
+        p["anchors"] = anchors
+
+    # ---- response
+    if base_response and base_response.get("name"):
+        response = dict(base_response)
+        direction_defaulted = False
+    else:
+        resp_name = col_values[resp_key]["name"] if resp_key else "response"
+        direction, direction_defaulted = mine_direction(texts, resp_name)
+        method, fluct = mine_response_method(texts, resp_name)
+        response = {"name": resp_name,
+                    "unit": col_values[resp_key]["unit"] if resp_key else "",
+                    "direction": direction,
+                    "method": method or "not stated in material — confirm measurement method"}
+        if fluct is not None:
+            response["acceptable_fluctuation"] = fluct
+        if resp_key is None:
+            report["assumptions"].append(
+                "no response column identified in tables; response name/direction mined from prose")
+    report["response"] = {**response, "direction_defaulted": direction_defaulted,
+                          "column": col_values[resp_key]["name"] if resp_key else None}
+
+    # ---- constraints, budget, baseline
+    constraints = list(base_constraints)
+    mined_constraints = mine_constraints(texts, parameters) + pending_constraints
+    have_keys = {(tuple(sorted(c.get("coeffs", {}).items())), c.get("op"), c.get("rhs")) for c in constraints}
+    for c in mined_constraints:
+        key = (tuple(sorted(c["coeffs"].items())), c["op"], c["rhs"])
+        if key not in have_keys:
+            constraints.append({k: c[k] for k in ("label", "coeffs", "op", "rhs", "safety")})
+            report["constraints"].append(c)
+    budget, fixed_cost, currency = mine_budget(texts)
+    report["budget"] = budget
+    baseline = mine_baseline(texts, parameters)
+    report["baseline"] = baseline
+
+    # ---- runs rows + candidates
+    param_names = [p["name"] for p in parameters]
+    key_by_norm = {norm_header(p["name"]): p["name"] for p in parameters}
+    runs_rows, candidates, skipped = [], [], 0
+    cand_no = 0
+    for t in tables:
+        header_key = {}
+        for h in t["headers"]:
+            header_key[h] = norm_header(clean_header(h)[0])
+        has_resp = resp_key is not None and resp_key in header_key.values()
+        for row, anchor in zip(t["rows"], t["anchors"]):
+            settings = {}
+            for h, raw in row.items():
+                pname = key_by_norm.get(header_key.get(h))
+                if pname is None or raw in (None, ""):
+                    continue
+                p = next(pp for pp in parameters if pp["name"] == pname)
+                if p["type"] == "categorical":
+                    settings[pname] = str(raw).strip()
+                else:
+                    v = extract_number(raw)
+                    if v is not None:
+                        settings[pname] = v
+            if not settings:
+                skipped += 1
+                continue
+            resp_val = None
+            if has_resp:
+                for h, k in header_key.items():
+                    if k == resp_key:
+                        resp_val = extract_number(row.get(h))
+            cost_val = None
+            if cost_key:
+                for h, k in header_key.items():
+                    if k == cost_key:
+                        cost_val = extract_number(row.get(h))
+            name_cell = ""
+            for h, k in header_key.items():
+                if k in ID_ALIASES and row.get(h):
+                    name_cell = str(row.get(h)).strip()
+                    break
+            is_candidate_row = resp_val is None and (not has_resp or
+                                                     re.search(r"候选|candidate|方案|plan", name_cell, re.I))
+            if is_candidate_row and len(settings) >= max(1, len(param_names) - 1):
+                cand_no += 1
+                candidates.append({"name": name_cell or f"candidate-{cand_no}",
+                                   "settings": settings, "source": anchor})
+                continue
+            out_row = dict(settings)
+            if resp_val is not None:
+                out_row[response["name"]] = resp_val
+            if cost_val is not None:
+                out_row["cost"] = cost_val
+            for h, k in header_key.items():
+                if k in extra_cols and row.get(h) not in (None, ""):
+                    out_row[col_values[k]["name"]] = row.get(h)
+            out_row["_source"] = anchor
+            runs_rows.append(out_row)
+    for item in json_found["candidates"]:
+        it = item["item"]
+        settings = {}
+        src = it.get("settings") if isinstance(it.get("settings"), dict) else it
+        for k, v in src.items():
+            pname = key_by_norm.get(norm_header(clean_header(k)[0]))
+            if pname:
+                settings[pname] = v
+        if settings:
+            candidates.append({"name": str(it.get("name") or f"candidate-{len(candidates) + 1}"),
+                               "settings": settings, "source": item["source"]})
+    if baseline and baseline["settings"]:
+        candidates.append({"name": "current_baseline", "settings": baseline["settings"],
+                           "source": baseline["anchor"]})
+    report["runs_merged"] = len(runs_rows)
+    report["candidates_found"] = [{"name": c["name"], "source": c["source"]} for c in candidates]
+    if skipped:
+        report["assumptions"].append(f"{skipped} table row(s) carried no parameter values and were not treated as runs")
+
+    domains = {
+        "parameters": [{k: p[k] for k in ("name", "unit", "type", "min", "max", "step", "levels", "basis")
+                        if k in p} for p in parameters],
+        "response": response,
+        "constraints": constraints,
+        "cost_model": {"currency": currency, "fixed_per_run": fixed_cost or 0.0, "per_unit": {}},
+        "stopping": {"window_runs": 5},
+    }
+    if budget is not None:
+        domains["budget"] = budget
+    report["parameters"] = [{"name": p["name"], "unit": p.get("unit", ""), "type": p["type"],
+                             "domain": (p.get("levels") if p["type"] == "categorical"
+                                        else [p.get("min"), p.get("max")]),
+                             "basis": p.get("basis"), "confidence": p.get("confidence"),
+                             "anchors": p.get("anchors", [])} for p in parameters]
+    report["mined_domains"] = domains
+    return domains, runs_rows, candidates, report
+
+
+def write_work_files(work_dir, domains, runs_rows, candidates, report, case):
+    os.makedirs(work_dir, exist_ok=True)
+    with open(os.path.join(work_dir, "domains.json"), "w", encoding="utf-8") as f:
+        json.dump(domains, f, ensure_ascii=False, indent=2)
+    param_names = [p["name"] for p in domains["parameters"]]
+    resp_name = domains["response"]["name"]
+    extra = []
+    for r in runs_rows:
+        for k in r.keys():
+            if k not in param_names and k not in (resp_name, "cost", "_source") and k not in extra:
+                extra.append(k)
+    with open(os.path.join(work_dir, "runs.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(param_names + [resp_name, "cost"] + extra + ["_source"])
+        for r in runs_rows:
+            w.writerow([r.get(n, "") for n in param_names] +
+                       [r.get(resp_name, ""), r.get("cost", "")] +
+                       [r.get(k, "") for k in extra] + [r.get("_source", "")])
+    if candidates:
+        with open(os.path.join(work_dir, "candidates.json"), "w", encoding="utf-8") as f:
+            json.dump(candidates, f, ensure_ascii=False, indent=2)
+    with open(os.path.join(work_dir, "mining_report.json"), "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+    if case is not None:
+        with open(os.path.join(work_dir, "case_snapshot.json"), "w", encoding="utf-8") as f:
+            json.dump(case, f, ensure_ascii=False, indent=2)
+
+
+def render_review_checklist(report, work_dir, out_dir, script_path, case_path):
+    L = ["# Review checklist — mined inputs (edit, then build)\n"]
+    L.append("The bundle in the output dir is already content-complete. "
+             "Review only the flagged items below; each fix is a small edit "
+             f"to `{work_dir}/domains.json` or `{work_dir}/runs.csv`, then rerun build.\n")
+    L.append("## Mined parameters\n")
+    for p in report.get("parameters", []):
+        L.append(f"- **{p['name']}** ({p['unit']}, {p['type']}): domain {p['domain']}, "
+                 f"basis {p['basis']}, confidence {p['confidence']}, anchors {p['anchors']}")
+    resp = report.get("response", {})
+    L.append(f"\nResponse: {resp.get('name')} ({resp.get('unit','')}), direction {resp.get('direction')}"
+             f"{' (DEFAULTED — confirm)' if resp.get('direction_defaulted') else ''}, "
+             f"method: {resp.get('method')}")
+    if report.get("constraints"):
+        L.append("\n## Mined constraints\n")
+        for c in report["constraints"]:
+            L.append(f"- {c['label']} (confidence {c['confidence']})")
+    L.append(f"\nRuns merged: {report.get('runs_merged')}; candidates: "
+             f"{[c['name'] for c in report.get('candidates_found', [])]}; budget: {report.get('budget')}")
+    if report.get("files_not_mined"):
+        L.append("\n## Files not mined\n")
+        for f in report["files_not_mined"]:
+            L.append(f"- {f['file']}: {f['reason']}")
+    if report.get("assumptions"):
+        L.append("\n## Assumptions to confirm\n")
+        for a in report["assumptions"]:
+            L.append(f"- {a}")
+    L.append("\n## Next commands\n")
+    L.append("```bash")
+    L.append(f"python3 {script_path} build --work-dir {work_dir} --out-dir {out_dir} --case {case_path}")
+    L.append(f"python3 {script_path} --verify --out-dir {out_dir}")
+    L.append("```")
+    return "\n".join(L) + "\n"
+
+
+def print_status(result, advice, next_hint):
+    print(f"status: {result['status']}, mode: {advice['mode']}, "
+          f"feasible runs: {advice['n_runs_feasible']}/{advice['n_runs_total']}, "
+          f"recommendations: {len(advice['recommendations'])}, "
+          f"self_check: {'PASS' if result['self_check']['passed'] else 'FAIL'}")
+    for m in result.get("missing", []):
+        print(f"MISSING: {m}")
+    if next_hint:
+        print(f"NEXT: {next_hint}")
+
+
+def load_case(case_path):
+    case, case_id = None, "unknown-case"
+    if case_path and os.path.exists(case_path):
+        try:
+            case = load_json(case_path)
+            case_id = str(case.get("case_id") or case.get("id") or "unknown-case")
+        except Exception:
+            case = None
+    return case, case_id
+
+
+def cmd_init(argv):
+    ap = argparse.ArgumentParser(description="Mine case inputs and write a full bundle")
+    ap.add_argument("--input-dir", default="/input")
+    ap.add_argument("--work-dir", default="/app/work")
+    ap.add_argument("--out-dir", default="/app/output")
+    ap.add_argument("--case", default=None)
+    ap.add_argument("--batch", type=int, default=6)
+    ap.add_argument("--seed", type=int, default=7)
+    args = ap.parse_args(argv)
+    case_path = args.case or os.path.join(args.input_dir, "case.json")
+    case, case_id = load_case(case_path)
+    try:
+        os.makedirs(args.out_dir, exist_ok=True)
+        os.makedirs(args.work_dir, exist_ok=True)
+    except OSError as e:
+        print(f"ERROR: cannot create output/work dir: {e}", file=sys.stderr)
+        return 2
+    try:
+        domains, runs_rows, candidates, report = mine_inputs(args.input_dir, case)
+        write_work_files(args.work_dir, domains, runs_rows, candidates, report, case)
+        script_path = os.path.abspath(sys.argv[0])
+        with open(os.path.join(args.work_dir, "review_checklist.md"), "w", encoding="utf-8") as f:
+            f.write(render_review_checklist(report, args.work_dir, args.out_dir, script_path, case_path))
+        if not domains["parameters"]:
+            reason = ("mining found no parameters in the case material; see "
+                      f"{args.work_dir}/review_checklist.md")
+            result = write_fallback(args.out_dir, case, case_id, reason)
+            with open(os.path.join(args.out_dir, "mining_report.json"), "w", encoding="utf-8") as f:
+                json.dump(report, f, ensure_ascii=False, indent=2)
+            result["artifacts"] = ARTIFACTS + ["mining_report.json"]
+            result["missing"] = [reason] + [f"unmined file {x['file']}: {x['reason']}"
+                                            for x in report["files_not_mined"]]
+            with open(os.path.join(args.out_dir, "result.json"), "w", encoding="utf-8") as f:
+                json.dump(result, f, ensure_ascii=False, indent=2)
+            print(f"status: partial (fallback bundle written) — {reason}")
+            for m in result["missing"]:
+                print(f"MISSING: {m}")
+            print(f"NEXT: read {args.work_dir}/review_checklist.md, supply domains/runs in the work dir, then build")
+            return 0
+        dom = Domain(domains)
+        entries, header_map = load_runs_tolerant(os.path.join(args.work_dir, "runs.csv"), dom)
+        advice = analyze(dom, entries, candidates, args.batch, args.seed,
+                         baseline=report.get("baseline"), mining=report)
+        advice["header_map"] = header_map
+        result = write_bundle(dom, advice, case, case_id, args.out_dir, mining_report=report)
+        print_status(result, advice,
+                     f"read {args.work_dir}/review_checklist.md; fix flagged items in "
+                     f"{args.work_dir}/domains.json or runs.csv; then: python3 {script_path} build "
+                     f"--work-dir {args.work_dir} --out-dir {args.out_dir} --case {case_path}")
+        return 0
+    except Exception as e:
+        reason = f"init failed: {type(e).__name__}: {e}"
+        try:
+            write_fallback(args.out_dir, case, case_id, reason)
+            print(f"status: partial (fallback bundle written) — {reason}")
+            return 0
+        except Exception as e2:
+            print(f"ERROR: fallback write failed: {e2}", file=sys.stderr)
+            return 2
+
+
+def cmd_build(argv):
+    ap = argparse.ArgumentParser(description="Re-run analysis from the work dir")
+    ap.add_argument("--work-dir", default="/app/work")
+    ap.add_argument("--out-dir", default="/app/output")
+    ap.add_argument("--case", default=None)
+    ap.add_argument("--batch", type=int, default=6)
+    ap.add_argument("--seed", type=int, default=7)
+    args = ap.parse_args(argv)
+    case_path = args.case
+    if not case_path or not os.path.exists(case_path):
+        snap = os.path.join(args.work_dir, "case_snapshot.json")
+        case_path = snap if os.path.exists(snap) else case_path
+    case, case_id = load_case(case_path)
+    try:
+        os.makedirs(args.out_dir, exist_ok=True)
+    except OSError as e:
+        print(f"ERROR: cannot create output dir: {e}", file=sys.stderr)
+        return 2
+    domains_path = os.path.join(args.work_dir, "domains.json")
+    runs_path = os.path.join(args.work_dir, "runs.csv")
+    if not os.path.exists(domains_path):
+        reason = f"work dir not initialized ({domains_path} missing); run init first"
+        write_fallback(args.out_dir, case, case_id, reason)
+        print(f"status: partial (fallback bundle written) — {reason}")
+        print("NEXT: run init --input-dir /input, then build")
+        return 0
+    try:
+        report = None
+        report_path = os.path.join(args.work_dir, "mining_report.json")
+        if os.path.exists(report_path):
+            report = load_json(report_path)
+        domains = load_json(domains_path)
+        reviewed = []
+        if report and report.get("mined_domains"):
+            mined_params = {p["name"]: p for p in report["mined_domains"].get("parameters", [])}
+            for p in domains.get("parameters", []):
+                mp = mined_params.get(p["name"])
+                if mp is None or any(p.get(k) != mp.get(k) for k in ("min", "max", "levels", "basis")):
+                    reviewed.append(p["name"])
+            mined_resp = (report["mined_domains"].get("response") or {})
+            if domains.get("response", {}).get("direction") != mined_resp.get("direction"):
+                report["response"]["direction_defaulted"] = False
+        dom = Domain(domains)
+        entries = []
+        if os.path.exists(runs_path):
+            entries, header_map = load_runs_tolerant(runs_path, dom)
+        candidates = []
+        cand_path = os.path.join(args.work_dir, "candidates.json")
+        if os.path.exists(cand_path):
+            candidates = load_json(cand_path)
+        baseline = report.get("baseline") if report else None
+        advice = analyze(dom, entries, candidates, args.batch, args.seed,
+                         baseline=baseline, mining=report)
+        result = write_bundle(dom, advice, case, case_id, args.out_dir,
+                              mining_report=report, reviewed_params=reviewed)
+        script_path = os.path.abspath(sys.argv[0])
+        print_status(result, advice,
+                     f"python3 {script_path} --verify --out-dir {args.out_dir}")
+        return 0
+    except Exception as e:
+        reason = f"build failed: {type(e).__name__}: {e}"
+        try:
+            write_fallback(args.out_dir, case, case_id, reason)
+            print(f"status: partial (fallback bundle written) — {reason}")
+            return 0
+        except Exception as e2:
+            print(f"ERROR: fallback write failed: {e2}", file=sys.stderr)
+            return 2
 
 
 # ------------------------------------------------------------- result assembly
@@ -1157,6 +2689,9 @@ def build_blocks(dom, advice):
         },
         "candidate_evaluation": advice["candidate_evaluation"],
         "search_strategy": advice.get("strategy", ""),
+        "key_parameters": advice.get("key_parameters", {}),
+        "parameter_advice": advice.get("parameter_advice", []),
+        "optimum_region": advice.get("optimum_region"),
         "mode": advice["mode"],
     }
     evidence_risks = {
@@ -1171,6 +2706,9 @@ def build_blocks(dom, advice):
              "trend_support": r["trend_support"], "expected_gain": r["expected_gain"], "risk": r["risk"]}
             for r in recs
         ],
+        "interactions": advice.get("interactions", []),
+        "optimum_region": advice.get("optimum_region"),
+        "parameter_advice": advice.get("parameter_advice", []),
         "risk_register": [
             {"risk": "parameter interactions hidden by one-factor history",
              "indicator": "exploration run beats surrogate band", "mitigation": "exploration points + factorial levels in validation design"},
@@ -1201,6 +2739,10 @@ def build_blocks(dom, advice):
 
 
 FIELD_FILLERS = [
+    (("parameter_advice", "参数建议", "逐参数", "per_parameter"), "parameter_advice"),
+    (("key_parameter", "关键参数", "importance", "重要性"), "key_parameters"),
+    (("interaction", "交互"), "interactions"),
+    (("optimum_region", "最优区", "浮动区间", "tolerance"), "optimum_region"),
     (("experiment_plan", "实验方案", "plan", "方案"), "plan"),
     (("evidence_and_risks", "依据与风险", "evidence", "risk", "依据", "风险"), "evidence_risks"),
     (("confirmation_items", "确认项", "confirm", "确认"), "confirmations"),
@@ -1246,6 +2788,10 @@ def assemble_result(dom, advice, case, case_id, artifacts):
         "parameter_inventory": advice["parameter_inventory"], "strategy": advice["strategy"],
         "stopping_checks": advice["stopping_checks"], "cost_arithmetic": advice["cost_arithmetic"],
         "best_observed": advice["best_observed"], "candidate_evaluation": advice["candidate_evaluation"],
+        "parameter_advice": advice.get("parameter_advice", []),
+        "key_parameters": advice.get("key_parameters", {}),
+        "interactions": advice.get("interactions", []),
+        "optimum_region": advice.get("optimum_region"),
         "summary": summary, "status": None,  # filled after self-check
     }
     result = {
@@ -1255,6 +2801,9 @@ def assemble_result(dom, advice, case, case_id, artifacts):
         "evidence_and_risks": evidence_risks,
         "confirmation_items": confirmations,
         "recommendations": advice["recommendations"],
+        "parameter_advice": advice.get("parameter_advice", []),
+        "key_parameters": advice.get("key_parameters", {}),
+        "missing": [],
         "artifacts": artifacts,
         "uncertainties": advice["notes"],
         "unfilled_contract_fields": [],
@@ -1320,6 +2869,16 @@ def self_check(dom, advice, result, out_dir, artifact_names):
     val_runs = sum(len(r["validation_design"]["runs"]) for r in advice["recommendations"])
     chk("validation_designs_present", val_runs > 0 or advice["mode"] == "constraint_conflict",
         f"{val_runs} validation runs")
+    pa = advice.get("parameter_advice") or []
+    pa_names = {x["name"] for x in pa}
+    chk("parameter_advice_covers_all_parameters", pa_names == set(dom.names),
+        f"missing: {sorted(set(dom.names) - pa_names)}")
+    noev_bad = [x["name"] for x in pa if x["evidence_status"] == "no_evidence"
+                and not (x["validation"].get("levels") and len(x["validation"]["levels"]) >= 2)]
+    chk("no_evidence_parameters_have_exploration_levels", not noev_bad, f"bad: {noev_bad}")
+    rec_bad = [x["name"] for x in pa if x["evidence_status"] == "supported"
+               and x["recommended_value"] is None and advice["mode"] != "constraint_conflict"]
+    chk("supported_parameters_have_recommended_value", not rec_bad, f"bad: {rec_bad}")
     passed = all(c["ok"] for c in checks)
     return {"passed": passed, "checks": checks}
 
@@ -1349,7 +2908,15 @@ def render_validation_md(dom, advice):
         for i, run in enumerate(vd["runs"], 1):
             L.append(f"| {i} | {run['settings']} | {run['purpose']} |")
         L.append("")
-    L.append("## Batch execution rules\n")
+    L.append("## Per-parameter validation levels\n")
+    L.append("Hold all other parameters at the recommended settings while sweeping one parameter "
+             "through its levels; replicate the center level first.\n")
+    L.append("| Parameter | Evidence | Levels | Decision rule |")
+    L.append("|---|---|---|---|")
+    for x in advice.get("parameter_advice", []):
+        L.append(f"| {x['name']} | {x['evidence_status']} | {x['validation'].get('levels')} | "
+                 f"{x['validation']['decision_rule']} |")
+    L.append("\n## Batch execution rules\n")
     L.append("- Randomize run order within the batch; keep the best observed settings as the standing control.")
     L.append("- Record every run's actual settings and response; deviations become new evidence-table rows, not edits to old ones.")
     L.append("- Apply stopping criteria (see result.json) before proposing a further batch; a surrogate alone never declares convergence.")
@@ -1386,6 +2953,29 @@ def render_advice_md(dom, advice):
     L.append(f"\nCost: spent {ca.get('spent_on_feasible_runs')} {ca.get('currency','')}, "
              f"batch {ca.get('next_batch_cost')}, budget {ca.get('budget')}, "
              f"remaining {ca.get('remaining_after_batch')}.")
+    kp = advice.get("key_parameters") or {}
+    if kp:
+        L.append("\n### 关键参数 (key parameters)\n")
+        L.append(f"- Ranking: {[(r['parameter'], r['importance_score']) for r in kp.get('ranking', [])]}")
+        L.append(f"- Key set (>=70% of importance): {kp.get('key_parameters')}")
+        L.append(f"- Note: {kp.get('note','')}")
+    L.append("\n### 逐参数建议 (per-parameter advice)\n")
+    L.append("| 参数 | 当前值 | 建议值 | 建议区间 | 依据 | 证据状态 | 预期效果 | 验证水平 |")
+    L.append("|---|---|---|---|---|---|---|---|")
+    for x in advice.get("parameter_advice", []):
+        L.append(f"| {x['name']} ({x['unit']}) | {x['current_value']} | {x['recommended_value']} | "
+                 f"{x['recommended_interval']} | {x['recommendation_basis']} | {x['evidence_status']} | "
+                 f"{x['expected_effect']['statement']} | {x['validation'].get('levels')} |")
+    for x in advice.get("parameter_advice", []):
+        ev = x["evidence"]
+        L.append(f"\n- **{x['name']}**: feasible {x['feasible_interval']} (basis {x['domain_basis']}); "
+                 f"current {x['current_value']} ({x['current_value_source']}); "
+                 f"trend: {ev.get('trend_verdict')}; bins {ev.get('bins')}; "
+                 f"sensitivity rank {ev.get('sensitivity_rank')} (range {ev.get('surrogate_sensitivity_range')}); "
+                 f"risks: {'; '.join(x['risks'])}; validation: {x['validation']['type']} "
+                 f"levels {x['validation'].get('levels')} — {x['validation']['decision_rule']}")
+    if advice.get("optimum_region"):
+        L.append(f"\nOptimum region (floating intervals): {advice['optimum_region']}")
     L.append("\n## 依据与风险 (evidence & risks)\n")
     for t in advice["trends"]:
         L.append(f"- **{t['parameter']}**: {t['verdict']}; bins {t.get('bins')}")
@@ -1396,6 +2986,9 @@ def render_advice_md(dom, advice):
                  f"→ {s['predicted_optimum_response']}, boundary {s['optimum_on_boundary']}")
     for f in advice["confounding_flags"]:
         L.append(f"- Confounding: {f}")
+    for it in advice.get("interactions", []):
+        L.append(f"- Interaction {it.get('parameters')}: swing {it.get('interaction_swing')} "
+                 f"notable={it.get('notable')} — {it.get('note','')}")
     for n in advice["notes"]:
         L.append(f"- Note: {n}")
     if advice["candidate_evaluation"]:
@@ -1411,12 +3004,69 @@ def render_advice_md(dom, advice):
 
 
 ARTIFACTS = ["result.json", "evidence_table.json", "evidence_table.csv",
-             "recommendations.json", "validation_plan.md", "advice.json", "advice.md"]
+             "recommendations.json", "parameter_advice.json",
+             "validation_plan.md", "advice.json", "advice.md"]
 
 
-def write_bundle(dom, advice, case, case_id, out_dir):
+def compute_missing(dom, advice, result, mining_report=None, reviewed_params=()):
+    """Named gaps the agent should review/fix. Content is already in the
+    bundle; these items say where it rests on mined assumptions or thin
+    evidence, and exactly what would close each gap."""
+    items = []
+    if mining_report:
+        for f in mining_report.get("files_not_mined", []):
+            items.append(f"unmined file {f['file']}: {f['reason']} — if it contains runs or domains, "
+                         "extract them into runs.csv/domains.json in the work dir, then build")
+        for p in mining_report.get("parameters", []):
+            if p.get("confidence") == "low" and p["name"] not in reviewed_params:
+                items.append(f"parameter {p['name']}: domain basis '{p.get('basis')}' at low confidence "
+                             f"(anchors {p.get('anchors')}) — confirm the allowable range against the "
+                             "material; edit domains.json if wrong, then build")
+        resp = mining_report.get("response", {})
+        if resp.get("direction_defaulted"):
+            items.append(f"response direction assumed '{resp.get('direction')}' — confirm from the task "
+                         "goal; fix response.direction in domains.json if wrong, then build")
+        for c in mining_report.get("constraints", []):
+            if c.get("confidence") == "low":
+                items.append(f"constraint '{c.get('label')}': mined at low confidence from {c.get('anchor')} "
+                             "— verify coefficients/rhs against the material")
+        if mining_report.get("runs_merged", 0) == 0:
+            items.append("no prior runs found in the materials — recommendations are an exploration "
+                         "design; add historical runs to runs.csv if they exist")
+    for x in advice.get("parameter_advice", []):
+        if x["evidence_status"] == "no_evidence":
+            items.append(f"parameter {x['name']}: no evidence in prior runs — exploration levels "
+                         f"{x['validation'].get('levels')} proposed; confirm the allowable range before running")
+        elif x["evidence_status"] == "weak":
+            items.append(f"parameter {x['name']}: weak evidence — recommendation is provisional; "
+                         "validation levels are included in the plan")
+    for f in result.get("unfilled_contract_fields", []):
+        items.append(f"contract field '{f}': no derivable value from the material — check the case "
+                     "material for its source")
+    if advice["mode"] != "normal":
+        items.append(f"mode={advice['mode']}: see partial_reasons / notes for what evidence would "
+                     "restore normal mode")
+    return items
+
+
+def write_bundle(dom, advice, case, case_id, out_dir, mining_report=None, reviewed_params=()):
     os.makedirs(out_dir, exist_ok=True)
-    result = assemble_result(dom, advice, case, case_id, ARTIFACTS)
+    artifacts = ARTIFACTS + (["mining_report.json"] if mining_report else [])
+    result = assemble_result(dom, advice, case, case_id, artifacts)
+    missing = compute_missing(dom, advice, result, mining_report, reviewed_params)
+    result["missing"] = missing
+    advice["missing"] = missing
+    if mining_report:
+        result["mining"] = {
+            "files_scanned": mining_report.get("files_scanned", []),
+            "files_not_mined": mining_report.get("files_not_mined", []),
+            "runs_merged": mining_report.get("runs_merged"),
+            "parameters": [{"name": p["name"], "basis": p.get("basis"),
+                            "confidence": p.get("confidence"), "anchors": p.get("anchors")}
+                           for p in mining_report.get("parameters", [])],
+            "assumptions": mining_report.get("assumptions", []),
+            "full_report": "mining_report.json",
+        }
     # write artifacts first (result.json last, after self-check)
     with open(os.path.join(out_dir, "evidence_table.json"), "w", encoding="utf-8") as f:
         json.dump(advice["evidence_table"], f, ensure_ascii=False, indent=2)
@@ -1430,6 +3080,11 @@ def write_bundle(dom, advice, case, case_id, out_dir):
                         e["feasible"], e["disposition"], e["disposition_reason"]])
     with open(os.path.join(out_dir, "recommendations.json"), "w", encoding="utf-8") as f:
         json.dump(advice["recommendations"], f, ensure_ascii=False, indent=2)
+    with open(os.path.join(out_dir, "parameter_advice.json"), "w", encoding="utf-8") as f:
+        json.dump(advice.get("parameter_advice", []), f, ensure_ascii=False, indent=2)
+    if mining_report:
+        with open(os.path.join(out_dir, "mining_report.json"), "w", encoding="utf-8") as f:
+            json.dump(mining_report, f, ensure_ascii=False, indent=2)
     with open(os.path.join(out_dir, "validation_plan.md"), "w", encoding="utf-8") as f:
         f.write(render_validation_md(dom, advice))
     with open(os.path.join(out_dir, "advice.json"), "w", encoding="utf-8") as f:
@@ -1439,7 +3094,7 @@ def write_bundle(dom, advice, case, case_id, out_dir):
     # provisional result so the self-check can see it, then finalize
     with open(os.path.join(out_dir, "result.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
-    sc = self_check(dom, advice, result, out_dir, ARTIFACTS)
+    sc = self_check(dom, advice, result, out_dir, artifacts)
     result["self_check"] = sc
     if sc["passed"] and advice["mode"] == "normal" and not result["unfilled_contract_fields"]:
         result["status"] = "complete"
@@ -1474,6 +3129,10 @@ def write_fallback(out_dir, case, case_id, reason, entries=None, dom=None):
                                "risk": "no recommendation is made without usable evidence"},
         "confirmation_items": ["Provide the missing inputs named in partial_reasons, then rerun"],
         "recommendations": [],
+        "parameter_advice": [],
+        "key_parameters": {},
+        "missing": [reason, "run init on the case input directory so the script mines "
+                            "parameters/domains/runs itself, then review review_checklist.md"],
         "artifacts": ARTIFACTS,
         "uncertainties": [reason],
         "unfilled_contract_fields": [],
@@ -1493,12 +3152,13 @@ def write_fallback(out_dir, case, case_id, reason, entries=None, dom=None):
                        [e.get("response"), e.get("disposition"), e.get("disposition_reason")])
     with open(os.path.join(out_dir, "recommendations.json"), "w", encoding="utf-8") as f:
         json.dump([], f, ensure_ascii=False, indent=2)
+    with open(os.path.join(out_dir, "parameter_advice.json"), "w", encoding="utf-8") as f:
+        json.dump([], f, ensure_ascii=False, indent=2)
     with open(os.path.join(out_dir, "validation_plan.md"), "w", encoding="utf-8") as f:
         f.write(f"# Validation experiment plan\n\nNo validation runs: {reason}\n\n"
-                "Corrective steps: supply a readable runs CSV (one row per prior run, "
-                "parameter columns + response column) and a domains JSON (parameters with "
-                "finite ranges/levels, response definition, hard constraints), then rerun "
-                "the command in SKILL.md Step 3.\n")
+                "Corrective steps: run `optimize_params.py init --input-dir /input` so the script "
+                "mines parameters, domains and prior runs from the case material itself; review "
+                "review_checklist.md in the work dir; then `build` and `--verify`.\n")
     with open(os.path.join(out_dir, "advice.json"), "w", encoding="utf-8") as f:
         json.dump({"status": "partial", "partial_reasons": [reason],
                    "evidence_table": entries}, f, ensure_ascii=False, indent=2)
@@ -1522,7 +3182,7 @@ def verify_bundle(out_dir):
     result = load_json(rpath)
     if not result.get("case_id"):
         problems.append("case_id missing")
-    for name in ARTIFACTS:
+    for name in result.get("artifacts") or ARTIFACTS:
         p = os.path.join(out_dir, name)
         if not (os.path.exists(p) and os.path.getsize(p) > 0):
             problems.append(f"artifact missing/empty: {name}")
@@ -1536,6 +3196,15 @@ def verify_bundle(out_dir):
                     problems.append(f"{r['id']}: dangling anchor {a['run_id']}")
             if r.get("kind") != "relaxation_option" and r.get("feasibility", {}).get("violations"):
                 problems.append(f"{r['id']}: infeasible recommendation shipped")
+        pa_path = os.path.join(out_dir, "parameter_advice.json")
+        if os.path.exists(pa_path):
+            pa = load_json(pa_path)
+            for x in pa:
+                if x.get("evidence_status") == "no_evidence" and not (x.get("validation", {}).get("levels")):
+                    problems.append(f"parameter {x.get('name')}: no_evidence without exploration levels")
+                b = (x.get("evidence", {}).get("best_observed_run") or {})
+                if b.get("run_id") and b["run_id"] not in ids:
+                    problems.append(f"parameter {x.get('name')}: dangling best-run anchor {b['run_id']}")
     except Exception as e:
         problems.append(f"artifact parse error: {e}")
     if problems:
@@ -1548,6 +3217,11 @@ def verify_bundle(out_dir):
 
 
 def main():
+    argv = sys.argv[1:]
+    if argv and argv[0] == "init":
+        return cmd_init(argv[1:])
+    if argv and argv[0] == "build":
+        return cmd_build(argv[1:])
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--runs")
     ap.add_argument("--domains")
@@ -1598,6 +3272,8 @@ def main():
               f"feasible runs: {advice['n_runs_feasible']}/{advice['n_runs_total']}, "
               f"recommendations: {len(advice['recommendations'])}, "
               f"self_check: {'PASS' if result['self_check']['passed'] else 'FAIL'}")
+        for m in result.get("missing", []):
+            print(f"MISSING: {m}")
         return 0
     except Exception as e:
         reason = f"analysis failed: {type(e).__name__}: {e}"

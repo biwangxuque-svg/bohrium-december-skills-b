@@ -23,7 +23,7 @@
       "errors": 13,
       "event": "build",
       "quote_checks": "performed",
-      "warnings": 9
+      "warnings": 7
     }
   ],
   "failures": [],
@@ -96,11 +96,12 @@
   "output_hashes": {
     "annotations.json": "0e4d9b5b154e886a97f36e818e80af2e03ee97fb6f2bb5c00c170bbee27c1db0",
     "case-questions.json": "1c5ab2c57eb82643bca40bd7de6a38f5f01726e32855c57ba237fa498ccaf253",
-    "digest.md": "ba75220be4cfe9b6bddadb3a61d48a51dacbe10f34f23612ce79a367c92f4b64",
-    "index.json": "9b0ad82fbc8a502a5e4a074f89a9c2443e3330ffcaf8c4c1a4e0e3026b991f99",
+    "digest.md": "4748390a59c4ab3a55591ae0a25a25188e5b90ba19e489f42909180ad5bed8f4",
+    "index.json": "1d5f9ce0689a35a1254220c14f4150e8310ce29cebbddd58207a65a448256fd2",
     "notes.json": "11e503ad0683228248e7d90acc7f2dbe9acbbf827caad7a7d3455bc605512c39",
     "notes.md": "e07284f0e963936e2880c7881aa85ca85d107ea3968701f4b1d875c16407aa49",
-    "result.json": "17be17a63c9f27f96c2d34ea229e58afdc5fdc8d88ac2fbf295fe28be09dbe31"
+    "result.json": "7da0932e1573c096cd1dfbcd5f5176a740d3901797ddd7e2757eed60c4507c37",
+    "structure.json": "585d5d4adbfaac8b6c84fc01680a4994a77d772ffeb440ab2903253bf728bd06"
   },
   "version_groups": [
     {

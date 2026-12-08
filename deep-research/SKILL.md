@@ -1,11 +1,81 @@
 ---
 name: deep-research-ledger
-description: Conduct deep research on a concrete scientific question as an auditable, re-runnable process — decompose the question into independently searchable sub-questions with declared dependencies and evidence requirements, fix a retrieval/screening protocol per sub-question before seeing results, record every tool step, register every corpus record with an inclusion/exclusion disposition, collect evidence into a ledger where each entry is anchored to an exact source passage and graded against a fixed source-credibility standard, map every conclusion to its evidence with a derived strength label (multi-source consistent / single source / conflicting / weak only / inference), adjudicate conflicts explicitly instead of picking a side, and label each conclusion established, contested, or unknown with gaps tied to their retrieval basis. Use when a research task needs more than a one-shot answer and a reviewer must be able to re-run the path from question to conclusion.
+description: Conduct deep research on a concrete scientific question as an auditable, re-runnable process — mechanically mine the provided materials into a full evidence ledger (facet decomposition with dependencies, per-sub-question screening protocol with reconciled counts, verbatim-anchored evidence graded against a fixed source-credibility standard, derived claim strengths, condition-difference conflict adjudication, gap inventory tied to retrieval basis, and a naive-baseline ablation), then review the provisional judgements and ship only through a hash-verified build gate. Use when a research task needs more than a one-shot answer and a reviewer must be able to re-run the path from question to conclusion.
 ---
 
 # Deep Research — 深度研究（问题拆解 · 检索规划 · 证据台账）
 
-## Runtime contract (read first)
+## Main path (3 steps — run in order)
+
+**Step 1 — Mine everything mechanically (one command).**
+
+```
+python3 /skills/weekly-skill/research_ledger.py run-case --case /input/case.json --input-dir /input --work-dir /app/work --out-dir /app/output
+```
+
+This reads the actual materials under `/input` (text/Markdown/JSON/CSV,
+PDF text layer, DOCX XML; unreadable files are registered, never
+skipped) and writes a complete provisional deliverable to `/app/output`
+plus `/app/work/ledger.json`, `/app/work/tool-log.jsonl` and
+`/app/work/review_checklist.md`. The driver itself performs:
+question decomposition into independently searchable sub-questions
+(explicit task questions when present, else facet decomposition:
+overall conclusion / mechanism & factors / conditions & boundary /
+comparison / evidence gaps, with declared dependencies); a screening
+protocol per sub-question (facet-bearing passages only for facet
+sub-questions — sub-questions never re-retrieve the same generic
+evidence under a new label); screening dispositions for every record
+(included / excluded / duplicate / unreadable, counts reconciled by
+construction); verbatim-anchored evidence extraction (quote = exact
+substring of the material, locator = file:line-range, direction and
+quality drafted from recorded signals); source credibility grading;
+claim drafting with derived strength labels; conflict adjudication
+skeletons built from extracted condition differences; a gap inventory
+derived from coverage states; and a naive-baseline ablation computed
+on the same evidence. `/app/output` is never empty after this step.
+
+**Step 2 — Review the provisional judgements.**
+
+Read `/app/work/review_checklist.md` and edit `/app/work/ledger.json`:
+sharpen sub-question wording where the facet split misses the task's
+joints; confirm or overturn each evidence direction/quality (the
+signal basis is recorded per entry); confirm source types (U-tier
+stays unusable until classified); rewrite adjudication prose after
+reading both sides in context; make every claim sentence faithfully
+state its evidence (status may only move down from the derived
+strength, never up). If the task grants live search, run it now:
+append tool-log steps and register retrieved items through the same
+screening/evidence path. Never edit generated outputs by hand.
+
+**Step 3 — Build and verify (ship only on PASS).**
+
+```
+python3 /skills/weekly-skill/research_ledger.py build --case /input/case.json --ledger /app/work/ledger.json --tool-log /app/work/tool-log.jsonl --out-dir /app/output
+python3 /skills/weekly-skill/research_ledger.py verify --case /input/case.json --out-dir /app/output
+```
+
+Build first repairs bookkeeping mechanically (screening counts
+recomputed from records, illegal claim labels downgraded to the
+derived legal label, missing adjudications skeleton-filled from
+evidence conditions, basis-less grades demoted — every repair logged
+in `change_log`), then derives coverage, fills `result.json` from the
+case `output_contract` (two-level matching: alias table incl. Chinese
+field names, then token overlap with CJK bigrams; genuinely
+unfillable fields stay null and are named), and writes the report,
+matrices and metrics. Read every `PROBLEM:` line, fix the ledger,
+rebuild. Verify re-reads the delivered artifacts: contract fields
+present, coverage recomputes identically, report carries every claim
+and all six required sections （问题拆解 / 检索覆盖 / 证据回链 /
+冲突证据 / 综合结论 / 研究空白）, matrices match the ledger
+row-for-row, status is honest, hashes match.
+
+Deliverables in `/app/output`: `result.json` (case_id + every
+`output_contract` field + status + evidence + uncertainties),
+`research-report.md`, `ledger.json`, `coverage.json`,
+`evidence-matrix.csv`, `screening-ledger.csv`, `metrics.json`,
+`tool-log.jsonl`, `verification.json`.
+
+## Runtime contract
 
 - Inputs live under `/input/`: `case.json`, `task.md`, plus the
   material files they reference. Read the actual files; never infer
@@ -16,13 +86,8 @@ description: Conduct deep research on a concrete scientific question as an audit
   unless the task explicitly grants live search; retrieved items
   enter the same ledger with their retrieval recorded.
 - The Skill is installed at `/skills/weekly-skill`. Always call the
-  driver by absolute path:
-  `python3 /skills/weekly-skill/research_ledger.py <mode> ...`
-- Work under `/app/work/`. Deliver under `/app/output/`:
-  `result.json` (case_id + every `output_contract` field + status +
-  evidence + uncertainties), `research-report.md`, `ledger.json`,
-  `coverage.json`, `evidence-matrix.csv`, `screening-ledger.csv`,
-  `metrics.json`, `tool-log.jsonl`, `verification.json`.
+  driver by absolute path (above). No shell variables, no relative
+  paths — every command must work in a fresh shell from any cwd.
 - **Never fabricate sources, passages, hit counts, or findings.**
   Coverage claims are bounded to the searched corpus and stated
   stopping rules. A partial result names its limits.
@@ -33,9 +98,8 @@ description: Conduct deep research on a concrete scientific question as an audit
    independently, declare dependencies, and each carries an
    `evidence_requirement` — what evidence would answer it.
 2. **Protocol before results.** Per sub-question: sources, queries,
-   inclusion/exclusion rules, stopping rule — written before results
-   are examined. Mid-run changes are recorded with reasons and
-   trigger re-screening.
+   inclusion/exclusion rules, stopping rule. Mid-run changes are
+   recorded with reasons and trigger re-screening.
 3. **Every record has a disposition.** Every corpus record enters
    `records[]` as included / excluded / duplicate / unreadable with
    a reason code; screened = included + excluded must reconcile.
@@ -51,13 +115,19 @@ description: Conduct deep research on a concrete scientific question as an audit
 7. **Conflicts are adjudicated, not averaged.** Both sides stay in
    the ledger; a structured adjudication record (condition
    differences, quality, comparability, residual uncertainty,
-   settling evidence) is mandatory.
+   settling evidence) is mandatory. The cross-source consistency
+   matrix names each pair's relation (consistent / conflicting /
+   conflicting under differing conditions).
 8. **Gaps carry their basis.** retrieval_gap / searched_empty /
    weak_evidence_only / single_source / unresolved_conflict, each
    with the evidence that would close it.
 9. **The path is re-runnable.** Decomposition, protocol, tool log,
    screening ledger and every ledger edit are recorded; the driver
    re-derives coverage and verifies artifact integrity by hash.
+10. **Gain is measured, not asserted.** Metrics include an ablation
+    against a naive single-passage baseline computed on the same
+    evidence (sub-questions answered, distinct usable sources,
+    conflicts detected, anchored claims, screening reconciliation).
 
 ## Source-credibility standard (fixed)
 
@@ -74,150 +144,34 @@ for the sub-question: design fit, condition match, data
 completeness, reporting transparency — always with `quality_basis`.
 "Usable" evidence = quality ≥ moderate AND tier A/B.
 
-## Procedure (imperative; run in order)
-
-### Step 0 — Write the provisional artifact set first
-
-Run exactly:
-
-```
-python3 /skills/weekly-skill/research_ledger.py init --case /input/case.json --work-dir /app/work --out-dir /app/output
-```
-
-This inventories `/input`, creates `/app/work/ledger.json` and
-`/app/work/tool-log.jsonl` if absent, and writes a
-contract-complete provisional result set to `/app/output` (status
-partial, unfilled fields named). From here on `/app/output` is
-never empty; every later step only improves it.
-
-### Step 1 — Fix the question, scope, and decomposition
-
-Read `/input/task.md` and the material files. In
-`/app/work/ledger.json` set: `research_question` verbatim,
-`scope.in` / `scope.out`, and `sub_questions[]`. Split along the
-load-bearing joints (object / mechanism / method / comparison /
-conditions / time). Each sub-question MUST have: `id`, `question`,
-`depends_on`, `evidence_requirement`, `needed_evidence`. Check:
-every part of the original question is owned by ≥1 sub-question;
-no two sub-questions retrieve the same evidence for the same
-purpose; dependencies are acyclic (the driver validates this).
-
-### Step 2 — Write the search protocol before searching
-
-For each sub-question fill `search`: `sources`, `queries` (exact
-strings), `inclusion_rules`, `exclusion_rules` (each decidable
-from a record's fields), `stopping`. Set `executed: false` until
-run. Order execution by dependencies; shared retrieval is done
-once and logged with `serves` listing every consuming sub-question.
-
-### Step 3 — Execute, log, and screen
-
-Run searches/screening/parsing/calculation step by step. Append one
-JSON line per step to `/app/work/tool-log.jsonl`:
-`{seq, sub_question|serves, tool, params, result, status, note}`
-with status ok / empty / error / retry / degraded. Empty results
-are results — log them with their query. On tool error: log it,
-retry once if transient, else leave the sub-question unsearched
-(a retrieval gap, never "no evidence exists"). PDF/parse failure:
-fall back to the text layer/metadata, mark locators coarse, record
-the degradation.
-
-Register every corpus record in `records[]` with `disposition`
-(included / excluded / duplicate / unreadable), `reason_code`
-(included, duplicate, out_of_scope, wrong_population, wrong_method,
-no_relevant_evidence, unreadable, superseded_version,
-insufficient_metadata, other+note) and the sub-questions it was
-screened for. Set per-sub-question `hits / screened / included /
-excluded` so screened = included + excluded reconciles. Register
-every included source in `sources[]` with `source_type` (per the
-credibility table), `credibility_basis`, identifier as provided —
-never copy identity across sources.
-
-### Step 4 — Extract evidence into the ledger
-
-For each admissible passage add one `evidence[]` entry:
-`{id, sub_question, source_id, locator, quote, finding, direction,
-quality, quality_basis, conditions}`. `finding` states what the
-passage shows in its own terms, numbers/units/conditions attached.
-`direction`: supports / contradicts / mixed / descriptive, relative
-to the sub-question. One passage may yield several entries (one
-per sub-question); one entry never fuses two passages.
-
-### Step 5 — Build, read the problems, fix them
-
-Run exactly:
-
-```
-python3 /skills/weekly-skill/research_ledger.py build --case /input/case.json --ledger /app/work/ledger.json --tool-log /app/work/tool-log.jsonl --out-dir /app/output
-```
-
-The driver derives per-sub-question coverage states (sufficient /
-conflicting / thin_single_source / thin_weak_only /
-searched_no_evidence / not_searched) counting distinct usable
-sources, validates every link, fills `result.json` from the case
-`output_contract` (unknown fields stay null and are named in
-`unfilled_contract_fields`), and writes the report, matrices and
-metrics. Read every `PROBLEM:` line and fix the ledger — never
-edit generated outputs by hand. Re-run build after each fix round.
-Iteration rule: a finding may reopen a sub-question (add it or
-amend the protocol with a recorded change + re-screening, then
-search again). Termination: every sub-question is sufficient, or
-conflicting with an adjudication record, or its gap is classified
-with basis and its stopping rule has fired.
-
-### Step 6 — Draft claims, adjudicate conflicts, bound proposals
-
-Write `claims[]` per sub-question: `{id, text, sub_question,
-evidence, status, claim_kind, scope, scope_bounded, uncertainty,
-needed_evidence}`.
+## Claim rules (enforced by the driver)
 
 - `established` requires derived strength multi-source consistent,
   or a single high-quality A/B-tier source with `scope_bounded:
   true` and the scope stated. No live usable contradiction.
 - `contested` requires usable evidence on both sides AND a
   `conflicts[]` adjudication record for that sub-question.
-- `unknown` names `needed_evidence`.
+- `unknown` names `needed_evidence`. An honest unknown claim asserts
+  no fact: it stays listed in the anchor audit for visibility but
+  does not block completion when its needed evidence is named.
 - Inference claims (`claim_kind: inference`) list `premise_claims`
   and `reasoning`; they may be established only if every premise is
   established.
 - Register every factual assertion destined for the report in
   `assertions[]` with its evidence ids; unanchored assertions block
   completion.
-- For bounded proposal scenarios add `proposals[]`:
-  `{id, text, supporting_claims, constraints, risks}`. A proposal
-  inherits the weakest status among its supporting claims and may
-  only use ledger evidence.
-- Fill `limitations` and `uncovered_scope` explicitly.
+- Bounded proposals (`proposals[]`) inherit the weakest status
+  among their supporting claims and may only use ledger evidence.
+- Status semantics: `complete` = workflow complete (gaps honestly
+  classified are allowed); `partial` = problems, unfilled contract
+  fields, unsearched sub-questions, or missing adjudication;
+  `unable_to_judge` = searches executed but no usable evidence for
+  the main question.
 
-Conflict adjudication record (one per conflicting sub-question):
-`{id, sub_question, supporting_evidence, contradicting_evidence,
-condition_differences, quality_comparison, comparability,
-adjudication, residual_uncertainty, settling_evidence}`. Never
-resolve by vote-counting or by dropping the weaker side.
-
-### Step 7 — Final build and verify gate
-
-```
-python3 /skills/weekly-skill/research_ledger.py build --case /input/case.json --ledger /app/work/ledger.json --tool-log /app/work/tool-log.jsonl --out-dir /app/output
-python3 /skills/weekly-skill/research_ledger.py verify --case /input/case.json --out-dir /app/output
-```
-
-Verify re-reads the delivered artifacts: contract fields present,
-coverage recomputes identically, report carries every claim with
-its label and all six required sections （问题拆解 / 检索覆盖 /
-证据回链 / 冲突证据 / 综合结论 / 研究空白）, matrices match the
-ledger row-for-row, status is honest, hashes match. Fix every FAIL
-by fixing the ledger and rebuilding; ship only on `VERIFY PASS`.
-Status semantics: `complete` = workflow complete (gaps honestly
-classified are allowed); `partial` = problems, unfilled contract
-fields, unsearched sub-questions, or missing adjudication;
-`unable_to_judge` = searches executed but no usable evidence for
-the main question.
-
-### Step 8 — Worked example (runnable verbatim)
+## Worked example (runnable verbatim)
 
 The bundled sample (synthetic, labelled as such) exercises the
-full path — a sufficient sub-question, a conflicting one with
+ledger path — a sufficient sub-question, a conflicting one with
 adjudication, and a weak-evidence-only gap:
 
 ```
@@ -227,32 +181,36 @@ python3 /skills/weekly-skill/research_ledger.py verify --case sample/case.json -
 
 Expected: `BUILD status=partial problems=0
 unfilled=['journal_submission_id']` (the sample case deliberately
-contains one unfillable field) and `VERIFY PASS (48/48)`. The
-truth suite `sample/selftest_v2.py` (31 assertions) covers
-same-source de-duplication, adjudication gating, screening
-reconciliation, credibility tiers, inference gating, tamper
-detection, malformed-input fallback, and a platform-layout
-simulation. See `self-test.md` for recorded real outputs.
+contains one unfillable field) and `VERIFY PASS (48/48)`. The v3
+truth suite `sample/selftest_v3.py` builds a synthetic multi-source
+case (consistent A-tier papers, a condition-differing contradiction,
+a mechanism preprint, a vendor claim, an off-topic record, a
+duplicate, an unreadable PDF) and asserts mining, verbatim
+anchoring, adjudication, Chinese contract filling, ablation,
+repair, determinism and platform-layout execution end to end. See
+`self-test.md` for recorded real outputs.
 
 ## Failure handling
 
-- Search returns nothing → log the empty return with its query;
-  broaden once per protocol (record the change); still empty →
-  `searched_empty` gap with queries named.
+- Search returns nothing → the empty return is logged with its
+  query; the sub-question derives `searched_no_evidence` and a
+  `searched_empty` gap with queries named — never "no evidence
+  exists" in the world.
 - Tool error / rate limit / permission denied → log, retry once if
   transient, else mark the step failed and the sub-question
   unsearched; continue with other sub-questions; the failure lands
   in `uncertainties` via the gap basis.
-- PDF/file parse failure → text layer/metadata fallback, coarse
-  locators marked, unreadable records listed with disposition
-  unreadable — never silently skipped.
-- Evidence conflicts → Step 6 adjudication; the weaker side stays.
+- PDF/file parse failure → text-layer fallback; unreadable records
+  keep disposition `unreadable` with the failure named — never
+  silently skipped.
+- Evidence conflicts → adjudication record; the weaker side stays.
 - Corpus too small / question unanswerable → deliver the
   decomposition, executed searches, screening ledger and `unknown`
   claims with gap bases; status partial or unable_to_judge.
-- Budget pressure → stop at the next checkpoint: build + verify
-  the ledger as-is and ship the honest partial state. The Step 0
-  provisional set guarantees a deliverable exists at all times.
+- Budget pressure → Step 1 already produced a complete provisional
+  deliverable; spend remaining budget on Step 2 review in
+  checklist order (decomposition → source tiers → directions →
+  adjudications → claim wording), rebuilding after each round.
 - Malformed ledger/tool-log input → build writes a field-complete
   partial set naming the read error; it never exits with zero
   artifacts while the output directory is writable.
@@ -275,8 +233,8 @@ reasoning), `conflicts[]`, `assertions[]`, `proposals[]`,
 `limitations`, `uncovered_scope`, `contract_values` (explicit
 fills for contract fields the driver cannot derive), `change_log`.
 
-Locators are whatever the material actually provides — paragraph
-IDs, section numbers, table/figure numbers, or pages when a real
+Locators are whatever the material actually provides — file:line
+ranges, section numbers, table/figure numbers, or pages when a real
 PDF page exists. Never convert one locator scheme into another.
 
 ## Configuration
@@ -284,5 +242,5 @@ PDF page exists. Never convert one locator scheme into another.
 Adaptable per run, recorded in the ledger: sub-question
 granularity, whether live search is in scope, report language
 (match the task). Configuration may narrow scope but never relaxes
-anchoring (Step 4), claim–evidence mapping (Step 6), screening
-reconciliation (Step 3), or gap-basis labelling.
+anchoring, claim–evidence mapping, screening reconciliation, or
+gap-basis labelling.

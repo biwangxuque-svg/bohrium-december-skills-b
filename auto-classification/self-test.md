@@ -5,12 +5,125 @@ number quoted is from a real run of `classify_library.py` in this package.
 Reproduce with:
 
 ```
+python3 sample/selftest_v3.py
+python3 sample/selftest_v2.py
+python3 classify_library.py init --case sample/case.json --input-dir sample/input --work-dir /tmp/acv2/work --output-dir /tmp/acv2/out
+python3 classify_library.py build --case sample/case.json --work-dir /tmp/acv2/work --output-dir /tmp/acv2/out
+python3 classify_library.py verify --case sample/case.json --work-dir /tmp/acv2/work --output-dir /tmp/acv2/out
 python3 classify_library.py --items sample/items.json --taxonomy sample/taxonomy.json --gold sample/gold.json --out-dir sample/output
 python3 classify_library.py --items sample/edge-items.json --taxonomy sample/taxonomy.json --out-dir sample/edge-output
 ```
 
-Exit code 1 in both runs is expected: it means "completed, uncertain queue
+Exit code 1 in the two legacy runs is expected: it means "completed, uncertain queue
 non-empty" (see SKILL.md), not a crash.
+
+## v3 truth suite (`sample/selftest_v3.py`, 35/35 passed)
+
+Two constructed cases, run end-to-end through the CLI:
+
+**Case A — supplied taxonomy, single-label** (6 items: strong,
+below-threshold title-only, title-only passing, exact tie, vetoed,
+zero-evidence). Lazy init: `classified=4 provisional=3 needs_human=2
+rejected=0`, coverage balanced, `SELF_CHECK: PASS`. The
+below-threshold item (title term only, score 3) and the title-only
+passing item (score 6, title field only) are **filed provisionally**
+under Quantum Sensing with reasons `below_assign_threshold` /
+`low_confidence_title_only` and verbatim anchors; the exact 5–5 tie
+is filed provisionally with `ambiguous_tie_single_label` and both
+candidates named; the vetoed and zero-evidence items stay
+`needs_human`. All three provisional filings appear in MISSING and
+the review queue. A Chinese contract (`目录层级/文件类型/版本关系/
+标签词表/分类体系/权限/暂定归类`) fills completely — longest-alias
+priority routes 分类体系 to the taxonomy and 目录层级 to the
+hierarchy fact — leaving only the planted unfillable field null.
+Confirming one provisional filing in `review.json` makes it decided
+after build (provisional 3 → 2); rebuilds are byte-identical.
+
+**Case B — derived taxonomy, 9-document-style batch** (3 ML docs
+including an exact duplicate, 2 economics docs, 1 geology singleton,
+1 textless scan). The duplicate clusters and archives; the
+economics pair files under a derived topic category; the geology
+singleton gets a **rescue category** derived from its own phrases
+(logged in `change_log`, membership provisional); the scan stays
+`needs_human` (no text, nothing invented). Coverage balances and
+verify passes.
+
+Bugs found and fixed during v3 testing: body-field evidence leaked
+the title/abstract text, inflating title-only matches into
+multi-field evidence (body now strips title/abstract before
+scoring); a rejected sidecar record briefly carried a provisional
+flag (provisional now requires disposition `classified`); cluster
+consistency alignment now clears the provisional flag it resolves.
+
+## v2 case-contract driver (sample/case.json + sample/input/, 15 files)
+
+Planted structure: a published/preprint/exact-copy triple
+(ml_published/ml_preprint/ml_published_copy), a supplement pair
+(catalyst_main/catalyst_supplement), a competing multi-label item
+(catalyst_therapy), an exclusion-boundary item (animal_model), three
+out-of-taxonomy economics items (econ1–3), a metadata-free scan
+(scan_0042), an unsupported file (broken.bin), and two sidecar evidence
+files (metadata.csv, admin_notes.md) whose "revised version" note
+contradicts the copy's identical hash. The case contract includes a
+deliberately unfillable field (`journal_submission_id`) and three search
+questions, one with no library hit.
+
+Real lazy-agent run (init + build, no review edits):
+`items=15 classified=7 provisional=0 needs_human=5 rejected=3 status=partial`,
+`SELF_CHECK: PASS (12/12)`.
+
+- Classified (7): ml_published (canonical), ml_preprint
+  (`preprint_version` → `_archive/versions/C2/`), ml_published_copy
+  (`duplicate` → `_archive/duplicates/C2/`), clinical_trial,
+  catalyst_main (canonical), catalyst_supplement (stays filed),
+  catalyst_therapy (primary materials-chemistry 15, labels
+  materials+clinical+machine-learning; competing scores 15/12/9,
+  margin 3, adjudication reason recorded). Every classified item
+  carries evidence anchors with verbatim quotes and locators.
+- needs_human (5): animal_model
+  (`all_passing_categories_vetoed_by_exclusion`), econ1–3
+  (`no_category_evidence`), scan_0042 (`no_category_evidence`, name
+  degraded to `unknown-author-unknown-year-scan_0042.txt`, title left
+  null — not invented).
+- rejected (3): broken.bin (`unsupported_or_unreadable_format`),
+  metadata.csv and admin_notes.md
+  (`sidecar_evidence_file_not_a_document` — used as evidence, not
+  filed as literature).
+- Conflicts (1): `ml_published_copy` —
+  `admin_note_claims_revision_but_hash_identical` (identical to
+  ml_published), reported once on the copy.
+- New-category proposal: `inflation` over econ1–3 (support 3 ≥
+  threshold 2). Approving it in review.json and rebuilding classifies
+  all three as economics; rejecting animal_model in review is applied
+  with its rationale; both land in the taxonomy change log.
+- Search: "catalyst therapy" → catalyst_therapy first; "published
+  version of Deep Neural Networks…" → ml_published first (canonical
+  boost; sidecars excluded); "quantum gravity" →
+  `no_hit_in_library`, reported in MISSING rather than answered.
+- Contract: all 16 fields present; `journal_submission_id` null and
+  listed in `unfilled_contract_fields`; status `partial`.
+- Baseline comparison (same taxonomy/thresholds): filename+title-only
+  decided 0 under the confidence gates (7 top-score assignments),
+  full pipeline classified 7, all 7 evidence-anchored.
+- Organized copies: 15/15 hash-verified; originals untouched;
+  rebuild byte-identical; tampering with result.json counts makes
+  verify FAIL; platform-layout simulation (skill copied to a
+  `weekly-skill` dir, run from `/`) passes init→build→verify.
+
+Truth suite: `sample/selftest_v2.py` — **39/39 passed** (lazy path,
+review approval/rejection, determinism, tamper detection, platform
+layout, legacy regression byte-identical to the v1 sample output).
+
+Bugs found and fixed during v2 testing: a mixed exact-duplicate +
+preprint cluster was typed `exact_duplicate` and the preprint archived
+as a duplicate (now `version_pair_preprint_published` with per-member
+roles); the revision conflict was reported on both hash twins and
+duplicated per note (now once, on the non-canonical copy); the
+title-only baseline leaked body text through `text_excerpt` (now
+cleared, with top-score assignments reported separately); search hits
+included sidecar files and ranked the preprint first for a
+"published version" query (sidecars excluded, canonical/preprint
+boosts added); cluster IDs skipped numbers (now sequential).
 
 ## Main sample (14 items, 4-category multi-label taxonomy)
 
@@ -59,9 +172,10 @@ entry carries `sha256_before`/`sha256_expected_after` and an inverse op.
 
 ## Edge sample (6 items)
 
-- e1/e2 (title-only matches): both `uncertain` with
-  `title_only_evidence` + `low_confidence_title_only` — title/filename
-  evidence never decides an item alone.
+- e1/e2 (title-only matches): under v3 both are **filed
+  provisionally** (`low_confidence_title_only`) with anchors and
+  settling evidence named — title/filename evidence alone never
+  decides an item outright, but it no longer leaves it unfiled.
 - e3/e4 (two economics items): `no_category_evidence`, and the audit
   report emits new-category proposals from recurring title terms
   (`inflation`, `monetary`, `policy` → items e3/e4), marked as requiring
@@ -69,9 +183,9 @@ entry carries `sha256_before`/`sha256_expected_after` and an inverse op.
 - e5 (DOI `10.123/bad-doi`): classified machine-learning, high, with
   `doi_valid: false` flagged — the DOI is reported invalid, not repaired.
 - e6 (catalyst/therapy, scores 8 vs 8): multi-label mode → decided,
-  medium, both labels. Re-run with `mode: single_label` → `uncertain`
-  with `ambiguous_tie_single_label`, candidates both listed. Same
-  evidence, mode-appropriate behavior.
+  medium, both labels. Re-run with `mode: single_label` → filed
+  provisionally with `ambiguous_tie_single_label`, candidates both
+  listed. Same evidence, mode-appropriate behavior.
 
 ## Determinism, idempotency, failure paths (real checks)
 
@@ -105,10 +219,31 @@ entry carries `sha256_before`/`sha256_expected_after` and an inverse op.
   classification. Paraphrased topics with none of the taxonomy's terms
   land in the review queue by design — that is the honest failure mode,
   and the new-category proposal mechanism is the recovery path.
-- Metadata extraction from real PDFs (text layer, embedded metadata) is
-  specified in SKILL.md Step 3 but the script consumes an inventory JSON;
-  the agent builds that inventory from the case files at runtime.
+- Provisional filings are evidence-backed but unconfirmed: a
+  below-threshold or title-only filing can be wrong, which is why it
+  carries its reasons, competing scores, and settling evidence, and
+  why status stays `partial` until a reviewer confirms it. Rescue
+  categories under a derived taxonomy are derived from the stranded
+  items' own phrases — their membership is provisional by
+  construction and labeled as such, never presented as a supplied
+  scheme.
+- Text extraction is standard-library only: labeled fields, headings,
+  BibTeX/RIS, JSON/CSV sidecars, Office XML, and best-effort
+  unencrypted-PDF stream text. Scanned PDFs without a text layer and
+  encrypted PDFs yield no text; those items are classified only on
+  surviving metadata (usually → review queue) and the failed
+  extraction is recorded. OCR is out of scope.
+- A derived taxonomy (when the case supplies none) is only as good as
+  the recurring terms in the batch; definitions are generated from
+  inclusion terms and labeled `definition_source`, and a human can
+  replace them through review.json. Category quality on a real
+  9-document library depends on the supplied metadata/notes.
 - Near-duplicate detection needs title/author/year or hashes; two copies
   with different titles and no hash/DOI will not cluster (they will still
   be classified independently and the consistency check simply does not
   apply).
+- Contract filling is semantic (exact → alias → token overlap); a
+  contract field with no honest source stays null and is listed as
+  unfilled rather than filled by resemblance. Search is term-based
+  (IDF-weighted), not semantic; a question phrased far from the
+  library's vocabulary can return no hit, which is reported honestly.

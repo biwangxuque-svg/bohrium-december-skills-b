@@ -15,6 +15,7 @@
         ],
         "confidence": "high",
         "uncertain_reasons": [],
+        "provisional_reasons": [],
         "candidates": [
           "machine-learning"
         ],
@@ -140,6 +141,7 @@
         ],
         "confidence": "high",
         "uncertain_reasons": [],
+        "provisional_reasons": [],
         "candidates": [
           "machine-learning"
         ],
@@ -259,6 +261,7 @@
         ],
         "confidence": "high",
         "uncertain_reasons": [],
+        "provisional_reasons": [],
         "candidates": [
           "clinical-medicine"
         ],
@@ -386,6 +389,7 @@
         ],
         "confidence": "high",
         "uncertain_reasons": [],
+        "provisional_reasons": [],
         "candidates": [
           "clinical-medicine"
         ],
@@ -513,6 +517,7 @@
         ],
         "confidence": "high",
         "uncertain_reasons": [],
+        "provisional_reasons": [],
         "candidates": [
           "materials-chemistry"
         ],
@@ -647,6 +652,7 @@
         ],
         "confidence": "high",
         "uncertain_reasons": [],
+        "provisional_reasons": [],
         "candidates": [
           "materials-chemistry"
         ],
@@ -782,6 +788,7 @@
         ],
         "confidence": "high",
         "uncertain_reasons": [],
+        "provisional_reasons": [],
         "candidates": [
           "materials-chemistry",
           "clinical-medicine",
@@ -939,6 +946,7 @@
         "uncertain_reasons": [
           "no_category_evidence"
         ],
+        "provisional_reasons": [],
         "candidates": [],
         "scores": [
           {
@@ -1027,6 +1035,7 @@
         "uncertain_reasons": [
           "no_category_evidence"
         ],
+        "provisional_reasons": [],
         "candidates": [],
         "scores": [
           {
@@ -1102,6 +1111,7 @@
         "uncertain_reasons": [
           "no_category_evidence"
         ],
+        "provisional_reasons": [],
         "candidates": [],
         "scores": [
           {
@@ -1184,6 +1194,7 @@
         ],
         "confidence": "high",
         "uncertain_reasons": [],
+        "provisional_reasons": [],
         "candidates": [
           "ecology-environment"
         ],
@@ -1316,6 +1327,7 @@
         ],
         "confidence": "high",
         "uncertain_reasons": [],
+        "provisional_reasons": [],
         "candidates": [
           "materials-chemistry",
           "ecology-environment"
@@ -1456,6 +1468,7 @@
         "uncertain_reasons": [
           "all_passing_categories_vetoed_by_exclusion"
         ],
+        "provisional_reasons": [],
         "candidates": [],
         "scores": [
           {
@@ -1575,6 +1588,7 @@
         ],
         "confidence": "high",
         "uncertain_reasons": [],
+        "provisional_reasons": [],
         "candidates": [
           "clinical-medicine"
         ],

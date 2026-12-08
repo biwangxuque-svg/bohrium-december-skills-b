@@ -33,7 +33,6 @@
 ## Contradiction candidates
 
 - n001 × n002 (shared: catalysis, catalyst X, yield) — linked
-- n002 × n010 (shared: catalysis, catalyst X, yield) — linked
 
 ## Unverified / disputed notes
 
@@ -43,27 +42,44 @@
 ## Test searches
 
 - [case_question] 'Does catalyst X raise yield in batch reactors, and under what conditions?': 6 hits
-  - n001 (score 0.7143)
-  - n008 (score 0.7143)
-  - n010 (score 0.5714)
-  - n002 (score 0.4286)
-  - n006 (score 0.4286)
+  - n001 (score 0.8571)
+  - n008 (score 0.8571)
+  - n010 (score 0.7143)
+  - n002 (score 0.5714)
+  - n006 (score 0.5714)
   - false-positive suspects: 4
 - [case_question] 'Do batch and flow results agree after residence-time correction?': 7 hits
-  - n008 (score 0.7143)
+  - n008 (score 0.8571)
+  - n002 (score 0.5714)
   - n009 (score 0.5714)
   - n010 (score 0.5714)
-  - n002 (score 0.4286)
   - n001 (score 0.1429)
 - [case_question] 'What is the catalyst deactivation rate constant?': 0 hits
   - miss: query terms absent from index vocabulary; nearest: catalysis, catalyst, catalyst x
   - false-positive suspects: 10
 - [all_method_notes] 'method procedure protocol': 0 hits
   - miss: query terms absent from index vocabulary; nearest: 
-- [contradictions] 'contradicts opposite decrease': 1 hits
+- [contradictions] 'contradicts opposite decrease': 2 hits
+  - n002 (score 0.3333)
   - n010 (score 0.3333)
 - [open_questions] 'question unknown verify': 1 hits
   - n003 (score 0.3333)
+- [concept_lookup] 'Concept: residence-time distribution': 4 hits
+  - n009 (score 1.0)
+  - n002 (score 0.6667)
+  - n008 (score 0.6667)
+  - n010 (score 0.3333)
+- [entity_lookup] 'catalyst X': 10 hits
+  - n001 (score 1.0)
+  - n002 (score 1.0)
+  - n003 (score 1.0)
+  - n004 (score 1.0)
+  - n005 (score 1.0)
+- [entity_lookup] 'residence-time distribution': 4 hits
+  - n002 (score 1.0)
+  - n008 (score 1.0)
+  - n009 (score 1.0)
+  - n010 (score 0.5)
 
 ## Same-input gain evidence
 
@@ -72,5 +88,9 @@
 - over_connection_avoided: 32
 - anchor_quotes_checked: 11
 - quotes_failing_verification: 0
+- quotes_machine_verified: 11
 - duplicate_files_merged: 0
+- annotations_total: 4
+- anchor_corrections_applied: 0
+- notes_machine_drafted: 0
 - note: same-input baseline: keyword-overlap linking and unverified quote copying computed on this run's own notes; gated linking and quote verification are the skill's mechanisms

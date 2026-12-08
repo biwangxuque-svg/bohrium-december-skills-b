@@ -1,0 +1,201 @@
+{
+  "entries_parsed": 6,
+  "markers_found": 16,
+  "marker_counts": {
+    "[1]": 3,
+    "[2]": 8,
+    "[3]": 2,
+    "[6]": 1,
+    "[7]": 1,
+    "(Garcia, 2018)": 1
+  },
+  "errors": [
+    {
+      "type": "dangling_marker",
+      "marker": "[7]",
+      "detail": "in-text numeric marker has no bibliography entry"
+    },
+    {
+      "type": "year_mismatch",
+      "marker": "(Garcia, 2018)",
+      "detail": "surname matches bibliography entry Garcia 2020 but the year differs"
+    }
+  ],
+  "warnings": [
+    {
+      "type": "uncited_entry",
+      "key": "4",
+      "detail": "bibliography entry is never cited in the text"
+    },
+    {
+      "type": "uncited_entry",
+      "key": "5",
+      "detail": "bibliography entry is never cited in the text"
+    },
+    {
+      "type": "mixed_citation_styles",
+      "detail": "both numeric and author-year markers appear; confirm the journal style allows this"
+    }
+  ],
+  "number_inventory": [
+    {
+      "sentence": "# Evening Screen Time and Adolescent Sleep (v2 self-test sample, fictional)  ## Abstract  Adolescent sleep duration declined by 38 min over the past decade [1].",
+      "markers": [
+        "[1]"
+      ],
+      "numbers": [
+        "2 s",
+        "38 min"
+      ]
+    },
+    {
+      "sentence": "In our cohort (n = 412), evening screen time was associated with shorter sleep [2].",
+      "markers": [
+        "[2]"
+      ],
+      "numbers": [
+        "n = 412"
+      ]
+    },
+    {
+      "sentence": "## Introduction  One large survey found that 68% of students use phones in bed (Garcia, 2018).",
+      "markers": [
+        "(Garcia, 2018)"
+      ],
+      "numbers": [
+        "68%"
+      ]
+    },
+    {
+      "sentence": "## Results  Students with more than 2 h of evening screen time slept 60 min less on school nights [2].",
+      "markers": [
+        "[2]"
+      ],
+      "numbers": [
+        "2 h",
+        "60 min"
+      ]
+    },
+    {
+      "sentence": "Evening light exposure delays melatonin onset by about 30 min in adolescents [3].",
+      "markers": [
+        "[3]"
+      ],
+      "numbers": [
+        "30 min"
+      ]
+    },
+    {
+      "sentence": "A meta-analysis reported a pooled correlation of r = 0.31 between screen time and poor sleep quality [1-3].",
+      "markers": [
+        "[1]",
+        "[2]",
+        "[3]"
+      ],
+      "numbers": [
+        "0.31"
+      ]
+    },
+    {
+      "sentence": "In the cohort, 68% of students use phones in bed [2].",
+      "markers": [
+        "[2]"
+      ],
+      "numbers": [
+        "68%"
+      ]
+    },
+    {
+      "sentence": "In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0.08) [2].",
+      "markers": [
+        "[2]"
+      ],
+      "numbers": [
+        "n = 421",
+        "p = 0.08"
+      ]
+    },
+    {
+      "sentence": "Sleep duration declined among adolescents aged 12-18 between 2010 and 2020 [1].",
+      "markers": [
+        "[1]"
+      ],
+      "numbers": [
+        "12",
+        "18"
+      ]
+    },
+    {
+      "sentence": "The cohort report states that \"68 of 412 students (16.5%) reported using phones in bed\" [2].",
+      "markers": [
+        "[2]"
+      ],
+      "numbers": [
+        "68",
+        "412 s",
+        "16.5%"
+      ]
+    },
+    {
+      "sentence": "The cohort report states that \"students slept 42 min more on school nights\" [2].",
+      "markers": [
+        "[2]"
+      ],
+      "numbers": [
+        "42 min"
+      ]
+    }
+  ],
+  "pass": false,
+  "extended": {
+    "warnings": [
+      {
+        "type": "probable_duplicate_reference",
+        "keys": [
+          "2",
+          "4"
+        ],
+        "detail": "entry texts are 1.00 token-similar; confirm whether one work is listed twice"
+      },
+      {
+        "type": "marker_covers_multiple_numeric_claims",
+        "sentence": "# Evening Screen Time and Adolescent Sleep (v2 self-test sample, fictional)  ## Abstract  Adolescent sleep duration declined by 38 min over the past decade [1].",
+        "detail": "one marker group carries 2 numbers; confirm each number is supported by that source"
+      },
+      {
+        "type": "marker_covers_multiple_numeric_claims",
+        "sentence": "## Results  Students with more than 2 h of evening screen time slept 60 min less on school nights [2].",
+        "detail": "one marker group carries 2 numbers; confirm each number is supported by that source"
+      },
+      {
+        "type": "marker_covers_multiple_numeric_claims",
+        "sentence": "In our cohort (n = 421), screen time significantly reduced sleep duration (p = 0.08) [2].",
+        "detail": "one marker group carries 2 numbers; confirm each number is supported by that source"
+      },
+      {
+        "type": "marker_covers_multiple_numeric_claims",
+        "sentence": "Sleep duration declined among adolescents aged 12-18 between 2010 and 2020 [1].",
+        "detail": "one marker group carries 2 numbers; confirm each number is supported by that source"
+      },
+      {
+        "type": "marker_covers_multiple_numeric_claims",
+        "sentence": "The cohort report states that \"68 of 412 students (16.5%) reported using phones in bed\" [2].",
+        "detail": "one marker group carries 3 numbers; confirm each number is supported by that source"
+      },
+      {
+        "type": "possible_sample_size_inconsistency",
+        "values": {
+          "412": [
+            "ver the past decade [1]. In our cohort (n = 412), ev"
+          ],
+          "421": [
+            "s use phones in bed [2]. In our cohort (n = 421), sc"
+          ]
+        },
+        "detail": "several distinct n values appear; adjudicate whether they are subgroups or a contradiction"
+      }
+    ],
+    "errors": [],
+    "dois_found": []
+  }
+}

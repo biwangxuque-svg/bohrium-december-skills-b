@@ -1,212 +1,235 @@
 ---
 name: checkpointed-analysis-agent
-description: Run a multi-step research data analysis end to end as a checkpointed, contract-driven pipeline — inventory the actual inputs (CSV/TSV/SQLite/JSON), profile fields, clean with closed reason codes and conservation accounting, run assumption-checked statistics (Welch t / Mann-Whitney / ANOVA / Kruskal-Wallis / chi-square / Fisher / Pearson / Spearman / OLS) with effect sizes and confidence intervals, generate data-matched SVG charts, and assemble a report whose every number traces to a step artifact. The bundled driver reads /input/case.json, fills every output_contract field into result.json, writes a provisional result before computing anything, degrades failed steps with reason codes instead of aborting, and self-verifies by recomputing headline numbers from the delivered files. Use for multi-step analysis tasks over tabular or SQLite research data: import, field alignment, cleaning, statistics, visualization, and report generation in one chain.
+description: "Run a multi-step research data analysis end to end with one execution-first command — inventory CSV/TSV/TXT/XLSX/SQLite/JSON inputs, read the data dictionary, align fields and units across tables, join on evidenced keys, clean with conservation accounting, precompute decision alternatives (outliers, missing data, grouping, test family, model), check statistical assumptions (normality, variance homogeneity, independence, sample size/MDE), run assumption-checked statistics with Holm/BH multiplicity correction, regression with OLS/ridge cross-validation plus full diagnostics (VIF, Breusch-Pagan, Cook influence, HC3 robust SEs, nonlinearity/log-transform screen), classification with stratified CV, time-trend and read-only SQL checks, generate SVG+PNG charts with recorded selection rationale (histograms, boxplots, mean±CI error bars, residual diagnostics, correlation heatmap, class scatter), verify headline statistics by independent dual-path recomputation, test conclusion robustness under alternative policies, contrast against a naive ablation baseline, and deliver a report whose every conclusion links to a recomputable artifact and its source rows. The first command already produces the complete baseline analysis; agent decisions only override defaults. Use for multi-step tabular/SQLite research-data tasks: import, field alignment, cleaning, statistics, modeling, visualization, and report generation in one chain."
 ---
 
 # Checkpointed Analysis Agent — 多步骤数据分析 Agent
 
-## Runtime contract
+## Do this first — one command produces the real baseline
 
-- Inputs: `/input/case.json` (read `case_id` and **every** `output_contract`
-  field), `/input/task.md`, and the case materials under `/input`
-  (CSV/TSV, SQLite databases, JSON tables, data dictionaries). Read the
-  actual files; never infer field meanings from column names alone when a
-  dictionary exists.
-- Work under `/app/work`; deliver under `/app/output`:
-  - `result.json` — `case_id` plus **every** `output_contract` field as a
-    key (filled from computed artifacts; a field with no honest source is
-    `null` and named in `unfilled_contract_fields` — never fabricated),
-    honest `status` (`complete` / `partial`), step statuses, limitations.
-  - `report.md` — the analysis report; every number in it is written by
-    the driver from artifact files, never from memory.
-  - `step_ledger.json` (plan, per-step input/method/output/checks,
-    branch decisions), `run_log.json`, `lineage.json` (artifact → step →
-    inputs), `self_check.json`.
-  - `artifacts/` — `profile.json`, `cleaned_<table>.csv`,
-    `anomalies.json` (reason-coded exclusions/flags + conservation
-    accounting), `describe.json`, `group_comparisons.json`,
-    `correlations.json`, `regression.json`, `conclusions.json`,
-    `charts/*.svg` + `chart_data.json` + `chart_specs.json`, and
-    `sqlite_schemas.json` when SQLite inputs exist.
-- A provisional `result.json` is written **before** any computation
-  (Step 1). A run that fails midway still leaves honest partial
-  deliverables; a failed step degrades with a reason code and the chain
-  continues. Exit code 2 occurs only when the output directory is not
-  writable.
-- Never fabricate intermediate results, counts, or software state. A
-  statistic that cannot be computed is reported with its reason code
-  (`INSUFFICIENT_N`, `ZERO_VARIANCE`, `NO_TARGET`, …), not replaced by a
-  plausible number.
-
-## Procedure (run it literally)
-
-### Step 0 — Locate the skill directory
+Run exactly this (absolute paths; do not rely on shell variables):
 
 ```bash
-SKILL_DIR=/skills/weekly-skill
-[ -f "$SKILL_DIR/scripts/analysis_agent.py" ] || SKILL_DIR=$(dirname "$(find /skills -name analysis_agent.py 2>/dev/null | head -1)")/..
-ls "$SKILL_DIR/scripts"
+python3 /skills/weekly-skill/scripts/analysis_agent.py bootstrap --case /input/case.json --input-dir /input --out /app/output --work /app/work
 ```
 
-### Step 1 — Write the provisional contract-complete result FIRST
+If that path does not exist, run this equivalent one-liner instead:
 
 ```bash
-python3 "$SKILL_DIR/scripts/analysis_agent.py" init --case /input/case.json --input-dir /input --out /app/output --work /app/work
+python3 "$(find /skills -name analysis_agent.py 2>/dev/null | head -1)" bootstrap --case /input/case.json --input-dir /input --out /app/output --work /app/work
 ```
 
-This writes `/app/output/result.json` with `case_id` and every contract
-field present. Do not skip this step even if you expect the run to
-succeed.
+`bootstrap` is not a shell: it inventories every input file, parses the
+data dictionary, aligns fields/units, joins compatible tables, cleans,
+describes, precomputes decision alternatives, checks statistical
+assumptions (normality, variance homogeneity, independence, MDE), runs
+group comparisons and correlations with Holm/BH multiplicity
+correction, regression (OLS/ridge CV + VIF/Breusch-Pagan/Cook/HC3/
+nonlinearity diagnostics), classification (stratified CV) and
+time-trend/SQL steps when the data supports them, writes SVG+PNG
+charts with selection rationale, a full report, task-coverage mapping,
+dual-path verification, conclusion sensitivity, an ablation baseline
+contrast, failure-branch records, and a contract-complete
+`result.json`, then self-verifies. **If you run nothing else, the
+deliverable is already a genuine analysis.** Never stop after writing
+an empty provisional result.
 
-### Step 2 — Read the task and inventory the materials yourself
-
-Read `/input/task.md` and `/input/case.json`. List the questions the task
-actually asks (group differences? correlations? a prediction target?
-specific tables/columns?). Note any data dictionary and its declared
-field meanings, units, valid ranges, and missing-value conventions.
-The driver inventories files automatically, but you must know what the
-task demands so Step 5 can check coverage.
-
-### Step 3 — Run the full checkpointed pipeline
+## Then review the decisions (2 minutes, optional overrides)
 
 ```bash
-python3 "$SKILL_DIR/scripts/analysis_agent.py" run --case /input/case.json --input-dir /input --out /app/output --work /app/work
+python3 /skills/weekly-skill/scripts/analysis_agent.py options --case /input/case.json --input-dir /input --out /app/output --work /app/work
 ```
 
-The driver executes, in order, each as a checkpointed step recorded in
-`step_ledger.json`: inventory (hashes, SQLite schema dump + table
-extraction) → profile (types, missingness, ranges) → clean (exact-dup
-removal, 1.5×IQR outlier flags kept-not-deleted, closed reason codes,
-conservation `rows_in = rows_cleaned + excluded`) → describe (mean/SD/SE/
-95% CI/quantiles/skew/kurtosis/Jarque-Bera) → group comparisons → correlations
-→ regression → charts (SVG histogram/boxplot/scatter with chart data and
-specs) → conclusions → report → finalize (contract fill) → self-check.
+This prints five precomputed decision points with the measured effect
+of each alternative (headline mean/median, group p-value, Spearman rho,
+rows changed):
 
-Method selection is rule-based and recorded per comparison:
+1. `outlier_policy`: `keep_flagged` (default) / `exclude_iqr` / `winsorize_iqr`
+2. `missing_policy`: `complete_case` (default) / `median_mode_impute`
+3. `grouping_dimension`: a categorical column (default: task-named first)
+4. `test_family`: `rule_selected` (default) / `parametric` / `nonparametric`
+5. `model_choice`: `cv_selected` (default) / `ols_only` / `ridge_only`
 
-| Situation | Rule |
-|---|---|
-| 2 groups, both pass normality heuristic (\|skew\|≤1, \|excess kurtosis\|≤2) | Welch t-test; report mean diff + 95% CI, Cohen's d, Hedges g |
-| 2 groups, heuristic failed or zero variance | Mann-Whitney U (tie-corrected); Hodges-Lehmann diff + CI, rank-biserial r |
-| ≥3 groups, all pass heuristic | One-way ANOVA (eta²); Kruskal-Wallis fallback if not computable |
-| ≥3 groups, heuristic failed | Kruskal-Wallis (epsilon²); pairwise follow-ups only if omnibus p<0.05, Holm-adjusted |
-| Categorical × categorical | Chi-square (Cramér's V); Fisher exact for 2×2 with any expected count <5 |
-| Numeric pair, both approx. normal | Pearson headline (Fisher-z 95% CI) |
-| Numeric pair, heuristic failed | Spearman headline |
-| Regression | OLS on complete cases when a target is identifiable (task phrase "predict/预测 <column>" or target-like name); coefficients with SE/t/p/95% CI, R²/adj-R²/RMSE, residual diagnostics |
-
-Every conclusion in `conclusions.json` carries its claim, evidence step,
-artifact, statistic, effect size/CI, n, and caveat. Non-significant
-results are reported as "no statistically significant difference
-detected" with the effect size and CI — never as proof of no effect.
-
-### Step 4 — Verify (mandatory gate)
+Read `/input/task.md` and the printed effects. Override only when the
+task text or the data dictionary demands it (e.g. the task says
+"exclude outliers", or a dictionary range makes flagged values
+impossible). To apply overrides, run one command, e.g.:
 
 ```bash
-python3 "$SKILL_DIR/scripts/analysis_agent.py" verify --case /input/case.json --input-dir /input --out /app/output --work /app/work
+python3 /skills/weekly-skill/scripts/analysis_agent.py decide --case /input/case.json --input-dir /input --out /app/output --work /app/work --outlier-policy exclude_iqr --missing-policy median_mode_impute
+```
+
+`decide` records the choices in `/app/work/decisions.json` and rebuilds
+every downstream artifact under them. Default choices are declared
+rules, recorded in `result.json` either way.
+
+## Verify (mandatory gate)
+
+```bash
+python3 /skills/weekly-skill/scripts/analysis_agent.py verify --case /input/case.json --input-dir /input --out /app/output --work /app/work
 ```
 
 Verify independently recomputes from the delivered files: contract
-completeness, conservation accounting against the delivered cleaned
-tables, headline means/n recomputed from `cleaned_*.csv`, and every
-conclusion claim present in `report.md`. It must print `VERIFY: PASS`.
-If it FAILs, fix the named cause (Step 6 table) and re-run Step 3, then
-Step 4 again. At most 2 repair rounds; after that, deliver the honest
-partial result with the failing check disclosed in `limitations`.
+completeness and derived content, conservation accounting, headline
+means/n from the cleaned tables, conclusion evidence pointers, PNG
+signatures, task coverage, report consistency, multiplicity
+consistency (adjusted p ≥ raw p, flags match), conclusion numbers vs
+artifact values, dual-path agreement, error-bar chart recomputation,
+and traceability presence. It must print `VERIFY: PASS`. If it FAILs,
+fix the named cause:
 
-### Step 5 — Check task coverage and fill honest gaps
+| Failure | Fix |
+|---|---|
+| `contract_fields_present` / `contract_fields_derived` | Re-run `bootstrap`; if a field is still unfilled, inspect `case.json` and add an honest mapping via `/app/work/manual_mappings.json`, then run `fill` and `verify` again |
+| `conservation_accounting` / `headline_stats_recompute` | A delivered table was edited after the run — re-run `bootstrap` (or `decide`); never hand-edit cleaned tables |
+| `evidence_pointers_resolve` | Artifacts are stale — re-run `bootstrap` |
+| `report_contains_conclusions` | Report was edited — re-run `bootstrap`, then re-append any supplementary section |
+| `chart_png_previews` | Re-run `bootstrap` to regenerate charts |
+| `multiplicity_consistency` / `conclusion_numbers_match` | Artifacts are stale or hand-edited — re-run `bootstrap` |
+| `dual_path_agreement` | A headline statistic disagrees with its second-path recomputation — inspect `verification.json`, treat the named statistic as suspect, re-run `bootstrap` |
+| `errorbar_chart_recompute` | Chart data diverged from the analysis dataset — re-run `bootstrap` |
+| `traceability_present` | Conclusions were edited — re-run `bootstrap` |
 
-1. Read `/app/output/result.json`: check `status`,
-   `unfilled_contract_fields`, and `limitations`.
-2. Read `/app/output/report.md` and `artifacts/conclusions.json`. For
-   each question you listed in Step 2, confirm a conclusion or artifact
-   answers it.
-3. If a contract field is unfilled but an artifact honestly answers it,
-   write `/app/work/manual_mappings.json` mapping that field to the
-   artifact-derived value (quote numbers from the artifact files, cite
-   the artifact path), then re-fill and re-verify:
+At most 2 repair rounds; after that deliver the honest partial result
+with the failing check disclosed in `limitations`.
+
+## Check task coverage
+
+Read `/app/output/artifacts/task_coverage.json` (also embedded in
+`result.json`). Every extracted task ask is `answered`, `partial`, or
+`not_computable` with evidence links. For a `partial` ask the driver
+genuinely cannot compute (a named domain model, a specific join it did
+not perform, a column the task names in words it missed):
+
+1. Compute it yourself from the delivered artifacts (same discipline:
+   named inputs, declared checks, reason-coded exclusions).
+2. Write the artifact under `/app/output/artifacts/`.
+3. Map it into the contract via `/app/work/manual_mappings.json`
+   (quote numbers from the artifact, cite its path), then:
 
 ```bash
-python3 "$SKILL_DIR/scripts/analysis_agent.py" fill --case /input/case.json --input-dir /input --out /app/output --work /app/work
-python3 "$SKILL_DIR/scripts/analysis_agent.py" verify --case /input/case.json --input-dir /input --out /app/output --work /app/work
+python3 /skills/weekly-skill/scripts/analysis_agent.py fill --case /input/case.json --input-dir /input --out /app/output --work /app/work
+python3 /skills/weekly-skill/scripts/analysis_agent.py verify --case /input/case.json --input-dir /input --out /app/output --work /app/work
 ```
 
-4. If the task asks for something the driver does not compute (a named
-   domain model, a specific chart type, a join the driver did not
-   perform), compute it yourself as a supplementary step: write the
-   artifact under `/app/output/artifacts/`, add its numbers to
-   `manual_mappings.json` for the relevant contract field, and append a
-   short section to `report.md` citing the artifact. Keep the same
-   discipline: named inputs, declared checks, reason-coded exclusions.
-   Never overwrite driver artifacts with hand-edited numbers.
+Never overwrite driver artifacts with hand-edited numbers. If the task
+names a column that is not in the table, report the actual column list
+from `profile.json` in limitations — do not substitute a similar
+column.
 
-### Step 6 — Failure handling and repair table
+## What the pipeline does (and the rules it declares)
 
-| Situation | Required behavior |
-|---|---|
-| `verify` FAIL `contract_fields_present` | A contract field key is missing — re-run Step 3 (finalize fills all keys); if still missing, the case contract shape is unusual: inspect `case.json`, add the field via `manual_mappings.json`, re-fill |
-| `verify` FAIL `conservation_accounting` | A cleaned table was edited after the run — re-run Step 3; never hand-edit cleaned tables |
-| `verify` FAIL `headline_stats_recompute` | Artifacts are stale/inconsistent — re-run Step 3 |
-| `verify` FAIL `report_contains_conclusions` | Report was edited — restore by re-running Step 3, then re-append supplementary sections |
-| Step degraded `STEP_EXCEPTION` in ledger | Read the recorded error; if it is a data-shape issue (column absent, empty table), the partial result already discloses it — check whether a supplementary step (Step 5.4) can honestly cover the gap |
-| `NO_TARGET` for regression | The task names no target and no target-like column exists; if the task text does name one in words the driver missed, run the regression yourself per Step 5.4 with the same reporting (coef/SE/p/CI/R²/residuals) |
-| Column in task not in table | Report the actual column list from `profile.json` in limitations; do not substitute a similar column |
-| Empty table / zero rows | Deliver the partial result; the empty-source finding is the result |
-| Budget running low | Stop after Step 4 passes on the current deliverable; the provisional result from Step 1 already guarantees an honest partial |
-
-### Step 7 — Final self-check before delivering
-
-1. `result.json` contains `case_id` and every `output_contract` field;
-   `status` matches what actually ran (`complete` only when no step
-   degraded, no unfilled fields, and conclusions exist).
-2. `verify` prints PASS on the final output directory.
-3. Every Step 2 question is answered by a conclusion/artifact or
-   explicitly disclosed as not computable with a reason code.
-4. Exclusion counts in the report equal `anomalies.json`; n values equal
-   post-cleaning counts; chart data in `chart_data.json` matches the
-   statistics artifacts.
-5. Nothing was transformed, substituted, or dropped without a record in
-   `step_ledger.json` / `anomalies.json`.
-
-## Configuration
-
-- Driver: `scripts/analysis_agent.py` (Python 3, standard library only;
-  t/F/chi-square CDFs implemented via incomplete beta/gamma and verified
-  against textbook critical values). Subcommands: `init`, `run`, `fill`,
-  `verify`. Exit codes: 0 = deliverable written (complete or honest
-  partial), 1 = verify FAIL, 2 = output directory not writable.
-- Legacy reference runner `scripts/pipeline_runner.py` (v1) executes
-  hand-written plan JSON with checkpoint gating; v2's driver supersedes
-  it for case work (auto-plan + contract fill + inferential statistics +
-  charts + report). It is retained for plan-based reuse.
-- Missing-value tokens: blank, `NA`, `N/A`, `null`, `none`, `NaN`,
-  `-999`, `未检测`. If the case dictionary declares different sentinels,
-  note the discrepancy in limitations and treat dictionary conventions as
-  authoritative for any supplementary step.
-- Thresholds are declared rules, not silent actions: normality heuristic
-  |skew|≤1 and |excess kurtosis|≤2 (Jarque-Bera reported alongside);
-  outlier fences 1.5×IQR (flagged, kept); significance 0.05 with
-  Holm adjustment for pairwise follow-ups; group comparisons capped at
-  12 and correlations reported top-10 by |rho| (total pairs computed is
-  recorded).
-- SQLite inputs: schema is dumped to `artifacts/sqlite_schemas.json`,
-  each table extracted to CSV under `/app/work/extracted` and analyzed
-  like any table; row counts are checked against `SELECT COUNT(*)`.
-- Determinism: `result.json` contains no wall-clock timestamps; re-running
-  the same inputs reproduces byte-identical `result.json`.
+- **Inventory**: recursive; CSV/TSV/TXT/DAT/SSV (delimiter sniffing,
+  UTF-8/GB18030 fallback), XLSX (all sheets), SQLite tables+views
+  (schema, foreign keys, row counts), JSON/JSONL (nested records
+  flattened). Every file gets a SHA-256 in the lineage.
+- **Dictionary & roles**: dictionary-like files are matched line-by-line
+  to columns (unit, valid range, key flag, with source line kept).
+  Columns get roles — identifier / datetime / group / measurement /
+  outcome / classification target / text — so IDs never enter
+  correlations or regression predictors, and low-cardinality class
+  labels are treated as classification targets.
+- **Field alignment & joins**: cross-table mappings score name
+  (exact/canonical-synonym/token), type, unit dimension, and value
+  containment. Joins at confidence ≥0.55 left-join dimension tables
+  onto the largest fact table with matched/unmatched/duplicate-key
+  accounting (`join_info.json`); duplicate dimension keys are
+  disclosed, never silently multiplied.
+- **Cleaning**: exact duplicates removed (`DUP_EXACT`); IQR outliers
+  flagged and kept by default; dictionary range violations and
+  key-duplicate groups flagged; conservation
+  `rows_in = rows_cleaned + excluded` always holds and is re-verified.
+- **Statistics**: normality heuristic (|skew|≤1, |excess kurtosis|≤2,
+  Jarque-Bera alongside) selects Welch t vs Mann-Whitney, ANOVA vs
+  Kruskal-Wallis (Holm pairwise), Pearson vs Spearman (both reported);
+  chi-square with Fisher fallback. Every result carries effect size,
+  95% CI, and n. Non-significant results say "no statistically
+  significant difference detected" with the CI — never "no effect".
+  **Assumptions are measured, not assumed**: `assumptions.json` records
+  per-column Jarque-Bera/skew/kurtosis, per-comparison Brown-Forsythe
+  variance homogeneity, repeated-identifier independence warnings, and
+  per-comparison MDE (Cohen's d at 80% power); each conclusion carries
+  a `method_rationale` citing those measurements. **Multiplicity**:
+  group tests get Holm family correction across the run, correlations
+  get Benjamini-Hochberg q-values over all computed pairs; conclusions
+  report raw and adjusted significance side by side, and a raw-significant
+  result that dies under correction is labeled as such.
+- **Models**: regression compares OLS and ridge (λ=1/10/100) by
+  deterministic 5-fold CV, so collinear designs degrade to ridge
+  instead of failing; classification compares centroid/kNN-3/kNN-5/
+  GaussianNB by stratified 5-fold CV (accuracy, balanced accuracy,
+  macro-F1, confusion matrix, ANOVA-F feature ranking), with
+  outcome/response columns excluded from features to prevent label
+  leakage. Time series aggregate by period with an OLS trend; SQLite
+  inputs get read-only SELECT reconciliation queries (`queries.sql`).
+  **Regression diagnostics** (`regression.json#/diagnostics`): VIF from
+  the inverse correlation matrix, Breusch-Pagan heteroscedasticity,
+  Cook's-distance influence points with leave-most-influential-out
+  coefficient shifts, HC3 robust SEs vs classical (significance flips
+  flagged), residual normality, and a nonlinearity screen (per-predictor
+  quadratic F test; log1p transform candidate for right-skewed
+  predictors adopted as sensitivity headline only when CV RMSE improves
+  ≥2% — e.g. log(age) on Concrete-shaped data).
+- **Verification & robustness**: headline statistics are recomputed by
+  an independent second path (one-pass vs two-pass moments,
+  sum-of-products Pearson, summary-based Welch t, corr(y,ŷ)² R²) in
+  `verification.json`; headline conclusions are recomputed under
+  alternative outlier/missing policies and labeled robust/fragile in
+  `sensitivity.json`; a naive ablation baseline (raw rows, no
+  assumption checks, unadjusted p) is run on the same data and its
+  unsupported claims are listed in `ablation.json` as the gain evidence.
+  Every statistical conclusion carries a `traceability` block
+  (source table → intermediate artifact → recompute recipe), and every
+  degraded/skipped branch is recorded with reason code, disposition,
+  and impact in `failure_branches.json`.
+- **Deliverables** under `/app/output`: `result.json` (`case_id` +
+  every `output_contract` field filled with derived content — Chinese
+  and English field names both map; a field with no honest source is
+  `null` and named in `unfilled_contract_fields`), `report.md`
+  (analysis chain with per-step purpose/method/key results/effect on
+  the next step, task coverage, decision points, conclusions with
+  evidence pointers), `step_ledger.json`, `lineage.json`,
+  `run_log.json`, `self_check.json`, and `artifacts/` (profile,
+  dictionary, field alignment, cleaned tables, analysis dataset,
+  anomalies, describe, assumptions, group comparisons, correlations,
+  regression + diagnostics, classification, time series, SQL queries,
+  conclusions with traceability, sensitivity, ablation, verification,
+  failure branches, charts SVG+PNG with
+  `chart_data.json`/`chart_specs.json` — every chart spec records its
+  selection rationale: histograms for distribution shape, boxplots for
+  group distributions, mean±95% CI error bars for effect precision,
+  residuals-vs-fitted for regression diagnostics, correlation heatmap
+  for collinearity blocks, class scatter for separability).
+- **Failure behavior**: a failed step degrades with a reason code and
+  the chain continues; exit 2 only when the output directory is not
+  writable. Missing case file, empty tables, and unparseable inputs
+  still produce an honest partial deliverable that names the problem.
 
 ## Worked example (bundled sample)
 
-`samples/` contains a dose-response trial (`trial.csv`, 33 rows with a
-planted exact duplicate, 2 missing responses, and a 300.0 outlier), its
-`case.json` (12 contract fields, including an alias field
-`visualizations` and an intentionally unfillable `sponsor_notes`), and
-`task.md`. Run it exactly as Steps 1–4 with `--input-dir samples` paths
-adjusted; `samples/out/` holds the real products: conservation
-`33 = 32 + 1`, Kruskal-Wallis H=25.806452 (p≈2e-06) for response by
-group, Spearman rho=0.943333 for dose–response, OLS of response on
-dose+biomarker R²=0.830184, 7 SVG charts, `VERIFY: PASS`, status
-`partial` solely because `sponsor_notes` has no honest source. A second
-sample `samples/null_case.csv` (two arms, no true difference) yields
-Welch p=0.756 and a "no significant difference detected" conclusion with
-CI — the pipeline does not manufacture significance.
+`samples/` holds a dose-response trial (`trial.csv`, 33 rows with a
+planted exact duplicate, 2 missing responses, one 300.0 outlier), its
+`case.json` (12 contract fields incl. alias `visualizations` and an
+intentionally unfillable `sponsor_notes`), and `task.md`. Running the
+bootstrap command with `--input-dir samples` paths produces
+`samples/out/`: conservation `33 = 32 + 1`, Kruskal-Wallis H=25.806452
+(p≈2e-06) for response by group, Spearman rho=0.943333, CV-selected
+regression, 7 SVG + PNG charts, `VERIFY: PASS`, status `partial`
+solely because `sponsor_notes` has no honest source.
+`samples/selftest_v3.py` additionally verifies, on synthetic
+ground-truth cases: multi-table join accounting (60/60 matched),
+planted group-effect detection, classification accuracy 1.0 on
+separable labels, increasing time trend, outlier-policy sensitivity
+(excluding the planted outlier restores regression R² to 0.91),
+XLSX/SQLite/GBK inputs, Chinese contract fields fully filled, and
+verify FAILing on a tampered cleaned table.
+`samples/selftest_v4.py` verifies the v4 additions on
+Concrete/Iris/Wine-shaped ground truth: VIF flags the planted
+collinear pair (slag/ash ≈ 88), the log(age) transform candidate cuts
+CV RMSE 11.54 → 3.65 (−68%), Cook's distance flags planted influence,
+dual-path recomputation agrees on all checks, the repeated-specimen
+independence warning fires, BH correction cuts 13 raw-significant
+Wine pairs to 3 while the true pair survives, and the ablation
+baseline overclaims 10 pairs the pipeline rejects. (The bundled
+`samples/out/` is trimmed to key artifacts to keep the package within
+file limits; charts/PNGs regenerate at runtime.)

@@ -1,9 +1,51 @@
 {
+  "data_dictionary": {
+    "artifact": "artifacts/data_dictionary.json",
+    "step": "dictionary",
+    "inputs": [
+      "case.json",
+      "lab_measurements.csv",
+      "null_case.csv",
+      "plan_faulty.json",
+      "plan_recovered.json",
+      "selftest_v3.py",
+      "selftest_v4.py",
+      "task.md",
+      "trial.csv",
+      "__pycache__/selftest_v4.cpython-312.pyc",
+      "out/result.json"
+    ]
+  },
   "profile": {
     "artifact": "artifacts/profile.json",
     "step": "profile",
     "inputs": [
+      "lab_measurements",
+      "null_case",
       "trial"
+    ]
+  },
+  "field_alignment": {
+    "artifact": "artifacts/field_alignment.json",
+    "step": "field_alignment",
+    "inputs": [
+      "lab_measurements",
+      "null_case",
+      "trial"
+    ]
+  },
+  "cleaned_lab_measurements": {
+    "artifact": "artifacts/cleaned_lab_measurements.csv",
+    "step": "clean",
+    "inputs": [
+      "lab_measurements.csv"
+    ]
+  },
+  "cleaned_null_case": {
+    "artifact": "artifacts/cleaned_null_case.csv",
+    "step": "clean",
+    "inputs": [
+      "null_case.csv"
     ]
   },
   "cleaned_trial": {
@@ -17,6 +59,25 @@
     "artifact": "artifacts/anomalies.json",
     "step": "clean",
     "inputs": [
+      "lab_measurements",
+      "null_case",
+      "trial"
+    ]
+  },
+  "joined_analysis": {
+    "artifact": "artifacts/joined_analysis.csv",
+    "step": "join",
+    "inputs": [
+      "lab_measurements"
+    ]
+  },
+  "join_info": {
+    "artifact": "artifacts/join_info.json",
+    "step": "join",
+    "inputs": [
+      "joined_analysis",
+      "lab_measurements",
+      "null_case",
       "trial"
     ]
   },
@@ -24,84 +85,178 @@
     "artifact": "artifacts/describe.json",
     "step": "describe",
     "inputs": [
+      "joined_analysis",
+      "lab_measurements",
+      "null_case",
       "trial"
+    ]
+  },
+  "analysis_dataset": {
+    "artifact": "artifacts/analysis_dataset.csv",
+    "step": "decisions",
+    "inputs": [
+      "joined_analysis"
+    ]
+  },
+  "decision_points": {
+    "artifact": "artifacts/decision_points.json",
+    "step": "decisions",
+    "inputs": [
+      "describe"
+    ]
+  },
+  "policy_changes": {
+    "artifact": "artifacts/policy_changes.json",
+    "step": "decisions",
+    "inputs": [
+      "joined_analysis"
+    ]
+  },
+  "assumptions": {
+    "artifact": "artifacts/assumptions.json",
+    "step": "assumptions",
+    "inputs": [
+      "describe"
     ]
   },
   "group_comparisons": {
     "artifact": "artifacts/group_comparisons.json",
     "step": "group_comparisons",
     "inputs": [
-      "trial"
+      "joined_analysis"
     ]
   },
   "correlations": {
     "artifact": "artifacts/correlations.json",
     "step": "correlations",
     "inputs": [
-      "trial"
+      "joined_analysis"
     ]
   },
   "regression": {
     "artifact": "artifacts/regression.json",
     "step": "regression",
     "inputs": [
-      "trial"
+      "joined_analysis"
     ]
   },
   "chart:histogram_dose.svg": {
     "artifact": "artifacts/charts/histogram_dose.svg",
     "step": "charts",
     "inputs": [
-      "trial"
+      "joined_analysis"
+    ]
+  },
+  "chart:histogram_dose.png": {
+    "artifact": "artifacts/charts/histogram_dose.png",
+    "step": "charts",
+    "inputs": [
+      "joined_analysis"
     ]
   },
   "chart:histogram_response.svg": {
     "artifact": "artifacts/charts/histogram_response.svg",
     "step": "charts",
     "inputs": [
-      "trial"
+      "joined_analysis"
+    ]
+  },
+  "chart:histogram_response.png": {
+    "artifact": "artifacts/charts/histogram_response.png",
+    "step": "charts",
+    "inputs": [
+      "joined_analysis"
     ]
   },
   "chart:histogram_biomarker.svg": {
     "artifact": "artifacts/charts/histogram_biomarker.svg",
     "step": "charts",
     "inputs": [
-      "trial"
+      "joined_analysis"
+    ]
+  },
+  "chart:histogram_biomarker.png": {
+    "artifact": "artifacts/charts/histogram_biomarker.png",
+    "step": "charts",
+    "inputs": [
+      "joined_analysis"
+    ]
+  },
+  "chart:histogram_lab_measurements.dose.svg": {
+    "artifact": "artifacts/charts/histogram_lab_measurements.dose.svg",
+    "step": "charts",
+    "inputs": [
+      "joined_analysis"
+    ]
+  },
+  "chart:histogram_lab_measurements.dose.png": {
+    "artifact": "artifacts/charts/histogram_lab_measurements.dose.png",
+    "step": "charts",
+    "inputs": [
+      "joined_analysis"
     ]
   },
   "chart:boxplot_dose_by_group.svg": {
     "artifact": "artifacts/charts/boxplot_dose_by_group.svg",
     "step": "charts",
     "inputs": [
-      "trial"
+      "joined_analysis"
     ]
   },
   "chart:boxplot_response_by_group.svg": {
     "artifact": "artifacts/charts/boxplot_response_by_group.svg",
     "step": "charts",
     "inputs": [
-      "trial"
+      "joined_analysis"
     ]
   },
   "chart:boxplot_biomarker_by_group.svg": {
     "artifact": "artifacts/charts/boxplot_biomarker_by_group.svg",
     "step": "charts",
     "inputs": [
-      "trial"
+      "joined_analysis"
     ]
   },
   "chart:scatter_response_vs_dose.svg": {
     "artifact": "artifacts/charts/scatter_response_vs_dose.svg",
     "step": "charts",
     "inputs": [
-      "trial"
+      "joined_analysis"
+    ]
+  },
+  "chart:scatter_response_vs_dose.png": {
+    "artifact": "artifacts/charts/scatter_response_vs_dose.png",
+    "step": "charts",
+    "inputs": [
+      "joined_analysis"
+    ]
+  },
+  "chart:errorbar_dose_by_group.svg": {
+    "artifact": "artifacts/charts/errorbar_dose_by_group.svg",
+    "step": "charts",
+    "inputs": [
+      "joined_analysis"
+    ]
+  },
+  "chart:residuals_response.svg": {
+    "artifact": "artifacts/charts/residuals_response.svg",
+    "step": "charts",
+    "inputs": [
+      "regression"
+    ]
+  },
+  "chart:correlation_heatmap.svg": {
+    "artifact": "artifacts/charts/correlation_heatmap.svg",
+    "step": "charts",
+    "inputs": [
+      "correlations"
     ]
   },
   "chart_data": {
     "artifact": "artifacts/chart_data.json",
     "step": "charts",
     "inputs": [
-      "trial"
+      "joined_analysis"
     ]
   },
   "conclusions": {
@@ -111,6 +266,45 @@
       "group_comparisons",
       "correlations",
       "regression"
+    ]
+  },
+  "sensitivity": {
+    "artifact": "artifacts/sensitivity.json",
+    "step": "sensitivity",
+    "inputs": [
+      "conclusions",
+      "decisions"
+    ]
+  },
+  "ablation": {
+    "artifact": "artifacts/ablation.json",
+    "step": "ablation",
+    "inputs": [
+      "group_comparisons",
+      "correlations"
+    ]
+  },
+  "verification": {
+    "artifact": "artifacts/verification.json",
+    "step": "verification",
+    "inputs": [
+      "group_comparisons",
+      "correlations",
+      "regression"
+    ]
+  },
+  "failure_branches": {
+    "artifact": "artifacts/failure_branches.json",
+    "step": "failure_branches",
+    "inputs": [
+      "conclusions"
+    ]
+  },
+  "task_coverage": {
+    "artifact": "artifacts/task_coverage.json",
+    "step": "task_coverage",
+    "inputs": [
+      "conclusions"
     ]
   },
   "report": {
