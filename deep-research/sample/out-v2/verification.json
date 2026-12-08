@@ -1,0 +1,262 @@
+{
+  "case_id": "DR-V2-SAMPLE-001",
+  "status": "partial",
+  "integrity_pass": true,
+  "unfilled_contract_fields": [
+    "journal_submission_id"
+  ],
+  "problems": [],
+  "warnings": [],
+  "artifact_sha256": {
+    "result.json": "2ee62b39754f16f738a72414a49ef4f4d476e62462d686a94963197af3827d54",
+    "research-report.md": "54327f24b67f2ce71196c7382c9d38990d079c54e53b66a5766e191857c244fe",
+    "ledger.json": "6499893d2cf1593047328e74e19915a8fb7bb5d6435cff6eaa5d6465bbab67ea",
+    "coverage.json": "3380947b19096dcf32931d20937452862d99fa327b6834d59fddc69f07616dc4",
+    "evidence-matrix.csv": "0b65f5de6303fba9dba6fabab8287b2a4bd939a4bef8e8f75e5230a011db5b62",
+    "screening-ledger.csv": "3ec63c5f4d97db37b530cf2b0db805fc6eb718bc204696ec1d8bd3cce448cc9c",
+    "metrics.json": "0d4e0c3da0563901fcf8c4c229ebab02faf0e465a966782e676a3725111d6e8a",
+    "tool-log.jsonl": "ef308812816913659ac522ed8ad094b3b171938787d13faff5bd991e6404cea3"
+  },
+  "checks": [
+    {
+      "check": "exists:result.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "exists:research-report.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "exists:ledger.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "exists:coverage.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "exists:evidence-matrix.csv",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "exists:screening-ledger.csv",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "exists:metrics.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "exists:tool-log.jsonl",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "exists:verification.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "result.json parses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "ledger.json parses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "coverage.json parses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "verification.json parses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "case_id matches",
+      "pass": true,
+      "detail": "result=DR-V2-SAMPLE-001 case=DR-V2-SAMPLE-001"
+    },
+    {
+      "check": "contract field present:research_question",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "contract field present:sub_questions",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "contract field present:search_coverage",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "contract field present:evidence_matrix",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "contract field present:conclusions",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "contract field present:conflicts",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "contract field present:research_gaps",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "contract field present:limitations",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "contract field present:metrics",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "contract field present:journal_submission_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "status present",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "evidence present",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "uncertainties present",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "coverage recomputes identically",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report section:综合结论",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report section:问题拆解",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report section:检索覆盖",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report section:证据回链",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report section:冲突证据",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report section:研究空白",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report carries claim:C1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report carries claim:C2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report carries claim:C3",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "evidence matrix rows match ledger",
+      "pass": true,
+      "detail": "matrix=['E1', 'E2', 'E3', 'E4', 'E5', 'E6'] ledger=['E1', 'E2', 'E3', 'E4', 'E5', 'E6']"
+    },
+    {
+      "check": "screening rows match ledger",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "status honest",
+      "pass": true,
+      "detail": "result=partial recomputed=partial"
+    },
+    {
+      "check": "hash:result.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "hash:research-report.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "hash:ledger.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "hash:coverage.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "hash:evidence-matrix.csv",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "hash:screening-ledger.csv",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "hash:metrics.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "hash:tool-log.jsonl",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

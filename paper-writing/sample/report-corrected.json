@@ -5,7 +5,251 @@
     "errors": 0,
     "warnings": 1,
     "placeholders": 1,
-    "word_count_excl_references": 341
+    "word_count_excl_references": 348,
+    "word_count_method": "English word tokens + CJK characters, excluding references and headings",
+    "findings_by_type": {
+      "placeholder": 1,
+      "reference_field_missing": 1
+    },
+    "claims_total": 7,
+    "claims_written": 7,
+    "claims_anchored": 7,
+    "unanchored_claims": 0
+  },
+  "quantity_sections": {
+    "degradation_efficiency": {
+      "Abstract": [
+        87.3
+      ],
+      "Conclusion": [
+        87.3
+      ],
+      "Discussion": [
+        87.3
+      ],
+      "Results": [
+        87.3
+      ]
+    },
+    "baseline_efficiency": {
+      "Results": [
+        61.0
+      ]
+    },
+    "n_runs": {
+      "Abstract": [
+        120.0
+      ],
+      "Methods": [
+        120.0
+      ],
+      "Results": [
+        120.0
+      ]
+    },
+    "temperature": {
+      "Methods": [
+        180.0
+      ]
+    },
+    "p_value": {
+      "Abstract": [
+        0.003
+      ],
+      "Results": [
+        0.003
+      ]
+    },
+    "rate_constant": {
+      "Abstract": [
+        0.042
+      ],
+      "Results": [
+        0.042
+      ]
+    },
+    "relative_improvement": {
+      "Results": [
+        43.1
+      ]
+    }
+  },
+  "derived_checks": [
+    {
+      "id": "relative_improvement",
+      "declared": 43.1,
+      "recomputed": 43.11475409836065,
+      "tolerance": 0.05,
+      "ok": true
+    }
+  ],
+  "structure_detail": {
+    "sections_found": [
+      "Visible-Light Photocatalytic Degradation of Methylene Blue by a Composite Photocatalyst",
+      "Abstract",
+      "Introduction",
+      "Methods",
+      "Results",
+      "Discussion",
+      "Conclusion",
+      "Data availability",
+      "Funding",
+      "References"
+    ],
+    "order_ok": true,
+    "declarations": [
+      {
+        "field": "Data availability",
+        "found": true,
+        "placeholder_only": false,
+        "declared_status": "provided"
+      },
+      {
+        "field": "Funding",
+        "found": true,
+        "placeholder_only": false,
+        "declared_status": "placeholder"
+      }
+    ],
+    "word_count_excl_references": 348
+  },
+  "claim_audit": {
+    "claims_total": 7,
+    "claims_written": 7,
+    "claims_anchored": 7,
+    "claims": [
+      {
+        "id": "C1",
+        "section": "Introduction",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "reference",
+            "ref": "chen2021",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "section": "Results",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "degradation_efficiency",
+            "ok": true,
+            "note": ""
+          },
+          {
+            "type": "table",
+            "ref": "Table 1",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C3",
+        "section": "Results",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "rate_constant",
+            "ok": true,
+            "note": ""
+          },
+          {
+            "type": "figure",
+            "ref": "Figure 1",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C4",
+        "section": "Results",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "p_value",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C5",
+        "section": "Results",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "relative_improvement",
+            "ok": true,
+            "note": ""
+          },
+          {
+            "type": "quantity",
+            "ref": "baseline_efficiency",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C6",
+        "section": "Discussion",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "reference",
+            "ref": "chen2021",
+            "ok": true,
+            "note": ""
+          },
+          {
+            "type": "quantity",
+            "ref": "degradation_efficiency",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C7",
+        "section": "Conclusion",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "degradation_efficiency",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "research_questions": [
+      {
+        "id": "RQ1",
+        "stated_in_introduction": true,
+        "answered_in_conclusion": true
+      }
+    ],
+    "unanchored_sentences": [],
+    "unanchored_total": 0
   },
   "findings": [
     {
@@ -20,7 +264,7 @@
       "type": "placeholder",
       "message": "Placeholder '[AUTHOR: confirm funding grant number]' awaits author input",
       "section": "Funding",
-      "line": 33
+      "line": 39
     }
   ]
 }

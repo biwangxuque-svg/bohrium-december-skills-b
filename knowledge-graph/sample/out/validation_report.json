@@ -1,0 +1,81 @@
+{
+  "flags": [],
+  "merge_candidates": [
+    {
+      "decided": true,
+      "entities": [
+        "e007",
+        "e008"
+      ],
+      "normalized_name": "attention"
+    },
+    {
+      "decided": true,
+      "entities": [
+        "e009",
+        "e010"
+      ],
+      "normalized_name": "光催化降解"
+    }
+  ],
+  "notes": [
+    "orphan entity e008 (attention (cognitive)): degree 0 — connect, justify, or remove"
+  ],
+  "stats": {
+    "coverage": {
+      "paper-A": {
+        "covered": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "headings": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "rate": 1.0,
+        "uncovered": []
+      },
+      "paper-B": {
+        "covered": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "headings": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "rate": 1.0,
+        "uncovered": []
+      }
+    },
+    "entities_by_type": {
+      "claim": 2,
+      "concept": 1,
+      "material": 2,
+      "method": 2,
+      "metric": 1,
+      "task": 2
+    },
+    "entity_anchor_coverage": 1.0,
+    "entity_count": 10,
+    "merge_candidate_count": 2,
+    "orphan_count": 1,
+    "relation_count": 8,
+    "relations_by_basis": {
+      "inferred": 2,
+      "stated": 6
+    },
+    "relations_by_type": {
+      "addresses": 1,
+      "contradicts": 1,
+      "measures": 2,
+      "same_as_candidate": 1,
+      "uses": 3
+    },
+    "stated_relation_anchor_coverage": 1.0
+  }
+}

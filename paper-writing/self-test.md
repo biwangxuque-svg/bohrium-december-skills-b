@@ -95,3 +95,120 @@ traceable to the manifest, claims at earned strength:
   not machine-checked; SKILL.md requires citation keys in the
   working draft so the checker can resolve them, with final
   formatting applied afterwards.
+
+---
+
+# v2 — contract driver, claim ledger, rigor gates (2026-12-08)
+
+v2 keeps the v1 sample story and adds: a case driver
+(`scripts/paper_writing.py`: init / validate-manifest / check /
+finalize / verify) that fills the case `output_contract` into
+`result.json`, a claim ledger (`sample/claims.json`, C1–C7),
+derived-number recomputation, design-gated overclaim checks,
+author-year and numbered citation resolution, reference-entry
+detail checks, caption checks, structure upgrades, and a
+SHA-256 verify gate. The v1 limit "author–year citations are not
+machine-checked" is closed in v2.
+
+## Run 4 — v2 checker on the extended sample
+
+Sample extended for v2: manifest gains `design` (experimental,
+RQ1), `baseline_efficiency` 61.0, derived `relative_improvement`
+43.1 with formula `(degradation_efficiency - baseline_efficiency)
+/ baseline_efficiency * 100`, abbreviation MB, declarations,
+per-section word limit; flawed draft gains five new planted
+defects (MB never defined, derived value misreported as 48.2%,
+Figure 1 caption 83.7%, "no effect on solution pH", a hedge-stacked
+sentence, a duplicated conclusion sentence).
+
+Flawed draft (`sample/report-flawed.json`, exit 1):
+**10 errors, 19 warnings, 1 placeholder**; claims 6/7 written,
+7 anchored, 3 unanchored factual sentences. Errors:
+`numeric_mismatch` ×4 (abstract 83.7 vs 87.3; 102 vs 120 runs;
+derived 48.2 vs recomputed 43.114754; Figure 1 caption 83.7),
+`caption_number_mismatch`, `declaration_missing` +
+`missing_section` (Data availability), `phantom_reference_entry`,
+`undeclared_figure_table` (Table 3), `unresolved_citation`
+[wang2022]. Warnings include `absence_overclaim` (pH sentence),
+`hedge_stacking` (4 hedges), `duplicate_sentence`,
+`abbreviation_not_defined` (MB), `caption_missing` ×2,
+`caption_number_not_supported`, `claim_not_written` (C5, because
+the draft writes 48.2 where the ledger claim says 43.1),
+`rq_not_stated`, `term_variant`, `uncited_reference`,
+`unmentioned_figure_table`, `untraceable_number` ×5,
+`unanchored_claims` (102-runs sentence, 37% cost sentence, pH
+absence sentence). Derived recomputation: declared 43.1,
+recomputed 43.11475409836065, tolerance 0.05 — OK.
+
+Corrected draft (`sample/report-corrected.json`, exit 0):
+**0 errors, 1 warning, 1 placeholder**; claims 7/7 written and
+anchored, 0 unanchored; quantity-by-section table shows
+degradation_efficiency = 87.3 in Abstract, Results, Discussion,
+Conclusion. The one warning is the deliberate materials gap
+(chen2021 venue) and the placeholder is the funding grant number —
+both reported, not hidden.
+
+## Run 5 — ground-truth suite (`sample/selftest_v2.py`)
+
+63 assertions, all passing (real run, exit 0):
+
+- T0 v1 regression: all v1 error classes still caught; corrected
+  draft 0 errors.
+- T1 derived mismatch (declared 50.0 vs formula) caught;
+  proportion form 0.873 accepted only when `forms` declares it.
+- T2 observational design: causal verbs, absence claim, p = 0.21
+  claimed significant (error), hedge stacking, duplicate and
+  over-long sentences all flagged; causal wording passes under
+  the experimental design.
+- T3 author-year phantom (Wang et al. (2022)) caught; narrative
+  Park and Kim (2021) resolves; reference-entry year 2020 vs
+  manifest 2021 caught (DOI `example.chen2021` no longer
+  masquerades as the year); numbered citation [4] out of range
+  caught.
+- T4 conflicted quantity: silent single-value reporting →
+  `conflict_not_surfaced`; both values + disagreement note passes.
+- T5 caption reporting a real but unsupported quantity →
+  warning only, no false error.
+- T6 missing declaration, out-of-order sections, abstract without
+  quantities, per-section word limit all caught.
+- T7 claim anchored to a quantity absent from its section,
+  causal claim under observational design, unanswered research
+  question, discussion claim without results anchor all caught.
+- T8 platform-layout simulation (skill at `skills/weekly-skill`,
+  inputs at `input/`, work/output under `app/`): init writes the
+  provisional set with all contract fields; validate-manifest,
+  check, finalize, verify all pass; `journal_submission_id` stays
+  null + unfilled with `status: partial`; finalize twice is
+  byte-identical; tampering with the delivered manuscript makes
+  verify FAIL; finalize with a missing draft still writes an
+  honest partial set whose integrity verify PASSes.
+- T9 validate-manifest rejects a quantity without source and a
+  derived formula naming an unknown id.
+
+## Run 6 — sample finalize/verify
+
+```
+finalized: status=partial, errors=0, warnings=1, placeholders=1,
+unfilled=['journal_submission_id']
+verify: PASS (status=partial)
+```
+
+`sample/result.json` is that output: manuscript text inline,
+fact-source mapping with the derived formula and recomputation,
+hash-bound consistency summary, one declared unfilled field.
+
+## v2 limits (stated honestly)
+
+- The checker verifies consistency with the manifest, not the
+  manifest's transcription accuracy against the materials;
+  `validate-manifest` enforces sources and formula sanity only.
+- Citation support (does the cited work say this?) remains a
+  reading judgment in the section-checklist step; the checker
+  resolves identity and details, and flags over-citation.
+- Language gates are mechanical (verb/hedge lists, sentence
+  length) in English and Chinese; unusual phrasings can evade
+  them, and borderline causal verbs in experimental writing are
+  allowed by design.
+- Quantity matching prefers manifest `pattern`s; a quantity
+  reported in a phrasing its pattern does not bridge is caught
+  only by the untraceable-number scan if the value differs.

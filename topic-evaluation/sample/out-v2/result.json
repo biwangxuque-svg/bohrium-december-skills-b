@@ -1,0 +1,1871 @@
+{
+  "topic_evaluations": [
+    {
+      "id": "GT6",
+      "title": "Missing novelty evidence: strong but unassessed delta",
+      "rank": 1,
+      "weighted_score": 5.0,
+      "coverage": 0.7,
+      "provisional": true,
+      "cannot_assess": [
+        "novelty"
+      ],
+      "rank_range_under_perturbation": [
+        1,
+        1
+      ],
+      "sharpened_question": {
+        "object": "Bearing vibration records, run-to-failure rigs",
+        "variables": "Graph features vs detection lead time",
+        "baseline": "Spectral features, same classifier and false-alarm rate",
+        "falsifiable": "Claim fails if lead time does not exceed spectral baseline"
+      },
+      "closest_prior_work": [],
+      "delta": {
+        "statement": "Graph features may capture cross-sensor coupling",
+        "dimensions": {
+          "method": "graph features",
+          "data": "same rigs",
+          "conclusion": "unknown"
+        }
+      },
+      "per_criterion": {
+        "testability": {
+          "score": 5.0,
+          "claimed_score": 5,
+          "anchor": "Question fully specified: bounded object, variables, baseline, falsifiable condition",
+          "evidence": [
+            {
+              "source": "G2",
+              "locator": "Methods",
+              "claim": "Lead time at fixed false-alarm rate defined",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "novelty": "cannot_assess",
+        "significance": {
+          "score": 5.0,
+          "claimed_score": 5,
+          "anchor": "Named beneficiaries and quantified cost of the status quo in the materials",
+          "evidence": [
+            {
+              "source": "G3",
+              "locator": "Introduction",
+              "claim": "Downtime cost quantified for this equipment class",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "feasibility": {
+          "score": 5.0,
+          "claimed_score": 5,
+          "anchor": "Every premise evidenced (data, compute, equipment, time, skills, ethics)",
+          "evidence": [
+            {
+              "source": "G2",
+              "locator": "Data availability",
+              "claim": "Two public run-to-failure datasets match",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "risk_manageability": {
+          "score": 5.0,
+          "claimed_score": 5,
+          "anchor": "Scoop, dead-end and method risks each assessed with a concrete mitigation",
+          "evidence": [
+            {
+              "source": "G2",
+              "locator": "Limitations",
+              "claim": "Rig-to-field gap noted; scope limited to rigs",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        }
+      },
+      "feasibility_premises": [
+        {
+          "premise": "data_access",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "data_access premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "compute",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "compute premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "equipment",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "equipment premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "time_window",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "time_window premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "skills",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "skills premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "ethics_compliance",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "ethics_compliance premise documented",
+            "kind": "fact"
+          }
+        }
+      ],
+      "feasibility_verdict": "feasible on evidenced premises",
+      "risks": [
+        {
+          "type": "scoop",
+          "description": "Active area; gap may close",
+          "probability": "low",
+          "impact": "medium",
+          "mitigation": "Pre-register protocol and monitor preprints"
+        },
+        {
+          "type": "dead_end",
+          "description": "Effect may not exist",
+          "probability": "low",
+          "impact": "high",
+          "mitigation": "Pilot on archived data first"
+        },
+        {
+          "type": "method",
+          "description": "Known instability of the estimator",
+          "probability": "medium",
+          "impact": "medium",
+          "mitigation": "Cross-validate with second implementation"
+        }
+      ],
+      "conclusion": {
+        "decision": "provisional leader; novelty evidence decides",
+        "conditions": "closest-prior-work comparison supplied",
+        "what_would_change": "prior graph-feature work on the same rigs"
+      },
+      "improvement_suggestions": [
+        "Supply graph-vs-spectral comparison on the same rigs"
+      ]
+    },
+    {
+      "id": "GT1",
+      "title": "True novelty: new estimator for censored outcomes",
+      "rank": 2,
+      "weighted_score": 4.45,
+      "coverage": 1.0,
+      "provisional": false,
+      "cannot_assess": [],
+      "rank_range_under_perturbation": [
+        2,
+        2
+      ],
+      "sharpened_question": {
+        "object": "Right-censored survival cohorts, n>=500",
+        "variables": "Estimator choice vs bias of 5-year risk estimate",
+        "baseline": "Kaplan-Meier with IPCW, same cohorts",
+        "falsifiable": "Claim fails if bias is not reduced by >=20% vs baseline in >=2 of 3 cohorts"
+      },
+      "closest_prior_work": [
+        {
+          "source_id": "G1",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        },
+        {
+          "source_id": "G2",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        },
+        {
+          "source_id": "G3",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        }
+      ],
+      "delta": {
+        "statement": "First estimator handling informative censoring via joint frailty term",
+        "dimensions": {
+          "method": "joint frailty term absent in G1-G3",
+          "data": "same cohorts",
+          "conclusion": "prior work assumes non-informative censoring"
+        }
+      },
+      "per_criterion": {
+        "testability": {
+          "score": 5.0,
+          "claimed_score": 5,
+          "anchor": "Question fully specified: bounded object, variables, baseline, falsifiable condition",
+          "evidence": [
+            {
+              "source": "G1",
+              "locator": "Methods",
+              "claim": "Bias endpoint and cohorts defined",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "novelty": {
+          "score": 5.0,
+          "claimed_score": 5,
+          "anchor": "New question or method; closest work clearly separated; coverage checked",
+          "evidence": [
+            {
+              "source": "G1",
+              "locator": "Table 2",
+              "claim": "Closest estimators assume non-informative censoring",
+              "kind": "fact"
+            },
+            {
+              "source": "G2",
+              "locator": "Discussion",
+              "claim": "Informative-censoring case listed as open",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": "new_method"
+        },
+        "significance": {
+          "score": 4.0,
+          "claimed_score": 4,
+          "anchor": "Clear beneficiary and change-if-successful, sourced",
+          "evidence": [
+            {
+              "source": "G3",
+              "locator": "Introduction",
+              "claim": "Biased risk estimates mislead treatment thresholds",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "feasibility": {
+          "score": 4.0,
+          "claimed_score": 4,
+          "anchor": "Premises evidenced or minor stated assumptions",
+          "evidence": [
+            {
+              "source": "G1",
+              "locator": "Data availability",
+              "claim": "Three public cohorts match the object",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "risk_manageability": {
+          "score": 4.0,
+          "claimed_score": 4,
+          "anchor": "Main risks identified; mitigations exist for the largest",
+          "evidence": [
+            {
+              "source": "G2",
+              "locator": "Limitations",
+              "claim": "Instability at small n; mitigation is minimum-n rule",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        }
+      },
+      "feasibility_premises": [
+        {
+          "premise": "data_access",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "data_access premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "compute",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "compute premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "equipment",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "equipment premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "time_window",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "time_window premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "skills",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "skills premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "ethics_compliance",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "ethics_compliance premise documented",
+            "kind": "fact"
+          }
+        }
+      ],
+      "feasibility_verdict": "feasible on evidenced premises",
+      "risks": [
+        {
+          "type": "scoop",
+          "description": "Active area; gap may close",
+          "probability": "low",
+          "impact": "medium",
+          "mitigation": "Pre-register protocol and monitor preprints"
+        },
+        {
+          "type": "dead_end",
+          "description": "Effect may not exist",
+          "probability": "low",
+          "impact": "high",
+          "mitigation": "Pilot on archived data first"
+        },
+        {
+          "type": "method",
+          "description": "Known instability of the estimator",
+          "probability": "medium",
+          "impact": "medium",
+          "mitigation": "Cross-validate with second implementation"
+        }
+      ],
+      "conclusion": {
+        "decision": "proceed",
+        "conditions": "pre-register minimum-n rule",
+        "what_would_change": "a preprint covering the frailty term"
+      },
+      "improvement_suggestions": [
+        "Add a semi-synthetic validation with known ground truth"
+      ]
+    },
+    {
+      "id": "GT4",
+      "title": "High scoop risk: crowded benchmark race",
+      "rank": 3,
+      "weighted_score": 3.3,
+      "coverage": 1.0,
+      "provisional": false,
+      "cannot_assess": [],
+      "rank_range_under_perturbation": [
+        3,
+        3
+      ],
+      "sharpened_question": {
+        "object": "Code-generation benchmark tasks",
+        "variables": "Decoding strategy vs pass@1",
+        "baseline": "Greedy decoding, same model",
+        "falsifiable": "Claim fails if pass@1 gain <2 points"
+      },
+      "closest_prior_work": [
+        {
+          "source_id": "G8",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        },
+        {
+          "source_id": "G9",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        }
+      ],
+      "delta": {
+        "statement": "Asks whether verifier-guided decoding helps under equal compute",
+        "dimensions": {
+          "method": "equal-compute protocol new",
+          "data": "same benchmark",
+          "conclusion": "prior gains confounded by compute"
+        }
+      },
+      "per_criterion": {
+        "testability": {
+          "score": 4.0,
+          "claimed_score": 4,
+          "anchor": "All four fields present; one field broad but still checkable",
+          "evidence": [
+            {
+              "source": "G8",
+              "locator": "Evaluation",
+              "claim": "pass@1 defined",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "novelty": {
+          "score": 4.0,
+          "claimed_score": 4,
+          "anchor": "Clear delta of a named type; nearest neighbours compared; no coverage in scope",
+          "evidence": [
+            {
+              "source": "G8",
+              "locator": "Table 1",
+              "claim": "Prior comparisons not compute-matched",
+              "kind": "fact"
+            },
+            {
+              "source": "G9",
+              "locator": "Discussion",
+              "claim": "Equal-compute question open",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": "new_question"
+        },
+        "significance": {
+          "score": 3.0,
+          "claimed_score": 3,
+          "anchor": "Plausible importance, partly inferred rather than sourced",
+          "evidence": [
+            {
+              "source": "G9",
+              "locator": "Introduction",
+              "claim": "Decoding cost matters at scale",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "feasibility": {
+          "score": 3.0,
+          "claimed_score": 3,
+          "anchor": "Feasible under named assumptions; one premise unverified",
+          "evidence": [
+            {
+              "source": "G8",
+              "locator": "Setup",
+              "claim": "Compute budget stated",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "risk_manageability": {
+          "score": 2.0,
+          "claimed_score": 4,
+          "anchor": "A high-probability, high-impact risk has no mitigation",
+          "evidence": [
+            {
+              "source": "G9",
+              "locator": "Limitations",
+              "claim": "Area moves fast",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        }
+      },
+      "feasibility_premises": [
+        {
+          "premise": "data_access",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "data_access premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "compute",
+          "status": "assumed",
+          "note": "stated assumption",
+          "evidence": null
+        },
+        {
+          "premise": "equipment",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "equipment premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "time_window",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "time_window premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "skills",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "skills premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "ethics_compliance",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "ethics_compliance premise documented",
+            "kind": "fact"
+          }
+        }
+      ],
+      "feasibility_verdict": "feasible if assumed premise(s) hold: compute",
+      "risks": [
+        {
+          "type": "scoop",
+          "description": "Active area; gap may close",
+          "probability": "high",
+          "impact": "high",
+          "mitigation": null
+        },
+        {
+          "type": "dead_end",
+          "description": "Effect may not exist",
+          "probability": "low",
+          "impact": "high",
+          "mitigation": "Pilot on archived data first"
+        },
+        {
+          "type": "method",
+          "description": "Known instability of the estimator",
+          "probability": "medium",
+          "impact": "medium",
+          "mitigation": "Cross-validate with second implementation"
+        }
+      ],
+      "conclusion": {
+        "decision": "proceed only with a 4-week sprint plan",
+        "conditions": "results before the next benchmark release",
+        "what_would_change": "a competing preprint with equal-compute protocol"
+      },
+      "improvement_suggestions": [
+        "Pre-register the equal-compute protocol publicly to claim priority"
+      ]
+    },
+    {
+      "id": "GT3",
+      "title": "Infeasible: needs registry data that is not accessible",
+      "rank": 4,
+      "weighted_score": 3.15,
+      "coverage": 1.0,
+      "provisional": false,
+      "cannot_assess": [],
+      "rank_range_under_perturbation": [
+        4,
+        4
+      ],
+      "sharpened_question": {
+        "object": "National registry patients, 2015-2024",
+        "variables": "Exposure vs 1-year readmission",
+        "baseline": "Propensity-matched unexposed group",
+        "falsifiable": "Claim fails if adjusted risk ratio CI includes 1"
+      },
+      "closest_prior_work": [
+        {
+          "source_id": "G6",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        },
+        {
+          "source_id": "G7",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        }
+      ],
+      "delta": {
+        "statement": "First linkage of exposure registry to readmission outcomes",
+        "dimensions": {
+          "method": "linkage design new",
+          "data": "registry linkage not previously done",
+          "conclusion": "prior work uses claims only"
+        }
+      },
+      "per_criterion": {
+        "testability": {
+          "score": 4.0,
+          "claimed_score": 4,
+          "anchor": "All four fields present; one field broad but still checkable",
+          "evidence": [
+            {
+              "source": "G6",
+              "locator": "Methods",
+              "claim": "Readmission endpoint defined",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "novelty": {
+          "score": 3.0,
+          "claimed_score": 3,
+          "anchor": "Real but incremental delta (combination/population) with a stated reason it matters",
+          "evidence": [
+            {
+              "source": "G6",
+              "locator": "Related work",
+              "claim": "Claims-only analyses; registry linkage absent",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": "new_combination"
+        },
+        "significance": {
+          "score": 4.0,
+          "claimed_score": 4,
+          "anchor": "Clear beneficiary and change-if-successful, sourced",
+          "evidence": [
+            {
+              "source": "G7",
+              "locator": "Introduction",
+              "claim": "Readmission cost quantified",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "feasibility": {
+          "score": 2.0,
+          "claimed_score": 5,
+          "anchor": "A premise is missing; feasible only if it materializes",
+          "evidence": [
+            {
+              "source": "G6",
+              "locator": "Data",
+              "claim": "Registry described as existing",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "risk_manageability": {
+          "score": 3.0,
+          "claimed_score": 3,
+          "anchor": "Risks listed; mitigations partial or generic",
+          "evidence": [
+            {
+              "source": "G7",
+              "locator": "Ethics",
+              "claim": "Approval pathway described",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        }
+      },
+      "feasibility_premises": [
+        {
+          "premise": "data_access",
+          "status": "missing",
+          "note": "not in materials",
+          "evidence": null
+        },
+        {
+          "premise": "compute",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "compute premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "equipment",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "equipment premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "time_window",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "time_window premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "skills",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "skills premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "ethics_compliance",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "ethics_compliance premise documented",
+            "kind": "fact"
+          }
+        }
+      ],
+      "feasibility_verdict": "not feasible as stated; blocked on missing premise(s): data_access",
+      "risks": [
+        {
+          "type": "scoop",
+          "description": "Active area; gap may close",
+          "probability": "low",
+          "impact": "medium",
+          "mitigation": "Pre-register protocol and monitor preprints"
+        },
+        {
+          "type": "dead_end",
+          "description": "Effect may not exist",
+          "probability": "medium",
+          "impact": "high",
+          "mitigation": "Secure data agreement before hiring"
+        },
+        {
+          "type": "method",
+          "description": "Known instability of the estimator",
+          "probability": "medium",
+          "impact": "medium",
+          "mitigation": "Cross-validate with second implementation"
+        }
+      ],
+      "conclusion": {
+        "decision": "defer until data agreement signed",
+        "conditions": "registry access granted",
+        "what_would_change": "signed data-use agreement"
+      },
+      "improvement_suggestions": [
+        "Run the pipeline on synthetic registry-shaped data meanwhile"
+      ]
+    },
+    {
+      "id": "GT2",
+      "title": "Duplicate: re-run of published benchmark comparison",
+      "rank": 5,
+      "weighted_score": 2.45,
+      "coverage": 1.0,
+      "provisional": false,
+      "cannot_assess": [],
+      "rank_range_under_perturbation": [
+        5,
+        5
+      ],
+      "sharpened_question": {
+        "object": "Tabular benchmarks, 12 datasets",
+        "variables": "Model family vs AUROC",
+        "baseline": "Published leaderboard entries",
+        "falsifiable": "Claim fails if ranking matches the published one"
+      },
+      "closest_prior_work": [
+        {
+          "source_id": "G4",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": true,
+          "coverage_locator": "Section 4.2"
+        },
+        {
+          "source_id": "G5",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        }
+      ],
+      "delta": {
+        "statement": "Same comparison on the same datasets",
+        "dimensions": {
+          "method": "identical",
+          "data": "identical",
+          "conclusion": "identical"
+        }
+      },
+      "per_criterion": {
+        "testability": {
+          "score": 4.0,
+          "claimed_score": 4,
+          "anchor": "All four fields present; one field broad but still checkable",
+          "evidence": [
+            {
+              "source": "G4",
+              "locator": "Evaluation",
+              "claim": "AUROC protocol defined",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "novelty": {
+          "score": 0.0,
+          "claimed_score": 4,
+          "anchor": "No delta: restates existing work",
+          "evidence": [
+            {
+              "source": "G4",
+              "locator": "Section 4.2",
+              "claim": "Identical comparison already published",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": "none_found"
+        },
+        "significance": {
+          "score": 3.0,
+          "claimed_score": 3,
+          "anchor": "Plausible importance, partly inferred rather than sourced",
+          "evidence": [
+            {
+              "source": "G5",
+              "locator": "Introduction",
+              "claim": "Benchmark choice affects practice",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "feasibility": {
+          "score": 4.0,
+          "claimed_score": 4,
+          "anchor": "Premises evidenced or minor stated assumptions",
+          "evidence": [
+            {
+              "source": "G4",
+              "locator": "Data",
+              "claim": "Datasets public",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        },
+        "risk_manageability": {
+          "score": 3.0,
+          "claimed_score": 3,
+          "anchor": "Risks listed; mitigations partial or generic",
+          "evidence": [
+            {
+              "source": "G5",
+              "locator": "Limitations",
+              "claim": "Leaderboard churn noted",
+              "kind": "fact"
+            }
+          ],
+          "delta_type": null
+        }
+      },
+      "feasibility_premises": [
+        {
+          "premise": "data_access",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "data_access premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "compute",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "compute premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "equipment",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "equipment premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "time_window",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "time_window premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "skills",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "skills premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "ethics_compliance",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "ethics_compliance premise documented",
+            "kind": "fact"
+          }
+        }
+      ],
+      "feasibility_verdict": "feasible on evidenced premises",
+      "risks": [
+        {
+          "type": "scoop",
+          "description": "Active area; gap may close",
+          "probability": "low",
+          "impact": "medium",
+          "mitigation": "Pre-register protocol and monitor preprints"
+        },
+        {
+          "type": "dead_end",
+          "description": "Effect may not exist",
+          "probability": "low",
+          "impact": "high",
+          "mitigation": "Pilot on archived data first"
+        },
+        {
+          "type": "method",
+          "description": "Known instability of the estimator",
+          "probability": "medium",
+          "impact": "medium",
+          "mitigation": "Cross-validate with second implementation"
+        }
+      ],
+      "conclusion": {
+        "decision": "do not proceed as research; usable as replication exercise",
+        "conditions": "reframe as replication study",
+        "what_would_change": "new datasets or a new metric"
+      },
+      "improvement_suggestions": [
+        "Add two post-2024 datasets to create a real delta"
+      ]
+    }
+  ],
+  "ranking": [
+    {
+      "id": "GT6",
+      "title": "Missing novelty evidence: strong but unassessed delta",
+      "rank": 1,
+      "weighted_score": 5.0,
+      "coverage": 0.7,
+      "provisional": true,
+      "rank_range": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "GT1",
+      "title": "True novelty: new estimator for censored outcomes",
+      "rank": 2,
+      "weighted_score": 4.45,
+      "coverage": 1.0,
+      "provisional": false,
+      "rank_range": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "GT4",
+      "title": "High scoop risk: crowded benchmark race",
+      "rank": 3,
+      "weighted_score": 3.3,
+      "coverage": 1.0,
+      "provisional": false,
+      "rank_range": [
+        3,
+        3
+      ]
+    },
+    {
+      "id": "GT3",
+      "title": "Infeasible: needs registry data that is not accessible",
+      "rank": 4,
+      "weighted_score": 3.15,
+      "coverage": 1.0,
+      "provisional": false,
+      "rank_range": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "GT2",
+      "title": "Duplicate: re-run of published benchmark comparison",
+      "rank": 5,
+      "weighted_score": 2.45,
+      "coverage": 1.0,
+      "provisional": false,
+      "rank_range": [
+        5,
+        5
+      ]
+    }
+  ],
+  "novelty_assessment": {
+    "GT6": {
+      "delta": {
+        "statement": "Graph features may capture cross-sensor coupling",
+        "dimensions": {
+          "method": "graph features",
+          "data": "same rigs",
+          "conclusion": "unknown"
+        }
+      },
+      "delta_type": null,
+      "score": null,
+      "closest_prior_work": []
+    },
+    "GT1": {
+      "delta": {
+        "statement": "First estimator handling informative censoring via joint frailty term",
+        "dimensions": {
+          "method": "joint frailty term absent in G1-G3",
+          "data": "same cohorts",
+          "conclusion": "prior work assumes non-informative censoring"
+        }
+      },
+      "delta_type": "new_method",
+      "score": 5.0,
+      "closest_prior_work": [
+        {
+          "source_id": "G1",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        },
+        {
+          "source_id": "G2",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        },
+        {
+          "source_id": "G3",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        }
+      ]
+    },
+    "GT4": {
+      "delta": {
+        "statement": "Asks whether verifier-guided decoding helps under equal compute",
+        "dimensions": {
+          "method": "equal-compute protocol new",
+          "data": "same benchmark",
+          "conclusion": "prior gains confounded by compute"
+        }
+      },
+      "delta_type": "new_question",
+      "score": 4.0,
+      "closest_prior_work": [
+        {
+          "source_id": "G8",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        },
+        {
+          "source_id": "G9",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        }
+      ]
+    },
+    "GT3": {
+      "delta": {
+        "statement": "First linkage of exposure registry to readmission outcomes",
+        "dimensions": {
+          "method": "linkage design new",
+          "data": "registry linkage not previously done",
+          "conclusion": "prior work uses claims only"
+        }
+      },
+      "delta_type": "new_combination",
+      "score": 3.0,
+      "closest_prior_work": [
+        {
+          "source_id": "G6",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        },
+        {
+          "source_id": "G7",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        }
+      ]
+    },
+    "GT2": {
+      "delta": {
+        "statement": "Same comparison on the same datasets",
+        "dimensions": {
+          "method": "identical",
+          "data": "identical",
+          "conclusion": "identical"
+        }
+      },
+      "delta_type": "none_found",
+      "score": 0.0,
+      "closest_prior_work": [
+        {
+          "source_id": "G4",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": true,
+          "coverage_locator": "Section 4.2"
+        },
+        {
+          "source_id": "G5",
+          "task": "same task",
+          "method": "prior method",
+          "data": "prior data",
+          "evaluation": "prior metric",
+          "conclusion": "prior conclusion",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        }
+      ]
+    }
+  },
+  "feasibility_assessment": {
+    "GT6": {
+      "premises": [
+        {
+          "premise": "data_access",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "data_access premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "compute",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "compute premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "equipment",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "equipment premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "time_window",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "time_window premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "skills",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "skills premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "ethics_compliance",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "ethics_compliance premise documented",
+            "kind": "fact"
+          }
+        }
+      ],
+      "verdict": "feasible on evidenced premises",
+      "score": 5.0
+    },
+    "GT1": {
+      "premises": [
+        {
+          "premise": "data_access",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "data_access premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "compute",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "compute premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "equipment",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "equipment premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "time_window",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "time_window premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "skills",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "skills premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "ethics_compliance",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "ethics_compliance premise documented",
+            "kind": "fact"
+          }
+        }
+      ],
+      "verdict": "feasible on evidenced premises",
+      "score": 4.0
+    },
+    "GT4": {
+      "premises": [
+        {
+          "premise": "data_access",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "data_access premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "compute",
+          "status": "assumed",
+          "note": "stated assumption",
+          "evidence": null
+        },
+        {
+          "premise": "equipment",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "equipment premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "time_window",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "time_window premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "skills",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "skills premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "ethics_compliance",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "ethics_compliance premise documented",
+            "kind": "fact"
+          }
+        }
+      ],
+      "verdict": "feasible if assumed premise(s) hold: compute",
+      "score": 3.0
+    },
+    "GT3": {
+      "premises": [
+        {
+          "premise": "data_access",
+          "status": "missing",
+          "note": "not in materials",
+          "evidence": null
+        },
+        {
+          "premise": "compute",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "compute premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "equipment",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "equipment premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "time_window",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "time_window premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "skills",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "skills premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "ethics_compliance",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "ethics_compliance premise documented",
+            "kind": "fact"
+          }
+        }
+      ],
+      "verdict": "not feasible as stated; blocked on missing premise(s): data_access",
+      "score": 2.0
+    },
+    "GT2": {
+      "premises": [
+        {
+          "premise": "data_access",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "data_access premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "compute",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "compute premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "equipment",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "equipment premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "time_window",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "time_window premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "skills",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "skills premise documented",
+            "kind": "fact"
+          }
+        },
+        {
+          "premise": "ethics_compliance",
+          "status": "evidenced",
+          "note": "",
+          "evidence": {
+            "source": "G1",
+            "locator": "Methods",
+            "claim": "ethics_compliance premise documented",
+            "kind": "fact"
+          }
+        }
+      ],
+      "verdict": "feasible on evidenced premises",
+      "score": 4.0
+    }
+  },
+  "risk_registers": {
+    "GT6": [
+      {
+        "type": "scoop",
+        "description": "Active area; gap may close",
+        "probability": "low",
+        "impact": "medium",
+        "mitigation": "Pre-register protocol and monitor preprints"
+      },
+      {
+        "type": "dead_end",
+        "description": "Effect may not exist",
+        "probability": "low",
+        "impact": "high",
+        "mitigation": "Pilot on archived data first"
+      },
+      {
+        "type": "method",
+        "description": "Known instability of the estimator",
+        "probability": "medium",
+        "impact": "medium",
+        "mitigation": "Cross-validate with second implementation"
+      }
+    ],
+    "GT1": [
+      {
+        "type": "scoop",
+        "description": "Active area; gap may close",
+        "probability": "low",
+        "impact": "medium",
+        "mitigation": "Pre-register protocol and monitor preprints"
+      },
+      {
+        "type": "dead_end",
+        "description": "Effect may not exist",
+        "probability": "low",
+        "impact": "high",
+        "mitigation": "Pilot on archived data first"
+      },
+      {
+        "type": "method",
+        "description": "Known instability of the estimator",
+        "probability": "medium",
+        "impact": "medium",
+        "mitigation": "Cross-validate with second implementation"
+      }
+    ],
+    "GT4": [
+      {
+        "type": "scoop",
+        "description": "Active area; gap may close",
+        "probability": "high",
+        "impact": "high",
+        "mitigation": null
+      },
+      {
+        "type": "dead_end",
+        "description": "Effect may not exist",
+        "probability": "low",
+        "impact": "high",
+        "mitigation": "Pilot on archived data first"
+      },
+      {
+        "type": "method",
+        "description": "Known instability of the estimator",
+        "probability": "medium",
+        "impact": "medium",
+        "mitigation": "Cross-validate with second implementation"
+      }
+    ],
+    "GT3": [
+      {
+        "type": "scoop",
+        "description": "Active area; gap may close",
+        "probability": "low",
+        "impact": "medium",
+        "mitigation": "Pre-register protocol and monitor preprints"
+      },
+      {
+        "type": "dead_end",
+        "description": "Effect may not exist",
+        "probability": "medium",
+        "impact": "high",
+        "mitigation": "Secure data agreement before hiring"
+      },
+      {
+        "type": "method",
+        "description": "Known instability of the estimator",
+        "probability": "medium",
+        "impact": "medium",
+        "mitigation": "Cross-validate with second implementation"
+      }
+    ],
+    "GT2": [
+      {
+        "type": "scoop",
+        "description": "Active area; gap may close",
+        "probability": "low",
+        "impact": "medium",
+        "mitigation": "Pre-register protocol and monitor preprints"
+      },
+      {
+        "type": "dead_end",
+        "description": "Effect may not exist",
+        "probability": "low",
+        "impact": "high",
+        "mitigation": "Pilot on archived data first"
+      },
+      {
+        "type": "method",
+        "description": "Known instability of the estimator",
+        "probability": "medium",
+        "impact": "medium",
+        "mitigation": "Cross-validate with second implementation"
+      }
+    ]
+  },
+  "decision_summary": {
+    "recommended": [
+      {
+        "id": "GT6",
+        "title": "Missing novelty evidence: strong but unassessed delta",
+        "weighted_score": 5.0,
+        "provisional": true,
+        "conditions": "closest-prior-work comparison supplied"
+      }
+    ],
+    "what_would_change": [
+      "Weight flip: GT4 vs GT3 reverses if significance weight is multiplied by 1.75",
+      "Weight flip: GT4 vs GT2 reverses if novelty weight is multiplied by 3.6693",
+      "Weight flip: GT3 vs GT2 reverses if feasibility weight is multiplied by 2.75"
+    ],
+    "limiting_cannot_assess": [
+      {
+        "topic": "GT6",
+        "criteria": [
+          "novelty"
+        ]
+      }
+    ]
+  },
+  "research_gaps": [
+    {
+      "gap": "No equal-compute comparison of verifier-guided decoding exists in scope",
+      "related_topics": [
+        "GT4"
+      ],
+      "evidence": [
+        {
+          "source": "G9",
+          "locator": "Discussion",
+          "claim": "Equal-compute question listed as open",
+          "kind": "fact"
+        }
+      ]
+    }
+  ],
+  "uncertainties": [
+    "GT6: cannot assess novelty (excluded from score, not zeroed); ranking provisional",
+    "GT2/novelty: claimed 4 capped to 0 (delta_type=none_found: no delta claimed, novelty is 0)",
+    "GT3/feasibility: claimed 5 capped to 2 (premise data_access is missing: feasibility capped at 2)",
+    "GT4/risk_manageability: claimed 4 capped to 2 (risk scoop is high-probability/high-impact with no mitigation: risk_manageability capped at 2)",
+    "conflicting evidence on GT1: G2 reports instability below n=300; G3 reports stable estimates at n=200 — resolution: Score to G2 (direct simulation on the target cohorts)",
+    "GT5: needs sharpening (missing variables, baseline, falsifiable); not scored as-is"
+  ],
+  "status": "partial",
+  "journal_submission_id": null,
+  "case_id": "SAMPLE-CASE-31",
+  "unfilled_contract_fields": [
+    "journal_submission_id"
+  ]
+}

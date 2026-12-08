@@ -1,12 +1,14 @@
 {
- "query": "What was the p-value for the site comparison?",
+ "query": "p-value site comparison statistical significance",
  "query_terms": [
   "comparison",
   "p-value",
-  "site"
+  "significance",
+  "site",
+  "statistical"
  ],
- "verdict": "weak_evidence",
- "reason": "best passage scores below the evidence threshold or covers too few query terms; treat as insufficient evidence",
+ "verdict": "evidence_found",
+ "reason": "",
  "hits": [
   {
    "chunk_id": "results_memo.md#p003",
@@ -16,12 +18,30 @@
    "is_latest_version": null,
    "paragraph": 3,
    "heading": "Results Memo — Enzyme Activity Study",
-   "score": 0.8114,
+   "score": 3.114,
    "matched_terms": [
-    "site"
+    "site",
+    "statistical"
    ],
-   "query_term_coverage": 0.333,
+   "query_term_coverage": 0.4,
    "text": "Preliminary analysis shows site C activity roughly 1.8 times site A. Final statistical testing is pending the completed dataset, so no p-values are available yet."
+  },
+  {
+   "chunk_id": "protocol_v2.md#p001",
+   "doc_id": "protocol_v2.md",
+   "path": "protocol_v2.md",
+   "version": "2",
+   "is_latest_version": true,
+   "paragraph": 1,
+   "heading": "Objective",
+   "score": 2.5737,
+   "matched_terms": [
+    "across",
+    "activity",
+    "samples"
+   ],
+   "query_term_coverage": 0.273,
+   "text": "This study measures enzyme activity in soil samples collected from three field sites, to compare activity levels across sites with different land-use histories."
   },
   {
    "chunk_id": "protocol_v2.md#p003",
@@ -31,11 +51,12 @@
    "is_latest_version": true,
    "paragraph": 3,
    "heading": "Analysis",
-   "score": 0.6114,
+   "score": 2.5402,
    "matched_terms": [
+    "significance",
     "site"
    ],
-   "query_term_coverage": 0.333,
+   "query_term_coverage": 0.4,
    "text": "Enzyme activity will be compared across sites using one-way ANOVA at a significance level of 0.05. Site is treated as a fixed effect."
   },
   {
@@ -50,8 +71,71 @@
    "matched_terms": [
     "site"
    ],
-   "query_term_coverage": 0.333,
+   "query_term_coverage": 0.2,
    "text": "Field work is complete. Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced."
+  },
+  {
+   "chunk_id": "protocol_v2.md#p002",
+   "doc_id": "protocol_v2.md",
+   "path": "protocol_v2.md",
+   "version": "2",
+   "is_latest_version": true,
+   "paragraph": 2,
+   "heading": "Design",
+   "score": 0.4119,
+   "matched_terms": [
+    "site"
+   ],
+   "query_term_coverage": 0.2,
+   "text": "The planned sample size is 150 samples, with 50 samples per site. Samples are incubated at 30 degrees Celsius for 48 hours before assay. Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification."
   }
- ]
+ ],
+ "coverage": {
+  "docs_total": 6,
+  "docs_searched": [
+   "budget_notes.txt",
+   "protocol_v2.md",
+   "results_memo.md"
+  ],
+  "docs_excluded": [
+   {
+    "doc_id": "protocol_v1.md",
+    "reason": "superseded_version"
+   },
+   {
+    "doc_id": "protocol_v2_copy.md",
+    "reason": "duplicate_of:protocol_v2.md"
+   },
+   {
+    "doc_id": "scanned_report.pdf",
+    "reason": "not_indexed:no_text_layer"
+   }
+  ],
+  "docs_with_hits": [
+   "protocol_v2.md",
+   "results_memo.md"
+  ],
+  "chunks_searched": 8
+ },
+ "filters": {
+  "doc": null,
+  "doc_as_given": null,
+  "version": "latest",
+  "include_duplicates": false,
+  "min_score": 1.0,
+  "topk": 5
+ },
+ "question_id": "Q3",
+ "expansion": {
+  "added_terms": [
+   "samples",
+   "activity",
+   "0.05",
+   "1.8",
+   "148",
+   "across"
+  ],
+  "second_query": "p-value site comparison statistical significance samples activity 0.05 1.8 148 across",
+  "second_verdict": "evidence_found"
+ }
 }

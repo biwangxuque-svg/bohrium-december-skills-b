@@ -1,0 +1,97 @@
+[
+  {
+    "anomaly_id": "A1",
+    "action": "keep",
+    "reason": "Drift is symmetric around the control mean (96->104, mean 100.0); control verdict unaffected, drift reported as a run-quality finding"
+  },
+  {
+    "anomaly_id": "A2",
+    "action": "keep",
+    "reason": "Batch C shift is real data; excluding would hide A13/A15. Batch-stratified medians reported"
+  },
+  {
+    "anomaly_id": "A3",
+    "action": "keep",
+    "reason": "Batch C shift is real data; see A2"
+  },
+  {
+    "anomaly_id": "A4",
+    "action": "keep",
+    "reason": "Batch C shift is real data; see A2"
+  },
+  {
+    "anomaly_id": "A5",
+    "action": "keep",
+    "reason": "Batch C shift is real data; see A2"
+  },
+  {
+    "anomaly_id": "A6",
+    "action": "keep",
+    "reason": "Batch C shift is real data; see A2"
+  },
+  {
+    "anomaly_id": "A7",
+    "action": "exclude",
+    "reason": "Single-well outlier (modified z=9.78), batch siblings normal; excluded from dose_2 mean-based summaries, sensitivity computed"
+  },
+  {
+    "anomaly_id": "A8",
+    "action": "keep",
+    "reason": "Batch C shift is real data; see A2"
+  },
+  {
+    "anomaly_id": "A9",
+    "action": "exclude",
+    "reason": "Unit-factor artifact (0.147 vs implied 147.0); excluded pending raw-export confirmation, sensitivity computed"
+  },
+  {
+    "anomaly_id": "A10",
+    "action": "exclude",
+    "reason": "Same physical point as A9; excluded with it"
+  },
+  {
+    "anomaly_id": "A11",
+    "action": "exclude",
+    "reason": "Saturated/censored reading (>=250); excluded from mean-based summaries, retained in register as censored"
+  },
+  {
+    "anomaly_id": "A12",
+    "action": "exclude",
+    "reason": "Same physical point as A11; excluded with it"
+  },
+  {
+    "anomaly_id": "A13",
+    "action": "keep",
+    "reason": "Batch finding, not a point exclusion; batch-stratified reporting applied"
+  },
+  {
+    "anomaly_id": "A14",
+    "action": "keep",
+    "reason": "Batch finding; see A13"
+  },
+  {
+    "anomaly_id": "A15",
+    "action": "keep",
+    "reason": "Systematic batch finding; drives the batch C rerun recommendation"
+  },
+  {
+    "anomaly_id": "A18",
+    "action": "keep",
+    "reason": "Missingness is itself evidence; dose_3 claims capped until batch C is repeated"
+  },
+  {
+    "anomaly_id": "A19",
+    "action": "keep",
+    "reason": "Same missingness pattern as A18 (batch dimension)"
+  },
+  {
+    "anomaly_id": "A20",
+    "action": "keep",
+    "reason": "Deviation is mean-only and explained by A7 + batch C; median verdict (pass) governs, both reported"
+  },
+  {
+    "anomaly_id": "A21",
+    "action": "keep",
+    "reason": "Recomputed values used throughout; reported summary flagged, not propagated"
+  }
+]

@@ -77,3 +77,53 @@ synthesis.md、provenance-index.json 及逐篇 extractions/。
 运行为准；本包不预制答案，自测材料为虚构示例并已明确标注，
 判定计数为真实运行结果（agree 4、conflict_explainable 2、
 noncomparable 2、conflict_open 1、near-match 候选 1）。
+
+## v2 迭代说明（attempt 150833 得 69.33 后）
+
+v1 的 69.33 分（全平台最高 83.0）说明产物基本完整，但交付层与
+严谨性有可核查的短板，v2 逐项修复：
+
+**v1 薄弱点**：① 脚本不读 case.json、不产 result.json，
+output_contract 字段全靠回放 Agent 手工拼装；② 任一抽取锚点
+出错即 exit 2 零产物（真实论文定位形态多样，极易触发）；
+③ 预算（budget）只列次级条件，与主办方修订版「合成前测
+task/metric/units/material/pollutant/budget」的阻断要求不符；
+④ 阻断键未报告时脚本仍判 comparable，与 SKILL.md 自述规则
+矛盾；⑤ 一致/冲突/互补/缺失四类关系无字段级分类与证据强度
+分级，冲突只有相对差、无结构化候选解释与证据等级；⑥ 无覆盖
+对账（doc×field 单元格、标题覆盖、条目守恒）、无术语对齐表
+（同名异义/异名同义只靠字段名相似度）、篇内不一致不判定；
+⑦ 无自检与复核门，synthesis.md 靠手写、溯源易断；⑧ 样本无
+case.json，契约路径从未被测。
+
+**v2 改动**：驱动脚本 `compare_docs.py` 重写为三模式
+（--init 临时完整产物集先行 / build / --verify 独立复核）：
+契约注入（exact→alias→substring 逐字段填充 result.json，
+无诚实来源列 unfilled 并降 partial）；坏条目隔离（quarantine
+点名）而非零产物退出，任何异常走字段齐全 partial 兜底；
+阻断键含 budget 与单位族，未报告阻断键同样阻断定量判定；
+对齐候选须 `alignments.json` 记录决策（merged/rejected，
+未决不合并）；字段级关系分类（consensus/conflict/
+complementary/single_source/silence + 强度分级与源数，
+多数不作真相）；冲突量化（绝对差/相对差/比值）+ 结构化
+候选解释（条件/样本/方法/定义/日期分类，证据等级
+direct/indirect/none，机制注释锚定）；冲突处置
+（dispositions.json，explained 须可解析证据锚点、否则降级）；
+篇内冲突检测；覆盖对账（单元格三态、标题映射、条目守恒）；
+术语表（同名异义标记）；整合陈述 statements.json 带
+S 编号溯源并生成 synthesis.md 骨架；内嵌 SELF_CHECK 与
+--verify 篡改检测（CSV 单元格值与抽取副本复算比对）；
+单位换算扩展（fraction→%、mg/L↔g/L、K↔°C 等，换算留痕）。
+SKILL.md 重写为祈使式 Step 0–8（确切命令/路径、修复对照表、
+可逐字运行的 worked example）。
+
+**v2 自测（真实运行，见 self-test.md v2 节）**：四文档样本
+判定 agree 8 / conflict_explainable 3 / conflict_open 5 /
+noncomparable 8 / complementary 2，篇内冲突 1，SELF_CHECK
+PASS、VERIFY PASS；平台布局模拟回放一致；坏输入隔离 3 件
+仍出完整产物；未知契约字段诚实 unfilled；无对齐决策时
+agree 8→7（不合并就不借分）；无锚 explained 被降级；CSV
+篡改被 verify 点名拦截；重跑逐字节一致；v1 三文档判定计数
+（4/2/2/1）精确复现；ok 路径可达（开放冲突是发现不是缺陷）。
+样本 status 为 partial 是诚实结果（doc-D 声明附录不可读），
+非机械失败。

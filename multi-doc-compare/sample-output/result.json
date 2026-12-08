@@ -1,0 +1,3803 @@
+{
+  "agreement_conflict_matrix": {
+    "alignment_candidates": [
+      {
+        "basis": "Identical metric_definition (absorbance at 664 nm relative to initial concentration), same material, pollutant and task; label difference only （异名同义）.",
+        "canonical_field": "removal_efficiency",
+        "decided": true,
+        "decision": "merged",
+        "fields": [
+          "degradation_efficiency",
+          "removal_efficiency"
+        ],
+        "signals": [
+          "field-name token overlap 0.50",
+          "field-name similarity 0.65",
+          "identical metric_definition across documents （异名同义 candidate)"
+        ]
+      },
+      {
+        "basis": "doc-A value is BET-measured; doc-C measurement method not stated — definitions not established as identical （同名近义、方法口径不同）, kept in separate rows.",
+        "canonical_field": null,
+        "decided": true,
+        "decision": "rejected",
+        "fields": [
+          "specific_surface_area",
+          "surface_area"
+        ],
+        "signals": [
+          "field-name token overlap 1.00",
+          "field-name similarity 0.73"
+        ]
+      }
+    ],
+    "alignment_decisions": [
+      {
+        "basis": "Identical metric_definition (absorbance at 664 nm relative to initial concentration), same material, pollutant and task; label difference only （异名同义）.",
+        "canonical_field": "removal_efficiency",
+        "decision": "merged",
+        "fields": [
+          "degradation_efficiency",
+          "removal_efficiency"
+        ]
+      },
+      {
+        "basis": "doc-A value is BET-measured; doc-C measurement method not stated — definitions not established as identical （同名近义、方法口径不同）, kept in separate rows.",
+        "decision": "rejected",
+        "fields": [
+          "specific_surface_area",
+          "surface_area"
+        ]
+      }
+    ],
+    "documents": [
+      "doc-A",
+      "doc-B",
+      "doc-C",
+      "doc-D"
+    ],
+    "fields": {
+      "band_gap": {
+        "pairs": [
+          {
+            "comparability": "comparable",
+            "detail": {
+              "absolute_difference": 0.0,
+              "ratio": 1.0,
+              "relative_difference": 0.0,
+              "tolerance": 0.05,
+              "values_canonical": [
+                3.2,
+                3.2
+              ]
+            },
+            "documents": [
+              "doc-A",
+              "doc-B"
+            ],
+            "items": [
+              "A-02",
+              "B-03"
+            ],
+            "pair": "A-02|B-03",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "agree"
+          },
+          {
+            "comparability": "comparable",
+            "detail": {
+              "absolute_difference": 0.02,
+              "ratio": 1.006289,
+              "relative_difference": 0.00625,
+              "tolerance": 0.05,
+              "values_canonical": [
+                3.2,
+                3.18
+              ]
+            },
+            "documents": [
+              "doc-A",
+              "doc-C"
+            ],
+            "items": [
+              "A-02",
+              "C-02"
+            ],
+            "pair": "A-02|C-02",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "agree"
+          },
+          {
+            "comparability": "comparable",
+            "detail": {
+              "absolute_difference": 0.0,
+              "ratio": 1.0,
+              "relative_difference": 0.0,
+              "tolerance": 0.05,
+              "values_canonical": [
+                3.2,
+                3.2
+              ]
+            },
+            "documents": [
+              "doc-A",
+              "doc-D"
+            ],
+            "items": [
+              "A-02",
+              "D-03"
+            ],
+            "pair": "A-02|D-03",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "agree"
+          },
+          {
+            "comparability": "comparable",
+            "detail": {
+              "absolute_difference": 0.3,
+              "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+              "ratio": 1.103448,
+              "relative_difference": 0.09375,
+              "tolerance": 0.05,
+              "values_canonical": [
+                3.2,
+                2.9
+              ]
+            },
+            "documents": [
+              "doc-A",
+              "doc-D"
+            ],
+            "items": [
+              "A-02",
+              "D-04"
+            ],
+            "pair": "A-02|D-04",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "conflict_open"
+          },
+          {
+            "comparability": "comparable",
+            "detail": {
+              "absolute_difference": 0.02,
+              "ratio": 1.006289,
+              "relative_difference": 0.00625,
+              "tolerance": 0.05,
+              "values_canonical": [
+                3.2,
+                3.18
+              ]
+            },
+            "documents": [
+              "doc-B",
+              "doc-C"
+            ],
+            "items": [
+              "B-03",
+              "C-02"
+            ],
+            "pair": "B-03|C-02",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "agree"
+          },
+          {
+            "comparability": "comparable",
+            "detail": {
+              "absolute_difference": 0.0,
+              "ratio": 1.0,
+              "relative_difference": 0.0,
+              "tolerance": 0.05,
+              "values_canonical": [
+                3.2,
+                3.2
+              ]
+            },
+            "documents": [
+              "doc-B",
+              "doc-D"
+            ],
+            "items": [
+              "B-03",
+              "D-03"
+            ],
+            "pair": "B-03|D-03",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "agree"
+          },
+          {
+            "comparability": "comparable",
+            "detail": {
+              "absolute_difference": 0.3,
+              "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+              "ratio": 1.103448,
+              "relative_difference": 0.09375,
+              "tolerance": 0.05,
+              "values_canonical": [
+                3.2,
+                2.9
+              ]
+            },
+            "documents": [
+              "doc-B",
+              "doc-D"
+            ],
+            "items": [
+              "B-03",
+              "D-04"
+            ],
+            "pair": "B-03|D-04",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "conflict_open"
+          },
+          {
+            "comparability": "comparable",
+            "detail": {
+              "absolute_difference": 0.02,
+              "ratio": 0.99375,
+              "relative_difference": 0.00625,
+              "tolerance": 0.05,
+              "values_canonical": [
+                3.18,
+                3.2
+              ]
+            },
+            "documents": [
+              "doc-C",
+              "doc-D"
+            ],
+            "items": [
+              "C-02",
+              "D-03"
+            ],
+            "pair": "C-02|D-03",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "agree"
+          },
+          {
+            "comparability": "comparable",
+            "detail": {
+              "absolute_difference": 0.28,
+              "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+              "ratio": 1.096552,
+              "relative_difference": 0.08805,
+              "tolerance": 0.05,
+              "values_canonical": [
+                3.18,
+                2.9
+              ]
+            },
+            "documents": [
+              "doc-C",
+              "doc-D"
+            ],
+            "items": [
+              "C-02",
+              "D-04"
+            ],
+            "pair": "C-02|D-04",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "conflict_open"
+          }
+        ],
+        "present_in": [
+          "doc-A",
+          "doc-B",
+          "doc-C",
+          "doc-D"
+        ],
+        "silent_in": []
+      },
+      "catalyst_cost": {
+        "pairs": [
+          {
+            "comparability": "noncomparable",
+            "detail": {
+              "blocking_differences": [
+                {
+                  "a": "laboratory scale",
+                  "b": "pilot scale",
+                  "key": "budget"
+                }
+              ]
+            },
+            "documents": [
+              "doc-C",
+              "doc-D"
+            ],
+            "items": [
+              "C-04",
+              "D-06"
+            ],
+            "pair": "C-04|D-06",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "noncomparable"
+          }
+        ],
+        "present_in": [
+          "doc-C",
+          "doc-D"
+        ],
+        "silent_in": [
+          "doc-A",
+          "doc-B"
+        ]
+      },
+      "removal_efficiency": {
+        "pairs": [
+          {
+            "comparability": "comparable_with_condition_difference",
+            "detail": {
+              "absolute_difference": 31.0,
+              "candidate_explanations": [
+                {
+                  "a": 7.0,
+                  "b": 3.0,
+                  "evidence": {
+                    "anchor": {
+                      "paragraph_id": "p-004",
+                      "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                      "source_document_id": "doc-B"
+                    },
+                    "note_id": "MN-B1"
+                  },
+                  "evidence_grade": "direct",
+                  "key": "pH",
+                  "kind": "condition_difference"
+                }
+              ],
+              "note": "condition difference recorded; explanation is a candidate until a document's own evidence supports it (see evidence_grade)",
+              "ratio": 1.508197,
+              "relative_difference": 0.336957,
+              "tolerance": 0.05,
+              "values_canonical": [
+                92.0,
+                61.0
+              ]
+            },
+            "disposition": {
+              "disposition": "explained",
+              "evidence": {
+                "anchor": {
+                  "paragraph_id": "p-004",
+                  "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                  "source_document_id": "doc-B"
+                },
+                "note_id": "MN-B1"
+              },
+              "note": "doc-B p-004 states the pH mechanism (acidic pH reduces cationic-dye adsorption); the 92% vs 61% gap is attributed to pH 7.0 vs 3.0 on the materials' own evidence."
+            },
+            "documents": [
+              "doc-A",
+              "doc-B"
+            ],
+            "items": [
+              "A-01",
+              "B-01"
+            ],
+            "pair": "A-01|B-01",
+            "secondary_condition_differences": [
+              {
+                "a": 7.0,
+                "b": 3.0,
+                "key": "pH"
+              }
+            ],
+            "unreported_condition_keys": [],
+            "verdict": "conflict_explainable_by_conditions"
+          },
+          {
+            "comparability": "noncomparable",
+            "detail": {
+              "blocking_differences": [
+                {
+                  "a": "methylene blue",
+                  "b": "rhodamine B",
+                  "key": "pollutant"
+                }
+              ]
+            },
+            "documents": [
+              "doc-A",
+              "doc-B"
+            ],
+            "items": [
+              "A-01",
+              "B-02"
+            ],
+            "pair": "A-01|B-02",
+            "secondary_condition_differences": [
+              {
+                "a": 7.0,
+                "b": 3.0,
+                "key": "pH"
+              }
+            ],
+            "unreported_condition_keys": [],
+            "verdict": "noncomparable"
+          },
+          {
+            "comparability": "comparable",
+            "detail": {
+              "absolute_difference": 44.0,
+              "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+              "ratio": 1.916667,
+              "relative_difference": 0.478261,
+              "tolerance": 0.05,
+              "values_canonical": [
+                92.0,
+                48.0
+              ]
+            },
+            "disposition": {
+              "disposition": "unresolvable_from_materials",
+              "note": "Same recorded conditions (pH 7.0, 60 min, same metric definition) but 92% vs 48%; the materials do not report catalyst loading or batch, which would be needed to resolve the conflict."
+            },
+            "documents": [
+              "doc-A",
+              "doc-C"
+            ],
+            "items": [
+              "A-01",
+              "C-01"
+            ],
+            "pair": "A-01|C-01",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "conflict_open"
+          },
+          {
+            "comparability": "noncomparable",
+            "detail": {
+              "blocking_differences": [
+                {
+                  "a": "absorbance at 664 nm relative to initial concentration",
+                  "b": "TOC removal (mineralization) relative to initial TOC",
+                  "key": "metric_definition"
+                }
+              ]
+            },
+            "documents": [
+              "doc-A",
+              "doc-D"
+            ],
+            "items": [
+              "A-01",
+              "D-01"
+            ],
+            "pair": "A-01|D-01",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "noncomparable"
+          },
+          {
+            "comparability": "comparable",
+            "detail": {
+              "absolute_difference": 0.0,
+              "ratio": 1.0,
+              "relative_difference": 0.0,
+              "tolerance": 0.05,
+              "unit_conversions": [
+                "0.92 fraction -> 92.0 (percent)"
+              ],
+              "values_canonical": [
+                92.0,
+                92.0
+              ]
+            },
+            "documents": [
+              "doc-A",
+              "doc-D"
+            ],
+            "items": [
+              "A-01",
+              "D-02"
+            ],
+            "pair": "A-01|D-02",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "agree"
+          },
+          {
+            "comparability": "comparable_with_condition_difference",
+            "detail": {
+              "absolute_difference": 13.0,
+              "candidate_explanations": [
+                {
+                  "a": 3.0,
+                  "b": 7.0,
+                  "evidence": {
+                    "anchor": {
+                      "paragraph_id": "p-004",
+                      "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                      "source_document_id": "doc-B"
+                    },
+                    "note_id": "MN-B1"
+                  },
+                  "evidence_grade": "direct",
+                  "key": "pH",
+                  "kind": "condition_difference"
+                }
+              ],
+              "note": "condition difference recorded; explanation is a candidate until a document's own evidence supports it (see evidence_grade)",
+              "ratio": 1.270833,
+              "relative_difference": 0.213115,
+              "tolerance": 0.05,
+              "values_canonical": [
+                61.0,
+                48.0
+              ]
+            },
+            "documents": [
+              "doc-B",
+              "doc-C"
+            ],
+            "items": [
+              "B-01",
+              "C-01"
+            ],
+            "pair": "B-01|C-01",
+            "secondary_condition_differences": [
+              {
+                "a": 3.0,
+                "b": 7.0,
+                "key": "pH"
+              }
+            ],
+            "unreported_condition_keys": [],
+            "verdict": "conflict_explainable_by_conditions"
+          },
+          {
+            "comparability": "noncomparable",
+            "detail": {
+              "blocking_differences": [
+                {
+                  "a": "absorbance at 664 nm relative to initial concentration",
+                  "b": "TOC removal (mineralization) relative to initial TOC",
+                  "key": "metric_definition"
+                }
+              ]
+            },
+            "documents": [
+              "doc-B",
+              "doc-D"
+            ],
+            "items": [
+              "B-01",
+              "D-01"
+            ],
+            "pair": "B-01|D-01",
+            "secondary_condition_differences": [
+              {
+                "a": 3.0,
+                "b": 7.0,
+                "key": "pH"
+              }
+            ],
+            "unreported_condition_keys": [],
+            "verdict": "noncomparable"
+          },
+          {
+            "comparability": "comparable_with_condition_difference",
+            "detail": {
+              "absolute_difference": 31.0,
+              "candidate_explanations": [
+                {
+                  "a": 3.0,
+                  "b": 7.0,
+                  "evidence": {
+                    "anchor": {
+                      "paragraph_id": "p-004",
+                      "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                      "source_document_id": "doc-B"
+                    },
+                    "note_id": "MN-B1"
+                  },
+                  "evidence_grade": "direct",
+                  "key": "pH",
+                  "kind": "condition_difference"
+                }
+              ],
+              "note": "condition difference recorded; explanation is a candidate until a document's own evidence supports it (see evidence_grade)",
+              "ratio": 0.663043,
+              "relative_difference": 0.336957,
+              "tolerance": 0.05,
+              "unit_conversions": [
+                "0.92 fraction -> 92.0 (percent)"
+              ],
+              "values_canonical": [
+                61.0,
+                92.0
+              ]
+            },
+            "documents": [
+              "doc-B",
+              "doc-D"
+            ],
+            "items": [
+              "B-01",
+              "D-02"
+            ],
+            "pair": "B-01|D-02",
+            "secondary_condition_differences": [
+              {
+                "a": 3.0,
+                "b": 7.0,
+                "key": "pH"
+              }
+            ],
+            "unreported_condition_keys": [],
+            "verdict": "conflict_explainable_by_conditions"
+          },
+          {
+            "comparability": "noncomparable",
+            "detail": {
+              "blocking_differences": [
+                {
+                  "a": "rhodamine B",
+                  "b": "methylene blue",
+                  "key": "pollutant"
+                }
+              ]
+            },
+            "documents": [
+              "doc-B",
+              "doc-C"
+            ],
+            "items": [
+              "B-02",
+              "C-01"
+            ],
+            "pair": "B-02|C-01",
+            "secondary_condition_differences": [
+              {
+                "a": 3.0,
+                "b": 7.0,
+                "key": "pH"
+              }
+            ],
+            "unreported_condition_keys": [],
+            "verdict": "noncomparable"
+          },
+          {
+            "comparability": "noncomparable",
+            "detail": {
+              "blocking_differences": [
+                {
+                  "a": "absorbance at 664 nm relative to initial concentration",
+                  "b": "TOC removal (mineralization) relative to initial TOC",
+                  "key": "metric_definition"
+                },
+                {
+                  "a": "rhodamine B",
+                  "b": "methylene blue",
+                  "key": "pollutant"
+                }
+              ]
+            },
+            "documents": [
+              "doc-B",
+              "doc-D"
+            ],
+            "items": [
+              "B-02",
+              "D-01"
+            ],
+            "pair": "B-02|D-01",
+            "secondary_condition_differences": [
+              {
+                "a": 3.0,
+                "b": 7.0,
+                "key": "pH"
+              }
+            ],
+            "unreported_condition_keys": [],
+            "verdict": "noncomparable"
+          },
+          {
+            "comparability": "noncomparable",
+            "detail": {
+              "blocking_differences": [
+                {
+                  "a": "rhodamine B",
+                  "b": "methylene blue",
+                  "key": "pollutant"
+                }
+              ],
+              "unit_conversions": [
+                "0.92 fraction -> 92.0 (percent)"
+              ]
+            },
+            "documents": [
+              "doc-B",
+              "doc-D"
+            ],
+            "items": [
+              "B-02",
+              "D-02"
+            ],
+            "pair": "B-02|D-02",
+            "secondary_condition_differences": [
+              {
+                "a": 3.0,
+                "b": 7.0,
+                "key": "pH"
+              }
+            ],
+            "unreported_condition_keys": [],
+            "verdict": "noncomparable"
+          },
+          {
+            "comparability": "noncomparable",
+            "detail": {
+              "blocking_differences": [
+                {
+                  "a": "absorbance at 664 nm relative to initial concentration",
+                  "b": "TOC removal (mineralization) relative to initial TOC",
+                  "key": "metric_definition"
+                }
+              ]
+            },
+            "documents": [
+              "doc-C",
+              "doc-D"
+            ],
+            "items": [
+              "C-01",
+              "D-01"
+            ],
+            "pair": "C-01|D-01",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "noncomparable"
+          },
+          {
+            "comparability": "comparable",
+            "detail": {
+              "absolute_difference": 44.0,
+              "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+              "ratio": 0.521739,
+              "relative_difference": 0.478261,
+              "tolerance": 0.05,
+              "unit_conversions": [
+                "0.92 fraction -> 92.0 (percent)"
+              ],
+              "values_canonical": [
+                48.0,
+                92.0
+              ]
+            },
+            "documents": [
+              "doc-C",
+              "doc-D"
+            ],
+            "items": [
+              "C-01",
+              "D-02"
+            ],
+            "pair": "C-01|D-02",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "conflict_open"
+          }
+        ],
+        "present_in": [
+          "doc-A",
+          "doc-B",
+          "doc-C",
+          "doc-D"
+        ],
+        "silent_in": []
+      },
+      "reusability_stability": {
+        "pairs": [
+          {
+            "comparability": "comparable",
+            "detail": {},
+            "documents": [
+              "doc-A",
+              "doc-B"
+            ],
+            "items": [
+              "A-04",
+              "B-04"
+            ],
+            "pair": "A-04|B-04",
+            "secondary_condition_differences": [],
+            "unreported_condition_keys": [],
+            "verdict": "agree"
+          },
+          {
+            "comparability": "comparable_with_condition_difference",
+            "detail": {
+              "note": "same direction under disjoint scopes (cycles); coverage is complementary"
+            },
+            "documents": [
+              "doc-A",
+              "doc-D"
+            ],
+            "items": [
+              "A-04",
+              "D-05"
+            ],
+            "pair": "A-04|D-05",
+            "secondary_condition_differences": [
+              {
+                "a": [
+                  1,
+                  5
+                ],
+                "b": [
+                  6,
+                  10
+                ],
+                "key": "scope:cycles"
+              }
+            ],
+            "unreported_condition_keys": [],
+            "verdict": "complementary"
+          },
+          {
+            "comparability": "comparable_with_condition_difference",
+            "detail": {
+              "note": "same direction under disjoint scopes (cycles); coverage is complementary"
+            },
+            "documents": [
+              "doc-B",
+              "doc-D"
+            ],
+            "items": [
+              "B-04",
+              "D-05"
+            ],
+            "pair": "B-04|D-05",
+            "secondary_condition_differences": [
+              {
+                "a": [
+                  1,
+                  5
+                ],
+                "b": [
+                  6,
+                  10
+                ],
+                "key": "scope:cycles"
+              }
+            ],
+            "unreported_condition_keys": [],
+            "verdict": "complementary"
+          }
+        ],
+        "present_in": [
+          "doc-A",
+          "doc-B",
+          "doc-D"
+        ],
+        "silent_in": [
+          "doc-C"
+        ]
+      },
+      "specific_surface_area": {
+        "pairs": [],
+        "present_in": [
+          "doc-A"
+        ],
+        "silent_in": [
+          "doc-B",
+          "doc-C",
+          "doc-D"
+        ]
+      },
+      "surface_area": {
+        "pairs": [],
+        "present_in": [
+          "doc-C"
+        ],
+        "silent_in": [
+          "doc-A",
+          "doc-B",
+          "doc-D"
+        ]
+      }
+    },
+    "intra_document_conflicts": [
+      {
+        "anchors": [
+          {
+            "paragraph_id": "p-001",
+            "quote": "We report a band gap of 3.2 eV for TiO2 P25",
+            "source_document_id": "doc-D"
+          },
+          {
+            "paragraph_id": "p-006",
+            "quote": "Table 2 lists the band gap as 2.9 eV (Tauc plot, indirect transition).",
+            "source_document_id": "doc-D"
+          }
+        ],
+        "detail": {
+          "absolute_difference": 0.3,
+          "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+          "ratio": 1.103448,
+          "relative_difference": 0.09375,
+          "tolerance": 0.05,
+          "values_canonical": [
+            3.2,
+            2.9
+          ]
+        },
+        "document": "doc-D",
+        "field": "band_gap",
+        "items": [
+          "D-03",
+          "D-04"
+        ],
+        "verdict": "conflict_open"
+      }
+    ],
+    "rules": {
+      "blocking_keys": [
+        "task",
+        "metric_definition",
+        "material",
+        "pollutant",
+        "dataset",
+        "budget",
+        "unit family"
+      ],
+      "majority_vote": "never used; conflicts keep all sides",
+      "pooling": "noncomparable pairs are excluded from quantitative verdicts; unlike datasets/dyes are never pooled",
+      "silence": "silent is neither agreement nor disagreement"
+    },
+    "tolerance_default": 0.05,
+    "verdict_counts": {
+      "agree": 8,
+      "complementary": 2,
+      "conflict_explainable_by_conditions": 3,
+      "conflict_open": 5,
+      "noncomparable": 8
+    }
+  },
+  "case_id": "sample-case-mdc-01",
+  "change_log": [
+    "alignment merges applied: D-02: degradation_efficiency -> removal_efficiency"
+  ],
+  "comparison_matrix": {
+    "band_gap": {
+      "doc-A": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-002",
+              "quote": "The catalyst has a band gap of 3.2 eV",
+              "source_document_id": "doc-A"
+            },
+            "claim_text": "band gap of 3.2 eV",
+            "conditions": {
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "A-02",
+            "kind": "numeric",
+            "unit": "eV",
+            "value": 3.2
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-B": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-002",
+              "quote": "The band gap of the catalyst is 3.2 eV.",
+              "source_document_id": "doc-B"
+            },
+            "claim_text": "band gap of the catalyst is 3.2 eV",
+            "conditions": {
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "B-03",
+            "kind": "numeric",
+            "unit": "eV",
+            "value": 3.2
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-C": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-002",
+              "quote": "The band gap is 3.18 eV.",
+              "source_document_id": "doc-C"
+            },
+            "claim_text": "band gap is 3.18 eV",
+            "conditions": {
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "C-02",
+            "kind": "numeric",
+            "unit": "eV",
+            "value": 3.18
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-D": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-001",
+              "quote": "We report a band gap of 3.2 eV for TiO2 P25",
+              "source_document_id": "doc-D"
+            },
+            "claim_text": "band gap of 3.2 eV for TiO2 P25 (abstract)",
+            "conditions": {
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "D-03",
+            "kind": "numeric",
+            "unit": "eV",
+            "value": 3.2
+          },
+          {
+            "anchor": {
+              "paragraph_id": "p-006",
+              "quote": "Table 2 lists the band gap as 2.9 eV (Tauc plot, indirect transition).",
+              "source_document_id": "doc-D"
+            },
+            "claim_text": "Table 2 lists the band gap as 2.9 eV (Tauc plot, indirect transition)",
+            "conditions": {
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "D-04",
+            "kind": "numeric",
+            "unit": "eV",
+            "value": 2.9
+          }
+        ],
+        "status": "reported"
+      }
+    },
+    "catalyst_cost": {
+      "doc-A": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-B": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-C": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-004",
+              "quote": "Catalyst cost was 0.42 USD per gram at laboratory scale.",
+              "source_document_id": "doc-C"
+            },
+            "claim_text": "catalyst cost was 0.42 USD per gram at laboratory scale",
+            "conditions": {
+              "budget": "laboratory scale",
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "C-04",
+            "kind": "numeric",
+            "unit": "USD/g",
+            "value": 0.42
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-D": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-004",
+              "quote": "Catalyst cost was 0.38 USD per gram at pilot scale.",
+              "source_document_id": "doc-D"
+            },
+            "claim_text": "catalyst cost was 0.38 USD per gram at pilot scale",
+            "conditions": {
+              "budget": "pilot scale",
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "D-06",
+            "kind": "numeric",
+            "unit": "USD/g",
+            "value": 0.38
+          }
+        ],
+        "status": "reported"
+      }
+    },
+    "removal_efficiency": {
+      "doc-A": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-003",
+              "quote": "At pH 7.0 and 60 min irradiation, 92% of the methylene blue was removed.",
+              "source_document_id": "doc-A"
+            },
+            "claim_text": "92% of the methylene blue was removed at pH 7.0, 60 min",
+            "conditions": {
+              "budget": "not reported",
+              "duration_min": 60,
+              "material": "TiO2 P25",
+              "metric_definition": "absorbance at 664 nm relative to initial concentration",
+              "pH": 7.0,
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "A-01",
+            "kind": "numeric",
+            "unit": "%",
+            "value": 92.0
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-B": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-003",
+              "quote": "At pH 3.0 and 60 min irradiation, 61% of the methylene blue was removed.",
+              "source_document_id": "doc-B"
+            },
+            "claim_text": "61% of the methylene blue was removed at pH 3.0, 60 min",
+            "conditions": {
+              "budget": "not reported",
+              "duration_min": 60,
+              "material": "TiO2 P25",
+              "metric_definition": "absorbance at 664 nm relative to initial concentration",
+              "pH": 3.0,
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "B-01",
+            "kind": "numeric",
+            "unit": "%",
+            "value": 61.0
+          },
+          {
+            "anchor": {
+              "paragraph_id": "p-003",
+              "quote": "Under the same conditions, 88% of rhodamine B was removed.",
+              "source_document_id": "doc-B"
+            },
+            "claim_text": "88% of rhodamine B was removed under the same conditions",
+            "conditions": {
+              "budget": "not reported",
+              "duration_min": 60,
+              "material": "TiO2 P25",
+              "metric_definition": "absorbance at 664 nm relative to initial concentration",
+              "pH": 3.0,
+              "pollutant": "rhodamine B",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "B-02",
+            "kind": "numeric",
+            "unit": "%",
+            "value": 88.0
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-C": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-003",
+              "quote": "At pH 7.0 and 60 min irradiation, 48% of the methylene blue was removed.",
+              "source_document_id": "doc-C"
+            },
+            "claim_text": "48% of the methylene blue was removed at pH 7.0, 60 min",
+            "conditions": {
+              "budget": "not reported",
+              "duration_min": 60,
+              "material": "TiO2 P25",
+              "metric_definition": "absorbance at 664 nm relative to initial concentration",
+              "pH": 7.0,
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "C-01",
+            "kind": "numeric",
+            "unit": "%",
+            "value": 48.0
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-D": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-003",
+              "quote": "TOC removal reached 40% after 60 min at pH 7.0 (mineralization basis, relative to initial TOC).",
+              "source_document_id": "doc-D"
+            },
+            "claim_text": "TOC removal reached 40% after 60 min at pH 7.0 (mineralization basis)",
+            "conditions": {
+              "budget": "not reported",
+              "duration_min": 60,
+              "material": "TiO2 P25",
+              "metric_definition": "TOC removal (mineralization) relative to initial TOC",
+              "pH": 7.0,
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "D-01",
+            "kind": "numeric",
+            "unit": "%",
+            "value": 40.0
+          },
+          {
+            "anchor": {
+              "paragraph_id": "p-003",
+              "quote": "The degradation efficiency, measured from the absorbance at 664 nm relative to the initial concentration, was 0.92 as a fraction after 60 min at pH 7.0.",
+              "source_document_id": "doc-D"
+            },
+            "claim_text": "degradation efficiency was 0.92 as a fraction after 60 min at pH 7.0",
+            "conditions": {
+              "budget": "not reported",
+              "duration_min": 60,
+              "material": "TiO2 P25",
+              "metric_definition": "absorbance at 664 nm relative to initial concentration",
+              "pH": 7.0,
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "D-02",
+            "kind": "numeric",
+            "unit": "fraction",
+            "value": 0.92
+          }
+        ],
+        "status": "reported"
+      }
+    },
+    "reusability_stability": {
+      "doc-A": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-004",
+              "quote": "The catalyst remained stable over five reuse cycles, with less than 5% loss of removal efficiency.",
+              "source_document_id": "doc-A"
+            },
+            "claim_text": "stable over five reuse cycles, less than 5% loss of removal efficiency",
+            "conditions": {
+              "material": "TiO2 P25",
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": "supports",
+            "item_id": "A-04",
+            "kind": "claim",
+            "unit": null,
+            "value": null
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-B": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-005",
+              "quote": "The catalyst remained stable over five reuse cycles, with less than 5% loss of removal efficiency.",
+              "source_document_id": "doc-B"
+            },
+            "claim_text": "stable over five reuse cycles, less than 5% loss of removal efficiency",
+            "conditions": {
+              "material": "TiO2 P25",
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": "supports",
+            "item_id": "B-04",
+            "kind": "claim",
+            "unit": null,
+            "value": null
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-C": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-D": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-005",
+              "quote": "The catalyst remained stable through reuse cycles 6–10, with less than 5% loss of removal efficiency.",
+              "source_document_id": "doc-D"
+            },
+            "claim_text": "stable through reuse cycles 6-10, less than 5% loss of removal efficiency",
+            "conditions": {
+              "material": "TiO2 P25",
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": "supports",
+            "item_id": "D-05",
+            "kind": "claim",
+            "unit": null,
+            "value": null
+          }
+        ],
+        "status": "reported"
+      }
+    },
+    "specific_surface_area": {
+      "doc-A": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-002",
+              "quote": "a BET specific surface area of 48 m2/g",
+              "source_document_id": "doc-A"
+            },
+            "claim_text": "BET specific surface area of 48 m2/g",
+            "conditions": {
+              "material": "TiO2 P25",
+              "metric_definition": "BET specific surface area",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "A-03",
+            "kind": "numeric",
+            "unit": "m2/g",
+            "value": 48.0
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-B": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-C": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-D": {
+        "items": [],
+        "status": "silent_unreadable"
+      }
+    },
+    "surface_area": {
+      "doc-A": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-B": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-C": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-002",
+              "quote": "The surface area is 52 m2/g (measurement method not stated).",
+              "source_document_id": "doc-C"
+            },
+            "claim_text": "surface area is 52 m2/g, measurement method not stated",
+            "conditions": {
+              "material": "TiO2 P25",
+              "metric_definition": "not reported",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "C-03",
+            "kind": "numeric",
+            "unit": "m2/g",
+            "value": 52.0
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-D": {
+        "items": [],
+        "status": "silent_not_reported"
+      }
+    }
+  },
+  "comparison_table": {
+    "band_gap": {
+      "doc-A": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-002",
+              "quote": "The catalyst has a band gap of 3.2 eV",
+              "source_document_id": "doc-A"
+            },
+            "claim_text": "band gap of 3.2 eV",
+            "conditions": {
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "A-02",
+            "kind": "numeric",
+            "unit": "eV",
+            "value": 3.2
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-B": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-002",
+              "quote": "The band gap of the catalyst is 3.2 eV.",
+              "source_document_id": "doc-B"
+            },
+            "claim_text": "band gap of the catalyst is 3.2 eV",
+            "conditions": {
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "B-03",
+            "kind": "numeric",
+            "unit": "eV",
+            "value": 3.2
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-C": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-002",
+              "quote": "The band gap is 3.18 eV.",
+              "source_document_id": "doc-C"
+            },
+            "claim_text": "band gap is 3.18 eV",
+            "conditions": {
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "C-02",
+            "kind": "numeric",
+            "unit": "eV",
+            "value": 3.18
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-D": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-001",
+              "quote": "We report a band gap of 3.2 eV for TiO2 P25",
+              "source_document_id": "doc-D"
+            },
+            "claim_text": "band gap of 3.2 eV for TiO2 P25 (abstract)",
+            "conditions": {
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "D-03",
+            "kind": "numeric",
+            "unit": "eV",
+            "value": 3.2
+          },
+          {
+            "anchor": {
+              "paragraph_id": "p-006",
+              "quote": "Table 2 lists the band gap as 2.9 eV (Tauc plot, indirect transition).",
+              "source_document_id": "doc-D"
+            },
+            "claim_text": "Table 2 lists the band gap as 2.9 eV (Tauc plot, indirect transition)",
+            "conditions": {
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "D-04",
+            "kind": "numeric",
+            "unit": "eV",
+            "value": 2.9
+          }
+        ],
+        "status": "reported"
+      }
+    },
+    "catalyst_cost": {
+      "doc-A": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-B": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-C": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-004",
+              "quote": "Catalyst cost was 0.42 USD per gram at laboratory scale.",
+              "source_document_id": "doc-C"
+            },
+            "claim_text": "catalyst cost was 0.42 USD per gram at laboratory scale",
+            "conditions": {
+              "budget": "laboratory scale",
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "C-04",
+            "kind": "numeric",
+            "unit": "USD/g",
+            "value": 0.42
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-D": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-004",
+              "quote": "Catalyst cost was 0.38 USD per gram at pilot scale.",
+              "source_document_id": "doc-D"
+            },
+            "claim_text": "catalyst cost was 0.38 USD per gram at pilot scale",
+            "conditions": {
+              "budget": "pilot scale",
+              "material": "TiO2 P25",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "D-06",
+            "kind": "numeric",
+            "unit": "USD/g",
+            "value": 0.38
+          }
+        ],
+        "status": "reported"
+      }
+    },
+    "removal_efficiency": {
+      "doc-A": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-003",
+              "quote": "At pH 7.0 and 60 min irradiation, 92% of the methylene blue was removed.",
+              "source_document_id": "doc-A"
+            },
+            "claim_text": "92% of the methylene blue was removed at pH 7.0, 60 min",
+            "conditions": {
+              "budget": "not reported",
+              "duration_min": 60,
+              "material": "TiO2 P25",
+              "metric_definition": "absorbance at 664 nm relative to initial concentration",
+              "pH": 7.0,
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "A-01",
+            "kind": "numeric",
+            "unit": "%",
+            "value": 92.0
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-B": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-003",
+              "quote": "At pH 3.0 and 60 min irradiation, 61% of the methylene blue was removed.",
+              "source_document_id": "doc-B"
+            },
+            "claim_text": "61% of the methylene blue was removed at pH 3.0, 60 min",
+            "conditions": {
+              "budget": "not reported",
+              "duration_min": 60,
+              "material": "TiO2 P25",
+              "metric_definition": "absorbance at 664 nm relative to initial concentration",
+              "pH": 3.0,
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "B-01",
+            "kind": "numeric",
+            "unit": "%",
+            "value": 61.0
+          },
+          {
+            "anchor": {
+              "paragraph_id": "p-003",
+              "quote": "Under the same conditions, 88% of rhodamine B was removed.",
+              "source_document_id": "doc-B"
+            },
+            "claim_text": "88% of rhodamine B was removed under the same conditions",
+            "conditions": {
+              "budget": "not reported",
+              "duration_min": 60,
+              "material": "TiO2 P25",
+              "metric_definition": "absorbance at 664 nm relative to initial concentration",
+              "pH": 3.0,
+              "pollutant": "rhodamine B",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "B-02",
+            "kind": "numeric",
+            "unit": "%",
+            "value": 88.0
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-C": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-003",
+              "quote": "At pH 7.0 and 60 min irradiation, 48% of the methylene blue was removed.",
+              "source_document_id": "doc-C"
+            },
+            "claim_text": "48% of the methylene blue was removed at pH 7.0, 60 min",
+            "conditions": {
+              "budget": "not reported",
+              "duration_min": 60,
+              "material": "TiO2 P25",
+              "metric_definition": "absorbance at 664 nm relative to initial concentration",
+              "pH": 7.0,
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "C-01",
+            "kind": "numeric",
+            "unit": "%",
+            "value": 48.0
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-D": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-003",
+              "quote": "TOC removal reached 40% after 60 min at pH 7.0 (mineralization basis, relative to initial TOC).",
+              "source_document_id": "doc-D"
+            },
+            "claim_text": "TOC removal reached 40% after 60 min at pH 7.0 (mineralization basis)",
+            "conditions": {
+              "budget": "not reported",
+              "duration_min": 60,
+              "material": "TiO2 P25",
+              "metric_definition": "TOC removal (mineralization) relative to initial TOC",
+              "pH": 7.0,
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "D-01",
+            "kind": "numeric",
+            "unit": "%",
+            "value": 40.0
+          },
+          {
+            "anchor": {
+              "paragraph_id": "p-003",
+              "quote": "The degradation efficiency, measured from the absorbance at 664 nm relative to the initial concentration, was 0.92 as a fraction after 60 min at pH 7.0.",
+              "source_document_id": "doc-D"
+            },
+            "claim_text": "degradation efficiency was 0.92 as a fraction after 60 min at pH 7.0",
+            "conditions": {
+              "budget": "not reported",
+              "duration_min": 60,
+              "material": "TiO2 P25",
+              "metric_definition": "absorbance at 664 nm relative to initial concentration",
+              "pH": 7.0,
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "D-02",
+            "kind": "numeric",
+            "unit": "fraction",
+            "value": 0.92
+          }
+        ],
+        "status": "reported"
+      }
+    },
+    "reusability_stability": {
+      "doc-A": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-004",
+              "quote": "The catalyst remained stable over five reuse cycles, with less than 5% loss of removal efficiency.",
+              "source_document_id": "doc-A"
+            },
+            "claim_text": "stable over five reuse cycles, less than 5% loss of removal efficiency",
+            "conditions": {
+              "material": "TiO2 P25",
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": "supports",
+            "item_id": "A-04",
+            "kind": "claim",
+            "unit": null,
+            "value": null
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-B": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-005",
+              "quote": "The catalyst remained stable over five reuse cycles, with less than 5% loss of removal efficiency.",
+              "source_document_id": "doc-B"
+            },
+            "claim_text": "stable over five reuse cycles, less than 5% loss of removal efficiency",
+            "conditions": {
+              "material": "TiO2 P25",
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": "supports",
+            "item_id": "B-04",
+            "kind": "claim",
+            "unit": null,
+            "value": null
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-C": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-D": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-005",
+              "quote": "The catalyst remained stable through reuse cycles 6–10, with less than 5% loss of removal efficiency.",
+              "source_document_id": "doc-D"
+            },
+            "claim_text": "stable through reuse cycles 6-10, less than 5% loss of removal efficiency",
+            "conditions": {
+              "material": "TiO2 P25",
+              "pollutant": "methylene blue",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": "supports",
+            "item_id": "D-05",
+            "kind": "claim",
+            "unit": null,
+            "value": null
+          }
+        ],
+        "status": "reported"
+      }
+    },
+    "specific_surface_area": {
+      "doc-A": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-002",
+              "quote": "a BET specific surface area of 48 m2/g",
+              "source_document_id": "doc-A"
+            },
+            "claim_text": "BET specific surface area of 48 m2/g",
+            "conditions": {
+              "material": "TiO2 P25",
+              "metric_definition": "BET specific surface area",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "A-03",
+            "kind": "numeric",
+            "unit": "m2/g",
+            "value": 48.0
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-B": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-C": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-D": {
+        "items": [],
+        "status": "silent_unreadable"
+      }
+    },
+    "surface_area": {
+      "doc-A": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-B": {
+        "items": [],
+        "status": "silent_not_reported"
+      },
+      "doc-C": {
+        "items": [
+          {
+            "anchor": {
+              "paragraph_id": "p-002",
+              "quote": "The surface area is 52 m2/g (measurement method not stated).",
+              "source_document_id": "doc-C"
+            },
+            "claim_text": "surface area is 52 m2/g, measurement method not stated",
+            "conditions": {
+              "material": "TiO2 P25",
+              "metric_definition": "not reported",
+              "task": "photocatalytic dye removal"
+            },
+            "direction": null,
+            "item_id": "C-03",
+            "kind": "numeric",
+            "unit": "m2/g",
+            "value": 52.0
+          }
+        ],
+        "status": "reported"
+      },
+      "doc-D": {
+        "items": [],
+        "status": "silent_not_reported"
+      }
+    }
+  },
+  "configuration": {
+    "alignment_merges": {
+      "degradation_efficiency": "removal_efficiency"
+    },
+    "blocking_keys": [
+      "task",
+      "metric_definition",
+      "material",
+      "pollutant",
+      "dataset",
+      "budget",
+      "unit family"
+    ],
+    "pooling": "never pooled; noncomparable pairs excluded from quantitative verdicts",
+    "tolerance_default": 0.05,
+    "unit_conversions_applied": [
+      "0.92 fraction -> 92.0 (percent)"
+    ]
+  },
+  "conflict_analysis": [
+    {
+      "comparability": "comparable",
+      "detail": {
+        "absolute_difference": 0.3,
+        "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+        "ratio": 1.103448,
+        "relative_difference": 0.09375,
+        "tolerance": 0.05,
+        "values_canonical": [
+          3.2,
+          2.9
+        ]
+      },
+      "documents": [
+        "doc-A",
+        "doc-D"
+      ],
+      "field": "band_gap",
+      "items": [
+        "A-02",
+        "D-04"
+      ],
+      "pair": "A-02|D-04",
+      "secondary_condition_differences": [],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_open"
+    },
+    {
+      "comparability": "comparable",
+      "detail": {
+        "absolute_difference": 0.3,
+        "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+        "ratio": 1.103448,
+        "relative_difference": 0.09375,
+        "tolerance": 0.05,
+        "values_canonical": [
+          3.2,
+          2.9
+        ]
+      },
+      "documents": [
+        "doc-B",
+        "doc-D"
+      ],
+      "field": "band_gap",
+      "items": [
+        "B-03",
+        "D-04"
+      ],
+      "pair": "B-03|D-04",
+      "secondary_condition_differences": [],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_open"
+    },
+    {
+      "comparability": "comparable",
+      "detail": {
+        "absolute_difference": 0.28,
+        "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+        "ratio": 1.096552,
+        "relative_difference": 0.08805,
+        "tolerance": 0.05,
+        "values_canonical": [
+          3.18,
+          2.9
+        ]
+      },
+      "documents": [
+        "doc-C",
+        "doc-D"
+      ],
+      "field": "band_gap",
+      "items": [
+        "C-02",
+        "D-04"
+      ],
+      "pair": "C-02|D-04",
+      "secondary_condition_differences": [],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_open"
+    },
+    {
+      "comparability": "comparable_with_condition_difference",
+      "detail": {
+        "absolute_difference": 31.0,
+        "candidate_explanations": [
+          {
+            "a": 7.0,
+            "b": 3.0,
+            "evidence": {
+              "anchor": {
+                "paragraph_id": "p-004",
+                "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                "source_document_id": "doc-B"
+              },
+              "note_id": "MN-B1"
+            },
+            "evidence_grade": "direct",
+            "key": "pH",
+            "kind": "condition_difference"
+          }
+        ],
+        "note": "condition difference recorded; explanation is a candidate until a document's own evidence supports it (see evidence_grade)",
+        "ratio": 1.508197,
+        "relative_difference": 0.336957,
+        "tolerance": 0.05,
+        "values_canonical": [
+          92.0,
+          61.0
+        ]
+      },
+      "disposition": {
+        "disposition": "explained",
+        "evidence": {
+          "anchor": {
+            "paragraph_id": "p-004",
+            "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+            "source_document_id": "doc-B"
+          },
+          "note_id": "MN-B1"
+        },
+        "note": "doc-B p-004 states the pH mechanism (acidic pH reduces cationic-dye adsorption); the 92% vs 61% gap is attributed to pH 7.0 vs 3.0 on the materials' own evidence."
+      },
+      "documents": [
+        "doc-A",
+        "doc-B"
+      ],
+      "field": "removal_efficiency",
+      "items": [
+        "A-01",
+        "B-01"
+      ],
+      "pair": "A-01|B-01",
+      "secondary_condition_differences": [
+        {
+          "a": 7.0,
+          "b": 3.0,
+          "key": "pH"
+        }
+      ],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_explainable_by_conditions"
+    },
+    {
+      "comparability": "comparable",
+      "detail": {
+        "absolute_difference": 44.0,
+        "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+        "ratio": 1.916667,
+        "relative_difference": 0.478261,
+        "tolerance": 0.05,
+        "values_canonical": [
+          92.0,
+          48.0
+        ]
+      },
+      "disposition": {
+        "disposition": "unresolvable_from_materials",
+        "note": "Same recorded conditions (pH 7.0, 60 min, same metric definition) but 92% vs 48%; the materials do not report catalyst loading or batch, which would be needed to resolve the conflict."
+      },
+      "documents": [
+        "doc-A",
+        "doc-C"
+      ],
+      "field": "removal_efficiency",
+      "items": [
+        "A-01",
+        "C-01"
+      ],
+      "pair": "A-01|C-01",
+      "secondary_condition_differences": [],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_open"
+    },
+    {
+      "comparability": "comparable_with_condition_difference",
+      "detail": {
+        "absolute_difference": 13.0,
+        "candidate_explanations": [
+          {
+            "a": 3.0,
+            "b": 7.0,
+            "evidence": {
+              "anchor": {
+                "paragraph_id": "p-004",
+                "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                "source_document_id": "doc-B"
+              },
+              "note_id": "MN-B1"
+            },
+            "evidence_grade": "direct",
+            "key": "pH",
+            "kind": "condition_difference"
+          }
+        ],
+        "note": "condition difference recorded; explanation is a candidate until a document's own evidence supports it (see evidence_grade)",
+        "ratio": 1.270833,
+        "relative_difference": 0.213115,
+        "tolerance": 0.05,
+        "values_canonical": [
+          61.0,
+          48.0
+        ]
+      },
+      "documents": [
+        "doc-B",
+        "doc-C"
+      ],
+      "field": "removal_efficiency",
+      "items": [
+        "B-01",
+        "C-01"
+      ],
+      "pair": "B-01|C-01",
+      "secondary_condition_differences": [
+        {
+          "a": 3.0,
+          "b": 7.0,
+          "key": "pH"
+        }
+      ],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_explainable_by_conditions"
+    },
+    {
+      "comparability": "comparable_with_condition_difference",
+      "detail": {
+        "absolute_difference": 31.0,
+        "candidate_explanations": [
+          {
+            "a": 3.0,
+            "b": 7.0,
+            "evidence": {
+              "anchor": {
+                "paragraph_id": "p-004",
+                "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                "source_document_id": "doc-B"
+              },
+              "note_id": "MN-B1"
+            },
+            "evidence_grade": "direct",
+            "key": "pH",
+            "kind": "condition_difference"
+          }
+        ],
+        "note": "condition difference recorded; explanation is a candidate until a document's own evidence supports it (see evidence_grade)",
+        "ratio": 0.663043,
+        "relative_difference": 0.336957,
+        "tolerance": 0.05,
+        "unit_conversions": [
+          "0.92 fraction -> 92.0 (percent)"
+        ],
+        "values_canonical": [
+          61.0,
+          92.0
+        ]
+      },
+      "documents": [
+        "doc-B",
+        "doc-D"
+      ],
+      "field": "removal_efficiency",
+      "items": [
+        "B-01",
+        "D-02"
+      ],
+      "pair": "B-01|D-02",
+      "secondary_condition_differences": [
+        {
+          "a": 3.0,
+          "b": 7.0,
+          "key": "pH"
+        }
+      ],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_explainable_by_conditions"
+    },
+    {
+      "comparability": "comparable",
+      "detail": {
+        "absolute_difference": 44.0,
+        "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+        "ratio": 0.521739,
+        "relative_difference": 0.478261,
+        "tolerance": 0.05,
+        "unit_conversions": [
+          "0.92 fraction -> 92.0 (percent)"
+        ],
+        "values_canonical": [
+          48.0,
+          92.0
+        ]
+      },
+      "documents": [
+        "doc-C",
+        "doc-D"
+      ],
+      "field": "removal_efficiency",
+      "items": [
+        "C-01",
+        "D-02"
+      ],
+      "pair": "C-01|D-02",
+      "secondary_condition_differences": [],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_open"
+    }
+  ],
+  "conflicts": [
+    {
+      "comparability": "comparable",
+      "detail": {
+        "absolute_difference": 0.3,
+        "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+        "ratio": 1.103448,
+        "relative_difference": 0.09375,
+        "tolerance": 0.05,
+        "values_canonical": [
+          3.2,
+          2.9
+        ]
+      },
+      "documents": [
+        "doc-A",
+        "doc-D"
+      ],
+      "field": "band_gap",
+      "items": [
+        "A-02",
+        "D-04"
+      ],
+      "pair": "A-02|D-04",
+      "secondary_condition_differences": [],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_open"
+    },
+    {
+      "comparability": "comparable",
+      "detail": {
+        "absolute_difference": 0.3,
+        "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+        "ratio": 1.103448,
+        "relative_difference": 0.09375,
+        "tolerance": 0.05,
+        "values_canonical": [
+          3.2,
+          2.9
+        ]
+      },
+      "documents": [
+        "doc-B",
+        "doc-D"
+      ],
+      "field": "band_gap",
+      "items": [
+        "B-03",
+        "D-04"
+      ],
+      "pair": "B-03|D-04",
+      "secondary_condition_differences": [],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_open"
+    },
+    {
+      "comparability": "comparable",
+      "detail": {
+        "absolute_difference": 0.28,
+        "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+        "ratio": 1.096552,
+        "relative_difference": 0.08805,
+        "tolerance": 0.05,
+        "values_canonical": [
+          3.18,
+          2.9
+        ]
+      },
+      "documents": [
+        "doc-C",
+        "doc-D"
+      ],
+      "field": "band_gap",
+      "items": [
+        "C-02",
+        "D-04"
+      ],
+      "pair": "C-02|D-04",
+      "secondary_condition_differences": [],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_open"
+    },
+    {
+      "comparability": "comparable_with_condition_difference",
+      "detail": {
+        "absolute_difference": 31.0,
+        "candidate_explanations": [
+          {
+            "a": 7.0,
+            "b": 3.0,
+            "evidence": {
+              "anchor": {
+                "paragraph_id": "p-004",
+                "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                "source_document_id": "doc-B"
+              },
+              "note_id": "MN-B1"
+            },
+            "evidence_grade": "direct",
+            "key": "pH",
+            "kind": "condition_difference"
+          }
+        ],
+        "note": "condition difference recorded; explanation is a candidate until a document's own evidence supports it (see evidence_grade)",
+        "ratio": 1.508197,
+        "relative_difference": 0.336957,
+        "tolerance": 0.05,
+        "values_canonical": [
+          92.0,
+          61.0
+        ]
+      },
+      "disposition": {
+        "disposition": "explained",
+        "evidence": {
+          "anchor": {
+            "paragraph_id": "p-004",
+            "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+            "source_document_id": "doc-B"
+          },
+          "note_id": "MN-B1"
+        },
+        "note": "doc-B p-004 states the pH mechanism (acidic pH reduces cationic-dye adsorption); the 92% vs 61% gap is attributed to pH 7.0 vs 3.0 on the materials' own evidence."
+      },
+      "documents": [
+        "doc-A",
+        "doc-B"
+      ],
+      "field": "removal_efficiency",
+      "items": [
+        "A-01",
+        "B-01"
+      ],
+      "pair": "A-01|B-01",
+      "secondary_condition_differences": [
+        {
+          "a": 7.0,
+          "b": 3.0,
+          "key": "pH"
+        }
+      ],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_explainable_by_conditions"
+    },
+    {
+      "comparability": "comparable",
+      "detail": {
+        "absolute_difference": 44.0,
+        "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+        "ratio": 1.916667,
+        "relative_difference": 0.478261,
+        "tolerance": 0.05,
+        "values_canonical": [
+          92.0,
+          48.0
+        ]
+      },
+      "disposition": {
+        "disposition": "unresolvable_from_materials",
+        "note": "Same recorded conditions (pH 7.0, 60 min, same metric definition) but 92% vs 48%; the materials do not report catalyst loading or batch, which would be needed to resolve the conflict."
+      },
+      "documents": [
+        "doc-A",
+        "doc-C"
+      ],
+      "field": "removal_efficiency",
+      "items": [
+        "A-01",
+        "C-01"
+      ],
+      "pair": "A-01|C-01",
+      "secondary_condition_differences": [],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_open"
+    },
+    {
+      "comparability": "comparable_with_condition_difference",
+      "detail": {
+        "absolute_difference": 13.0,
+        "candidate_explanations": [
+          {
+            "a": 3.0,
+            "b": 7.0,
+            "evidence": {
+              "anchor": {
+                "paragraph_id": "p-004",
+                "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                "source_document_id": "doc-B"
+              },
+              "note_id": "MN-B1"
+            },
+            "evidence_grade": "direct",
+            "key": "pH",
+            "kind": "condition_difference"
+          }
+        ],
+        "note": "condition difference recorded; explanation is a candidate until a document's own evidence supports it (see evidence_grade)",
+        "ratio": 1.270833,
+        "relative_difference": 0.213115,
+        "tolerance": 0.05,
+        "values_canonical": [
+          61.0,
+          48.0
+        ]
+      },
+      "documents": [
+        "doc-B",
+        "doc-C"
+      ],
+      "field": "removal_efficiency",
+      "items": [
+        "B-01",
+        "C-01"
+      ],
+      "pair": "B-01|C-01",
+      "secondary_condition_differences": [
+        {
+          "a": 3.0,
+          "b": 7.0,
+          "key": "pH"
+        }
+      ],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_explainable_by_conditions"
+    },
+    {
+      "comparability": "comparable_with_condition_difference",
+      "detail": {
+        "absolute_difference": 31.0,
+        "candidate_explanations": [
+          {
+            "a": 3.0,
+            "b": 7.0,
+            "evidence": {
+              "anchor": {
+                "paragraph_id": "p-004",
+                "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                "source_document_id": "doc-B"
+              },
+              "note_id": "MN-B1"
+            },
+            "evidence_grade": "direct",
+            "key": "pH",
+            "kind": "condition_difference"
+          }
+        ],
+        "note": "condition difference recorded; explanation is a candidate until a document's own evidence supports it (see evidence_grade)",
+        "ratio": 0.663043,
+        "relative_difference": 0.336957,
+        "tolerance": 0.05,
+        "unit_conversions": [
+          "0.92 fraction -> 92.0 (percent)"
+        ],
+        "values_canonical": [
+          61.0,
+          92.0
+        ]
+      },
+      "documents": [
+        "doc-B",
+        "doc-D"
+      ],
+      "field": "removal_efficiency",
+      "items": [
+        "B-01",
+        "D-02"
+      ],
+      "pair": "B-01|D-02",
+      "secondary_condition_differences": [
+        {
+          "a": 3.0,
+          "b": 7.0,
+          "key": "pH"
+        }
+      ],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_explainable_by_conditions"
+    },
+    {
+      "comparability": "comparable",
+      "detail": {
+        "absolute_difference": 44.0,
+        "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+        "ratio": 0.521739,
+        "relative_difference": 0.478261,
+        "tolerance": 0.05,
+        "unit_conversions": [
+          "0.92 fraction -> 92.0 (percent)"
+        ],
+        "values_canonical": [
+          48.0,
+          92.0
+        ]
+      },
+      "documents": [
+        "doc-C",
+        "doc-D"
+      ],
+      "field": "removal_efficiency",
+      "items": [
+        "C-01",
+        "D-02"
+      ],
+      "pair": "C-01|D-02",
+      "secondary_condition_differences": [],
+      "unreported_condition_keys": [],
+      "verdict": "conflict_open"
+    }
+  ],
+  "consensus": {
+    "band_gap": {
+      "n_sources": 4,
+      "note": "source counts report coverage, not truth; majority vote is never used",
+      "strength": "contested",
+      "supporting_docs": [
+        "doc-A",
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ]
+    },
+    "catalyst_cost": {
+      "n_sources": 0,
+      "note": "source counts report coverage, not truth; majority vote is never used",
+      "strength": "weak",
+      "supporting_docs": []
+    },
+    "removal_efficiency": {
+      "n_sources": 2,
+      "note": "source counts report coverage, not truth; majority vote is never used",
+      "strength": "contested",
+      "supporting_docs": [
+        "doc-A",
+        "doc-D"
+      ]
+    },
+    "reusability_stability": {
+      "n_sources": 2,
+      "note": "source counts report coverage, not truth; majority vote is never used",
+      "strength": "moderate",
+      "supporting_docs": [
+        "doc-A",
+        "doc-B"
+      ]
+    },
+    "specific_surface_area": {
+      "n_sources": 0,
+      "note": "source counts report coverage, not truth; majority vote is never used",
+      "strength": "weak",
+      "supporting_docs": []
+    },
+    "surface_area": {
+      "n_sources": 0,
+      "note": "source counts report coverage, not truth; majority vote is never used",
+      "strength": "weak",
+      "supporting_docs": []
+    }
+  },
+  "counts": {
+    "alignment_candidates": 2,
+    "documents": 4,
+    "fields": 6,
+    "intra_document_conflicts": 1,
+    "items_in_matrix": 18,
+    "items_quarantined": 0,
+    "statements": 19,
+    "undecided_alignment_candidates": 0,
+    "verdicts": {
+      "agree": 8,
+      "complementary": 2,
+      "conflict_explainable_by_conditions": 3,
+      "conflict_open": 5,
+      "noncomparable": 8
+    }
+  },
+  "coverage": {
+    "cells": {
+      "band_gap": {
+        "doc-A": "reported",
+        "doc-B": "reported",
+        "doc-C": "reported",
+        "doc-D": "reported"
+      },
+      "catalyst_cost": {
+        "doc-A": "silent_not_reported",
+        "doc-B": "silent_not_reported",
+        "doc-C": "reported",
+        "doc-D": "reported"
+      },
+      "removal_efficiency": {
+        "doc-A": "reported",
+        "doc-B": "reported",
+        "doc-C": "reported",
+        "doc-D": "reported"
+      },
+      "reusability_stability": {
+        "doc-A": "reported",
+        "doc-B": "reported",
+        "doc-C": "silent_not_reported",
+        "doc-D": "reported"
+      },
+      "specific_surface_area": {
+        "doc-A": "reported",
+        "doc-B": "silent_not_reported",
+        "doc-C": "silent_not_reported",
+        "doc-D": "silent_unreadable"
+      },
+      "surface_area": {
+        "doc-A": "silent_not_reported",
+        "doc-B": "silent_not_reported",
+        "doc-C": "reported",
+        "doc-D": "silent_not_reported"
+      }
+    },
+    "headings": {
+      "doc-A": {
+        "by_status": {
+          "extracted": 4,
+          "gap": 0,
+          "out_of_scope": 0
+        },
+        "mapped": 4,
+        "total": 4,
+        "unmapped": []
+      },
+      "doc-B": {
+        "by_status": {
+          "extracted": 5,
+          "gap": 0,
+          "out_of_scope": 0
+        },
+        "mapped": 5,
+        "total": 5,
+        "unmapped": []
+      },
+      "doc-C": {
+        "by_status": {
+          "extracted": 4,
+          "gap": 0,
+          "out_of_scope": 0
+        },
+        "mapped": 4,
+        "total": 4,
+        "unmapped": []
+      },
+      "doc-D": {
+        "by_status": {
+          "extracted": 5,
+          "gap": 1,
+          "out_of_scope": 1
+        },
+        "mapped": 7,
+        "total": 7,
+        "unmapped": []
+      }
+    },
+    "items": {
+      "in_matrix": 18,
+      "quarantined": 0
+    },
+    "reconciled": true,
+    "totals": {
+      "cells_total": 24,
+      "reported": 15,
+      "silent_not_reported": 8,
+      "silent_unreadable": 1
+    },
+    "unmapped_headings": []
+  },
+  "documents": [
+    {
+      "document_id": "doc-A",
+      "n_items": 4,
+      "title": "Sample A: TiO2 P25 methylene blue removal at neutral pH"
+    },
+    {
+      "document_id": "doc-B",
+      "n_items": 4,
+      "title": "Sample B: TiO2 P25 dye removal under acidic conditions"
+    },
+    {
+      "document_id": "doc-C",
+      "n_items": 4,
+      "title": "Sample C: replication of TiO2 P25 methylene blue removal"
+    },
+    {
+      "document_id": "doc-D",
+      "n_items": 6,
+      "title": "Sample D: replication and extension of TiO2 P25 methylene blue removal"
+    }
+  ],
+  "evidence": {
+    "anchor_scheme": "source_document_id + paragraph_id (or locator) + verbatim quote",
+    "dictionary_source": "dictionary file field-dictionary.json",
+    "inputs": {
+      "case": "case.json",
+      "extractions": [
+        "doc-A.json",
+        "doc-B.json",
+        "doc-C.json",
+        "doc-D.json"
+      ],
+      "workorder": null
+    },
+    "script": "compare_docs.py v2",
+    "self_check": {
+      "checks": [
+        {
+          "check": "result.json parses with case_id",
+          "detail": "",
+          "pass": true
+        },
+        {
+          "check": "contract fields present",
+          "detail": "missing: []",
+          "pass": true
+        },
+        {
+          "check": "verdict counts recompute",
+          "detail": "{'agree': 8, 'conflict_open': 5, 'noncomparable': 8, 'conflict_explainable_by_conditions': 3, 'complementary': 2} vs {'agree': 8, 'complementary': 2, 'conflict_explainable_by_conditions': 3, 'conflict_open': 5, 'noncomparable': 8}",
+          "pass": true
+        },
+        {
+          "check": "result counts match matrix",
+          "detail": "",
+          "pass": true
+        },
+        {
+          "check": "alignment-table rows == fields",
+          "detail": "rows=6 fields=6",
+          "pass": true
+        },
+        {
+          "check": "provenance anchors resolve",
+          "detail": "unknown: []",
+          "pass": true
+        },
+        {
+          "check": "coverage reconciles",
+          "detail": "{\"reported\": 15, \"silent_not_reported\": 8, \"silent_unreadable\": 1, \"cells_total\": 24}",
+          "pass": true
+        },
+        {
+          "check": "statement provenance resolves",
+          "detail": "bad: []",
+          "pass": true
+        },
+        {
+          "check": "synthesis carries all statements",
+          "detail": "absent: []",
+          "pass": true
+        },
+        {
+          "check": "extraction copies shipped",
+          "detail": "copies=4 docs=4",
+          "pass": true
+        }
+      ],
+      "passed": true
+    }
+  },
+  "field_relations": {
+    "band_gap": {
+      "consensus": {
+        "n_sources": 4,
+        "note": "source counts report coverage, not truth; majority vote is never used",
+        "strength": "contested",
+        "supporting_docs": [
+          "doc-A",
+          "doc-B",
+          "doc-C",
+          "doc-D"
+        ]
+      },
+      "headline": "conflict",
+      "present_in": [
+        "doc-A",
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ],
+      "relations": [
+        "consensus",
+        "conflict"
+      ],
+      "silent_in": [],
+      "verdict_counts": {
+        "agree": 6,
+        "conflict_open": 3
+      }
+    },
+    "catalyst_cost": {
+      "consensus": {
+        "n_sources": 0,
+        "note": "source counts report coverage, not truth; majority vote is never used",
+        "strength": "weak",
+        "supporting_docs": []
+      },
+      "headline": "noncomparable",
+      "present_in": [
+        "doc-C",
+        "doc-D"
+      ],
+      "relations": [
+        "noncomparable",
+        "silence"
+      ],
+      "silent_in": [
+        "doc-A",
+        "doc-B"
+      ],
+      "verdict_counts": {
+        "noncomparable": 1
+      }
+    },
+    "removal_efficiency": {
+      "consensus": {
+        "n_sources": 2,
+        "note": "source counts report coverage, not truth; majority vote is never used",
+        "strength": "contested",
+        "supporting_docs": [
+          "doc-A",
+          "doc-D"
+        ]
+      },
+      "headline": "conflict",
+      "present_in": [
+        "doc-A",
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ],
+      "relations": [
+        "consensus",
+        "conflict",
+        "noncomparable"
+      ],
+      "silent_in": [],
+      "verdict_counts": {
+        "agree": 1,
+        "conflict_explainable_by_conditions": 3,
+        "conflict_open": 2,
+        "noncomparable": 7
+      }
+    },
+    "reusability_stability": {
+      "consensus": {
+        "n_sources": 2,
+        "note": "source counts report coverage, not truth; majority vote is never used",
+        "strength": "moderate",
+        "supporting_docs": [
+          "doc-A",
+          "doc-B"
+        ]
+      },
+      "headline": "consensus+complementary",
+      "present_in": [
+        "doc-A",
+        "doc-B",
+        "doc-D"
+      ],
+      "relations": [
+        "consensus",
+        "complementary",
+        "silence"
+      ],
+      "silent_in": [
+        "doc-C"
+      ],
+      "verdict_counts": {
+        "agree": 1,
+        "complementary": 2
+      }
+    },
+    "specific_surface_area": {
+      "consensus": {
+        "n_sources": 0,
+        "note": "source counts report coverage, not truth; majority vote is never used",
+        "strength": "weak",
+        "supporting_docs": []
+      },
+      "headline": "single-source",
+      "present_in": [
+        "doc-A"
+      ],
+      "relations": [
+        "single_source",
+        "silence"
+      ],
+      "silent_in": [
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ],
+      "verdict_counts": {}
+    },
+    "surface_area": {
+      "consensus": {
+        "n_sources": 0,
+        "note": "source counts report coverage, not truth; majority vote is never used",
+        "strength": "weak",
+        "supporting_docs": []
+      },
+      "headline": "single-source",
+      "present_in": [
+        "doc-C"
+      ],
+      "relations": [
+        "single_source",
+        "silence"
+      ],
+      "silent_in": [
+        "doc-A",
+        "doc-B",
+        "doc-D"
+      ],
+      "verdict_counts": {}
+    }
+  },
+  "provenance": {
+    "band_gap": [
+      {
+        "anchor": {
+          "paragraph_id": "p-002",
+          "quote": "The catalyst has a band gap of 3.2 eV",
+          "source_document_id": "doc-A"
+        },
+        "claim_text": "band gap of 3.2 eV",
+        "document": "doc-A",
+        "item_id": "A-02"
+      },
+      {
+        "anchor": {
+          "paragraph_id": "p-002",
+          "quote": "The band gap of the catalyst is 3.2 eV.",
+          "source_document_id": "doc-B"
+        },
+        "claim_text": "band gap of the catalyst is 3.2 eV",
+        "document": "doc-B",
+        "item_id": "B-03"
+      },
+      {
+        "anchor": {
+          "paragraph_id": "p-002",
+          "quote": "The band gap is 3.18 eV.",
+          "source_document_id": "doc-C"
+        },
+        "claim_text": "band gap is 3.18 eV",
+        "document": "doc-C",
+        "item_id": "C-02"
+      },
+      {
+        "anchor": {
+          "paragraph_id": "p-001",
+          "quote": "We report a band gap of 3.2 eV for TiO2 P25",
+          "source_document_id": "doc-D"
+        },
+        "claim_text": "band gap of 3.2 eV for TiO2 P25 (abstract)",
+        "document": "doc-D",
+        "item_id": "D-03"
+      },
+      {
+        "anchor": {
+          "paragraph_id": "p-006",
+          "quote": "Table 2 lists the band gap as 2.9 eV (Tauc plot, indirect transition).",
+          "source_document_id": "doc-D"
+        },
+        "claim_text": "Table 2 lists the band gap as 2.9 eV (Tauc plot, indirect transition)",
+        "document": "doc-D",
+        "item_id": "D-04"
+      }
+    ],
+    "catalyst_cost": [
+      {
+        "anchor": {
+          "paragraph_id": "p-004",
+          "quote": "Catalyst cost was 0.42 USD per gram at laboratory scale.",
+          "source_document_id": "doc-C"
+        },
+        "claim_text": "catalyst cost was 0.42 USD per gram at laboratory scale",
+        "document": "doc-C",
+        "item_id": "C-04"
+      },
+      {
+        "anchor": {
+          "paragraph_id": "p-004",
+          "quote": "Catalyst cost was 0.38 USD per gram at pilot scale.",
+          "source_document_id": "doc-D"
+        },
+        "claim_text": "catalyst cost was 0.38 USD per gram at pilot scale",
+        "document": "doc-D",
+        "item_id": "D-06"
+      }
+    ],
+    "removal_efficiency": [
+      {
+        "anchor": {
+          "paragraph_id": "p-003",
+          "quote": "At pH 7.0 and 60 min irradiation, 92% of the methylene blue was removed.",
+          "source_document_id": "doc-A"
+        },
+        "claim_text": "92% of the methylene blue was removed at pH 7.0, 60 min",
+        "document": "doc-A",
+        "item_id": "A-01"
+      },
+      {
+        "anchor": {
+          "paragraph_id": "p-003",
+          "quote": "At pH 3.0 and 60 min irradiation, 61% of the methylene blue was removed.",
+          "source_document_id": "doc-B"
+        },
+        "claim_text": "61% of the methylene blue was removed at pH 3.0, 60 min",
+        "document": "doc-B",
+        "item_id": "B-01"
+      },
+      {
+        "anchor": {
+          "paragraph_id": "p-003",
+          "quote": "Under the same conditions, 88% of rhodamine B was removed.",
+          "source_document_id": "doc-B"
+        },
+        "claim_text": "88% of rhodamine B was removed under the same conditions",
+        "document": "doc-B",
+        "item_id": "B-02"
+      },
+      {
+        "anchor": {
+          "paragraph_id": "p-003",
+          "quote": "At pH 7.0 and 60 min irradiation, 48% of the methylene blue was removed.",
+          "source_document_id": "doc-C"
+        },
+        "claim_text": "48% of the methylene blue was removed at pH 7.0, 60 min",
+        "document": "doc-C",
+        "item_id": "C-01"
+      },
+      {
+        "anchor": {
+          "paragraph_id": "p-003",
+          "quote": "TOC removal reached 40% after 60 min at pH 7.0 (mineralization basis, relative to initial TOC).",
+          "source_document_id": "doc-D"
+        },
+        "claim_text": "TOC removal reached 40% after 60 min at pH 7.0 (mineralization basis)",
+        "document": "doc-D",
+        "item_id": "D-01"
+      },
+      {
+        "anchor": {
+          "paragraph_id": "p-003",
+          "quote": "The degradation efficiency, measured from the absorbance at 664 nm relative to the initial concentration, was 0.92 as a fraction after 60 min at pH 7.0.",
+          "source_document_id": "doc-D"
+        },
+        "claim_text": "degradation efficiency was 0.92 as a fraction after 60 min at pH 7.0",
+        "document": "doc-D",
+        "item_id": "D-02"
+      }
+    ],
+    "reusability_stability": [
+      {
+        "anchor": {
+          "paragraph_id": "p-004",
+          "quote": "The catalyst remained stable over five reuse cycles, with less than 5% loss of removal efficiency.",
+          "source_document_id": "doc-A"
+        },
+        "claim_text": "stable over five reuse cycles, less than 5% loss of removal efficiency",
+        "document": "doc-A",
+        "item_id": "A-04"
+      },
+      {
+        "anchor": {
+          "paragraph_id": "p-005",
+          "quote": "The catalyst remained stable over five reuse cycles, with less than 5% loss of removal efficiency.",
+          "source_document_id": "doc-B"
+        },
+        "claim_text": "stable over five reuse cycles, less than 5% loss of removal efficiency",
+        "document": "doc-B",
+        "item_id": "B-04"
+      },
+      {
+        "anchor": {
+          "paragraph_id": "p-005",
+          "quote": "The catalyst remained stable through reuse cycles 6–10, with less than 5% loss of removal efficiency.",
+          "source_document_id": "doc-D"
+        },
+        "claim_text": "stable through reuse cycles 6-10, less than 5% loss of removal efficiency",
+        "document": "doc-D",
+        "item_id": "D-05"
+      }
+    ],
+    "specific_surface_area": [
+      {
+        "anchor": {
+          "paragraph_id": "p-002",
+          "quote": "a BET specific surface area of 48 m2/g",
+          "source_document_id": "doc-A"
+        },
+        "claim_text": "BET specific surface area of 48 m2/g",
+        "document": "doc-A",
+        "item_id": "A-03"
+      }
+    ],
+    "surface_area": [
+      {
+        "anchor": {
+          "paragraph_id": "p-002",
+          "quote": "The surface area is 52 m2/g (measurement method not stated).",
+          "source_document_id": "doc-C"
+        },
+        "claim_text": "surface area is 52 m2/g, measurement method not stated",
+        "document": "doc-C",
+        "item_id": "C-03"
+      }
+    ]
+  },
+  "silence": {
+    "band_gap": {
+      "cell_status": {
+        "doc-A": "reported",
+        "doc-B": "reported",
+        "doc-C": "reported",
+        "doc-D": "reported"
+      },
+      "present_in": [
+        "doc-A",
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ],
+      "silent_in": []
+    },
+    "catalyst_cost": {
+      "cell_status": {
+        "doc-A": "silent_not_reported",
+        "doc-B": "silent_not_reported",
+        "doc-C": "reported",
+        "doc-D": "reported"
+      },
+      "present_in": [
+        "doc-C",
+        "doc-D"
+      ],
+      "silent_in": [
+        "doc-A",
+        "doc-B"
+      ]
+    },
+    "removal_efficiency": {
+      "cell_status": {
+        "doc-A": "reported",
+        "doc-B": "reported",
+        "doc-C": "reported",
+        "doc-D": "reported"
+      },
+      "present_in": [
+        "doc-A",
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ],
+      "silent_in": []
+    },
+    "reusability_stability": {
+      "cell_status": {
+        "doc-A": "reported",
+        "doc-B": "reported",
+        "doc-C": "silent_not_reported",
+        "doc-D": "reported"
+      },
+      "present_in": [
+        "doc-A",
+        "doc-B",
+        "doc-D"
+      ],
+      "silent_in": [
+        "doc-C"
+      ]
+    },
+    "specific_surface_area": {
+      "cell_status": {
+        "doc-A": "reported",
+        "doc-B": "silent_not_reported",
+        "doc-C": "silent_not_reported",
+        "doc-D": "silent_unreadable"
+      },
+      "present_in": [
+        "doc-A"
+      ],
+      "silent_in": [
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ]
+    },
+    "surface_area": {
+      "cell_status": {
+        "doc-A": "silent_not_reported",
+        "doc-B": "silent_not_reported",
+        "doc-C": "reported",
+        "doc-D": "silent_not_reported"
+      },
+      "present_in": [
+        "doc-C"
+      ],
+      "silent_in": [
+        "doc-A",
+        "doc-B",
+        "doc-D"
+      ]
+    }
+  },
+  "silence_report": {
+    "band_gap": {
+      "cell_status": {
+        "doc-A": "reported",
+        "doc-B": "reported",
+        "doc-C": "reported",
+        "doc-D": "reported"
+      },
+      "present_in": [
+        "doc-A",
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ],
+      "silent_in": []
+    },
+    "catalyst_cost": {
+      "cell_status": {
+        "doc-A": "silent_not_reported",
+        "doc-B": "silent_not_reported",
+        "doc-C": "reported",
+        "doc-D": "reported"
+      },
+      "present_in": [
+        "doc-C",
+        "doc-D"
+      ],
+      "silent_in": [
+        "doc-A",
+        "doc-B"
+      ]
+    },
+    "removal_efficiency": {
+      "cell_status": {
+        "doc-A": "reported",
+        "doc-B": "reported",
+        "doc-C": "reported",
+        "doc-D": "reported"
+      },
+      "present_in": [
+        "doc-A",
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ],
+      "silent_in": []
+    },
+    "reusability_stability": {
+      "cell_status": {
+        "doc-A": "reported",
+        "doc-B": "reported",
+        "doc-C": "silent_not_reported",
+        "doc-D": "reported"
+      },
+      "present_in": [
+        "doc-A",
+        "doc-B",
+        "doc-D"
+      ],
+      "silent_in": [
+        "doc-C"
+      ]
+    },
+    "specific_surface_area": {
+      "cell_status": {
+        "doc-A": "reported",
+        "doc-B": "silent_not_reported",
+        "doc-C": "silent_not_reported",
+        "doc-D": "silent_unreadable"
+      },
+      "present_in": [
+        "doc-A"
+      ],
+      "silent_in": [
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ]
+    },
+    "surface_area": {
+      "cell_status": {
+        "doc-A": "silent_not_reported",
+        "doc-B": "silent_not_reported",
+        "doc-C": "reported",
+        "doc-D": "silent_not_reported"
+      },
+      "present_in": [
+        "doc-C"
+      ],
+      "silent_in": [
+        "doc-A",
+        "doc-B",
+        "doc-D"
+      ]
+    }
+  },
+  "statements": [
+    {
+      "documents": [
+        "doc-A",
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ],
+      "evidence_strength": "contested",
+      "field": "band_gap",
+      "item_ids": [
+        "A-02",
+        "B-03",
+        "C-02",
+        "D-03"
+      ],
+      "kind": "consensus",
+      "statement_id": "S-01",
+      "text": "Field `band_gap`: doc-A, doc-B, doc-C, doc-D agree (n=4 sources, strength contested); canonical values [3.18, 3.2]."
+    },
+    {
+      "documents": [
+        "doc-A",
+        "doc-D"
+      ],
+      "evidence_strength": null,
+      "field": "band_gap",
+      "item_ids": [
+        "A-02",
+        "D-04"
+      ],
+      "kind": "conflict",
+      "statement_id": "S-02",
+      "text": "Field `band_gap`: doc-A A-02 (3.2 eV (material=TiO2 P25; task=photocatalytic dye removal) [A-02 · doc-A p-002]) vs doc-D D-04 (2.9 eV (material=TiO2 P25; task=photocatalytic dye removal) [D-04 · doc-D p-006]) — conflict_open; abs diff 0.3, rel diff 9.4%, ratio 1.103448; candidate explanations: none in materials; disposition: candidate_explanations_listed."
+    },
+    {
+      "documents": [
+        "doc-B",
+        "doc-D"
+      ],
+      "evidence_strength": null,
+      "field": "band_gap",
+      "item_ids": [
+        "B-03",
+        "D-04"
+      ],
+      "kind": "conflict",
+      "statement_id": "S-03",
+      "text": "Field `band_gap`: doc-B B-03 (3.2 eV (material=TiO2 P25; task=photocatalytic dye removal) [B-03 · doc-B p-002]) vs doc-D D-04 (2.9 eV (material=TiO2 P25; task=photocatalytic dye removal) [D-04 · doc-D p-006]) — conflict_open; abs diff 0.3, rel diff 9.4%, ratio 1.103448; candidate explanations: none in materials; disposition: candidate_explanations_listed."
+    },
+    {
+      "documents": [
+        "doc-C",
+        "doc-D"
+      ],
+      "evidence_strength": null,
+      "field": "band_gap",
+      "item_ids": [
+        "C-02",
+        "D-04"
+      ],
+      "kind": "conflict",
+      "statement_id": "S-04",
+      "text": "Field `band_gap`: doc-C C-02 (3.18 eV (material=TiO2 P25; task=photocatalytic dye removal) [C-02 · doc-C p-002]) vs doc-D D-04 (2.9 eV (material=TiO2 P25; task=photocatalytic dye removal) [D-04 · doc-D p-006]) — conflict_open; abs diff 0.28, rel diff 8.8%, ratio 1.096552; candidate explanations: none in materials; disposition: candidate_explanations_listed."
+    },
+    {
+      "documents": [
+        "doc-C",
+        "doc-D"
+      ],
+      "evidence_strength": null,
+      "field": "catalyst_cost",
+      "item_ids": [
+        "C-04",
+        "D-06"
+      ],
+      "kind": "noncomparable",
+      "statement_id": "S-05",
+      "text": "Field `catalyst_cost`: 1 pair(s) noncomparable (blocking: budget); values retained side by side, never pooled."
+    },
+    {
+      "documents": [
+        "doc-C",
+        "doc-D"
+      ],
+      "evidence_strength": null,
+      "field": "catalyst_cost",
+      "item_ids": [
+        "C-04",
+        "D-06"
+      ],
+      "kind": "silence",
+      "statement_id": "S-06",
+      "text": "Field `catalyst_cost`: silent in doc-A, doc-B; silence is neither agreement nor disagreement."
+    },
+    {
+      "documents": [
+        "doc-A",
+        "doc-D"
+      ],
+      "evidence_strength": "contested",
+      "field": "removal_efficiency",
+      "item_ids": [
+        "A-01",
+        "D-02"
+      ],
+      "kind": "consensus",
+      "statement_id": "S-07",
+      "text": "Field `removal_efficiency`: doc-A, doc-D agree (n=2 sources, strength contested); canonical values [92.0]."
+    },
+    {
+      "documents": [
+        "doc-A",
+        "doc-B"
+      ],
+      "evidence_strength": null,
+      "field": "removal_efficiency",
+      "item_ids": [
+        "A-01",
+        "B-01"
+      ],
+      "kind": "conflict",
+      "statement_id": "S-08",
+      "text": "Field `removal_efficiency`: doc-A A-01 (92.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [A-01 · doc-A p-003]) vs doc-B B-01 (61.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=3.0; pollutant=methylene blue; task=photocatalytic dye removal) [B-01 · doc-B p-003]) — conflict_explainable_by_conditions; abs diff 31.0, rel diff 33.7%, ratio 1.508197; candidate explanations: pH: 7.0 vs 3.0 (condition_difference, evidence direct); disposition: explained."
+    },
+    {
+      "documents": [
+        "doc-A",
+        "doc-C"
+      ],
+      "evidence_strength": null,
+      "field": "removal_efficiency",
+      "item_ids": [
+        "A-01",
+        "C-01"
+      ],
+      "kind": "conflict",
+      "statement_id": "S-09",
+      "text": "Field `removal_efficiency`: doc-A A-01 (92.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [A-01 · doc-A p-003]) vs doc-C C-01 (48.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [C-01 · doc-C p-003]) — conflict_open; abs diff 44.0, rel diff 47.8%, ratio 1.916667; candidate explanations: none in materials; disposition: unresolvable_from_materials."
+    },
+    {
+      "documents": [
+        "doc-B",
+        "doc-C"
+      ],
+      "evidence_strength": null,
+      "field": "removal_efficiency",
+      "item_ids": [
+        "B-01",
+        "C-01"
+      ],
+      "kind": "conflict",
+      "statement_id": "S-10",
+      "text": "Field `removal_efficiency`: doc-B B-01 (61.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=3.0; pollutant=methylene blue; task=photocatalytic dye removal) [B-01 · doc-B p-003]) vs doc-C C-01 (48.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [C-01 · doc-C p-003]) — conflict_explainable_by_conditions; abs diff 13.0, rel diff 21.3%, ratio 1.270833; candidate explanations: pH: 3.0 vs 7.0 (condition_difference, evidence direct); disposition: candidate_explanations_listed."
+    },
+    {
+      "documents": [
+        "doc-B",
+        "doc-D"
+      ],
+      "evidence_strength": null,
+      "field": "removal_efficiency",
+      "item_ids": [
+        "B-01",
+        "D-02"
+      ],
+      "kind": "conflict",
+      "statement_id": "S-11",
+      "text": "Field `removal_efficiency`: doc-B B-01 (61.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=3.0; pollutant=methylene blue; task=photocatalytic dye removal) [B-01 · doc-B p-003]) vs doc-D D-02 (0.92 fraction (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [D-02 · doc-D p-003]) — conflict_explainable_by_conditions; abs diff 31.0, rel diff 33.7%, ratio 0.663043; candidate explanations: pH: 3.0 vs 7.0 (condition_difference, evidence direct); disposition: candidate_explanations_listed."
+    },
+    {
+      "documents": [
+        "doc-C",
+        "doc-D"
+      ],
+      "evidence_strength": null,
+      "field": "removal_efficiency",
+      "item_ids": [
+        "C-01",
+        "D-02"
+      ],
+      "kind": "conflict",
+      "statement_id": "S-12",
+      "text": "Field `removal_efficiency`: doc-C C-01 (48.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [C-01 · doc-C p-003]) vs doc-D D-02 (0.92 fraction (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [D-02 · doc-D p-003]) — conflict_open; abs diff 44.0, rel diff 47.8%, ratio 0.521739; candidate explanations: none in materials; disposition: candidate_explanations_listed."
+    },
+    {
+      "documents": [
+        "doc-A",
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ],
+      "evidence_strength": null,
+      "field": "removal_efficiency",
+      "item_ids": [
+        "A-01",
+        "B-01",
+        "B-02",
+        "C-01",
+        "D-01",
+        "D-02"
+      ],
+      "kind": "noncomparable",
+      "statement_id": "S-13",
+      "text": "Field `removal_efficiency`: 7 pair(s) noncomparable (blocking: metric_definition, pollutant); values retained side by side, never pooled."
+    },
+    {
+      "documents": [
+        "doc-A",
+        "doc-B"
+      ],
+      "evidence_strength": "moderate",
+      "field": "reusability_stability",
+      "item_ids": [
+        "A-04",
+        "B-04"
+      ],
+      "kind": "consensus",
+      "statement_id": "S-14",
+      "text": "Field `reusability_stability`: doc-A, doc-B agree (n=2 sources, strength moderate); same direction/value."
+    },
+    {
+      "documents": [
+        "doc-A",
+        "doc-D"
+      ],
+      "evidence_strength": null,
+      "field": "reusability_stability",
+      "item_ids": [
+        "A-04",
+        "D-05"
+      ],
+      "kind": "complementary",
+      "statement_id": "S-15",
+      "text": "Field `reusability_stability`: doc-A A-04 and doc-D D-05 are complementary (same direction under disjoint scopes (cycles); coverage is complementary); no direct contradiction."
+    },
+    {
+      "documents": [
+        "doc-B",
+        "doc-D"
+      ],
+      "evidence_strength": null,
+      "field": "reusability_stability",
+      "item_ids": [
+        "B-04",
+        "D-05"
+      ],
+      "kind": "complementary",
+      "statement_id": "S-16",
+      "text": "Field `reusability_stability`: doc-B B-04 and doc-D D-05 are complementary (same direction under disjoint scopes (cycles); coverage is complementary); no direct contradiction."
+    },
+    {
+      "documents": [
+        "doc-A",
+        "doc-B",
+        "doc-D"
+      ],
+      "evidence_strength": null,
+      "field": "reusability_stability",
+      "item_ids": [
+        "A-04",
+        "B-04",
+        "D-05"
+      ],
+      "kind": "silence",
+      "statement_id": "S-17",
+      "text": "Field `reusability_stability`: silent in doc-C; silence is neither agreement nor disagreement."
+    },
+    {
+      "documents": [
+        "doc-A"
+      ],
+      "evidence_strength": "weak",
+      "field": "specific_surface_area",
+      "item_ids": [
+        "A-03"
+      ],
+      "kind": "single_source",
+      "statement_id": "S-18",
+      "text": "Field `specific_surface_area`: reported only by doc-A (A-03); silent in doc-B, doc-C, doc-D."
+    },
+    {
+      "documents": [
+        "doc-C"
+      ],
+      "evidence_strength": "weak",
+      "field": "surface_area",
+      "item_ids": [
+        "C-03"
+      ],
+      "kind": "single_source",
+      "statement_id": "S-19",
+      "text": "Field `surface_area`: reported only by doc-C (C-03); silent in doc-A, doc-B, doc-D."
+    }
+  ],
+  "status": "partial",
+  "synthesis": "# Integrated synthesis — multi-document comparison\n\n## Scope 范围\n\nDocuments: doc-A, doc-B, doc-C, doc-D. Fields compared: 6. Verdict counts: {\"agree\": 8, \"conflict_open\": 5, \"noncomparable\": 8, \"conflict_explainable_by_conditions\": 3, \"complementary\": 2}. Every statement below carries its statement ID and item provenance; numbers appear only with unit and conditions; noncomparable pairs are retained, never pooled.\n\n## Where the documents agree 一致\n\n- [S-01 · items A-02, B-03, C-02, D-03] Field `band_gap`: doc-A, doc-B, doc-C, doc-D agree (n=4 sources, strength contested); canonical values [3.18, 3.2].\n- [S-07 · items A-01, D-02] Field `removal_efficiency`: doc-A, doc-D agree (n=2 sources, strength contested); canonical values [92.0].\n- [S-14 · items A-04, B-04] Field `reusability_stability`: doc-A, doc-B agree (n=2 sources, strength moderate); same direction/value.\n\n## Where they conflict 冲突\n\n- [S-02 · items A-02, D-04] Field `band_gap`: doc-A A-02 (3.2 eV (material=TiO2 P25; task=photocatalytic dye removal) [A-02 · doc-A p-002]) vs doc-D D-04 (2.9 eV (material=TiO2 P25; task=photocatalytic dye removal) [D-04 · doc-D p-006]) — conflict_open; abs diff 0.3, rel diff 9.4%, ratio 1.103448; candidate explanations: none in materials; disposition: candidate_explanations_listed.\n- [S-03 · items B-03, D-04] Field `band_gap`: doc-B B-03 (3.2 eV (material=TiO2 P25; task=photocatalytic dye removal) [B-03 · doc-B p-002]) vs doc-D D-04 (2.9 eV (material=TiO2 P25; task=photocatalytic dye removal) [D-04 · doc-D p-006]) — conflict_open; abs diff 0.3, rel diff 9.4%, ratio 1.103448; candidate explanations: none in materials; disposition: candidate_explanations_listed.\n- [S-04 · items C-02, D-04] Field `band_gap`: doc-C C-02 (3.18 eV (material=TiO2 P25; task=photocatalytic dye removal) [C-02 · doc-C p-002]) vs doc-D D-04 (2.9 eV (material=TiO2 P25; task=photocatalytic dye removal) [D-04 · doc-D p-006]) — conflict_open; abs diff 0.28, rel diff 8.8%, ratio 1.096552; candidate explanations: none in materials; disposition: candidate_explanations_listed.\n- [S-08 · items A-01, B-01] Field `removal_efficiency`: doc-A A-01 (92.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [A-01 · doc-A p-003]) vs doc-B B-01 (61.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=3.0; pollutant=methylene blue; task=photocatalytic dye removal) [B-01 · doc-B p-003]) — conflict_explainable_by_conditions; abs diff 31.0, rel diff 33.7%, ratio 1.508197; candidate explanations: pH: 7.0 vs 3.0 (condition_difference, evidence direct); disposition: explained.\n- [S-09 · items A-01, C-01] Field `removal_efficiency`: doc-A A-01 (92.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [A-01 · doc-A p-003]) vs doc-C C-01 (48.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [C-01 · doc-C p-003]) — conflict_open; abs diff 44.0, rel diff 47.8%, ratio 1.916667; candidate explanations: none in materials; disposition: unresolvable_from_materials.\n- [S-10 · items B-01, C-01] Field `removal_efficiency`: doc-B B-01 (61.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=3.0; pollutant=methylene blue; task=photocatalytic dye removal) [B-01 · doc-B p-003]) vs doc-C C-01 (48.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [C-01 · doc-C p-003]) — conflict_explainable_by_conditions; abs diff 13.0, rel diff 21.3%, ratio 1.270833; candidate explanations: pH: 3.0 vs 7.0 (condition_difference, evidence direct); disposition: candidate_explanations_listed.\n- [S-11 · items B-01, D-02] Field `removal_efficiency`: doc-B B-01 (61.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=3.0; pollutant=methylene blue; task=photocatalytic dye removal) [B-01 · doc-B p-003]) vs doc-D D-02 (0.92 fraction (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [D-02 · doc-D p-003]) — conflict_explainable_by_conditions; abs diff 31.0, rel diff 33.7%, ratio 0.663043; candidate explanations: pH: 3.0 vs 7.0 (condition_difference, evidence direct); disposition: candidate_explanations_listed.\n- [S-12 · items C-01, D-02] Field `removal_efficiency`: doc-C C-01 (48.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [C-01 · doc-C p-003]) vs doc-D D-02 (0.92 fraction (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [D-02 · doc-D p-003]) — conflict_open; abs diff 44.0, rel diff 47.8%, ratio 0.521739; candidate explanations: none in materials; disposition: candidate_explanations_listed.\n\n## Complementary coverage 互补\n\n- [S-15 · items A-04, D-05] Field `reusability_stability`: doc-A A-04 and doc-D D-05 are complementary (same direction under disjoint scopes (cycles); coverage is complementary); no direct contradiction.\n- [S-16 · items B-04, D-05] Field `reusability_stability`: doc-B B-04 and doc-D D-05 are complementary (same direction under disjoint scopes (cycles); coverage is complementary); no direct contradiction.\n\n## Single-source findings 单源\n\n- [S-18 · items A-03] Field `specific_surface_area`: reported only by doc-A (A-03); silent in doc-B, doc-C, doc-D.\n- [S-19 · items C-03] Field `surface_area`: reported only by doc-C (C-03); silent in doc-A, doc-B, doc-D.\n\n## Silence 沉默（未报告）\n\n- [S-06 · items C-04, D-06] Field `catalyst_cost`: silent in doc-A, doc-B; silence is neither agreement nor disagreement.\n- [S-17 · items A-04, B-04, D-05] Field `reusability_stability`: silent in doc-C; silence is neither agreement nor disagreement.\n\n## What cannot be concluded 不可比与不可结论\n\n- [S-05 · items C-04, D-06] Field `catalyst_cost`: 1 pair(s) noncomparable (blocking: budget); values retained side by side, never pooled.\n- [S-13 · items A-01, B-01, B-02, C-01, D-01, D-02] Field `removal_efficiency`: 7 pair(s) noncomparable (blocking: metric_definition, pollutant); values retained side by side, never pooled.\n\n## Comparison table 比较表\n\nSee `comparison-matrix.md` / `alignment-table.csv` for the cell-by-cell table; every cell carries conditions and its anchor. Field relations （一致/冲突/互补/缺失）:\n\n- `band_gap`: conflict (relations: consensus, conflict; consensus n=4, strength contested)\n- `catalyst_cost`: noncomparable (relations: noncomparable, silence; consensus n=0, strength weak)\n- `removal_efficiency`: conflict (relations: consensus, conflict, noncomparable; consensus n=2, strength contested)\n- `reusability_stability`: consensus+complementary (relations: consensus, complementary, silence; consensus n=2, strength moderate)\n- `specific_surface_area`: single-source (relations: single_source, silence; consensus n=0, strength weak)\n- `surface_area`: single-source (relations: single_source, silence; consensus n=0, strength weak)\n",
+  "terminology_table": {
+    "alignment_candidates": [
+      {
+        "basis": "Identical metric_definition (absorbance at 664 nm relative to initial concentration), same material, pollutant and task; label difference only （异名同义）.",
+        "canonical_field": "removal_efficiency",
+        "decided": true,
+        "decision": "merged",
+        "fields": [
+          "degradation_efficiency",
+          "removal_efficiency"
+        ],
+        "signals": [
+          "field-name token overlap 0.50",
+          "field-name similarity 0.65",
+          "identical metric_definition across documents （异名同义 candidate)"
+        ]
+      },
+      {
+        "basis": "doc-A value is BET-measured; doc-C measurement method not stated — definitions not established as identical （同名近义、方法口径不同）, kept in separate rows.",
+        "canonical_field": null,
+        "decided": true,
+        "decision": "rejected",
+        "fields": [
+          "specific_surface_area",
+          "surface_area"
+        ],
+        "signals": [
+          "field-name token overlap 1.00",
+          "field-name similarity 0.73"
+        ]
+      }
+    ],
+    "fields": {
+      "band_gap": {
+        "distinct_metric_definitions": [],
+        "homonym_note": null,
+        "homonym_risk": false,
+        "labels_by_document": {
+          "doc-A": [
+            "Band gap"
+          ],
+          "doc-B": [
+            "Band gap"
+          ],
+          "doc-C": [
+            "Band gap"
+          ],
+          "doc-D": [
+            "Band gap (Table 2)",
+            "Band gap (abstract)"
+          ]
+        },
+        "metric_definitions_by_document": {}
+      },
+      "catalyst_cost": {
+        "distinct_metric_definitions": [],
+        "homonym_note": null,
+        "homonym_risk": false,
+        "labels_by_document": {
+          "doc-C": [
+            "Catalyst cost"
+          ],
+          "doc-D": [
+            "Catalyst cost"
+          ]
+        },
+        "metric_definitions_by_document": {}
+      },
+      "removal_efficiency": {
+        "distinct_metric_definitions": [
+          "absorbance at 664 nm relative to initial concentration",
+          "toc removal (mineralization) relative to initial toc"
+        ],
+        "homonym_note": "same field name carries >1 metric definition （同名异义）; cross-definition pairs are noncomparable",
+        "homonym_risk": true,
+        "labels_by_document": {
+          "doc-A": [
+            "Removal efficiency"
+          ],
+          "doc-B": [
+            "Removal efficiency"
+          ],
+          "doc-C": [
+            "Removal efficiency"
+          ],
+          "doc-D": [
+            "Degradation efficiency",
+            "Removal efficiency (TOC basis)"
+          ]
+        },
+        "metric_definitions_by_document": {
+          "doc-A": [
+            "absorbance at 664 nm relative to initial concentration"
+          ],
+          "doc-B": [
+            "absorbance at 664 nm relative to initial concentration"
+          ],
+          "doc-C": [
+            "absorbance at 664 nm relative to initial concentration"
+          ],
+          "doc-D": [
+            "absorbance at 664 nm relative to initial concentration",
+            "toc removal (mineralization) relative to initial toc"
+          ]
+        }
+      },
+      "reusability_stability": {
+        "distinct_metric_definitions": [],
+        "homonym_note": null,
+        "homonym_risk": false,
+        "labels_by_document": {
+          "doc-A": [
+            "Reusability stability"
+          ],
+          "doc-B": [
+            "Reusability stability"
+          ],
+          "doc-D": [
+            "Reusability stability (cycles 6-10)"
+          ]
+        },
+        "metric_definitions_by_document": {}
+      },
+      "specific_surface_area": {
+        "distinct_metric_definitions": [
+          "bet specific surface area"
+        ],
+        "homonym_note": null,
+        "homonym_risk": false,
+        "labels_by_document": {
+          "doc-A": [
+            "Specific surface area (BET)"
+          ]
+        },
+        "metric_definitions_by_document": {
+          "doc-A": [
+            "bet specific surface area"
+          ]
+        }
+      },
+      "surface_area": {
+        "distinct_metric_definitions": [],
+        "homonym_note": null,
+        "homonym_risk": false,
+        "labels_by_document": {
+          "doc-C": [
+            "Surface area (method not stated)"
+          ]
+        },
+        "metric_definitions_by_document": {}
+      }
+    }
+  },
+  "uncertainties": [
+    "intra-document conflict in doc-D field band_gap: items ['D-03', 'D-04']",
+    "open conflict A-02|D-04 in field band_gap: no explanation in materials",
+    "open conflict B-03|D-04 in field band_gap: no explanation in materials",
+    "open conflict C-02|D-04 in field band_gap: no explanation in materials",
+    "open conflict A-01|C-01 in field removal_efficiency: no explanation in materials",
+    "open conflict C-01|D-02 in field removal_efficiency: no explanation in materials",
+    "doc-D extraction gap: Appendix supplementary table illegible (scan)",
+    "doc-D field specific_surface_area: unreadable: supplementary table in Appendix illegible",
+    "status partial because: declared extraction/field gaps"
+  ]
+}

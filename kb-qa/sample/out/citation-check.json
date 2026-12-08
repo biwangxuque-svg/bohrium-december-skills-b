@@ -1,0 +1,100 @@
+{
+ "claims_checked": 6,
+ "results": [
+  {
+   "claim_id": "Q1.c1",
+   "verdict": "supported",
+   "layer": "stated",
+   "term_overlap": 0.7,
+   "claim_numbers": [
+    "150",
+    "50"
+   ],
+   "computed_numbers": [],
+   "cited_chunk_ids": [
+    "protocol_v2.md#p002"
+   ],
+   "problems": []
+  },
+  {
+   "claim_id": "Q2.c1",
+   "verdict": "supported",
+   "layer": "stated",
+   "term_overlap": 1.0,
+   "claim_numbers": [
+    "148"
+   ],
+   "computed_numbers": [],
+   "cited_chunk_ids": [
+    "results_memo.md#p001"
+   ],
+   "problems": []
+  },
+  {
+   "claim_id": "Q2.c2",
+   "verdict": "supported",
+   "layer": "synthesized",
+   "term_overlap": 0.5,
+   "claim_numbers": [
+    "148",
+    "150",
+    "2"
+   ],
+   "computed_numbers": [
+    "2"
+   ],
+   "cited_chunk_ids": [
+    "results_memo.md#p001",
+    "protocol_v2.md#p002"
+   ],
+   "problems": []
+  },
+  {
+   "claim_id": "Q3.c1",
+   "verdict": "supported",
+   "layer": "stated",
+   "term_overlap": 1.0,
+   "claim_numbers": [],
+   "computed_numbers": [],
+   "cited_chunk_ids": [
+    "results_memo.md#p003"
+   ],
+   "problems": []
+  },
+  {
+   "claim_id": "Q4.c1",
+   "verdict": "supported",
+   "layer": "stated",
+   "term_overlap": 0.667,
+   "claim_numbers": [
+    "30",
+    "48"
+   ],
+   "computed_numbers": [],
+   "cited_chunk_ids": [
+    "protocol_v2.md#p002"
+   ],
+   "problems": []
+  },
+  {
+   "claim_id": "Q4.c2",
+   "verdict": "supported",
+   "layer": "stated",
+   "term_overlap": 1.0,
+   "claim_numbers": [
+    "28"
+   ],
+   "computed_numbers": [],
+   "cited_chunk_ids": [
+    "results_memo.md#p002"
+   ],
+   "problems": []
+  }
+ ],
+ "unanchored_claims": [],
+ "summary": {
+  "supported": 6,
+  "partially_supported": 0,
+  "unsupported": 0
+ }
+}

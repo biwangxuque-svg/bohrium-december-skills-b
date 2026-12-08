@@ -1,0 +1,1 @@
+{"case_id":"SAMPLE-KG-001","note":"自测虚构案例（非正式案例）：两篇虚构论文，植入同名异物、别名合并、无依据候选、跨篇条件差异。","output_contract":["knowledge_graph","nodes","edges","query_results","merge_records","conflicts","statistics","coverage","key_paths","status","evidence","uncertainties"]}

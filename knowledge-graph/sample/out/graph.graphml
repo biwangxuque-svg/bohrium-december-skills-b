@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+<key id="name" for="node" attr.name="name" attr.type="string"/>
+<key id="type" for="node" attr.name="type" attr.type="string"/>
+<key id="relation" for="edge" attr.name="relation" attr.type="string"/>
+<key id="basis" for="edge" attr.name="basis" attr.type="string"/>
+<key id="confidence" for="edge" attr.name="confidence" attr.type="double"/>
+<graph id="kg" edgedefault="directed">
+<node id="e001"><data key="name">二氧化钛</data><data key="type">material</data></node>
+<node id="e002"><data key="name">紫外光照射</data><data key="type">method</data></node>
+<node id="e003"><data key="name">降解率</data><data key="type">metric</data></node>
+<node id="e004"><data key="name">pH=5时降解率92%</data><data key="type">claim</data></node>
+<node id="e005"><data key="name">pH=9时降解率61%</data><data key="type">claim</data></node>
+<node id="e006"><data key="name">甲基橙</data><data key="type">material</data></node>
+<node id="e007"><data key="name">attention (mechanism)</data><data key="type">method</data></node>
+<node id="e008"><data key="name">attention (cognitive)</data><data key="type">concept</data></node>
+<node id="e009"><data key="name">光催化降解</data><data key="type">task</data></node>
+<node id="e010"><data key="name">光催化降解</data><data key="type">task</data></node>
+<edge id="r0" source="e002" target="e001"><data key="relation">uses</data><data key="basis">stated</data><data key="confidence">0.7</data></edge>
+<edge id="r1" source="e001" target="e006"><data key="relation">uses</data><data key="basis">stated</data><data key="confidence">0.7</data></edge>
+<edge id="r2" source="e003" target="e004"><data key="relation">measures</data><data key="basis">stated</data><data key="confidence">0.7</data></edge>
+<edge id="r3" source="e003" target="e005"><data key="relation">measures</data><data key="basis">stated</data><data key="confidence">0.7</data></edge>
+<edge id="r4" source="e004" target="e005"><data key="relation">contradicts</data><data key="basis">inferred</data><data key="confidence">0.4</data></edge>
+<edge id="r5" source="e007" target="e001"><data key="relation">uses</data><data key="basis">stated</data><data key="confidence">0.7</data></edge>
+<edge id="r6" source="e002" target="e009"><data key="relation">addresses</data><data key="basis">stated</data><data key="confidence">0.7</data></edge>
+<edge id="r7" source="e009" target="e010"><data key="relation">same_as_candidate</data><data key="basis">inferred</data><data key="confidence">0.4</data></edge>
+</graph>
+</graphml>

@@ -1,6 +1,6 @@
 ---
 name: reading-annotation-knowledge
-description: Turn scattered reading annotations (PDF highlights/underlines/margin notes, scanned handwritten marks, web clips, document comments) into durable, retrievable knowledge — every annotation keeps its document, page, coordinates or locator, type and color meaning; every note is atomic, typed (summary/claim/method/question/critique/connection), and anchored to a verbatim source passage that is machine-checked against the source text; links between notes, documents, methods and projects carry a named relation and a stated basis instead of keyword overlap; duplicate downloads and document versions are reconciled so annotations are not split across copies; and the result ships with a retrieval index, executed test searches, an operation log with file hashes, and a validator script so a reviewer can re-run and check every note back to its page. Use when reading products must survive leaving the original file and enter later research, writing, or handover.
+description: Turn scattered reading annotations (PDF highlights/underlines/margin notes, scanned handwritten marks, web clips, document comments) and messy document libraries (duplicate downloads, aliases, versions, administrative version notes, incomplete metadata) into durable, retrievable knowledge. A stdlib driver script inventories and hashes every file, reconciles duplicates/versions/aliases, writes a contract-complete provisional result set before any content work, validates every note's verbatim anchor against the source text, enforces atomic typed notes with concept/method cards, confidence and verification status, graded questions with lookup paths, coverage reconciliation (every annotation accounted for), basis-gated links, an executed retrieval test, case-question answers with citations, and same-input gain evidence against a naive baseline. Use when reading products or a document library must survive leaving the original files and enter later research, writing, or handover.
 ---
 
 # Reading Annotation & Knowledge Consolidation — 阅读批注与知识沉淀
@@ -15,261 +15,230 @@ description: Turn scattered reading annotations (PDF highlights/underlines/margi
   arrive as real PDFs without a pre-extracted answer layer:
   extract annotations and text from the file itself.
 - Work under `/app/work/`. Deliver under `/app/output/`:
-  - `result.json` — `case_id` + every field the case's
-    `output_contract` requires + `status`, `evidence`,
-    `uncertainties`
-  - `annotations.json` — the annotation inventory (schema below)
-  - `notes.json` — the structured notes (schema below), the
-    source of truth
-  - `notes.md` — human-readable rendering of the notes,
-    grouped by document and topic, anchors visible
-  - `index.json` — retrieval index (topic / entity / document /
-    tag / date → note ids) plus the executed test searches
-  - `digest.md` — review digest: what was added or changed,
-    open questions, contradictions surfaced, coverage gaps
-  - `operation-log.json` — file inventory with hashes,
-    extraction tool + version, skipped/failed items with
-    reasons, conflicts and how they were handled, so the run
-    can be reproduced and checked
-- Write a provisional `result.json` early (case_id + contract
-  fields + status), then improve. A partial result must name
-  its limits. **Never fabricate annotations, quotes, page
+  `result.json` (case_id + every `output_contract` field +
+  status/evidence/uncertainties), `annotations.json`,
+  `notes.json`, `notes.md`, `index.json`, `digest.md`,
+  `operation-log.json`, `case-questions.json`.
+- The driver `notes_build.py` writes the provisional artifact
+  set and all mechanical artifacts. You supply judgment:
+  annotation extraction, note writing, link bases, case
+  answers. **Never fabricate annotations, quotes, page
   numbers, coordinates, or document content the material does
   not contain.** When the material gives paragraph IDs instead
   of pages, anchor to those; do not invent PDF page numbers
   for a package that has none.
 
-## The contract
+## Procedure — run these steps in order
 
-1. **Every annotation keeps its anchor.** An annotation record
-   carries its document, page (or paragraph locator),
-   position (coordinates / text range / quote), type, and
-   color/label as found. An annotation that cannot be placed
-   is recorded as unplaced with the reason — never silently
-   attached to a neighboring paragraph or page.
-2. **Every note is anchored and typed.** Each note has a type
-   from the closed set below and at least one anchor
-   `{doc_id, page/locator, quote}` with a short verbatim
-   fragment. A note whose quote cannot be found in the source
-   text is flagged by the validator and fixed or downgraded —
-   never shipped as if verified.
-3. **Notes are atomic.** One idea per note, stated so it can
-   be understood months later without the source open — but
-   the source link is always present. Compound notes are
-   split; the split keeps a `derived_from` trace to the
-   original annotation.
-4. **Quotation, paraphrase, inference stay distinct.** Every
-   note declares `origin`: `quotation` (verbatim, in quotes),
-   `paraphrase` (faithful restatement), or `inference` (the
-   reader's own conclusion). An inference is never worded as
-   something the document says.
-5. **Links carry a named relation and a basis.** A link is
-   `{to, relation, basis}` — relation from the closed set,
-   basis one line stating why (shared method, same claim
-   tested, explicit citation…). Shared keywords alone are
-   not a basis; over-connection is a defect, not a feature.
-6. **Versions and duplicates are reconciled, not ignored.**
-   The same document downloaded twice, or in two versions,
-   gets one document record with a `versions` list; its
-   annotations are merged by anchor fingerprint (quote +
-   surrounding context) with conflicts recorded. Notes never
-   silently split across copies.
-7. **The result is retrievable and checkable.** `notes_check.py`
-   validates anchors, atomicity, link integrity and
-   contradiction candidates; at least three real searches are
-   executed against `index.json` and reported with results,
-   including what a search failed to find.
+### Step 0 — Resolve paths
 
-## Annotation types (closed set — never merge them)
+```bash
+SKILL_DIR=/skills/weekly-skill
+[ -f "$SKILL_DIR/notes_build.py" ] || SKILL_DIR=$(dirname "$(find /skills -name notes_build.py 2>/dev/null | head -1)")
+WORK=/app/work; OUT=/app/output; mkdir -p "$WORK" "$OUT" "$WORK/sources"
+```
 
-- `highlight` — highlighted passage (record color)
-- `underline` — underlined passage (record color/style)
-- `margin_note` — typed margin/sticky note attached to a passage
-- `handwriting` — handwritten mark or note (scan; record OCR
-  text + confidence when OCR is used)
-- `comment` — document comment thread entry (Word/web)
-- `clip` — web clip / excerpt saved outside the source
-- `bookmark` — bare location marker without text
+### Step 1 — Write the provisional set FIRST
 
-Color is data: if the material or the reader's convention
-assigns meanings to colors (e.g. yellow = key claim,
-pink = doubt), record the mapping in `color_legend` and keep
-each annotation's raw color. Never flatten colors into one
-class, and never invent a legend the material does not state.
+```bash
+python3 "$SKILL_DIR/notes_build.py" init --case /input/case.json --out-dir "$OUT" --work "$WORK"
+```
 
-## Note types (closed set)
+This writes all eight artifacts with every contract field
+present (unfilled ones named). From here on `/app/output` is
+never empty, whatever happens later.
 
-- `summary` — what a passage/section/document says, compressed
-- `claim` — a result or assertion, with conditions and numbers
-- `method` — a reusable procedure, protocol, or technique
-- `question` — an open question raised while reading
-- `critique` — a doubt, flaw, or limitation, with its ground
-- `connection` — a stated relation to another note/document
-  (also expressed as a link; the note explains it)
-- `synthesis` — a cross-document takeaway; every constituent
-  claim keeps its own anchor
+### Step 2 — Inventory the library
 
-## Link relations (closed set)
+```bash
+python3 "$SKILL_DIR/notes_build.py" inventory --input-dir /input --work "$WORK"
+```
 
-- `supports` — evidence/note supports another note's claim
-- `contradicts` — two notes/claims disagree (keep both)
-- `extends` — builds on or generalizes another note
-- `uses_method` — note/document uses the method in another note
-- `same_claim_as` — same assertion in another document/version
-- `answers` — note answers a `question` note
-- `derived_from` — note split/rewritten from an annotation or note
-- `about` — note is about a document/entity (indexing link)
+Read `work/inventory.json`. It hashes every file, detects
+exact duplicates, version groups and alias candidates, parses
+metadata sidecars and administrative version notes, and seeds
+document records into `work/notes.json`. Confirm or correct
+its proposals in `documents[]`: declare `aliases` /
+`version_group` for same-title documents, keep
+`metadata_missing` honest, keep `version_notes` attached.
+Encrypted/corrupt/unreadable files are already logged as
+failures; never claim their annotations were processed.
 
-Direction: `supports`/`extends`/`uses_method` run from the
-supporting/using note to its target; `answers` runs from the
-answering note to the question. When direction is genuinely
-ambiguous, record it in `uncertainties` instead of guessing.
+### Step 3 — Extract annotations per carrier
 
-## Procedure
-
-### Step 1 — Inventory files, versions, and permissions
-
-List every input file: path, type, size, SHA-256 hash,
-readability/permission status. Group files that are the same
-document (identical hash → duplicates; same title/DOI with
-different hash → versions). Record the grouping basis in
-`operation-log.json`. Encrypted, corrupt, or unreadable files
-are logged as skipped with the failure mode — the run
-continues on what is readable and says so in `status`.
-
-### Step 2 — Extract annotations per carrier
+Write `work/annotations.json` (schema below). Per carrier:
 
 - **PDF with annotation layer**: read annotations with an
   available PDF tool (e.g. PyMuPDF/pypdf if installed; check
-  `environment/resources.yaml`). For each annotation record:
-  page, rect/quad coordinates, type, color, the covered text
-  (from the text layer under the rect), and any attached
-  comment text. Two-column pages: order annotations by
-  column then vertical position, and verify each covered-text
-  extraction against the column it came from — serial reading
-  across columns is the classic anchor-drift failure.
-- **Scanned pages / handwriting**: OCR the page and the marks;
-  record OCR confidence per annotation. Coordinates from OCR
-  drift: re-anchor each mark to the nearest verified text
-  passage by quote matching, and record the correction
-  (`anchor_correction`) instead of trusting raw coordinates.
-  Low-confidence OCR text is marked, never silently cleaned
-  into certainty.
+  `environment/resources.yaml`). Record page, rect/quad
+  coordinates, type, color, covered text from the text layer
+  under the rect, and attached comment text. Two-column
+  pages: order by column then vertical position, and verify
+  each covered-text extraction against its own column —
+  serial reading across columns is the classic anchor drift.
+- **Scanned pages / handwriting**: OCR page and marks;
+  record OCR confidence per annotation. Re-anchor each mark
+  to the nearest verified text passage by quote matching and
+  record the correction (`anchor_correction`); never trust
+  raw OCR coordinates. Low-confidence OCR text stays marked.
 - **Web clips / HTML**: anchor to URL + heading/paragraph
   locator + quote; record capture date if given.
 - **Word comments / existing note files**: keep thread
   structure and authorship as provided.
-- **No annotation layer** (plain text, metadata-only library):
-  annotations are whatever the material provides (highlight
-  lists, margin-note exports, note files); if a document has
-  none, record zero annotations for it explicitly.
+- **No annotation layer**: annotations are whatever the
+  material provides; a document with none gets an explicit
+  zero, not silence.
 
-Every annotation gets a stable id (`a001`, …) and keeps
-`raw` fields (original color value, original coordinates)
-alongside normalized ones.
+Also write each document's extracted text to
+`work/sources/<doc_id>.txt` when a text layer exists — the
+build step machine-checks every anchor quote against it.
+Every annotation gets a stable id (`a001`, …), keeps its
+raw color/coordinates, and records `color_legend` only when
+the material or reader convention states one. An annotation
+that cannot be placed is `anchor_status: "unverified"` with
+the reason — never attached to a neighboring paragraph.
 
-### Step 3 — Verify anchors before writing notes
+### Step 4 — Structure notes, cards, tags, questions
 
-For each annotation, check that its quote actually occurs in
-the document's text (normalized whitespace/case). Mismatches
-are investigated: wrong page, column mix-up, OCR drift,
-version difference. Fix the anchor with a recorded
-correction, or mark the annotation `anchor_status:
-"unverified"` with the reason. Notes are written only from
-annotations whose anchors are verified or explicitly marked.
+Edit `work/notes.json` (start from
+`templates/notes.template.json`). Rules the build enforces:
 
-### Step 4 — Structure notes
+1. **Atomic, typed, anchored.** One idea per note; `type`
+   from {summary, claim, method, question, critique,
+   connection, synthesis}; ≥1 anchor `{doc_id, page/locator,
+   quote, annotation_id}` with a short verbatim fragment.
+   Claims keep numbers, units and conditions verbatim.
+2. **Origin stays distinct.** `origin` ∈ {quotation,
+   paraphrase, inference}. Inference notes must declare
+   `confidence` (high/medium/low) and are never worded as
+   what the document says. Set `verification_status`
+   (verified/unverified/disputed); unverified inferences are
+   the to-verify doubts and surface in the digest.
+3. **Cards are structured.** Method notes MUST carry a
+   method card `{steps, applicability, limitations}`.
+   Concept notes carry a concept card `{definition,
+   source_anchor (quote matching a note anchor),
+   related_concepts, applications}`.
+4. **Tags are controlled.** Every tag must exist in
+   `tag_registry` with a definition. Topics/entities stay
+   free-form; tags are the retrieval vocabulary.
+5. **Questions are graded.** Each reader question declares
+   `grade` ∈ {self_answerable, needs_lookup, open};
+   `needs_lookup` requires a concrete `lookup_path`;
+   answered questions cite `answer_note_refs`.
+6. **Coverage is explicit.** Every annotation must be
+   referenced by a note anchor or listed in
+   `annotation_skips` with a reason. Documents or sections
+   without notes get `document_skips` / `section_skips`
+   entries with reasons. Silence is a defect.
+7. **Synthesis needs ≥2 documents** of anchors; each
+   constituent claim keeps its own anchor.
 
-For each annotation (or coherent annotation group), write
-atomic notes:
+### Step 5 — Link with basis; reconcile versions
 
-- `note_id` (`n001`, …), `type`, `title` (the idea in one
-  line), `body` (self-contained statement; claims keep
-  numbers, units, conditions verbatim), `origin`
-  (quotation/paraphrase/inference), `anchors` (≥1, each
-  `{doc_id, page/locator, quote, annotation_id}`),
-  `topics`, `entities`, `links` (Step 5), `status`
-  (`active` / `superseded` / `open` for questions).
-- One idea per note: if an annotation supports two claims,
-  write two notes, each anchored to the same annotation.
-- Questions raised while reading become `question` notes
-  with `status: "open"` and are collected in the digest
-  until an `answers` link closes them.
-- Critiques state their ground (what in the text or method
-  motivates the doubt); a bare "seems wrong" is not a note.
-
-### Step 5 — Link with basis, control over-connection
-
-Link notes to notes, documents, methods, entities only with
-a named relation and a one-line basis grounded in the
+Links are `{to, relation, basis}`; relation ∈ {supports,
+contradicts, extends, uses_method, same_claim_as, answers,
+derived_from, about}. Basis is one line grounded in the
 material (explicit citation, same method applied, same claim
-tested under stated conditions…). Keyword overlap alone
-never creates a link. Contradictions become `contradicts`
-links with both anchors kept; the notes record the
-disagreement, they do not adjudicate it. Cross-version
-identity of a claim uses `same_claim_as` with the version
-pair named.
+tested under stated conditions). **Keyword overlap alone
+never creates a link** — the build computes how many pairs
+keyword linking would have created and reports the
+over-connection avoided. Contradictions keep both notes and
+gain `contradicts` links; notes record disagreement, they
+do not adjudicate it. For duplicate/version documents, merge
+annotation sets by anchor fingerprint (normalized quote +
+context); where versions differ in the anchored text, record
+a `version_conflict` with both quotes instead of picking one.
 
-### Step 6 — Reconcile versions and duplicates
+### Step 6 — Answer the case questions
 
-For documents with multiple copies/versions: merge annotation
-sets by anchor fingerprint (normalized quote + neighboring
-context). Annotations present in only one version are kept
-and tagged with their version. Where versions differ in the
-anchored text itself, record a `version_conflict` (both
-quotes, both locators) instead of picking one silently.
-Notes point at the merged document record; their anchors
-name the version the quote was verified against.
+Edit `work/case-questions.json`: every case question gets
+`status` answered (answer + `citations` resolving to notes),
+partial (what is answerable + reason for the rest), or
+unanswerable (reason). No question may remain `unanswered`.
 
-### Step 7 — Build the retrieval index and test it
+### Step 7 — Build
 
-Build `index.json`: inverted maps topic → notes, entity →
-notes, doc_id → notes, tag → notes, plus note-type and date
-facets when dates exist. Then execute at least three real
-searches a researcher would run (e.g. "all method notes about
-X", "claims contradicting Y", "open questions from document
-Z") and report each search with its hits and anchors. A
-search that finds nothing is reported as such, with the
-nearest matches named and the likely cause stated (term not
-in index, note not yet written, synonym gap) — recall
-failures are findings, not embarrassments. False positives
-(hits that do not actually answer the search) are listed
-with why they matched, and the index or note topics are
-fixed when the cause is indexing rather than content.
+```bash
+python3 "$SKILL_DIR/notes_build.py" build --work "$WORK" --out-dir "$OUT" --case /input/case.json --sources "$WORK/sources"
+```
 
-### Step 8 — Validate, digest, deliver
+Build validates everything above, reconciles coverage,
+builds `index.json` (topic/entity/document/tag/type/date
+facets), executes probe + case-question searches (hits with
+anchors; misses with cause and nearest vocabulary terms;
+corpus-generic-only matches flagged as false-positive
+suspects), computes same-input gain evidence, fills every
+`output_contract` field from the computed artifacts (fields
+without an honest source are listed in
+`unfilled_contract_fields`, never fabricated), renders
+`notes.md`/`digest.md`, and hashes outputs into
+`operation-log.json`. Build always writes the full set;
+errors downgrade status to 部分完成， they do not erase work.
 
-1. Run `python3 notes_check.py notes.json --sources <dir>`
-   (sources dir holds per-document extracted text as
-   `<doc_id>.txt` when available, enabling quote checks).
-   Resolve every error flag or explain it in `uncertainties`;
-   attach the real checker output to `evidence`.
-2. `digest.md`: counts by note type/document, new vs changed
-   notes (when existing notes were inputs), open questions,
-   contradiction pairs, version conflicts, coverage gaps
-   (documents/sections with annotations but no notes, or
-   notes but no verified anchor).
-3. `notes.md`: readable rendering grouped by document then
-   topic; each note shows type, body, and its anchor
-   (doc, page/locator, quote) so a human can spot-check
-   without opening the JSON.
-4. `result.json`: `case_id`, all `output_contract` fields,
-   `status` （成功/部分完成/无法判断/失败 with reason),
-   `evidence` (checker output + anchor scheme + search log +
-   operation log reference), `uncertainties` (unverified
-   anchors, OCR limits, unresolved version conflicts,
-   material gaps).
+### Step 8 — Verify gate (mandatory)
 
-### Incremental update (when new annotations/notes arrive)
+```bash
+python3 "$SKILL_DIR/notes_build.py" verify --out-dir "$OUT" --case /input/case.json --sources "$WORK/sources"
+```
 
-Existing note ids never change. New annotations go through
-Steps 2–4 against the existing set: duplicates merge by
-anchor fingerprint (recorded), genuinely new notes get fresh
-ids, notes that conflict with existing ones gain
-`contradicts` links (never overwrite). Superseded notes keep
+Verify independently recomputes contract completeness,
+counts, coverage, index consistency and output hashes. On
+`SELF_CHECK: FAIL`, fix the named items using the repair
+table, rebuild, re-verify. At most two fix loops; after
+that, ship the partial set with the failures named in
+`uncertainties` — never claim a check that did not pass.
+`python3 "$SKILL_DIR/notes_build.py" repair --work "$WORK"`
+applies only safe mechanical repairs (drop dangling links,
+merge exact-duplicate notes) with `change_log` records;
+semantic fixes are yours.
+
+| Verify failure | Fix |
+|---|---|
+| `quote_not_found` | re-read the source passage; correct the quote/locator or mark the note unverified with reason |
+| `uncovered_annotation` | write the missing note, or add an `annotation_skips` entry with a real reason |
+| `alias_unreconciled` | merge the documents or declare `aliases`/`version_group` both ways |
+| `method_without_card` / `*_card_incomplete` | fill the card fields from the anchored passage |
+| `question_ungraded` / `question_no_lookup_path` | grade the question; state where it can be verified |
+| `case_question_unresolved` | answer it, or mark partial/unanswerable with a reason |
+| `unknown_tag` | define the tag in `tag_registry` or retag the note |
+| `dangling_link` | point the link at a real note/document, or run `repair` |
+| contract field unfilled | check whether an artifact honestly sources it; if none exists, leave it unfilled and named |
+
+### Step 9 — Deliver
+
+Confirm `result.json` status is honest: 成功 only when
+verify passes with no errors and no unfilled fields;
+部分完成 names its limits; 无法判断 when material is
+missing. Report counts, coverage, open questions and
+contradictions from the digest — not from memory.
+
+### Incremental update (new annotations/notes arrive)
+
+Existing note ids never change. Run Steps 2–8 against the
+existing work files: duplicates merge by anchor fingerprint
+(recorded), new notes get fresh ids, conflicts gain
+`contradicts` links (never overwrite), superseded notes keep
 their record with `status: "superseded"` and a pointer to
-the replacement. Every change lands in `change_log[]` in
-`notes.json` and in the digest, so the update is auditable.
+the replacement. Every change lands in `change_log[]`.
+
+## Worked example (constructed sample, run verbatim)
+
+```bash
+SKILL_DIR=/skills/weekly-skill; WORK=/app/work; OUT=/app/output
+python3 "$SKILL_DIR/notes_build.py" init --case "$SKILL_DIR/sample/case-clean.json" --out-dir "$OUT" --work "$WORK"
+python3 "$SKILL_DIR/notes_build.py" inventory --input-dir "$SKILL_DIR/sample/input" --work "$WORK"
+cp "$SKILL_DIR/sample/notes-clean.json" "$WORK/notes.json"
+cp "$SKILL_DIR/sample/annotations.json" "$SKILL_DIR/sample/case-questions.json" "$WORK/"
+python3 "$SKILL_DIR/notes_build.py" build --work "$WORK" --out-dir "$OUT" --case "$SKILL_DIR/sample/case-clean.json" --sources "$SKILL_DIR/sample/sources"
+python3 "$SKILL_DIR/notes_build.py" verify --out-dir "$OUT" --case "$SKILL_DIR/sample/case-clean.json" --sources "$SKILL_DIR/sample/sources"
+# BUILD status=成功 errors=0 warnings=0 unfilled=0 notes=10 coverage=1.0
+# SELF_CHECK: PASS notes=10 warnings=0 coverage=1.0
+```
+
+The defect sample (`sample/notes.json` + `sample/case.json`)
+builds to 部分完成 with 13 named errors and
+`mystery_field` honestly unfilled; see `self-test.md`.
 
 ## Schemas
 
@@ -284,94 +253,86 @@ the replacement. Every change lands in `change_log[]` in
      "page": 3, "locator": "p.3, left column",
      "quote": "verbatim covered text",
      "comment": "reader's margin text, if any",
-     "anchor_status": "verified",
-     "anchor_correction": "",
+     "anchor_status": "verified", "anchor_correction": "",
      "source_file": "paper-a.pdf", "version": "v2"}
   ]
 }
 ```
 
-`notes.json`:
+Annotation kinds (closed set — never merge them): `highlight`,
+`underline`, `margin_note`, `handwriting`, `comment`, `clip`,
+`bookmark`. Color is data: keep raw colors; never flatten
+them into one class or invent a legend.
 
-```json
-{
-  "documents": [
-    {"doc_id": "paper-a", "title": "…", "source_file": "paper-a.pdf",
-     "sha256": "…", "versions": ["v1", "v2"], "aliases": []}
-  ],
-  "notes": [
-    {"note_id": "n001", "type": "claim",
-     "title": "Catalyst X raises yield under condition C",
-     "body": "…self-contained statement with numbers…",
-     "origin": "paraphrase",
-     "anchors": [{"doc_id": "paper-a", "page": 3,
-        "locator": "p.3, left column",
-        "quote": "verbatim fragment", "annotation_id": "a001"}],
-     "topics": ["catalysis"], "entities": ["catalyst X"],
-     "links": [{"to": "n002", "relation": "contradicts",
-        "basis": "same catalyst and condition, opposite yield direction"}],
-     "status": "active"}
-  ],
-  "questions": [
-    {"qid": "q001", "text": "…", "status": "open", "note_refs": ["n001"]}
-  ],
-  "change_log": []
-}
-```
-
-Anchors: `page`/`locator` is whatever the material actually
+`notes.json` (see `templates/notes.template.json` for the
+full annotated form): `documents[]` (doc_id, title,
+source_file, sha256, versions, aliases, metadata,
+metadata_missing, version_notes), `notes[]` (note_id, type,
+title, body, origin, confidence, verification_status,
+anchors, topics, entities, tags, card_kind + card, links,
+status), `questions[]` (qid, text, status, grade,
+lookup_path, note_refs, answer_note_refs), `tag_registry`,
+`section_skips`, `annotation_skips`, `document_skips`,
+`change_log`. Anchors use whatever locator the material
 provides — PDF page, JATS paragraph ID, heading path, table
-number. Never convert one locator scheme into another (a
-paragraph ID is not a page). `quote` is short and verbatim;
-normalization (whitespace, line-break hyphenation) is applied
-only by the checker, never by rewriting the quote.
+number; never convert one scheme into another. Quotes are
+short and verbatim; normalization happens only inside the
+checker, never by rewriting the quote.
+
+`case-questions.json`: `{"questions": [{qid, text, status:
+answered|partial|unanswerable, answer, citations, reason}]}`.
 
 ## Failure handling
 
-- Encrypted/corrupt/permission-denied file → log it, skip it,
-  mark 部分完成， name the file and failure mode; never claim
-  its annotations were processed.
-- Scan without text layer → OCR path (Step 2); if OCR is
-  unavailable or confidence is unusable, record annotations
-  by page region with `anchor_status: "unverified"` and say
-  quote verification was impossible.
-- Annotation from an older document version → Step 6
-  reconciliation; if the anchored passage no longer exists
-  in the current version, keep the annotation tagged to its
-  version and flag the note anchor accordingly.
-- Duplicate downloads → one document record, merged
-  annotations, duplicates listed in the operation log; file
-  counts in the digest distinguish files from documents.
-- Checker unavailable → run Step 8 checks manually and say
-  so in `evidence`. Never claim a check that did not happen.
-- Material with no annotations at all → deliver the inventory
-  and an honest empty annotation set; notes may still be
-  written from reading, anchored to passages, with
+- Encrypted/corrupt/permission-denied file → inventory logs
+  it as a failure with recovery note; build continues on
+  readable material and status says 部分完成.
+- Scan without text layer → OCR path (Step 3); if OCR is
+  unavailable or unusable, record annotations by page region
+  with `anchor_status: "unverified"` and state that quote
+  verification was impossible (build reports quote checks
+  as skipped, never as passed).
+- Annotation from an older document version → Step 5
+  reconciliation; if the passage no longer exists in the
+  current version, keep the annotation tagged to its
+  version and flag the note anchor.
+- Duplicate downloads / aliases → one document record,
+  merged annotations, duplicates and alias candidates listed
+  in `operation-log.json`; file counts distinguish files
+  from documents.
+- Malformed work files → build still writes the full
+  artifact set with the failure named; fix the named file
+  and rebuild. Zero artifacts is never an outcome.
+- Material with no annotations at all → deliver the
+  inventory and an honest empty annotation set; notes may
+  still be written from reading, anchored to passages, with
   `annotation_id` omitted and that stated.
 
 ## Configuration
 
 Adaptable per run, recorded in `result.json`: note-type and
 relation subsets the task requires, color legend source
-(material-stated vs reader convention vs none), index facets,
-test-search set, label language (match material).
+(material-stated vs reader convention vs none), index
+facets, probe search set, label language (match material).
 Configuration may narrow scope but never relaxes anchoring
-(Steps 2–4), the link-basis rule (Step 5), or version
-reconciliation (Step 6).
+(Steps 3–4), the link-basis rule (Step 5), coverage
+reconciliation (Step 4.6), or the verify gate (Step 8).
 
 ## Bundled resources
 
-- `notes_check.py` — stdlib-only validator + digest builder:
+- `notes_build.py` — stdlib-only driver (init / inventory /
+  build / verify / repair), deterministic.
+- `notes_check.py` — standalone v1 validator kept for
+  independent re-checking of a notes file:
   `python3 notes_check.py notes.json [--sources DIR]
-  [--out report.json] [--digest digest.md]`. Checks anchor
-  presence and (with `--sources`) quote occurrence in source
-  text, atomicity heuristics, link integrity against the
-  closed relation set, duplicate anchors, question refs, and
-  contradiction candidates (shared topic/entity with opposing
-  polarity markers). Exit 0 = clean, 1 = issues found,
+  [--annotations annotations.json] [--out report.json]
+  [--digest digest.md]`. Exit 0 = clean, 1 = issues,
   2 = input unreadable.
-- `templates/notes.template.json` — empty notes file in the
-  schema above.
-- `sample/` — constructed sample (labeled as such) with a
-  source text, a note set containing planted defects, and
-  the real checker outputs; see `self-test.md`.
+- `templates/notes.template.json`,
+  `templates/case-questions.template.json` — v2 schemas.
+- `sample/` — constructed sample (labeled as such): a mini
+  library (`sample/input/` with duplicate, version, alias
+  sidecars, version notes), defect and clean note sets,
+  case files, real build outputs (`sample/out-defect/`,
+  `sample/out-clean/`), and `sample/selftest_v2.py`
+  (28-assertion truth test); see `self-test.md`.

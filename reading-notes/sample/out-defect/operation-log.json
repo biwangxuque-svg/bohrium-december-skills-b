@@ -1,0 +1,115 @@
+{
+  "alias_candidates": [
+    {
+      "stems": [
+        "batch-study",
+        "paper-a"
+      ],
+      "title_key": "catalystxinbatchreactorsconstructedsample"
+    }
+  ],
+  "duplicates": [
+    {
+      "files": [
+        "paper-a-copy.txt",
+        "paper-a.txt"
+      ],
+      "sha256": "29fd123d4a86a50a23f8433491ec8e308bd9c7fe7aff08ea38b635831b4ba341"
+    }
+  ],
+  "events": [
+    {
+      "case_id": "sample-case-001",
+      "errors": 13,
+      "event": "build",
+      "quote_checks": "performed",
+      "warnings": 9
+    }
+  ],
+  "failures": [],
+  "files": [
+    {
+      "directory": ".",
+      "ext": ".json",
+      "path": "batch-study.json",
+      "readable": true,
+      "sha256": "ce65470496a4f032ecdae15dae54a30a056d64e5a0027f79b6ca2643fedba242",
+      "size": 146
+    },
+    {
+      "directory": ".",
+      "ext": ".json",
+      "path": "metadata-a.json",
+      "readable": true,
+      "sha256": "3eec80f8604ee18002f50c37b1033db2fce31002fd29bcbad69602d6cb4a334d",
+      "size": 171
+    },
+    {
+      "directory": ".",
+      "ext": ".json",
+      "path": "metadata-b.json",
+      "readable": true,
+      "sha256": "4297f1ece0a90d75c9d2fc9a81cec73cd3d8be7a13d3005a166b0cfc2f9c588a",
+      "size": 127
+    },
+    {
+      "directory": ".",
+      "ext": ".txt",
+      "path": "paper-a-copy.txt",
+      "readable": true,
+      "sha256": "29fd123d4a86a50a23f8433491ec8e308bd9c7fe7aff08ea38b635831b4ba341",
+      "size": 748
+    },
+    {
+      "directory": ".",
+      "ext": ".txt",
+      "path": "paper-a-v2.txt",
+      "readable": true,
+      "sha256": "47b474f2688111e511f935c3ac82b93d5dcc9e68c7652bc05d87e680ca4a2713",
+      "size": 748
+    },
+    {
+      "directory": ".",
+      "ext": ".txt",
+      "path": "paper-a.txt",
+      "readable": true,
+      "sha256": "29fd123d4a86a50a23f8433491ec8e308bd9c7fe7aff08ea38b635831b4ba341",
+      "size": 748
+    },
+    {
+      "directory": ".",
+      "ext": ".txt",
+      "path": "paper-b.txt",
+      "readable": true,
+      "sha256": "e2d24cdee71886dac44d3da0f0ef7c59cc1d78240cf9674bbc91d5790616a379",
+      "size": 446
+    },
+    {
+      "directory": ".",
+      "ext": ".md",
+      "path": "version-notes.md",
+      "readable": true,
+      "sha256": "d46bdc4ad4d4c3687e0e0bdd8903be5348976da015e1d6d6c40423086d2885f4",
+      "size": 215
+    }
+  ],
+  "output_hashes": {
+    "annotations.json": "0e4d9b5b154e886a97f36e818e80af2e03ee97fb6f2bb5c00c170bbee27c1db0",
+    "case-questions.json": "1c5ab2c57eb82643bca40bd7de6a38f5f01726e32855c57ba237fa498ccaf253",
+    "digest.md": "ba75220be4cfe9b6bddadb3a61d48a51dacbe10f34f23612ce79a367c92f4b64",
+    "index.json": "9b0ad82fbc8a502a5e4a074f89a9c2443e3330ffcaf8c4c1a4e0e3026b991f99",
+    "notes.json": "11e503ad0683228248e7d90acc7f2dbe9acbbf827caad7a7d3455bc605512c39",
+    "notes.md": "e07284f0e963936e2880c7881aa85ca85d107ea3968701f4b1d875c16407aa49",
+    "result.json": "17be17a63c9f27f96c2d34ea229e58afdc5fdc8d88ac2fbf295fe28be09dbe31"
+  },
+  "version_groups": [
+    {
+      "files": [
+        "paper-a-copy.txt",
+        "paper-a-v2.txt",
+        "paper-a.txt"
+      ],
+      "stem": "paper-a"
+    }
+  ]
+}

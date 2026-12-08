@@ -1,0 +1,198 @@
+{
+  "case_id": "sample-trial-case",
+  "plan": [
+    "inventory",
+    "profile",
+    "clean",
+    "describe",
+    "group_comparisons",
+    "correlations",
+    "regression",
+    "charts",
+    "conclusions",
+    "report"
+  ],
+  "steps": [
+    {
+      "id": "inventory",
+      "status": "passed",
+      "detail": {
+        "files": 3,
+        "tables": [
+          "trial"
+        ]
+      },
+      "duration_s": 0.003
+    },
+    {
+      "id": "profile",
+      "status": "passed",
+      "detail": {
+        "tables_profiled": [
+          "trial"
+        ]
+      },
+      "duration_s": 0.011
+    },
+    {
+      "id": "clean",
+      "status": "passed",
+      "detail": {
+        "accounting": {
+          "trial": {
+            "rows_in": 33,
+            "rows_cleaned": 32,
+            "excluded_by_code": {
+              "DUP_EXACT": 1
+            },
+            "conservation": "33 = 32 + 1",
+            "conservation_holds": true,
+            "outlier_flags": 2
+          }
+        }
+      },
+      "duration_s": 0.001
+    },
+    {
+      "id": "describe",
+      "status": "passed",
+      "detail": {
+        "tables": [
+          "trial"
+        ]
+      },
+      "duration_s": 0.011
+    },
+    {
+      "id": "group_comparisons",
+      "status": "passed",
+      "detail": {
+        "comparisons": 6,
+        "categorical_pairs": 1
+      },
+      "duration_s": 0.049
+    },
+    {
+      "id": "correlations",
+      "status": "passed",
+      "detail": {
+        "pairs_computed": 3,
+        "reported": 3
+      },
+      "duration_s": 0.001
+    },
+    {
+      "id": "regression",
+      "status": "passed",
+      "detail": {
+        "target": "response",
+        "r_squared": 0.830184
+      },
+      "duration_s": 0.006
+    },
+    {
+      "id": "charts",
+      "status": "passed",
+      "detail": {
+        "charts": 7
+      },
+      "duration_s": 0.004
+    },
+    {
+      "id": "conclusions",
+      "status": "passed",
+      "detail": {
+        "conclusions": 10
+      },
+      "duration_s": 0.001
+    },
+    {
+      "id": "report",
+      "status": "passed",
+      "detail": {
+        "report": "report.md"
+      },
+      "duration_s": 0.0
+    }
+  ],
+  "decisions": [
+    {
+      "step": "group_comparisons",
+      "comparison": "dose by group",
+      "decision": {
+        "rule": "normality heuristic failed -> Kruskal-Wallis",
+        "approx_normal_all": false
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "response by group",
+      "decision": {
+        "rule": "normality heuristic failed -> Kruskal-Wallis",
+        "approx_normal_all": false
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "biomarker by group",
+      "decision": {
+        "rule": "normality heuristic failed -> Kruskal-Wallis",
+        "approx_normal_all": false
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "dose by batch",
+      "decision": {
+        "rule": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test",
+        "approx_normal": true,
+        "skewness": [
+          0.444444,
+          -0.598215
+        ]
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "response by batch",
+      "decision": {
+        "rule": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption)",
+        "approx_normal": false,
+        "skewness": [
+          1.379221,
+          3.127874
+        ]
+      }
+    },
+    {
+      "step": "group_comparisons",
+      "comparison": "biomarker by batch",
+      "decision": {
+        "rule": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption)",
+        "approx_normal": false,
+        "skewness": [
+          1.395361,
+          1.111069
+        ]
+      }
+    },
+    {
+      "step": "regression",
+      "decision": {
+        "rule": "target 'response' identified from task/column naming"
+      }
+    }
+  ],
+  "reason_codes": {
+    "DUP_EXACT": "exact duplicate row removed",
+    "ROW_UNPARSEABLE": "row could not be parsed into the table schema",
+    "MISSING_VALUE": "value missing under the declared missing-token set",
+    "TYPE_COERCE_FAIL": "value present but not coercible to the column type",
+    "OUTLIER_IQR_FLAG": "value outside 1.5*IQR fences (flagged, kept)",
+    "STEP_EXCEPTION": "analysis step raised; degraded with diagnosis",
+    "INSUFFICIENT_N": "too few observations for the requested statistic",
+    "ZERO_VARIANCE": "column has zero variance; statistic not computable",
+    "NO_TARGET": "no regression target identifiable from task/columns",
+    "SINGULAR_DESIGN": "regression design matrix singular; degraded"
+  }
+}

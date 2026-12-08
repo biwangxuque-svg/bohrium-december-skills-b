@@ -1,0 +1,11 @@
+record_id,source_id,title,disposition,reason_code,reason_note,sub_questions
+R1,S1,Batch study A,included,included,,SQ1
+R10,,Soil-system study (synthetic),excluded,wrong_population,土壤体系而非水相,SQ1
+R2,S2,Batch study B,included,included,,SQ1
+R3,S3,Review C,included,included,,SQ1
+R4,S4,Pilot study D,included,included,,SQ2
+R5,S5,Matrix study E,included,included,,SQ2
+R6,S6,Vendor note F,included,included,,SQ3
+R7,,Non-magnetic adsorbent study (synthetic),excluded,out_of_scope,吸附剂非磁性，不在 scope 内,SQ1
+R8,,Duplicate of Pilot study D (synthetic),duplicate,duplicate,与 R4 内容重复，保留 R4,SQ2
+R9,,Commentary without cycle data (synthetic),excluded,no_relevant_evidence,无再生循环数值,SQ3

@@ -1,0 +1,113 @@
+{
+  "trial": {
+    "table": "trial",
+    "rows": 33,
+    "columns": [
+      "sample_id",
+      "group",
+      "dose",
+      "response",
+      "biomarker",
+      "batch"
+    ],
+    "column_info": {
+      "sample_id": {
+        "type": "categorical",
+        "n": 33,
+        "missing": 0,
+        "missing_rate": 0.0,
+        "distinct": 32,
+        "levels": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15",
+          "S16",
+          "S17",
+          "S18",
+          "S19",
+          "S20"
+        ],
+        "levels_truncated": true
+      },
+      "group": {
+        "type": "categorical",
+        "n": 33,
+        "missing": 0,
+        "missing_rate": 0.0,
+        "distinct": 3,
+        "levels": [
+          "control",
+          "high",
+          "low"
+        ],
+        "levels_truncated": false
+      },
+      "dose": {
+        "type": "numeric",
+        "n": 33,
+        "missing": 0,
+        "missing_rate": 0.0,
+        "distinct": 3,
+        "mean": 5.0,
+        "sd": 4.145781,
+        "min": 0.0,
+        "median": 5.0,
+        "max": 10.0,
+        "skewness": 0.0,
+        "type_coerce_fail": 0
+      },
+      "response": {
+        "type": "numeric",
+        "n": 33,
+        "missing": 2,
+        "missing_rate": 0.060606,
+        "distinct": 30,
+        "mean": 39.687097,
+        "sd": 49.941691,
+        "min": 18.7,
+        "median": 25.9,
+        "max": 300.0,
+        "skewness": 4.771527,
+        "type_coerce_fail": 0
+      },
+      "biomarker": {
+        "type": "numeric",
+        "n": 33,
+        "missing": 0,
+        "missing_rate": 0.0,
+        "distinct": 28,
+        "mean": 3.342424,
+        "sd": 2.607085,
+        "min": 0.8,
+        "median": 2.4,
+        "max": 12.4,
+        "skewness": 1.50231,
+        "type_coerce_fail": 0
+      },
+      "batch": {
+        "type": "categorical",
+        "n": 33,
+        "missing": 0,
+        "missing_rate": 0.0,
+        "distinct": 2,
+        "levels": [
+          "A",
+          "B"
+        ],
+        "levels_truncated": false
+      }
+    }
+  }
+}

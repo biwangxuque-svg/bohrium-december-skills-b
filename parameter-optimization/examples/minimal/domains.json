@@ -1,0 +1,13 @@
+{
+  "parameters": [
+    {"name": "temperature_C", "unit": "°C", "min": 120, "max": 220, "step": 5, "basis": "provided"},
+    {"name": "time_min", "unit": "min", "min": 10, "max": 60, "step": 5, "basis": "provided"}
+  ],
+  "response": {"name": "yield_pct", "unit": "%", "direction": "maximize", "method": "GC internal-standard"},
+  "constraints": [
+    {"label": "thermal safety: T <= 210", "coeffs": {"temperature_C": 1}, "op": "<=", "rhs": 210}
+  ],
+  "cost_model": {"currency": "CNY", "fixed_per_run": 100, "per_unit": {"time_min": 2.0}},
+  "budget": 3000,
+  "stopping": {"min_improvement": 1.0, "window_runs": 4, "max_loo_rmse": 3.0}
+}

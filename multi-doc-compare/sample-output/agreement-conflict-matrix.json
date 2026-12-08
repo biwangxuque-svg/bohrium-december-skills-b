@@ -1,0 +1,967 @@
+{
+  "alignment_candidates": [
+    {
+      "basis": "Identical metric_definition (absorbance at 664 nm relative to initial concentration), same material, pollutant and task; label difference only （异名同义）.",
+      "canonical_field": "removal_efficiency",
+      "decided": true,
+      "decision": "merged",
+      "fields": [
+        "degradation_efficiency",
+        "removal_efficiency"
+      ],
+      "signals": [
+        "field-name token overlap 0.50",
+        "field-name similarity 0.65",
+        "identical metric_definition across documents （异名同义 candidate)"
+      ]
+    },
+    {
+      "basis": "doc-A value is BET-measured; doc-C measurement method not stated — definitions not established as identical （同名近义、方法口径不同）, kept in separate rows.",
+      "canonical_field": null,
+      "decided": true,
+      "decision": "rejected",
+      "fields": [
+        "specific_surface_area",
+        "surface_area"
+      ],
+      "signals": [
+        "field-name token overlap 1.00",
+        "field-name similarity 0.73"
+      ]
+    }
+  ],
+  "alignment_decisions": [
+    {
+      "basis": "Identical metric_definition (absorbance at 664 nm relative to initial concentration), same material, pollutant and task; label difference only （异名同义）.",
+      "canonical_field": "removal_efficiency",
+      "decision": "merged",
+      "fields": [
+        "degradation_efficiency",
+        "removal_efficiency"
+      ]
+    },
+    {
+      "basis": "doc-A value is BET-measured; doc-C measurement method not stated — definitions not established as identical （同名近义、方法口径不同）, kept in separate rows.",
+      "decision": "rejected",
+      "fields": [
+        "specific_surface_area",
+        "surface_area"
+      ]
+    }
+  ],
+  "documents": [
+    "doc-A",
+    "doc-B",
+    "doc-C",
+    "doc-D"
+  ],
+  "fields": {
+    "band_gap": {
+      "pairs": [
+        {
+          "comparability": "comparable",
+          "detail": {
+            "absolute_difference": 0.0,
+            "ratio": 1.0,
+            "relative_difference": 0.0,
+            "tolerance": 0.05,
+            "values_canonical": [
+              3.2,
+              3.2
+            ]
+          },
+          "documents": [
+            "doc-A",
+            "doc-B"
+          ],
+          "items": [
+            "A-02",
+            "B-03"
+          ],
+          "pair": "A-02|B-03",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "agree"
+        },
+        {
+          "comparability": "comparable",
+          "detail": {
+            "absolute_difference": 0.02,
+            "ratio": 1.006289,
+            "relative_difference": 0.00625,
+            "tolerance": 0.05,
+            "values_canonical": [
+              3.2,
+              3.18
+            ]
+          },
+          "documents": [
+            "doc-A",
+            "doc-C"
+          ],
+          "items": [
+            "A-02",
+            "C-02"
+          ],
+          "pair": "A-02|C-02",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "agree"
+        },
+        {
+          "comparability": "comparable",
+          "detail": {
+            "absolute_difference": 0.0,
+            "ratio": 1.0,
+            "relative_difference": 0.0,
+            "tolerance": 0.05,
+            "values_canonical": [
+              3.2,
+              3.2
+            ]
+          },
+          "documents": [
+            "doc-A",
+            "doc-D"
+          ],
+          "items": [
+            "A-02",
+            "D-03"
+          ],
+          "pair": "A-02|D-03",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "agree"
+        },
+        {
+          "comparability": "comparable",
+          "detail": {
+            "absolute_difference": 0.3,
+            "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+            "ratio": 1.103448,
+            "relative_difference": 0.09375,
+            "tolerance": 0.05,
+            "values_canonical": [
+              3.2,
+              2.9
+            ]
+          },
+          "documents": [
+            "doc-A",
+            "doc-D"
+          ],
+          "items": [
+            "A-02",
+            "D-04"
+          ],
+          "pair": "A-02|D-04",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "conflict_open"
+        },
+        {
+          "comparability": "comparable",
+          "detail": {
+            "absolute_difference": 0.02,
+            "ratio": 1.006289,
+            "relative_difference": 0.00625,
+            "tolerance": 0.05,
+            "values_canonical": [
+              3.2,
+              3.18
+            ]
+          },
+          "documents": [
+            "doc-B",
+            "doc-C"
+          ],
+          "items": [
+            "B-03",
+            "C-02"
+          ],
+          "pair": "B-03|C-02",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "agree"
+        },
+        {
+          "comparability": "comparable",
+          "detail": {
+            "absolute_difference": 0.0,
+            "ratio": 1.0,
+            "relative_difference": 0.0,
+            "tolerance": 0.05,
+            "values_canonical": [
+              3.2,
+              3.2
+            ]
+          },
+          "documents": [
+            "doc-B",
+            "doc-D"
+          ],
+          "items": [
+            "B-03",
+            "D-03"
+          ],
+          "pair": "B-03|D-03",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "agree"
+        },
+        {
+          "comparability": "comparable",
+          "detail": {
+            "absolute_difference": 0.3,
+            "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+            "ratio": 1.103448,
+            "relative_difference": 0.09375,
+            "tolerance": 0.05,
+            "values_canonical": [
+              3.2,
+              2.9
+            ]
+          },
+          "documents": [
+            "doc-B",
+            "doc-D"
+          ],
+          "items": [
+            "B-03",
+            "D-04"
+          ],
+          "pair": "B-03|D-04",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "conflict_open"
+        },
+        {
+          "comparability": "comparable",
+          "detail": {
+            "absolute_difference": 0.02,
+            "ratio": 0.99375,
+            "relative_difference": 0.00625,
+            "tolerance": 0.05,
+            "values_canonical": [
+              3.18,
+              3.2
+            ]
+          },
+          "documents": [
+            "doc-C",
+            "doc-D"
+          ],
+          "items": [
+            "C-02",
+            "D-03"
+          ],
+          "pair": "C-02|D-03",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "agree"
+        },
+        {
+          "comparability": "comparable",
+          "detail": {
+            "absolute_difference": 0.28,
+            "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+            "ratio": 1.096552,
+            "relative_difference": 0.08805,
+            "tolerance": 0.05,
+            "values_canonical": [
+              3.18,
+              2.9
+            ]
+          },
+          "documents": [
+            "doc-C",
+            "doc-D"
+          ],
+          "items": [
+            "C-02",
+            "D-04"
+          ],
+          "pair": "C-02|D-04",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "conflict_open"
+        }
+      ],
+      "present_in": [
+        "doc-A",
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ],
+      "silent_in": []
+    },
+    "catalyst_cost": {
+      "pairs": [
+        {
+          "comparability": "noncomparable",
+          "detail": {
+            "blocking_differences": [
+              {
+                "a": "laboratory scale",
+                "b": "pilot scale",
+                "key": "budget"
+              }
+            ]
+          },
+          "documents": [
+            "doc-C",
+            "doc-D"
+          ],
+          "items": [
+            "C-04",
+            "D-06"
+          ],
+          "pair": "C-04|D-06",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "noncomparable"
+        }
+      ],
+      "present_in": [
+        "doc-C",
+        "doc-D"
+      ],
+      "silent_in": [
+        "doc-A",
+        "doc-B"
+      ]
+    },
+    "removal_efficiency": {
+      "pairs": [
+        {
+          "comparability": "comparable_with_condition_difference",
+          "detail": {
+            "absolute_difference": 31.0,
+            "candidate_explanations": [
+              {
+                "a": 7.0,
+                "b": 3.0,
+                "evidence": {
+                  "anchor": {
+                    "paragraph_id": "p-004",
+                    "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                    "source_document_id": "doc-B"
+                  },
+                  "note_id": "MN-B1"
+                },
+                "evidence_grade": "direct",
+                "key": "pH",
+                "kind": "condition_difference"
+              }
+            ],
+            "note": "condition difference recorded; explanation is a candidate until a document's own evidence supports it (see evidence_grade)",
+            "ratio": 1.508197,
+            "relative_difference": 0.336957,
+            "tolerance": 0.05,
+            "values_canonical": [
+              92.0,
+              61.0
+            ]
+          },
+          "disposition": {
+            "disposition": "explained",
+            "evidence": {
+              "anchor": {
+                "paragraph_id": "p-004",
+                "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                "source_document_id": "doc-B"
+              },
+              "note_id": "MN-B1"
+            },
+            "note": "doc-B p-004 states the pH mechanism (acidic pH reduces cationic-dye adsorption); the 92% vs 61% gap is attributed to pH 7.0 vs 3.0 on the materials' own evidence."
+          },
+          "documents": [
+            "doc-A",
+            "doc-B"
+          ],
+          "items": [
+            "A-01",
+            "B-01"
+          ],
+          "pair": "A-01|B-01",
+          "secondary_condition_differences": [
+            {
+              "a": 7.0,
+              "b": 3.0,
+              "key": "pH"
+            }
+          ],
+          "unreported_condition_keys": [],
+          "verdict": "conflict_explainable_by_conditions"
+        },
+        {
+          "comparability": "noncomparable",
+          "detail": {
+            "blocking_differences": [
+              {
+                "a": "methylene blue",
+                "b": "rhodamine B",
+                "key": "pollutant"
+              }
+            ]
+          },
+          "documents": [
+            "doc-A",
+            "doc-B"
+          ],
+          "items": [
+            "A-01",
+            "B-02"
+          ],
+          "pair": "A-01|B-02",
+          "secondary_condition_differences": [
+            {
+              "a": 7.0,
+              "b": 3.0,
+              "key": "pH"
+            }
+          ],
+          "unreported_condition_keys": [],
+          "verdict": "noncomparable"
+        },
+        {
+          "comparability": "comparable",
+          "detail": {
+            "absolute_difference": 44.0,
+            "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+            "ratio": 1.916667,
+            "relative_difference": 0.478261,
+            "tolerance": 0.05,
+            "values_canonical": [
+              92.0,
+              48.0
+            ]
+          },
+          "disposition": {
+            "disposition": "unresolvable_from_materials",
+            "note": "Same recorded conditions (pH 7.0, 60 min, same metric definition) but 92% vs 48%; the materials do not report catalyst loading or batch, which would be needed to resolve the conflict."
+          },
+          "documents": [
+            "doc-A",
+            "doc-C"
+          ],
+          "items": [
+            "A-01",
+            "C-01"
+          ],
+          "pair": "A-01|C-01",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "conflict_open"
+        },
+        {
+          "comparability": "noncomparable",
+          "detail": {
+            "blocking_differences": [
+              {
+                "a": "absorbance at 664 nm relative to initial concentration",
+                "b": "TOC removal (mineralization) relative to initial TOC",
+                "key": "metric_definition"
+              }
+            ]
+          },
+          "documents": [
+            "doc-A",
+            "doc-D"
+          ],
+          "items": [
+            "A-01",
+            "D-01"
+          ],
+          "pair": "A-01|D-01",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "noncomparable"
+        },
+        {
+          "comparability": "comparable",
+          "detail": {
+            "absolute_difference": 0.0,
+            "ratio": 1.0,
+            "relative_difference": 0.0,
+            "tolerance": 0.05,
+            "unit_conversions": [
+              "0.92 fraction -> 92.0 (percent)"
+            ],
+            "values_canonical": [
+              92.0,
+              92.0
+            ]
+          },
+          "documents": [
+            "doc-A",
+            "doc-D"
+          ],
+          "items": [
+            "A-01",
+            "D-02"
+          ],
+          "pair": "A-01|D-02",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "agree"
+        },
+        {
+          "comparability": "comparable_with_condition_difference",
+          "detail": {
+            "absolute_difference": 13.0,
+            "candidate_explanations": [
+              {
+                "a": 3.0,
+                "b": 7.0,
+                "evidence": {
+                  "anchor": {
+                    "paragraph_id": "p-004",
+                    "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                    "source_document_id": "doc-B"
+                  },
+                  "note_id": "MN-B1"
+                },
+                "evidence_grade": "direct",
+                "key": "pH",
+                "kind": "condition_difference"
+              }
+            ],
+            "note": "condition difference recorded; explanation is a candidate until a document's own evidence supports it (see evidence_grade)",
+            "ratio": 1.270833,
+            "relative_difference": 0.213115,
+            "tolerance": 0.05,
+            "values_canonical": [
+              61.0,
+              48.0
+            ]
+          },
+          "documents": [
+            "doc-B",
+            "doc-C"
+          ],
+          "items": [
+            "B-01",
+            "C-01"
+          ],
+          "pair": "B-01|C-01",
+          "secondary_condition_differences": [
+            {
+              "a": 3.0,
+              "b": 7.0,
+              "key": "pH"
+            }
+          ],
+          "unreported_condition_keys": [],
+          "verdict": "conflict_explainable_by_conditions"
+        },
+        {
+          "comparability": "noncomparable",
+          "detail": {
+            "blocking_differences": [
+              {
+                "a": "absorbance at 664 nm relative to initial concentration",
+                "b": "TOC removal (mineralization) relative to initial TOC",
+                "key": "metric_definition"
+              }
+            ]
+          },
+          "documents": [
+            "doc-B",
+            "doc-D"
+          ],
+          "items": [
+            "B-01",
+            "D-01"
+          ],
+          "pair": "B-01|D-01",
+          "secondary_condition_differences": [
+            {
+              "a": 3.0,
+              "b": 7.0,
+              "key": "pH"
+            }
+          ],
+          "unreported_condition_keys": [],
+          "verdict": "noncomparable"
+        },
+        {
+          "comparability": "comparable_with_condition_difference",
+          "detail": {
+            "absolute_difference": 31.0,
+            "candidate_explanations": [
+              {
+                "a": 3.0,
+                "b": 7.0,
+                "evidence": {
+                  "anchor": {
+                    "paragraph_id": "p-004",
+                    "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+                    "source_document_id": "doc-B"
+                  },
+                  "note_id": "MN-B1"
+                },
+                "evidence_grade": "direct",
+                "key": "pH",
+                "kind": "condition_difference"
+              }
+            ],
+            "note": "condition difference recorded; explanation is a candidate until a document's own evidence supports it (see evidence_grade)",
+            "ratio": 0.663043,
+            "relative_difference": 0.336957,
+            "tolerance": 0.05,
+            "unit_conversions": [
+              "0.92 fraction -> 92.0 (percent)"
+            ],
+            "values_canonical": [
+              61.0,
+              92.0
+            ]
+          },
+          "documents": [
+            "doc-B",
+            "doc-D"
+          ],
+          "items": [
+            "B-01",
+            "D-02"
+          ],
+          "pair": "B-01|D-02",
+          "secondary_condition_differences": [
+            {
+              "a": 3.0,
+              "b": 7.0,
+              "key": "pH"
+            }
+          ],
+          "unreported_condition_keys": [],
+          "verdict": "conflict_explainable_by_conditions"
+        },
+        {
+          "comparability": "noncomparable",
+          "detail": {
+            "blocking_differences": [
+              {
+                "a": "rhodamine B",
+                "b": "methylene blue",
+                "key": "pollutant"
+              }
+            ]
+          },
+          "documents": [
+            "doc-B",
+            "doc-C"
+          ],
+          "items": [
+            "B-02",
+            "C-01"
+          ],
+          "pair": "B-02|C-01",
+          "secondary_condition_differences": [
+            {
+              "a": 3.0,
+              "b": 7.0,
+              "key": "pH"
+            }
+          ],
+          "unreported_condition_keys": [],
+          "verdict": "noncomparable"
+        },
+        {
+          "comparability": "noncomparable",
+          "detail": {
+            "blocking_differences": [
+              {
+                "a": "absorbance at 664 nm relative to initial concentration",
+                "b": "TOC removal (mineralization) relative to initial TOC",
+                "key": "metric_definition"
+              },
+              {
+                "a": "rhodamine B",
+                "b": "methylene blue",
+                "key": "pollutant"
+              }
+            ]
+          },
+          "documents": [
+            "doc-B",
+            "doc-D"
+          ],
+          "items": [
+            "B-02",
+            "D-01"
+          ],
+          "pair": "B-02|D-01",
+          "secondary_condition_differences": [
+            {
+              "a": 3.0,
+              "b": 7.0,
+              "key": "pH"
+            }
+          ],
+          "unreported_condition_keys": [],
+          "verdict": "noncomparable"
+        },
+        {
+          "comparability": "noncomparable",
+          "detail": {
+            "blocking_differences": [
+              {
+                "a": "rhodamine B",
+                "b": "methylene blue",
+                "key": "pollutant"
+              }
+            ],
+            "unit_conversions": [
+              "0.92 fraction -> 92.0 (percent)"
+            ]
+          },
+          "documents": [
+            "doc-B",
+            "doc-D"
+          ],
+          "items": [
+            "B-02",
+            "D-02"
+          ],
+          "pair": "B-02|D-02",
+          "secondary_condition_differences": [
+            {
+              "a": 3.0,
+              "b": 7.0,
+              "key": "pH"
+            }
+          ],
+          "unreported_condition_keys": [],
+          "verdict": "noncomparable"
+        },
+        {
+          "comparability": "noncomparable",
+          "detail": {
+            "blocking_differences": [
+              {
+                "a": "absorbance at 664 nm relative to initial concentration",
+                "b": "TOC removal (mineralization) relative to initial TOC",
+                "key": "metric_definition"
+              }
+            ]
+          },
+          "documents": [
+            "doc-C",
+            "doc-D"
+          ],
+          "items": [
+            "C-01",
+            "D-01"
+          ],
+          "pair": "C-01|D-01",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "noncomparable"
+        },
+        {
+          "comparability": "comparable",
+          "detail": {
+            "absolute_difference": 44.0,
+            "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+            "ratio": 0.521739,
+            "relative_difference": 0.478261,
+            "tolerance": 0.05,
+            "unit_conversions": [
+              "0.92 fraction -> 92.0 (percent)"
+            ],
+            "values_canonical": [
+              48.0,
+              92.0
+            ]
+          },
+          "documents": [
+            "doc-C",
+            "doc-D"
+          ],
+          "items": [
+            "C-01",
+            "D-02"
+          ],
+          "pair": "C-01|D-02",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "conflict_open"
+        }
+      ],
+      "present_in": [
+        "doc-A",
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ],
+      "silent_in": []
+    },
+    "reusability_stability": {
+      "pairs": [
+        {
+          "comparability": "comparable",
+          "detail": {},
+          "documents": [
+            "doc-A",
+            "doc-B"
+          ],
+          "items": [
+            "A-04",
+            "B-04"
+          ],
+          "pair": "A-04|B-04",
+          "secondary_condition_differences": [],
+          "unreported_condition_keys": [],
+          "verdict": "agree"
+        },
+        {
+          "comparability": "comparable_with_condition_difference",
+          "detail": {
+            "note": "same direction under disjoint scopes (cycles); coverage is complementary"
+          },
+          "documents": [
+            "doc-A",
+            "doc-D"
+          ],
+          "items": [
+            "A-04",
+            "D-05"
+          ],
+          "pair": "A-04|D-05",
+          "secondary_condition_differences": [
+            {
+              "a": [
+                1,
+                5
+              ],
+              "b": [
+                6,
+                10
+              ],
+              "key": "scope:cycles"
+            }
+          ],
+          "unreported_condition_keys": [],
+          "verdict": "complementary"
+        },
+        {
+          "comparability": "comparable_with_condition_difference",
+          "detail": {
+            "note": "same direction under disjoint scopes (cycles); coverage is complementary"
+          },
+          "documents": [
+            "doc-B",
+            "doc-D"
+          ],
+          "items": [
+            "B-04",
+            "D-05"
+          ],
+          "pair": "B-04|D-05",
+          "secondary_condition_differences": [
+            {
+              "a": [
+                1,
+                5
+              ],
+              "b": [
+                6,
+                10
+              ],
+              "key": "scope:cycles"
+            }
+          ],
+          "unreported_condition_keys": [],
+          "verdict": "complementary"
+        }
+      ],
+      "present_in": [
+        "doc-A",
+        "doc-B",
+        "doc-D"
+      ],
+      "silent_in": [
+        "doc-C"
+      ]
+    },
+    "specific_surface_area": {
+      "pairs": [],
+      "present_in": [
+        "doc-A"
+      ],
+      "silent_in": [
+        "doc-B",
+        "doc-C",
+        "doc-D"
+      ]
+    },
+    "surface_area": {
+      "pairs": [],
+      "present_in": [
+        "doc-C"
+      ],
+      "silent_in": [
+        "doc-A",
+        "doc-B",
+        "doc-D"
+      ]
+    }
+  },
+  "intra_document_conflicts": [
+    {
+      "anchors": [
+        {
+          "paragraph_id": "p-001",
+          "quote": "We report a band gap of 3.2 eV for TiO2 P25",
+          "source_document_id": "doc-D"
+        },
+        {
+          "paragraph_id": "p-006",
+          "quote": "Table 2 lists the band gap as 2.9 eV (Tauc plot, indirect transition).",
+          "source_document_id": "doc-D"
+        }
+      ],
+      "detail": {
+        "absolute_difference": 0.3,
+        "note": "values differ beyond tolerance under matching recorded conditions; no explanation in the extracted materials",
+        "ratio": 1.103448,
+        "relative_difference": 0.09375,
+        "tolerance": 0.05,
+        "values_canonical": [
+          3.2,
+          2.9
+        ]
+      },
+      "document": "doc-D",
+      "field": "band_gap",
+      "items": [
+        "D-03",
+        "D-04"
+      ],
+      "verdict": "conflict_open"
+    }
+  ],
+  "rules": {
+    "blocking_keys": [
+      "task",
+      "metric_definition",
+      "material",
+      "pollutant",
+      "dataset",
+      "budget",
+      "unit family"
+    ],
+    "majority_vote": "never used; conflicts keep all sides",
+    "pooling": "noncomparable pairs are excluded from quantitative verdicts; unlike datasets/dyes are never pooled",
+    "silence": "silent is neither agreement nor disagreement"
+  },
+  "tolerance_default": 0.05,
+  "verdict_counts": {
+    "agree": 8,
+    "complementary": 2,
+    "conflict_explainable_by_conditions": 3,
+    "conflict_open": 5,
+    "noncomparable": 8
+  }
+}

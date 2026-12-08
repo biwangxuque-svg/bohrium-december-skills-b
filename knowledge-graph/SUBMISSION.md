@@ -27,6 +27,16 @@
 - **图谱级 QA**：`graph_check.py`（纯标准库）机械校验锚点完整性、闭集类型、
   悬空端点、别名碰撞候选、孤儿实体、源标题覆盖、查询数量；执行者再做
   方向复核与冲突登记（矛盾保留双锚、图谱不裁决）。
+- **驱动脚本与契约注入（v2）**：`kg_build.py` 一次完成规范化（置信度/证据
+  强度按声明规则填充并记 change_log）、机械检查（类型约束、矛盾对、同条件
+  数值冲突、part_of/derived_from 环路、未决合并候选、覆盖率与锚点覆盖率）、
+  查询执行（邻域/路径/证据审计/跨篇对齐）、多格式导出（graph.json、
+  triples.csv、nodes.csv、GraphML、JSON-LD、Mermaid 文本预览）与
+  output_contract 逐字段填充；`--init` 先写临时完整产物集、`--verify` 从交付
+  文件复算全部计数对账，任何异常走字段齐全的 partial 兜底、永不零产物。
+  合并改为决策制：每个同名碰撞必须有 merge_decisions 记录（合并+依据/
+  拒绝+理由/候选+理由），未决候选阻断 ok 状态。增量更新 `--base` 保留既有
+  ID（按 id+名称+类型匹配、锚点追加）、新实体分配新 ID、全程 change_log。
 - **查询与导出**：至少 3 个真实执行的查询（邻域、路径、证据审计），
   无结果如实报告；导出 graph.json + triples.csv + 可读摘要（含关键路径），
   有渲染工具时附预览图。增量更新保留既有 ID，变更全记 change_log。
@@ -36,13 +46,22 @@
 
 输入：/input/case.json + task.md + 材料文件；输出：/app/output/result.json
 （case_id + output_contract 全部字段 + status/evidence/uncertainties）+
-graph.json、triples.csv、graph-summary.md 及可选预览。适用：单篇或多篇
+graph.json、triples.csv、nodes.csv、graph.graphml、graph.jsonld、
+graph.mmd、graph-summary.md、validation_report.json/.md。适用：单篇或多篇
 论文的知识结构化、跨篇对齐、证据审计；限制：不做无锚推断扩充，
 公式线性化等材料缺陷会如实标注而非补造。
 
 ## 好效果
 
 自测（虚构两篇示例，见 self-test.md）验证了核心增益点：
+
+- v2 驱动全链路（sample/，10 实体 8 关系）：12 个契约字段全填、4 个查询
+  真实执行（路径找到 stated 2 跳、证据审计分源呈现）、置信度按声明规则
+  填充并留痕、覆盖率与锚点覆盖率均 1.0、--verify 11 项全 PASS；同名异物
+  与跨篇候选均以决策记录保留分离、未误合并。植入缺陷图谱 8 类缺陷
+  （环路、矛盾对、同条件数值冲突、缺锚、类型违规、未决候选等）全部检出
+  无误报；坏输入走 partial 兜底不零产物；增量更新保留 ID 并逐条记
+  change_log；篡改计数被 verify 精确拦截；重跑逐字节一致。
 
 - 好图谱（6 实体、4 关系、1 带依据合并、3 查询）通过校验器零 flag；
   两篇在不同 pH 下的降解率（92% / 61%）保持为两条独立 claim 并以

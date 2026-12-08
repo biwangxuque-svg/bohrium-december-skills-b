@@ -1,0 +1,822 @@
+{
+  "version": "2.0",
+  "framework": {
+    "data": "数据层 (transcription / unit / range / duplication): discriminated by recomputing from source rows, unit-factor check, raw-export comparison",
+    "experiment": "实验层 (batch / instrument / operator / timing): discriminated by batch×condition cross-tab, device-log timestamps, control behavior",
+    "statistics": "统计层 (outlier masking / small-n / multiple comparisons / distribution): discriminated by robust-vs-classical statistics and leave-one-out sensitivity",
+    "mechanism": "机制层 (genuine effect / non-monotone response): discriminated by pattern consistency across doses/conditions and a rerun under one changed parameter"
+  },
+  "instructions": "For each anomaly: add >=1 candidate per plausible layer. Each candidate needs supporting_evidence (specific rows/records) and excluding_evidence (what argues against it, or 'none in materials'). Rank by evidence strength (direct record > consistent pattern > plausibility). The top candidate needs a discrimination_test: exact action + expected outcome under this candidate vs the runner-up. If the materials contain no evidence bearing on causes, set no_evidence_in_materials=true and still provide discrimination tests. Plausibility alone = speculation, label it.",
+  "anomalies": [
+    {
+      "anomaly_id": "A1",
+      "type": "temporal_drift",
+      "severity": "major",
+      "condition": "control",
+      "evidence_summary": "Spearman rho=1.0 between run order/time and value over n=9; first-half median 98.0, second-half median 101.0",
+      "candidate_layers": [
+        "experiment",
+        "data"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Instrument warm-up / within-run drift in the control block",
+          "supporting_evidence": "Control values rise monotonically with run order 96->104 (Spearman rho=1.0, n=9); batches are interleaved across order (batch means 99/100/101), so the pattern tracks order, not batch",
+          "excluding_evidence": "Dose conditions show no comparable order trend, which a whole-run warm-up would also produce; the drift may be confined to the control block's time window",
+          "evidence_strength": "consistent pattern"
+        },
+        {
+          "layer": "statistics",
+          "candidate": "Chance monotone ordering",
+          "supporting_evidence": "None beyond the ordering itself",
+          "excluding_evidence": "A perfectly monotone ordering of 9 points has probability ~2/9! under random permutation; chance is effectively excluded",
+          "evidence_strength": "excluded"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Plot residuals (value - condition median) vs run order for ALL conditions on one axis, and compare with device-log timestamps",
+          "expected_if_candidate_1": "Early-run points low across conditions -> whole-run warm-up",
+          "expected_if_candidate_2": "Only the control block drifts -> block-local cause (e.g. control plate position or a control-only reagent warming)"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Add warm-up blank reads and randomize condition order across the run in the next run"
+      ]
+    },
+    {
+      "anomaly_id": "A2",
+      "type": "outlier_point",
+      "severity": "critical",
+      "condition": "dose_1",
+      "evidence_summary": "value 149.0 vs condition median 120.5, IQR 24.0, MAD 2.5, n=10; deviation 28.5 (23.65% of median)",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Batch C dose-stock preparation or calibration shift (+~24%)",
+          "supporting_evidence": "All batch-C points in dose_1 (149/151/150) and dose_2 (188/186/190) sit ~24% above their condition medians; A13/A14 batch_effect and A15 systematic_batch_shift fire on the same batch",
+          "excluding_evidence": "Control batch C is normal (98/101/104), which excludes a whole-instrument shift; a single-well event cannot explain six wells across two conditions",
+          "evidence_strength": "consistent pattern (direct batch records not in materials)"
+        },
+        {
+          "layer": "data",
+          "candidate": "Unit or scaling error on batch C rows",
+          "supporting_evidence": "Batch C rows are uniformly elevated",
+          "excluding_evidence": "Ratio to condition median is ~1.24, not within 2% of any 10/100/1000 unit factor; A10's unit-factor rule did not fire on these rows",
+          "evidence_strength": "excluded by ratio check"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Read the batch C dose-stock preparation record and calibration log for the run window",
+          "expected_if_candidate_1": "A preparation deviation (e.g. stock at ~1.24x nominal) or a batch-C-only calibration entry appears",
+          "expected_if_candidate_2": "Records nominal -> preparation cause weakened; escalate to re-assay of retained batch C aliquots",
+          "cost_time": "30 min, records only"
+        },
+        {
+          "action": "Re-assay one retained dose_1 batch C aliquot alongside a batch A aliquot",
+          "expected_if_candidate_1": "Batch C aliquot still reads ~24% high -> stock/preparation cause",
+          "expected_if_candidate_2": "Reads at batch A level -> original run's batch C wells were affected at run time (position/timing), not the stock"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Rerun dose_1/dose_2 batch C from freshly prepared stock with a passing control before any dose-response claim",
+        "Randomize batch assignment across run order in the rerun so batch and order are not confounded"
+      ]
+    },
+    {
+      "anomaly_id": "A3",
+      "type": "outlier_point",
+      "severity": "critical",
+      "condition": "dose_1",
+      "evidence_summary": "value 151.0 vs condition median 120.5, IQR 24.0, MAD 2.5, n=10; deviation 30.5 (25.31% of median)",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Batch C dose-stock preparation or calibration shift (+~24%)",
+          "supporting_evidence": "All batch-C points in dose_1 (149/151/150) and dose_2 (188/186/190) sit ~24% above their condition medians; A13/A14 batch_effect and A15 systematic_batch_shift fire on the same batch",
+          "excluding_evidence": "Control batch C is normal (98/101/104), which excludes a whole-instrument shift; a single-well event cannot explain six wells across two conditions",
+          "evidence_strength": "consistent pattern (direct batch records not in materials)"
+        },
+        {
+          "layer": "data",
+          "candidate": "Unit or scaling error on batch C rows",
+          "supporting_evidence": "Batch C rows are uniformly elevated",
+          "excluding_evidence": "Ratio to condition median is ~1.24, not within 2% of any 10/100/1000 unit factor; A10's unit-factor rule did not fire on these rows",
+          "evidence_strength": "excluded by ratio check"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Read the batch C dose-stock preparation record and calibration log for the run window",
+          "expected_if_candidate_1": "A preparation deviation (e.g. stock at ~1.24x nominal) or a batch-C-only calibration entry appears",
+          "expected_if_candidate_2": "Records nominal -> preparation cause weakened; escalate to re-assay of retained batch C aliquots",
+          "cost_time": "30 min, records only"
+        },
+        {
+          "action": "Re-assay one retained dose_1 batch C aliquot alongside a batch A aliquot",
+          "expected_if_candidate_1": "Batch C aliquot still reads ~24% high -> stock/preparation cause",
+          "expected_if_candidate_2": "Reads at batch A level -> original run's batch C wells were affected at run time (position/timing), not the stock"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Rerun dose_1/dose_2 batch C from freshly prepared stock with a passing control before any dose-response claim",
+        "Randomize batch assignment across run order in the rerun so batch and order are not confounded"
+      ]
+    },
+    {
+      "anomaly_id": "A4",
+      "type": "outlier_point",
+      "severity": "critical",
+      "condition": "dose_1",
+      "evidence_summary": "value 150.0 vs condition median 120.5, IQR 24.0, MAD 2.5, n=10; deviation 29.5 (24.48% of median)",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Batch C dose-stock preparation or calibration shift (+~24%)",
+          "supporting_evidence": "All batch-C points in dose_1 (149/151/150) and dose_2 (188/186/190) sit ~24% above their condition medians; A13/A14 batch_effect and A15 systematic_batch_shift fire on the same batch",
+          "excluding_evidence": "Control batch C is normal (98/101/104), which excludes a whole-instrument shift; a single-well event cannot explain six wells across two conditions",
+          "evidence_strength": "consistent pattern (direct batch records not in materials)"
+        },
+        {
+          "layer": "data",
+          "candidate": "Unit or scaling error on batch C rows",
+          "supporting_evidence": "Batch C rows are uniformly elevated",
+          "excluding_evidence": "Ratio to condition median is ~1.24, not within 2% of any 10/100/1000 unit factor; A10's unit-factor rule did not fire on these rows",
+          "evidence_strength": "excluded by ratio check"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Read the batch C dose-stock preparation record and calibration log for the run window",
+          "expected_if_candidate_1": "A preparation deviation (e.g. stock at ~1.24x nominal) or a batch-C-only calibration entry appears",
+          "expected_if_candidate_2": "Records nominal -> preparation cause weakened; escalate to re-assay of retained batch C aliquots",
+          "cost_time": "30 min, records only"
+        },
+        {
+          "action": "Re-assay one retained dose_1 batch C aliquot alongside a batch A aliquot",
+          "expected_if_candidate_1": "Batch C aliquot still reads ~24% high -> stock/preparation cause",
+          "expected_if_candidate_2": "Reads at batch A level -> original run's batch C wells were affected at run time (position/timing), not the stock"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Rerun dose_1/dose_2 batch C from freshly prepared stock with a passing control before any dose-response claim",
+        "Randomize batch assignment across run order in the rerun so batch and order are not confounded"
+      ]
+    },
+    {
+      "anomaly_id": "A5",
+      "type": "outlier_point",
+      "severity": "major",
+      "condition": "dose_2",
+      "evidence_summary": "value 188.0 vs condition median 152.0, IQR 38.0, MAD 4.0, n=9; deviation 36.0 (23.68% of median)",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Batch C dose-stock preparation or calibration shift (+~24%)",
+          "supporting_evidence": "All batch-C points in dose_1 (149/151/150) and dose_2 (188/186/190) sit ~24% above their condition medians; A13/A14 batch_effect and A15 systematic_batch_shift fire on the same batch",
+          "excluding_evidence": "Control batch C is normal (98/101/104), which excludes a whole-instrument shift; a single-well event cannot explain six wells across two conditions",
+          "evidence_strength": "consistent pattern (direct batch records not in materials)"
+        },
+        {
+          "layer": "data",
+          "candidate": "Unit or scaling error on batch C rows",
+          "supporting_evidence": "Batch C rows are uniformly elevated",
+          "excluding_evidence": "Ratio to condition median is ~1.24, not within 2% of any 10/100/1000 unit factor; A10's unit-factor rule did not fire on these rows",
+          "evidence_strength": "excluded by ratio check"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Read the batch C dose-stock preparation record and calibration log for the run window",
+          "expected_if_candidate_1": "A preparation deviation (e.g. stock at ~1.24x nominal) or a batch-C-only calibration entry appears",
+          "expected_if_candidate_2": "Records nominal -> preparation cause weakened; escalate to re-assay of retained batch C aliquots",
+          "cost_time": "30 min, records only"
+        },
+        {
+          "action": "Re-assay one retained dose_1 batch C aliquot alongside a batch A aliquot",
+          "expected_if_candidate_1": "Batch C aliquot still reads ~24% high -> stock/preparation cause",
+          "expected_if_candidate_2": "Reads at batch A level -> original run's batch C wells were affected at run time (position/timing), not the stock"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Rerun dose_1/dose_2 batch C from freshly prepared stock with a passing control before any dose-response claim",
+        "Randomize batch assignment across run order in the rerun so batch and order are not confounded"
+      ]
+    },
+    {
+      "anomaly_id": "A6",
+      "type": "outlier_point",
+      "severity": "major",
+      "condition": "dose_2",
+      "evidence_summary": "value 186.0 vs condition median 152.0, IQR 38.0, MAD 4.0, n=9; deviation 34.0 (22.37% of median)",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Batch C dose-stock preparation or calibration shift (+~24%)",
+          "supporting_evidence": "All batch-C points in dose_1 (149/151/150) and dose_2 (188/186/190) sit ~24% above their condition medians; A13/A14 batch_effect and A15 systematic_batch_shift fire on the same batch",
+          "excluding_evidence": "Control batch C is normal (98/101/104), which excludes a whole-instrument shift; a single-well event cannot explain six wells across two conditions",
+          "evidence_strength": "consistent pattern (direct batch records not in materials)"
+        },
+        {
+          "layer": "data",
+          "candidate": "Unit or scaling error on batch C rows",
+          "supporting_evidence": "Batch C rows are uniformly elevated",
+          "excluding_evidence": "Ratio to condition median is ~1.24, not within 2% of any 10/100/1000 unit factor; A10's unit-factor rule did not fire on these rows",
+          "evidence_strength": "excluded by ratio check"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Read the batch C dose-stock preparation record and calibration log for the run window",
+          "expected_if_candidate_1": "A preparation deviation (e.g. stock at ~1.24x nominal) or a batch-C-only calibration entry appears",
+          "expected_if_candidate_2": "Records nominal -> preparation cause weakened; escalate to re-assay of retained batch C aliquots",
+          "cost_time": "30 min, records only"
+        },
+        {
+          "action": "Re-assay one retained dose_1 batch C aliquot alongside a batch A aliquot",
+          "expected_if_candidate_1": "Batch C aliquot still reads ~24% high -> stock/preparation cause",
+          "expected_if_candidate_2": "Reads at batch A level -> original run's batch C wells were affected at run time (position/timing), not the stock"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Rerun dose_1/dose_2 batch C from freshly prepared stock with a passing control before any dose-response claim",
+        "Randomize batch assignment across run order in the rerun so batch and order are not confounded"
+      ]
+    },
+    {
+      "anomaly_id": "A7",
+      "type": "outlier_point",
+      "severity": "critical",
+      "condition": "dose_2",
+      "evidence_summary": "value 210.0 vs condition median 152.0, IQR 38.0, MAD 4.0, n=9; deviation 58.0 (38.16% of median)",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Single-well event (pipetting, bubble, well position) at dose_2 r6",
+          "supporting_evidence": "Batch B siblings of dose_2 read 150/152 (normal); only r6 is elevated (210, modified z=9.78)",
+          "excluding_evidence": "A batch cause is excluded by the normal batch B siblings; a dose-preparation cause would lift all dose_2 wells",
+          "evidence_strength": "consistent pattern"
+        },
+        {
+          "layer": "data",
+          "candidate": "Transcription error in the workbook (210 for ~150)",
+          "supporting_evidence": "Value is a round 210 against siblings 148-152",
+          "excluding_evidence": "210 is not a digit transposition of any sibling value; the raw export check (test below) decides",
+          "evidence_strength": "plausibility only"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Compare workbook row B27 against the raw instrument export for dose_2 r6, and inspect plate-map neighbors of r6",
+          "expected_if_candidate_1": "Raw export also 210 with normal neighbors -> single-well event at run time",
+          "expected_if_candidate_2": "Raw export ~150 -> transcription error; correct from raw and recompute"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "No rerun needed for this point if the raw-export check resolves it; otherwise repeat dose_2 r6 condition in triplicate"
+      ]
+    },
+    {
+      "anomaly_id": "A8",
+      "type": "outlier_point",
+      "severity": "major",
+      "condition": "dose_2",
+      "evidence_summary": "value 190.0 vs condition median 152.0, IQR 38.0, MAD 4.0, n=9; deviation 38.0 (25.0% of median)",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Batch C dose-stock preparation or calibration shift (+~24%)",
+          "supporting_evidence": "All batch-C points in dose_1 (149/151/150) and dose_2 (188/186/190) sit ~24% above their condition medians; A13/A14 batch_effect and A15 systematic_batch_shift fire on the same batch",
+          "excluding_evidence": "Control batch C is normal (98/101/104), which excludes a whole-instrument shift; a single-well event cannot explain six wells across two conditions",
+          "evidence_strength": "consistent pattern (direct batch records not in materials)"
+        },
+        {
+          "layer": "data",
+          "candidate": "Unit or scaling error on batch C rows",
+          "supporting_evidence": "Batch C rows are uniformly elevated",
+          "excluding_evidence": "Ratio to condition median is ~1.24, not within 2% of any 10/100/1000 unit factor; A10's unit-factor rule did not fire on these rows",
+          "evidence_strength": "excluded by ratio check"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Read the batch C dose-stock preparation record and calibration log for the run window",
+          "expected_if_candidate_1": "A preparation deviation (e.g. stock at ~1.24x nominal) or a batch-C-only calibration entry appears",
+          "expected_if_candidate_2": "Records nominal -> preparation cause weakened; escalate to re-assay of retained batch C aliquots",
+          "cost_time": "30 min, records only"
+        },
+        {
+          "action": "Re-assay one retained dose_1 batch C aliquot alongside a batch A aliquot",
+          "expected_if_candidate_1": "Batch C aliquot still reads ~24% high -> stock/preparation cause",
+          "expected_if_candidate_2": "Reads at batch A level -> original run's batch C wells were affected at run time (position/timing), not the stock"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Rerun dose_1/dose_2 batch C from freshly prepared stock with a passing control before any dose-response claim",
+        "Randomize batch assignment across run order in the rerun so batch and order are not confounded"
+      ]
+    },
+    {
+      "anomaly_id": "A9",
+      "type": "outlier_point",
+      "severity": "critical",
+      "condition": "dose_3",
+      "evidence_summary": "value 0.147 vs condition median 146.5, IQR 9.5, MAD 5.5, n=10; deviation -146.353 (-99.9% of median)",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "candidates": [
+        {
+          "layer": "data",
+          "candidate": "Unit/decimal recording slip: 0.147 recorded where 147 RFU was measured (kRFU vs RFU)",
+          "supporting_evidence": "Ratio to dose_3 median is 0.001007, within 2% of factor 0.001; implied corrected value 147.0 sits exactly at the condition median (146.5)",
+          "excluding_evidence": "A genuine near-zero reading is excluded by the exact 1000x relation and by all dose_3 siblings reading 138-155",
+          "evidence_strength": "direct quantitative match"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Check the raw export's unit column and the instrument method for dose_3 r3 (workbook B33)",
+          "expected_if_candidate_1": "Raw value 147 (or 0.147 kRFU) -> recording slip; correct with the factor cited",
+          "expected_if_candidate_2": "Raw value truly 0.147 RFU -> genuine failed well; keep excluded as a failed replicate"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Lock the export unit in the acquisition method so mixed-unit rows cannot recur"
+      ]
+    },
+    {
+      "anomaly_id": "A10",
+      "type": "suspected_unit_factor",
+      "severity": "major",
+      "condition": "dose_3",
+      "evidence_summary": "value 0.147 is 0.001x the condition median 146.5, within 2% of factor 0.001; implied corrected value 147.0",
+      "candidate_layers": [
+        "data"
+      ],
+      "candidates": [
+        {
+          "layer": "data",
+          "candidate": "Unit/decimal recording slip: 0.147 recorded where 147 RFU was measured (kRFU vs RFU)",
+          "supporting_evidence": "Ratio to dose_3 median is 0.001007, within 2% of factor 0.001; implied corrected value 147.0 sits exactly at the condition median (146.5)",
+          "excluding_evidence": "A genuine near-zero reading is excluded by the exact 1000x relation and by all dose_3 siblings reading 138-155",
+          "evidence_strength": "direct quantitative match"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Check the raw export's unit column and the instrument method for dose_3 r3 (workbook B33)",
+          "expected_if_candidate_1": "Raw value 147 (or 0.147 kRFU) -> recording slip; correct with the factor cited",
+          "expected_if_candidate_2": "Raw value truly 0.147 RFU -> genuine failed well; keep excluded as a failed replicate"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Lock the export unit in the acquisition method so mixed-unit rows cannot recur"
+      ]
+    },
+    {
+      "anomaly_id": "A11",
+      "type": "outlier_point",
+      "severity": "critical",
+      "condition": "dose_3",
+      "evidence_summary": "value 250.0 vs condition median 146.5, IQR 9.5, MAD 5.5, n=10; deviation 103.5 (70.65% of median)",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Detector saturation at the 250 RFU ceiling; true value >= 250 (censored)",
+          "supporting_evidence": "Reading equals the stated saturation_value 250 exactly; siblings read 138-155, so the well was far brighter than the condition",
+          "excluding_evidence": "A true value of exactly 250.0 is possible in principle but the equality with the ceiling makes censoring the working interpretation",
+          "evidence_strength": "direct record (ceiling equality)"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Re-read the retained dose_3 r8 sample at lower gain / after dilution",
+          "expected_if_candidate_1": "Reads in the 140-160 range after dilution correction -> saturated bright well, quantify from the diluted read",
+          "expected_if_candidate_2": "Still at ceiling -> genuinely extreme sample; escalate to sample-identity check"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Set acquisition gain so the brightest expected condition stays below 80% of the ceiling"
+      ]
+    },
+    {
+      "anomaly_id": "A12",
+      "type": "instrument_saturation",
+      "severity": "major",
+      "condition": "dose_3",
+      "evidence_summary": "value 250.0 >= saturation_value 250.0; true value unknown (>= reading), censored",
+      "candidate_layers": [
+        "experiment",
+        "data"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Detector saturation at the 250 RFU ceiling; true value >= 250 (censored)",
+          "supporting_evidence": "Reading equals the stated saturation_value 250 exactly; siblings read 138-155, so the well was far brighter than the condition",
+          "excluding_evidence": "A true value of exactly 250.0 is possible in principle but the equality with the ceiling makes censoring the working interpretation",
+          "evidence_strength": "direct record (ceiling equality)"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Re-read the retained dose_3 r8 sample at lower gain / after dilution",
+          "expected_if_candidate_1": "Reads in the 140-160 range after dilution correction -> saturated bright well, quantify from the diluted read",
+          "expected_if_candidate_2": "Still at ceiling -> genuinely extreme sample; escalate to sample-identity check"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Set acquisition gain so the brightest expected condition stays below 80% of the ceiling"
+      ]
+    },
+    {
+      "anomaly_id": "A13",
+      "type": "batch_effect",
+      "severity": "major",
+      "condition": "dose_1",
+      "evidence_summary": "batch C median 150.0 deviates 24.48% from condition median 120.5 (batch mean 150.0, batch n=3)",
+      "candidate_layers": [
+        "experiment"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Batch C dose-stock preparation or calibration shift (+~24%)",
+          "supporting_evidence": "All batch-C points in dose_1 (149/151/150) and dose_2 (188/186/190) sit ~24% above their condition medians; A13/A14 batch_effect and A15 systematic_batch_shift fire on the same batch",
+          "excluding_evidence": "Control batch C is normal (98/101/104), which excludes a whole-instrument shift; a single-well event cannot explain six wells across two conditions",
+          "evidence_strength": "consistent pattern (direct batch records not in materials)"
+        },
+        {
+          "layer": "data",
+          "candidate": "Unit or scaling error on batch C rows",
+          "supporting_evidence": "Batch C rows are uniformly elevated",
+          "excluding_evidence": "Ratio to condition median is ~1.24, not within 2% of any 10/100/1000 unit factor; A10's unit-factor rule did not fire on these rows",
+          "evidence_strength": "excluded by ratio check"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Read the batch C dose-stock preparation record and calibration log for the run window",
+          "expected_if_candidate_1": "A preparation deviation (e.g. stock at ~1.24x nominal) or a batch-C-only calibration entry appears",
+          "expected_if_candidate_2": "Records nominal -> preparation cause weakened; escalate to re-assay of retained batch C aliquots",
+          "cost_time": "30 min, records only"
+        },
+        {
+          "action": "Re-assay one retained dose_1 batch C aliquot alongside a batch A aliquot",
+          "expected_if_candidate_1": "Batch C aliquot still reads ~24% high -> stock/preparation cause",
+          "expected_if_candidate_2": "Reads at batch A level -> original run's batch C wells were affected at run time (position/timing), not the stock"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Rerun dose_1/dose_2 batch C from freshly prepared stock with a passing control before any dose-response claim",
+        "Randomize batch assignment across run order in the rerun so batch and order are not confounded"
+      ]
+    },
+    {
+      "anomaly_id": "A14",
+      "type": "batch_effect",
+      "severity": "major",
+      "condition": "dose_2",
+      "evidence_summary": "batch C median 188.0 deviates 23.68% from condition median 152.0 (batch mean 188.0, batch n=3)",
+      "candidate_layers": [
+        "experiment"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Batch C dose-stock preparation or calibration shift (+~24%)",
+          "supporting_evidence": "All batch-C points in dose_1 (149/151/150) and dose_2 (188/186/190) sit ~24% above their condition medians; A13/A14 batch_effect and A15 systematic_batch_shift fire on the same batch",
+          "excluding_evidence": "Control batch C is normal (98/101/104), which excludes a whole-instrument shift; a single-well event cannot explain six wells across two conditions",
+          "evidence_strength": "consistent pattern (direct batch records not in materials)"
+        },
+        {
+          "layer": "data",
+          "candidate": "Unit or scaling error on batch C rows",
+          "supporting_evidence": "Batch C rows are uniformly elevated",
+          "excluding_evidence": "Ratio to condition median is ~1.24, not within 2% of any 10/100/1000 unit factor; A10's unit-factor rule did not fire on these rows",
+          "evidence_strength": "excluded by ratio check"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Read the batch C dose-stock preparation record and calibration log for the run window",
+          "expected_if_candidate_1": "A preparation deviation (e.g. stock at ~1.24x nominal) or a batch-C-only calibration entry appears",
+          "expected_if_candidate_2": "Records nominal -> preparation cause weakened; escalate to re-assay of retained batch C aliquots",
+          "cost_time": "30 min, records only"
+        },
+        {
+          "action": "Re-assay one retained dose_1 batch C aliquot alongside a batch A aliquot",
+          "expected_if_candidate_1": "Batch C aliquot still reads ~24% high -> stock/preparation cause",
+          "expected_if_candidate_2": "Reads at batch A level -> original run's batch C wells were affected at run time (position/timing), not the stock"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Rerun dose_1/dose_2 batch C from freshly prepared stock with a passing control before any dose-response claim",
+        "Randomize batch assignment across run order in the rerun so batch and order are not confounded"
+      ]
+    },
+    {
+      "anomaly_id": "A15",
+      "type": "systematic_batch_shift",
+      "severity": "major",
+      "condition": null,
+      "evidence_summary": "batch C deviates in the same direction beyond 15.0% in 2 conditions: dose_1 24.48%, dose_2 23.68%; a batch-level cause (preparation, calibration, day) is favored over condition-specific causes",
+      "candidate_layers": [
+        "experiment"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Batch C dose-stock preparation or calibration shift (+~24%)",
+          "supporting_evidence": "All batch-C points in dose_1 (149/151/150) and dose_2 (188/186/190) sit ~24% above their condition medians; A13/A14 batch_effect and A15 systematic_batch_shift fire on the same batch",
+          "excluding_evidence": "Control batch C is normal (98/101/104), which excludes a whole-instrument shift; a single-well event cannot explain six wells across two conditions",
+          "evidence_strength": "consistent pattern (direct batch records not in materials)"
+        },
+        {
+          "layer": "data",
+          "candidate": "Unit or scaling error on batch C rows",
+          "supporting_evidence": "Batch C rows are uniformly elevated",
+          "excluding_evidence": "Ratio to condition median is ~1.24, not within 2% of any 10/100/1000 unit factor; A10's unit-factor rule did not fire on these rows",
+          "evidence_strength": "excluded by ratio check"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Read the batch C dose-stock preparation record and calibration log for the run window",
+          "expected_if_candidate_1": "A preparation deviation (e.g. stock at ~1.24x nominal) or a batch-C-only calibration entry appears",
+          "expected_if_candidate_2": "Records nominal -> preparation cause weakened; escalate to re-assay of retained batch C aliquots",
+          "cost_time": "30 min, records only"
+        },
+        {
+          "action": "Re-assay one retained dose_1 batch C aliquot alongside a batch A aliquot",
+          "expected_if_candidate_1": "Batch C aliquot still reads ~24% high -> stock/preparation cause",
+          "expected_if_candidate_2": "Reads at batch A level -> original run's batch C wells were affected at run time (position/timing), not the stock"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Rerun dose_1/dose_2 batch C from freshly prepared stock with a passing control before any dose-response claim",
+        "Randomize batch assignment across run order in the rerun so batch and order are not confounded"
+      ]
+    },
+    {
+      "anomaly_id": "A16",
+      "type": "duplicate_row",
+      "severity": "minor",
+      "condition": "dose_1",
+      "evidence_summary": "row 20 exactly duplicates row 12 (condition/replicate/value/batch)",
+      "candidate_layers": [
+        "data"
+      ],
+      "candidates": [
+        {
+          "layer": "data",
+          "candidate": "Export duplication of dose_1 r2 (workbook rows B12 and B20 identical)",
+          "supporting_evidence": "Exact duplicate on condition/replicate/value/batch/order",
+          "excluding_evidence": "A genuine second replicate would carry a distinct replicate id and source row",
+          "evidence_strength": "direct record"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Count wells on the plate map for dose_1 batch A",
+          "expected_if_candidate_1": "9 wells -> one row is a duplicate export",
+          "expected_if_candidate_2": "10 wells -> a replicate-id assignment error instead; relabel and keep"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": []
+    },
+    {
+      "anomaly_id": "A17",
+      "type": "replicate_id_conflict",
+      "severity": "minor",
+      "condition": "dose_3",
+      "evidence_summary": "replicate id 'r5' appears with two values 144.0 (row 35) and 147.0 (row 40)",
+      "candidate_layers": [
+        "data"
+      ],
+      "candidates": [
+        {
+          "layer": "data",
+          "candidate": "Replicate-id reuse or transcription conflict: dose_3 r5 appears as 144 (B35) and 147 (B40)",
+          "supporting_evidence": "Same condition+replicate id with two values; both near the condition median",
+          "excluding_evidence": "Neither value is anomalous in magnitude, so this is an identity/records issue, not a measurement outlier",
+          "evidence_strength": "direct record"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Check the plate map / raw export for dose_3 batch B well identities",
+          "expected_if_candidate_1": "Two distinct wells -> relabel one id and keep both values",
+          "expected_if_candidate_2": "One well -> one of the rows is a transcription duplicate; keep the raw-export value"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": []
+    },
+    {
+      "anomaly_id": "A18",
+      "type": "patterned_missingness",
+      "severity": "major",
+      "condition": "dose_3",
+      "evidence_summary": "3 of 4 missing values concentrate in condition 'dose_3'; patterned missingness is evidence, not a nuisance",
+      "candidate_layers": [
+        "experiment",
+        "data"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Dose_3 batch C wells r10-r12 were not run or failed before readout",
+          "supporting_evidence": "3 of 4 missing values concentrate in dose_3 batch C; the three recorded dose_3 batch C wells read normally",
+          "excluding_evidence": "Random missingness is excluded by the concentration (75% in one condition-batch cell)",
+          "evidence_strength": "consistent pattern"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Check the run log / plate map for dose_3 batch C wells r10-r12",
+          "expected_if_candidate_1": "Wells absent or flagged failed -> execution gap; dose_3 batch C effectively n=3 recorded wells",
+          "expected_if_candidate_2": "Wells present in raw export -> export loss; recover values from raw"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Repeat dose_3 batch C to restore n; until then dose_3 claims stay capped at 'suggested'"
+      ]
+    },
+    {
+      "anomaly_id": "A19",
+      "type": "patterned_missingness",
+      "severity": "major",
+      "condition": null,
+      "evidence_summary": "3 of 4 missing values concentrate in batch 'C'; patterned missingness is evidence, not a nuisance",
+      "candidate_layers": [
+        "experiment",
+        "data"
+      ],
+      "candidates": [
+        {
+          "layer": "experiment",
+          "candidate": "Dose_3 batch C wells r10-r12 were not run or failed before readout",
+          "supporting_evidence": "3 of 4 missing values concentrate in dose_3 batch C; the three recorded dose_3 batch C wells read normally",
+          "excluding_evidence": "Random missingness is excluded by the concentration (75% in one condition-batch cell)",
+          "evidence_strength": "consistent pattern"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Check the run log / plate map for dose_3 batch C wells r10-r12",
+          "expected_if_candidate_1": "Wells absent or flagged failed -> execution gap; dose_3 batch C effectively n=3 recorded wells",
+          "expected_if_candidate_2": "Wells present in raw export -> export loss; recover values from raw"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Repeat dose_3 batch C to restore n; until then dose_3 claims stay capped at 'suggested'"
+      ]
+    },
+    {
+      "anomaly_id": "A20",
+      "type": "expectation_deviation",
+      "severity": "major",
+      "condition": "dose_2",
+      "evidence_summary": "observed mean 169.3333 (dev 12.89%) and median 152.0 (dev 1.33%) vs expected 150.0: tolerance ±10.0% exceeded by mean only (outlier-sensitive; check median); expected outside the 95% CI of the mean [150.9294, 187.7372]",
+      "candidate_layers": [
+        "mechanism",
+        "experiment",
+        "data"
+      ],
+      "candidates": [
+        {
+          "layer": "statistics",
+          "candidate": "Mean-based deviation manufactured by A7 (210) and the batch C shift; the condition itself is on target",
+          "supporting_evidence": "Dose_2 median deviation is +1.33% (pass) while mean deviation is +12.89% (fail); batch-stratified medians (A 149, B 152, C 188) show the elevation is batch-bound",
+          "excluding_evidence": "A genuine whole-condition overshoot is excluded by the passing median and the normal batch A/B medians",
+          "evidence_strength": "computed statistic (recomputable from register)"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Recompute the dose_2 expectation check on batch A/B rows only and on the median",
+          "expected_if_candidate_1": "Passes -> deviation was an artifact of A7 + batch C, not a condition-level miss",
+          "expected_if_candidate_2": "Still fails -> genuine dose_2 overshoot; revisit the dose preparation"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": [
+        "Judge dose_2 against its criterion only after the batch C rerun (A15)"
+      ]
+    },
+    {
+      "anomaly_id": "A21",
+      "type": "internal_inconsistency",
+      "severity": "major",
+      "condition": "dose_1",
+      "evidence_summary": "reported mean 135.0 does not recompute from raw rows: recomputed 128.5 (rel. diff 5.06%)",
+      "candidate_layers": [
+        "data",
+        "statistics"
+      ],
+      "candidates": [
+        {
+          "layer": "data",
+          "candidate": "Workbook summary sheet is stale or miscomputed for dose_1 (reported mean 135 vs recomputed 128.5)",
+          "supporting_evidence": "Recomputation from the 10 raw dose_1 rows gives 128.5; control's reported mean (100.0) recomputes exactly, so the summary pipeline works elsewhere",
+          "excluding_evidence": "A raw-row error is unlikely to shift the mean by exactly the summary's excess while leaving the control exact",
+          "evidence_strength": "computed statistic"
+        }
+      ],
+      "no_evidence_in_materials": false,
+      "discrimination_tests": [
+        {
+          "action": "Inspect the summary sheet formula range for dose_1",
+          "expected_if_candidate_1": "Range includes a wrong cell block or a pre-correction value -> summary error; use recomputed 128.5",
+          "expected_if_candidate_2": "Range correct -> a raw row was edited after summarization; find the edited row via file history"
+        }
+      ],
+      "recheck_steps": [],
+      "next_experiment_recommendations": []
+    }
+  ]
+}

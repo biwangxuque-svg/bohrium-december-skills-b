@@ -1,0 +1,51 @@
+{
+  "n": 30,
+  "r_squared": 0.830184,
+  "adj_r_squared": 0.817605,
+  "rmse": 21.630634,
+  "residual_df": 27,
+  "terms": [
+    {
+      "term": "(intercept)",
+      "coef": -5.740677,
+      "se": 6.5198,
+      "t": -0.880499,
+      "p": 0.38636,
+      "ci95": [
+        -19.118202,
+        7.636848
+      ]
+    },
+    {
+      "term": "dose",
+      "coef": -9.514972,
+      "se": 1.783636,
+      "t": -5.334591,
+      "p": 1.2e-05,
+      "ci95": [
+        -13.174691,
+        -5.855252
+      ]
+    },
+    {
+      "term": "biomarker",
+      "coef": 27.854966,
+      "se": 2.785371,
+      "t": 10.000452,
+      "p": 0.0,
+      "ci95": [
+        22.139858,
+        33.570074
+      ]
+    }
+  ],
+  "residual_skewness": -0.628846,
+  "max_abs_std_residual": 3.091164,
+  "target": "response",
+  "predictors": [
+    "dose",
+    "biomarker"
+  ],
+  "rows_dropped_incomplete": 2,
+  "method": "OLS multiple linear regression (complete cases)"
+}

@@ -1,0 +1,410 @@
+{
+  "histogram_dose.svg": [
+    {
+      "bin_left": 0.0,
+      "bin_right": 0.833333,
+      "count": 10
+    },
+    {
+      "bin_left": 0.833333,
+      "bin_right": 1.666667,
+      "count": 0
+    },
+    {
+      "bin_left": 1.666667,
+      "bin_right": 2.5,
+      "count": 0
+    },
+    {
+      "bin_left": 2.5,
+      "bin_right": 3.333333,
+      "count": 0
+    },
+    {
+      "bin_left": 3.333333,
+      "bin_right": 4.166667,
+      "count": 0
+    },
+    {
+      "bin_left": 4.166667,
+      "bin_right": 5.0,
+      "count": 0
+    },
+    {
+      "bin_left": 5.0,
+      "bin_right": 5.833333,
+      "count": 11
+    },
+    {
+      "bin_left": 5.833333,
+      "bin_right": 6.666667,
+      "count": 0
+    },
+    {
+      "bin_left": 6.666667,
+      "bin_right": 7.5,
+      "count": 0
+    },
+    {
+      "bin_left": 7.5,
+      "bin_right": 8.333333,
+      "count": 0
+    },
+    {
+      "bin_left": 8.333333,
+      "bin_right": 9.166667,
+      "count": 0
+    },
+    {
+      "bin_left": 9.166667,
+      "bin_right": 10.0,
+      "count": 11
+    }
+  ],
+  "histogram_response.svg": [
+    {
+      "bin_left": 18.7,
+      "bin_right": 42.141667,
+      "count": 20
+    },
+    {
+      "bin_left": 42.141667,
+      "bin_right": 65.583333,
+      "count": 9
+    },
+    {
+      "bin_left": 65.583333,
+      "bin_right": 89.025,
+      "count": 0
+    },
+    {
+      "bin_left": 89.025,
+      "bin_right": 112.466667,
+      "count": 0
+    },
+    {
+      "bin_left": 112.466667,
+      "bin_right": 135.908333,
+      "count": 0
+    },
+    {
+      "bin_left": 135.908333,
+      "bin_right": 159.35,
+      "count": 0
+    },
+    {
+      "bin_left": 159.35,
+      "bin_right": 182.791667,
+      "count": 0
+    },
+    {
+      "bin_left": 182.791667,
+      "bin_right": 206.233333,
+      "count": 0
+    },
+    {
+      "bin_left": 206.233333,
+      "bin_right": 229.675,
+      "count": 0
+    },
+    {
+      "bin_left": 229.675,
+      "bin_right": 253.116667,
+      "count": 0
+    },
+    {
+      "bin_left": 253.116667,
+      "bin_right": 276.558333,
+      "count": 0
+    },
+    {
+      "bin_left": 276.558333,
+      "bin_right": 300.0,
+      "count": 1
+    }
+  ],
+  "histogram_biomarker.svg": [
+    {
+      "bin_left": 0.8,
+      "bin_right": 1.766667,
+      "count": 10
+    },
+    {
+      "bin_left": 1.766667,
+      "bin_right": 2.733333,
+      "count": 9
+    },
+    {
+      "bin_left": 2.733333,
+      "bin_right": 3.7,
+      "count": 2
+    },
+    {
+      "bin_left": 3.7,
+      "bin_right": 4.666667,
+      "count": 0
+    },
+    {
+      "bin_left": 4.666667,
+      "bin_right": 5.633333,
+      "count": 5
+    },
+    {
+      "bin_left": 5.633333,
+      "bin_right": 6.6,
+      "count": 3
+    },
+    {
+      "bin_left": 6.6,
+      "bin_right": 7.566667,
+      "count": 1
+    },
+    {
+      "bin_left": 7.566667,
+      "bin_right": 8.533333,
+      "count": 1
+    },
+    {
+      "bin_left": 8.533333,
+      "bin_right": 9.5,
+      "count": 0
+    },
+    {
+      "bin_left": 9.5,
+      "bin_right": 10.466667,
+      "count": 0
+    },
+    {
+      "bin_left": 10.466667,
+      "bin_right": 11.433333,
+      "count": 0
+    },
+    {
+      "bin_left": 11.433333,
+      "bin_right": 12.4,
+      "count": 1
+    }
+  ],
+  "boxplot_dose_by_group.svg": [
+    {
+      "group": "control",
+      "n": 10,
+      "q1": 0.0,
+      "median": 0.0,
+      "q3": 0.0,
+      "whisker_low": 0.0,
+      "whisker_high": 0.0,
+      "outliers": []
+    },
+    {
+      "group": "high",
+      "n": 11,
+      "q1": 10.0,
+      "median": 10.0,
+      "q3": 10.0,
+      "whisker_low": 10.0,
+      "whisker_high": 10.0,
+      "outliers": []
+    },
+    {
+      "group": "low",
+      "n": 11,
+      "q1": 5.0,
+      "median": 5.0,
+      "q3": 5.0,
+      "whisker_low": 5.0,
+      "whisker_high": 5.0,
+      "outliers": []
+    }
+  ],
+  "boxplot_response_by_group.svg": [
+    {
+      "group": "control",
+      "n": 10,
+      "q1": 19.575,
+      "median": 20.35,
+      "q3": 20.85,
+      "whisker_low": 18.7,
+      "whisker_high": 21.4,
+      "outliers": []
+    },
+    {
+      "group": "high",
+      "n": 10,
+      "q1": 48.875,
+      "median": 50.15,
+      "q3": 51.375,
+      "whisker_low": 47.9,
+      "whisker_high": 52.3,
+      "outliers": [
+        300.0
+      ]
+    },
+    {
+      "group": "low",
+      "n": 10,
+      "q1": 25.225,
+      "median": 26.1,
+      "q3": 26.725,
+      "whisker_low": 24.7,
+      "whisker_high": 27.2,
+      "outliers": []
+    }
+  ],
+  "boxplot_biomarker_by_group.svg": [
+    {
+      "group": "control",
+      "n": 10,
+      "q1": 1.025,
+      "median": 1.15,
+      "q3": 1.275,
+      "whisker_low": 0.8,
+      "whisker_high": 1.4,
+      "outliers": []
+    },
+    {
+      "group": "high",
+      "n": 11,
+      "q1": 5.2,
+      "median": 5.9,
+      "q3": 6.5,
+      "whisker_low": 4.8,
+      "whisker_high": 7.9,
+      "outliers": [
+        12.4
+      ]
+    },
+    {
+      "group": "low",
+      "n": 11,
+      "q1": 2.25,
+      "median": 2.4,
+      "q3": 2.65,
+      "whisker_low": 2.0,
+      "whisker_high": 2.9,
+      "outliers": []
+    }
+  ],
+  "scatter_response_vs_dose.svg": [
+    {
+      "x": 0.0,
+      "y": 19.2
+    },
+    {
+      "x": 0.0,
+      "y": 20.5
+    },
+    {
+      "x": 0.0,
+      "y": 21.1
+    },
+    {
+      "x": 0.0,
+      "y": 18.7
+    },
+    {
+      "x": 0.0,
+      "y": 20.9
+    },
+    {
+      "x": 0.0,
+      "y": 19.8
+    },
+    {
+      "x": 0.0,
+      "y": 20.2
+    },
+    {
+      "x": 0.0,
+      "y": 21.4
+    },
+    {
+      "x": 0.0,
+      "y": 19.5
+    },
+    {
+      "x": 0.0,
+      "y": 20.7
+    },
+    {
+      "x": 5.0,
+      "y": 25.1
+    },
+    {
+      "x": 5.0,
+      "y": 26.8
+    },
+    {
+      "x": 5.0,
+      "y": 24.9
+    },
+    {
+      "x": 5.0,
+      "y": 27.2
+    },
+    {
+      "x": 5.0,
+      "y": 25.6
+    },
+    {
+      "x": 5.0,
+      "y": 26.3
+    },
+    {
+      "x": 5.0,
+      "y": 24.7
+    },
+    {
+      "x": 5.0,
+      "y": 27.0
+    },
+    {
+      "x": 5.0,
+      "y": 25.9
+    },
+    {
+      "x": 5.0,
+      "y": 26.5
+    },
+    {
+      "x": 10.0,
+      "y": 48.2
+    },
+    {
+      "x": 10.0,
+      "y": 51.5
+    },
+    {
+      "x": 10.0,
+      "y": 49.7
+    },
+    {
+      "x": 10.0,
+      "y": 52.3
+    },
+    {
+      "x": 10.0,
+      "y": 47.9
+    },
+    {
+      "x": 10.0,
+      "y": 50.6
+    },
+    {
+      "x": 10.0,
+      "y": 49.1
+    },
+    {
+      "x": 10.0,
+      "y": 51.0
+    },
+    {
+      "x": 10.0,
+      "y": 48.8
+    },
+    {
+      "x": 10.0,
+      "y": 300.0
+    }
+  ]
+}

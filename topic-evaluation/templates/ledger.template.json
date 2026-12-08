@@ -1,1 +1,241 @@
-{"criteria":[{"id":"testability","label":"Question testability","weight":0.15},{"id":"novelty","label":"Novelty vs closest prior work","weight":0.3},{"id":"significance","label":"Significance","weight":0.2},{"id":"feasibility","label":"Feasibility under stated constraints","weight":0.2},{"id":"risk_manageability","label":"Risk manageability (higher = risks identified and mitigable)","weight":0.15}],"topics":[{"id":"T-example","improvement_suggestions":["Concrete sharpening or missing evidence to supply"],"risks":["scoop: ...","dead-end: ...","method: ..."],"scores":{"feasibility":{"evidence":[{"claim":"Data/compute/time premise as evidenced","locator":"section","source":"S?"}],"score":0},"novelty":{"delta_type":"new_question | new_method | new_population | new_combination | conclusion_revision | none_found","evidence":[{"claim":"Closest prior work and the delta over it","locator":"section/table","source":"S?"}],"score":0},"risk_manageability":{"evidence":[{"claim":"Risk and its mitigation","locator":"section","source":"S?"}],"score":0},"significance":{"evidence":[{"claim":"Who has the problem and what changes","locator":"section","source":"S?"}],"score":0},"testability":{"evidence":[{"claim":"What the source shows","locator":"section/table","source":"S?"}],"score":0}},"sharpened_question":{"baseline":"Comparator the claim must beat","falsifiable":"Concrete result that would make the central claim fail","object":"Bounded population/system/material studied","variables":"What is varied or measured, and the outcome"},"title":"Candidate topic title as given"}]}
+{
+  "criteria": [
+    {
+      "id": "testability",
+      "label": "Question testability",
+      "weight": 0.15
+    },
+    {
+      "id": "novelty",
+      "label": "Novelty vs closest prior work",
+      "weight": 0.3
+    },
+    {
+      "id": "significance",
+      "label": "Significance",
+      "weight": 0.2
+    },
+    {
+      "id": "feasibility",
+      "label": "Feasibility under stated constraints",
+      "weight": 0.2
+    },
+    {
+      "id": "risk_manageability",
+      "label": "Risk manageability (higher = risks identified and mitigable)",
+      "weight": 0.15
+    }
+  ],
+  "evidence_scope": {
+    "description": "Literature basis for novelty judgements (provided records / named databases with dates)",
+    "sources": [
+      {
+        "id": "S1",
+        "description": "...",
+        "date_range": "..."
+      }
+    ],
+    "search_protocol": {
+      "databases": [],
+      "queries": [],
+      "screening": {
+        "identified": 0,
+        "screened": 0,
+        "included": 0,
+        "excluded_with_reasons": []
+      }
+    }
+  },
+  "topics": [
+    {
+      "id": "T-example",
+      "title": "Candidate topic title as given",
+      "sharpened_question": {
+        "object": "Bounded population/system/material studied",
+        "variables": "What is varied or measured, and the outcome",
+        "baseline": "Comparator the claim must beat",
+        "falsifiable": "Concrete result that would make the central claim fail"
+      },
+      "closest_prior_work": [
+        {
+          "source_id": "S1",
+          "task": "...",
+          "method": "...",
+          "data": "...",
+          "evaluation": "...",
+          "conclusion": "...",
+          "comparable": true,
+          "noncomparable_reason": "",
+          "covers_delta": false,
+          "coverage_locator": ""
+        }
+      ],
+      "delta": {
+        "statement": "One sentence: what this topic does that the closest work did not",
+        "dimensions": {
+          "method": "...",
+          "data": "...",
+          "conclusion": "..."
+        }
+      },
+      "scores": {
+        "testability": {
+          "score": 0,
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "section/table",
+              "claim": "What the source shows",
+              "kind": "fact"
+            }
+          ]
+        },
+        "novelty": {
+          "score": 0,
+          "delta_type": "new_question | new_method | new_population | new_combination | conclusion_revision | none_found",
+          "nonobvious_argument": "Required if new_population/new_combination scored >=4",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "section/table",
+              "claim": "Closest prior work and the delta over it",
+              "kind": "fact"
+            }
+          ]
+        },
+        "significance": {
+          "score": 0,
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "section",
+              "claim": "Who has the problem and what changes",
+              "kind": "fact"
+            }
+          ]
+        },
+        "feasibility": {
+          "score": 0,
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "section",
+              "claim": "Data/compute/time premise as evidenced",
+              "kind": "fact"
+            }
+          ]
+        },
+        "risk_manageability": {
+          "score": 0,
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "section",
+              "claim": "Risk and its mitigation",
+              "kind": "fact"
+            }
+          ]
+        }
+      },
+      "feasibility_premises": [
+        {
+          "premise": "data_access",
+          "status": "evidenced | assumed | missing",
+          "evidence": {
+            "source": "S1",
+            "locator": "section",
+            "claim": "..."
+          },
+          "note": ""
+        },
+        {
+          "premise": "compute",
+          "status": "assumed",
+          "evidence": null,
+          "note": "stated assumption"
+        },
+        {
+          "premise": "equipment",
+          "status": "missing",
+          "evidence": null,
+          "note": ""
+        },
+        {
+          "premise": "time_window",
+          "status": "missing",
+          "evidence": null,
+          "note": ""
+        },
+        {
+          "premise": "skills",
+          "status": "missing",
+          "evidence": null,
+          "note": ""
+        },
+        {
+          "premise": "ethics_compliance",
+          "status": "missing",
+          "evidence": null,
+          "note": ""
+        }
+      ],
+      "risks": [
+        {
+          "type": "scoop",
+          "description": "...",
+          "probability": "low | medium | high",
+          "impact": "low | medium | high",
+          "mitigation": "..."
+        },
+        {
+          "type": "dead_end",
+          "description": "...",
+          "probability": "low",
+          "impact": "low",
+          "mitigation": "..."
+        },
+        {
+          "type": "method",
+          "description": "...",
+          "probability": "low",
+          "impact": "low",
+          "mitigation": "..."
+        }
+      ],
+      "conclusion": {
+        "decision": "...",
+        "conditions": "...",
+        "what_would_change": "..."
+      },
+      "improvement_suggestions": [
+        "Concrete sharpening or missing evidence to supply"
+      ]
+    }
+  ],
+  "conflicting_evidence": [
+    {
+      "topic_id": "T-example",
+      "source_a": "S1",
+      "source_b": "S2",
+      "conflict": "...",
+      "resolution": "...",
+      "resolution_basis": "why the stronger/more direct source wins"
+    }
+  ],
+  "research_gaps": [
+    {
+      "gap": "...",
+      "related_topics": [
+        "T-example"
+      ],
+      "evidence": [
+        {
+          "source": "S1",
+          "locator": "section",
+          "claim": "...",
+          "kind": "fact"
+        }
+      ]
+    }
+  ]
+}

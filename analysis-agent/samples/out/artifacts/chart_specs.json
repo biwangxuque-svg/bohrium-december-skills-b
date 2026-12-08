@@ -1,0 +1,96 @@
+[
+  {
+    "type": "histogram",
+    "column": "dose",
+    "bins": 12,
+    "n": 32,
+    "x_range": [
+      0.0,
+      10.0
+    ],
+    "y_starts_at_zero": true
+  },
+  {
+    "type": "histogram",
+    "column": "response",
+    "bins": 12,
+    "n": 30,
+    "x_range": [
+      18.7,
+      300.0
+    ],
+    "y_starts_at_zero": true
+  },
+  {
+    "type": "histogram",
+    "column": "biomarker",
+    "bins": 12,
+    "n": 32,
+    "x_range": [
+      0.8,
+      12.4
+    ],
+    "y_starts_at_zero": true
+  },
+  {
+    "type": "boxplot",
+    "group_column": "group",
+    "value_column": "dose",
+    "groups": [
+      "control",
+      "high",
+      "low"
+    ],
+    "y_range": [
+      -0.8,
+      10.8
+    ],
+    "note": "red dots = points beyond 1.5*IQR fences"
+  },
+  {
+    "type": "boxplot",
+    "group_column": "group",
+    "value_column": "response",
+    "groups": [
+      "control",
+      "high",
+      "low"
+    ],
+    "y_range": [
+      -3.804,
+      322.504
+    ],
+    "note": "red dots = points beyond 1.5*IQR fences"
+  },
+  {
+    "type": "boxplot",
+    "group_column": "group",
+    "value_column": "biomarker",
+    "groups": [
+      "control",
+      "high",
+      "low"
+    ],
+    "y_range": [
+      -0.128,
+      13.328
+    ],
+    "note": "red dots = points beyond 1.5*IQR fences"
+  },
+  {
+    "type": "scatter",
+    "x": "dose",
+    "y": "response",
+    "n": 30,
+    "ols_slope": 5.471,
+    "ols_intercept": 13.015,
+    "x_range": [
+      -0.6,
+      10.6
+    ],
+    "y_range": [
+      1.822,
+      316.878
+    ]
+  }
+]

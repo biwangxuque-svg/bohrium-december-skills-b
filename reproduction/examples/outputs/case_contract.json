@@ -1,0 +1,19 @@
+{
+  "case_id": "EXAMPLE-REPRO-001",
+  "output_contract_fields": [
+    "overall_verdict",
+    "verdict_table",
+    "target_inventory",
+    "discrepancies",
+    "attribution",
+    "materials_register",
+    "method_elements",
+    "parameters",
+    "environment",
+    "sensitivity",
+    "rerun_instructions",
+    "uncertainty",
+    "summary",
+    "reproduction_report"
+  ]
+}

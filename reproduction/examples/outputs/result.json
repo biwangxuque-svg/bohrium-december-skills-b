@@ -1,0 +1,994 @@
+{
+  "artifacts": [
+    "result.json",
+    "case_contract.json",
+    "verdicts.json",
+    "verdict_table.md",
+    "discrepancy_register.md",
+    "materials_register.md",
+    "method_elements.md",
+    "parameter_table.md",
+    "sensitivity.json",
+    "reproduction_report.md",
+    "rerun_manifest.json",
+    "self_check.json",
+    "targets.json",
+    "obtained.json",
+    "parameters.json",
+    "method_elements.json",
+    "materials.json",
+    "attribution.json",
+    "runs.json",
+    "env_snapshot.json"
+  ],
+  "attribution": [
+    {
+      "attributed_cause": "underspecified_parameter",
+      "causes": [
+        {
+          "check": "identify samples at exactly 0.500 and recompute T1 under both tie rules",
+          "label": "underspecified_parameter",
+          "rank": 1,
+          "result": "one positive sample (P01) sits at 0.500; the strict > reading matches T1 exactly (0.8333 vs 0.833), >= gives 0.8500",
+          "status": "ran",
+          "supports": true
+        },
+        {
+          "check": "recompute accuracy from confusion counts by an independent path",
+          "label": "implementation_difference",
+          "rank": 2,
+          "result": "confusion counts in checks.json reproduce every variant's accuracy exactly",
+          "status": "ran",
+          "supports": false
+        },
+        {
+          "check": "recompute all targets under the Appendix A z-score normalization reading",
+          "label": "underspecified_parameter",
+          "rank": 3,
+          "result": "normalization matches T1 by coincidence (TP=25, FP=5) but fails T2/T3; refuted as the pipeline behind Table 2 (see T3)",
+          "status": "ran",
+          "supports": false
+        }
+      ],
+      "missing_evidence": null,
+      "state": "resolved",
+      "target_id": "T1"
+    },
+    {
+      "attributed_cause": "underspecified_parameter",
+      "causes": [
+        {
+          "check": "recompute T2 under both tie rules and the normalization reading",
+          "label": "underspecified_parameter",
+          "rank": 1,
+          "result": "strict > is the unique variant matching T2 (0.8000); >= and normalization both give 0.8333",
+          "status": "ran",
+          "supports": true
+        },
+        {
+          "check": "recompute sensitivity from confusion counts by an independent path",
+          "label": "implementation_difference",
+          "rank": 2,
+          "result": "counts in checks.json reproduce every variant's sensitivity exactly",
+          "status": "ran",
+          "supports": false
+        }
+      ],
+      "missing_evidence": null,
+      "state": "resolved",
+      "target_id": "T2"
+    },
+    {
+      "attributed_cause": "underspecified_parameter",
+      "causes": [
+        {
+          "check": "recompute T3 under the Appendix A normalization reading",
+          "label": "underspecified_parameter",
+          "rank": 1,
+          "result": "normalization gives specificity 0.8333, outside tolerance, while both raw-score tie readings give 0.8667; the underspecified/conflicting preprocessing statement drives T3's variant-dependence and the Appendix A reading is refuted as the Table 2 pipeline",
+          "status": "ran",
+          "supports": true
+        },
+        {
+          "check": "recompute specificity from confusion counts by an independent path",
+          "label": "implementation_difference",
+          "rank": 2,
+          "result": "counts in checks.json reproduce every variant's specificity exactly; no negative sample sits at 0.500, so T3 is tie-rule insensitive",
+          "status": "ran",
+          "supports": false
+        }
+      ],
+      "missing_evidence": null,
+      "state": "resolved",
+      "target_id": "T3"
+    },
+    {
+      "attributed_cause": null,
+      "causes": [
+        {
+          "check": "recompute AUC by an independent path (full-ROC trapezoidal vs rank-based)",
+          "label": "implementation_difference",
+          "rank": 1,
+          "result": "both paths give 0.9250, abs diff 0.0",
+          "status": "ran",
+          "supports": false
+        },
+        {
+          "check": "coarse-grid trapezoidal AUC at decile thresholds (candidate metric variant)",
+          "label": "underspecified_parameter",
+          "rank": 2,
+          "result": "0.9228 — closer to 0.91 but still outside the 0.01 near band; does not explain the reported value",
+          "status": "ran",
+          "supports": false
+        },
+        {
+          "check": "recompute AUC on pooled train+test scores",
+          "label": "data_version",
+          "rank": 3,
+          "result": "no train scores are provided",
+          "status": "cannot_run",
+          "supports": null
+        },
+        {
+          "check": "find a computation on the released scores that yields 0.91",
+          "label": "reporting_error",
+          "rank": 4,
+          "result": "no defensible computation on the released scores yields 0.91; provided materials cannot discriminate reporting error from data version",
+          "status": "cannot_run",
+          "supports": null
+        }
+      ],
+      "missing_evidence": "per-sample scores from the paper's own run, or the train scores if pooling is the explanation",
+      "state": "narrowed",
+      "target_id": "T4"
+    }
+  ],
+  "case_id": "EXAMPLE-REPRO-001",
+  "contract_mapping": {
+    "attribution": "attribution",
+    "discrepancies": "discrepancies",
+    "environment": "environment",
+    "materials_register": "materials_register",
+    "method_elements": "method_elements",
+    "overall_verdict": "overall_verdict",
+    "parameters": "parameters",
+    "reproduction_report": "reproduction_report",
+    "rerun_instructions": "rerun_instructions",
+    "sensitivity": "sensitivity",
+    "summary": "summary",
+    "target_inventory": "target_inventory",
+    "uncertainty": "uncertainty",
+    "verdict_table": "verdict_table"
+  },
+  "discrepancies": [
+    {
+      "attributed_cause": "underspecified_parameter",
+      "attribution_state": "resolved",
+      "causes": [
+        {
+          "check": "identify samples at exactly 0.500 and recompute T1 under both tie rules",
+          "label": "underspecified_parameter",
+          "rank": 1,
+          "result": "one positive sample (P01) sits at 0.500; the strict > reading matches T1 exactly (0.8333 vs 0.833), >= gives 0.8500",
+          "status": "ran",
+          "supports": true
+        },
+        {
+          "check": "recompute accuracy from confusion counts by an independent path",
+          "label": "implementation_difference",
+          "rank": 2,
+          "result": "confusion counts in checks.json reproduce every variant's accuracy exactly",
+          "status": "ran",
+          "supports": false
+        },
+        {
+          "check": "recompute all targets under the Appendix A z-score normalization reading",
+          "label": "underspecified_parameter",
+          "rank": 3,
+          "result": "normalization matches T1 by coincidence (TP=25, FP=5) but fails T2/T3; refuted as the pipeline behind Table 2 (see T3)",
+          "status": "ran",
+          "supports": false
+        }
+      ],
+      "missing": null,
+      "missing_evidence": null,
+      "name": "accuracy",
+      "obtained": [
+        {
+          "basis": "outside_bands",
+          "diff": 0.017000000000000015,
+          "value": 0.85,
+          "variant": "ge_threshold",
+          "verdict": "mismatch"
+        },
+        {
+          "basis": "within_tolerance",
+          "diff": 0.00033333333333340764,
+          "value": 0.8333333333333334,
+          "variant": "gt_threshold",
+          "verdict": "match"
+        },
+        {
+          "basis": "within_tolerance",
+          "diff": 0.00033333333333340764,
+          "value": 0.8333333333333334,
+          "variant": "normalized_z0",
+          "verdict": "match"
+        }
+      ],
+      "reason": null,
+      "reported": 0.833,
+      "source_locator": "Table 2, row 1",
+      "target_id": "T1",
+      "verdict": "variant_dependent"
+    },
+    {
+      "attributed_cause": "underspecified_parameter",
+      "attribution_state": "resolved",
+      "causes": [
+        {
+          "check": "recompute T2 under both tie rules and the normalization reading",
+          "label": "underspecified_parameter",
+          "rank": 1,
+          "result": "strict > is the unique variant matching T2 (0.8000); >= and normalization both give 0.8333",
+          "status": "ran",
+          "supports": true
+        },
+        {
+          "check": "recompute sensitivity from confusion counts by an independent path",
+          "label": "implementation_difference",
+          "rank": 2,
+          "result": "counts in checks.json reproduce every variant's sensitivity exactly",
+          "status": "ran",
+          "supports": false
+        }
+      ],
+      "missing": null,
+      "missing_evidence": null,
+      "name": "sensitivity",
+      "obtained": [
+        {
+          "basis": "outside_bands",
+          "diff": 0.033333333333333326,
+          "value": 0.8333333333333334,
+          "variant": "ge_threshold",
+          "verdict": "mismatch"
+        },
+        {
+          "basis": "within_tolerance",
+          "diff": 0.0,
+          "value": 0.8,
+          "variant": "gt_threshold",
+          "verdict": "match"
+        },
+        {
+          "basis": "outside_bands",
+          "diff": 0.033333333333333326,
+          "value": 0.8333333333333334,
+          "variant": "normalized_z0",
+          "verdict": "mismatch"
+        }
+      ],
+      "reason": null,
+      "reported": 0.8,
+      "source_locator": "Table 2, row 2",
+      "target_id": "T2",
+      "verdict": "variant_dependent"
+    },
+    {
+      "attributed_cause": "underspecified_parameter",
+      "attribution_state": "resolved",
+      "causes": [
+        {
+          "check": "recompute T3 under the Appendix A normalization reading",
+          "label": "underspecified_parameter",
+          "rank": 1,
+          "result": "normalization gives specificity 0.8333, outside tolerance, while both raw-score tie readings give 0.8667; the underspecified/conflicting preprocessing statement drives T3's variant-dependence and the Appendix A reading is refuted as the Table 2 pipeline",
+          "status": "ran",
+          "supports": true
+        },
+        {
+          "check": "recompute specificity from confusion counts by an independent path",
+          "label": "implementation_difference",
+          "rank": 2,
+          "result": "counts in checks.json reproduce every variant's specificity exactly; no negative sample sits at 0.500, so T3 is tie-rule insensitive",
+          "status": "ran",
+          "supports": false
+        }
+      ],
+      "missing": null,
+      "missing_evidence": null,
+      "name": "specificity",
+      "obtained": [
+        {
+          "basis": "within_tolerance",
+          "diff": -0.0003333333333332966,
+          "value": 0.8666666666666667,
+          "variant": "ge_threshold",
+          "verdict": "match"
+        },
+        {
+          "basis": "within_tolerance",
+          "diff": -0.0003333333333332966,
+          "value": 0.8666666666666667,
+          "variant": "gt_threshold",
+          "verdict": "match"
+        },
+        {
+          "basis": "outside_bands",
+          "diff": -0.03366666666666662,
+          "value": 0.8333333333333334,
+          "variant": "normalized_z0",
+          "verdict": "mismatch"
+        }
+      ],
+      "reason": null,
+      "reported": 0.867,
+      "source_locator": "Table 2, row 3",
+      "target_id": "T3",
+      "verdict": "variant_dependent"
+    },
+    {
+      "attributed_cause": null,
+      "attribution_state": "narrowed",
+      "causes": [
+        {
+          "check": "recompute AUC by an independent path (full-ROC trapezoidal vs rank-based)",
+          "label": "implementation_difference",
+          "rank": 1,
+          "result": "both paths give 0.9250, abs diff 0.0",
+          "status": "ran",
+          "supports": false
+        },
+        {
+          "check": "coarse-grid trapezoidal AUC at decile thresholds (candidate metric variant)",
+          "label": "underspecified_parameter",
+          "rank": 2,
+          "result": "0.9228 — closer to 0.91 but still outside the 0.01 near band; does not explain the reported value",
+          "status": "ran",
+          "supports": false
+        },
+        {
+          "check": "recompute AUC on pooled train+test scores",
+          "label": "data_version",
+          "rank": 3,
+          "result": "no train scores are provided",
+          "status": "cannot_run",
+          "supports": null
+        },
+        {
+          "check": "find a computation on the released scores that yields 0.91",
+          "label": "reporting_error",
+          "rank": 4,
+          "result": "no defensible computation on the released scores yields 0.91; provided materials cannot discriminate reporting error from data version",
+          "status": "cannot_run",
+          "supports": null
+        }
+      ],
+      "missing": null,
+      "missing_evidence": "per-sample scores from the paper's own run, or the train scores if pooling is the explanation",
+      "name": "AUC",
+      "obtained": [
+        {
+          "basis": "outside_bands",
+          "diff": 0.012777777777777777,
+          "value": 0.9227777777777778,
+          "variant": "coarse_grid_auc",
+          "verdict": "mismatch"
+        },
+        {
+          "basis": "outside_bands",
+          "diff": 0.015000000000000013,
+          "value": 0.925,
+          "variant": "independent_recompute_full_roc",
+          "verdict": "mismatch"
+        },
+        {
+          "basis": "outside_bands",
+          "diff": 0.015000000000000013,
+          "value": 0.925,
+          "variant": "rank_auc",
+          "verdict": "mismatch"
+        }
+      ],
+      "reason": null,
+      "reported": 0.91,
+      "source_locator": "Section 4, paragraph 1",
+      "target_id": "T4",
+      "verdict": "mismatch"
+    },
+    {
+      "attributed_cause": null,
+      "attribution_state": "pending",
+      "causes": [],
+      "missing": [
+        "external cohort per-sample scores and labels (paper states data available on request; not provided)"
+      ],
+      "missing_evidence": null,
+      "name": "external validation accuracy",
+      "obtained": [],
+      "reason": null,
+      "reported": 0.86,
+      "source_locator": "Section 4, paragraph 1",
+      "target_id": "T6",
+      "verdict": "not_attemptable"
+    }
+  ],
+  "environment": {
+    "declared_mismatches": [],
+    "implementation": "CPython",
+    "input_files": [
+      {
+        "path": "raw_data.csv",
+        "sha256": "3e1d74fbf7df71cf934ac57a5202f543c0188be800433caf68468b291cb16527",
+        "size_bytes": 791
+      },
+      {
+        "path": "targets.json",
+        "sha256": "1b3e1b505d0bd31b4027b29c69f9759f49a5c0ecb4b4187afa8bbed8d2f1875f",
+        "size_bytes": 3051
+      },
+      {
+        "path": "paper-excerpt.md",
+        "sha256": "1968527d248fef83b59dc64631c4c0f23fa9a4b4a218ef4133073828284ab57d",
+        "size_bytes": 1323
+      }
+    ],
+    "input_files_count": 3,
+    "packages_count": 48,
+    "platform": "Linux 7.0.0-44-generic x86_64",
+    "python_version": "3.12.3"
+  },
+  "grade_basis": {
+    "attempted": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5"
+    ],
+    "central_fatal_attributed": [],
+    "central_not_attemptable": [],
+    "flagged_central": [],
+    "match": [],
+    "mismatch": [
+      "T4"
+    ],
+    "near": [
+      "T5"
+    ],
+    "not_attemptable": [
+      "T6"
+    ],
+    "not_attempted": [],
+    "sub_case": null,
+    "variant_dependent": [
+      "T1",
+      "T2",
+      "T3"
+    ]
+  },
+  "materials_register": [
+    {
+      "blocks": [],
+      "declared_where": "examples/paper-excerpt.md (banner-declared synthetic)",
+      "material": "paper excerpt (synthetic worked example)",
+      "status": "located",
+      "version": "as provided in examples/"
+    },
+    {
+      "blocks": [],
+      "declared_where": "Section 3 ('released with this excerpt')",
+      "material": "per-sample scores and labels (evaluation set)",
+      "status": "located",
+      "version": "examples/raw_data.csv; SHA-256 recorded in env_snapshot.json"
+    },
+    {
+      "blocks": [
+        "T6"
+      ],
+      "declared_where": "Section 4",
+      "material": "external cohort per-sample scores and labels (paper states data available on request; not provided)",
+      "status": "missing",
+      "version": null
+    }
+  ],
+  "method_elements": [
+    {
+      "element": "data",
+      "locator": "Section 3; released as raw_data.csv",
+      "paper_statement": "Per-sample scores and labels released with the excerpt (60 samples).",
+      "restored_value": "examples/raw_data.csv (60 rows; SHA-256 in env_snapshot.json)",
+      "status": "stated"
+    },
+    {
+      "element": "preprocessing",
+      "locator": "Section 3 vs Appendix A (conflicting statements)",
+      "paper_statement": "Section 3 classifies raw scores at 0.5; Appendix A says scores were z-score normalized with threshold 0. The two statements cannot both describe Table 2.",
+      "restored_value": "Both readings run as variants (raw-score primary; normalized_z0 variant)",
+      "status": "stated"
+    },
+    {
+      "element": "model",
+      "locator": "Section 3",
+      "paper_statement": "Threshold classifier on screening scores in [0, 1].",
+      "restored_value": "Threshold classifier, threshold 0.5",
+      "status": "stated"
+    },
+    {
+      "affected_targets": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "decision_ref": "D-001",
+      "element": "hyperparameters",
+      "locator": "Section 3 (threshold stated; tie rule not stated)",
+      "obstacle_grade": "inferable",
+      "paper_statement": "Threshold 0.5 stated; the tie rule at exactly 0.5 is never stated (prose: 'above the threshold').",
+      "restored_value": "Both tie readings run as variants (ge_threshold, gt_threshold)",
+      "status": "missing"
+    },
+    {
+      "affected_targets": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5"
+      ],
+      "element": "random_seed",
+      "justification": "All targets are deterministic functions of the released per-sample scores; no sampling or training occurs, so no seed can change any value. Verified by independent recomputation paths agreeing exactly (checks.json).",
+      "obstacle_grade": "negligible",
+      "paper_statement": "No seed mentioned; the computation is a deterministic recomputation from released scores.",
+      "restored_value": "No stochastic step; seed not applicable",
+      "status": "missing"
+    },
+    {
+      "affected_targets": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5"
+      ],
+      "element": "environment_versions",
+      "justification": "Recomputation uses only integer counts and elementary float arithmetic in the Python standard library; two independent AUC paths agree to 0.0, so library-version drift cannot plausibly move any verdict.",
+      "obstacle_grade": "negligible",
+      "paper_statement": "No software environment declared in the excerpt.",
+      "restored_value": "Recorded in env_snapshot.json (stdlib-only scripts)",
+      "status": "missing"
+    },
+    {
+      "element": "evaluation_metric",
+      "locator": "Section 3; Table 2",
+      "paper_statement": "Accuracy, sensitivity, specificity, AUC named; the AUC computation variant is not stated.",
+      "restored_value": "Rank-based (Mann-Whitney) AUC primary; full-ROC trapezoidal and coarse-grid trapezoidal run as discriminating checks (D-002)",
+      "status": "inferred"
+    },
+    {
+      "element": "split_protocol",
+      "locator": "Section 3",
+      "paper_statement": "60-sample evaluation set (30 positive / 30 negative); no train/test split described.",
+      "restored_value": "Full 60-sample set as released",
+      "status": "stated"
+    }
+  ],
+  "overall_verdict": "partially_reproduced",
+  "parameters": [
+    {
+      "alternatives": null,
+      "conflicts": [],
+      "locator": "Section 3; Table 2 caption",
+      "parameter": "classification threshold",
+      "provenance": "paper",
+      "value_used": 0.5
+    },
+    {
+      "alternatives": ">= 0.5 vs > 0.5",
+      "conflicts": [
+        "Section 3 prose says 'above the threshold' but never states the tie rule; Table 2 values discriminate the readings"
+      ],
+      "decision_ref": "D-001",
+      "parameter": "tie rule at score exactly 0.5",
+      "provenance": "reproducer",
+      "value_used": "both readings run as variants (ge_threshold: >= 0.5; gt_threshold: > 0.5)"
+    },
+    {
+      "alternatives": "raw vs z-normalized",
+      "conflicts": [
+        "Appendix A normalization statement conflicts with the Section 3 raw-score classification behind Table 2"
+      ],
+      "locator": "Section 3 (raw scores) vs Appendix A (z-score normalization)",
+      "parameter": "score preprocessing",
+      "provenance": "paper",
+      "value_used": "raw scores (primary variants); z-score normalized with threshold 0 (normalized_z0 variant)"
+    },
+    {
+      "alternatives": "rank-based vs trapezoidal variants",
+      "conflicts": [],
+      "decision_ref": "D-002",
+      "parameter": "AUC computation variant",
+      "provenance": "reproducer",
+      "value_used": "rank-based Mann-Whitney (primary); full-ROC trapezoidal and coarse-grid trapezoidal as discriminating checks"
+    }
+  ],
+  "reproduction_report": "reproduction_report.md",
+  "rerun_instructions": [
+    "python3 scripts/reproduce_example.py examples/raw_data.csv --out-dir examples/outputs",
+    "python3 scripts/env_snapshot.py --out examples/outputs/env_snapshot.json examples/raw_data.csv examples/targets.json examples/paper-excerpt.md",
+    "python3 scripts/compare_results.py examples/targets.json examples/outputs/obtained.json --out-dir examples/outputs",
+    "python3 $SKILL_DIR/scripts/reproduce.py init --case /input/case.json --out-dir /app/output",
+    "python3 $SKILL_DIR/scripts/env_snapshot.py --out /app/work/env_snapshot.json <input files...>",
+    "python3 $SKILL_DIR/scripts/reproduce.py finalize --case /input/case.json --targets /app/work/targets.json --obtained /app/work/obtained.json --method-elements /app/work/method_elements.json --materials /app/work/materials.json --parameters /app/work/parameters.json --attribution /app/work/attribution.json --runs /app/work/runs.json --env-snapshot /app/work/env_snapshot.json --out-dir /app/output",
+    "python3 $SKILL_DIR/scripts/reproduce.py verify --out-dir /app/output --case /input/case.json"
+  ],
+  "sensitivity": {},
+  "sources": [
+    "Section 4, paragraph 1",
+    "Table 2, row 1",
+    "Table 2, row 2",
+    "Table 2, row 3"
+  ],
+  "status": "complete",
+  "summary": "Graded verdict partially_reproduced over 6 targets ({'variant_dependent': 3, 'mismatch': 1, 'near': 1, 'not_attemptable': 1}); basis in grade_basis.",
+  "target_inventory": [
+    {
+      "attemptable": true,
+      "central": true,
+      "conditions": "threshold 0.5, 60-sample evaluation set (30 positive / 30 negative); tie rule at exactly 0.5 not stated; Appendix A normalization reading conflicts with Section 3 raw-score reading",
+      "id": "T1",
+      "name": "accuracy",
+      "reported": 0.833,
+      "reported_text": "83.3%",
+      "source_locator": "Table 2, row 1",
+      "tolerance": {
+        "type": "abs",
+        "value": 0.005
+      }
+    },
+    {
+      "attemptable": true,
+      "central": true,
+      "conditions": "same classifier and evaluation set as T1",
+      "id": "T2",
+      "name": "sensitivity",
+      "reported": 0.8,
+      "reported_text": "80.0%",
+      "source_locator": "Table 2, row 2",
+      "tolerance": {
+        "type": "abs",
+        "value": 0.005
+      }
+    },
+    {
+      "attemptable": true,
+      "central": true,
+      "conditions": "same classifier and evaluation set as T1",
+      "id": "T3",
+      "name": "specificity",
+      "reported": 0.867,
+      "reported_text": "86.7%",
+      "source_locator": "Table 2, row 3",
+      "tolerance": {
+        "type": "abs",
+        "value": 0.005
+      }
+    },
+    {
+      "attemptable": true,
+      "central": true,
+      "conditions": "evaluation set scores; AUC computation variant not stated",
+      "id": "T4",
+      "name": "AUC",
+      "reported": 0.91,
+      "reported_text": "0.91",
+      "source_locator": "Section 4, paragraph 1",
+      "tolerance": {
+        "type": "abs",
+        "value": 0.005
+      }
+    },
+    {
+      "attemptable": true,
+      "central": true,
+      "conditions": "30 positive samples in evaluation set",
+      "id": "T5",
+      "name": "mean positive score",
+      "reported": 0.65,
+      "reported_text": "0.65",
+      "source_locator": "Section 4, paragraph 1",
+      "tolerance": {
+        "type": "abs",
+        "value": 0.001
+      }
+    },
+    {
+      "attemptable": false,
+      "central": false,
+      "centrality_basis": "External-cohort claim is a secondary generalization claim; the paper's central claims are the Table 2 metrics and AUC on the released evaluation set.",
+      "conditions": "external validation cohort; cohort size and composition not stated",
+      "id": "T6",
+      "missing": [
+        "external cohort per-sample scores and labels (paper states data available on request; not provided)"
+      ],
+      "name": "external validation accuracy",
+      "reported": 0.86,
+      "reported_text": "86%",
+      "source_locator": "Section 4, paragraph 1",
+      "tolerance": {
+        "type": "abs",
+        "value": 0.005
+      }
+    }
+  ],
+  "uncertainties": [
+    "T6: not attemptable; missing external cohort per-sample scores and labels (paper states data available on request; not provided)",
+    "T6: attribution pending"
+  ],
+  "uncertainty": [
+    "T6: not attemptable; missing external cohort per-sample scores and labels (paper states data available on request; not provided)",
+    "T6: attribution pending"
+  ],
+  "unfilled_contract_fields": [],
+  "verdict_summary": {
+    "mismatch": 1,
+    "near": 1,
+    "not_attemptable": 1,
+    "variant_dependent": 3
+  },
+  "verdict_table": [
+    {
+      "central": true,
+      "flags": [],
+      "id": "T1",
+      "name": "accuracy",
+      "obtained": [
+        {
+          "basis": "outside_bands",
+          "diff": 0.017000000000000015,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "rel_diff": 0.02040816326530614,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.85,
+          "variant": "ge_threshold",
+          "verdict": "mismatch"
+        },
+        {
+          "basis": "within_tolerance",
+          "diff": 0.00033333333333340764,
+          "match_stability": 1.0,
+          "n_seeds": 1,
+          "rel_diff": 0.00040016006402569945,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.8333333333333334,
+          "variant": "gt_threshold",
+          "verdict": "match"
+        },
+        {
+          "basis": "within_tolerance",
+          "diff": 0.00033333333333340764,
+          "match_stability": 1.0,
+          "n_seeds": 1,
+          "rel_diff": 0.00040016006402569945,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.8333333333333334,
+          "variant": "normalized_z0",
+          "verdict": "match"
+        }
+      ],
+      "reported": 0.833,
+      "reported_ci": null,
+      "reported_text": "83.3%",
+      "source_locator": "Table 2, row 1",
+      "tolerance_abs": 0.005,
+      "verdict": "variant_dependent"
+    },
+    {
+      "central": true,
+      "flags": [],
+      "id": "T2",
+      "name": "sensitivity",
+      "obtained": [
+        {
+          "basis": "outside_bands",
+          "diff": 0.033333333333333326,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "rel_diff": 0.04166666666666666,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.8333333333333334,
+          "variant": "ge_threshold",
+          "verdict": "mismatch"
+        },
+        {
+          "basis": "within_tolerance",
+          "diff": 0.0,
+          "match_stability": 1.0,
+          "n_seeds": 1,
+          "rel_diff": 0.0,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.8,
+          "variant": "gt_threshold",
+          "verdict": "match"
+        },
+        {
+          "basis": "outside_bands",
+          "diff": 0.033333333333333326,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "rel_diff": 0.04166666666666666,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.8333333333333334,
+          "variant": "normalized_z0",
+          "verdict": "mismatch"
+        }
+      ],
+      "reported": 0.8,
+      "reported_ci": null,
+      "reported_text": "80.0%",
+      "source_locator": "Table 2, row 2",
+      "tolerance_abs": 0.005,
+      "verdict": "variant_dependent"
+    },
+    {
+      "central": true,
+      "flags": [],
+      "id": "T3",
+      "name": "specificity",
+      "obtained": [
+        {
+          "basis": "within_tolerance",
+          "diff": -0.0003333333333332966,
+          "match_stability": 1.0,
+          "n_seeds": 1,
+          "rel_diff": -0.00038446751249515183,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.8666666666666667,
+          "variant": "ge_threshold",
+          "verdict": "match"
+        },
+        {
+          "basis": "within_tolerance",
+          "diff": -0.0003333333333332966,
+          "match_stability": 1.0,
+          "n_seeds": 1,
+          "rel_diff": -0.00038446751249515183,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.8666666666666667,
+          "variant": "gt_threshold",
+          "verdict": "match"
+        },
+        {
+          "basis": "outside_bands",
+          "diff": -0.03366666666666662,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "rel_diff": -0.038831218762014556,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.8333333333333334,
+          "variant": "normalized_z0",
+          "verdict": "mismatch"
+        }
+      ],
+      "reported": 0.867,
+      "reported_ci": null,
+      "reported_text": "86.7%",
+      "source_locator": "Table 2, row 3",
+      "tolerance_abs": 0.005,
+      "verdict": "variant_dependent"
+    },
+    {
+      "central": true,
+      "flags": [],
+      "id": "T4",
+      "name": "AUC",
+      "obtained": [
+        {
+          "basis": "outside_bands",
+          "diff": 0.012777777777777777,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "rel_diff": 0.01404151404151404,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.9227777777777778,
+          "variant": "coarse_grid_auc",
+          "verdict": "mismatch"
+        },
+        {
+          "basis": "outside_bands",
+          "diff": 0.015000000000000013,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "rel_diff": 0.016483516483516498,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.925,
+          "variant": "independent_recompute_full_roc",
+          "verdict": "mismatch"
+        },
+        {
+          "basis": "outside_bands",
+          "diff": 0.015000000000000013,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "rel_diff": 0.016483516483516498,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.925,
+          "variant": "rank_auc",
+          "verdict": "mismatch"
+        }
+      ],
+      "reported": 0.91,
+      "reported_ci": null,
+      "reported_text": "0.91",
+      "source_locator": "Section 4, paragraph 1",
+      "tolerance_abs": 0.005,
+      "verdict": "mismatch"
+    },
+    {
+      "central": true,
+      "flags": [],
+      "id": "T5",
+      "name": "mean positive score",
+      "obtained": [
+        {
+          "basis": "rounding_unit",
+          "diff": 0.0026999999999999247,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "rel_diff": 0.004153846153846038,
+          "run_refs": [
+            "R1"
+          ],
+          "value": 0.6527,
+          "variant": "primary",
+          "verdict": "near"
+        }
+      ],
+      "reported": 0.65,
+      "reported_ci": null,
+      "reported_text": "0.65",
+      "source_locator": "Section 4, paragraph 1",
+      "tolerance_abs": 0.001,
+      "verdict": "near"
+    },
+    {
+      "central": false,
+      "flags": [],
+      "id": "T6",
+      "name": "external validation accuracy",
+      "obtained": [],
+      "reported": 0.86,
+      "reported_ci": null,
+      "reported_text": "86%",
+      "source_locator": "Section 4, paragraph 1",
+      "tolerance_abs": 0.005,
+      "verdict": "not_attemptable"
+    }
+  ]
+}

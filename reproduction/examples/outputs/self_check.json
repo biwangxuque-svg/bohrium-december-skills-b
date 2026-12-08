@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "check": "conservation_targets",
+      "detail": "6 verdicts for 6 targets",
+      "status": "PASS"
+    },
+    {
+      "check": "anchors_present",
+      "detail": "all anchors present",
+      "status": "PASS"
+    },
+    {
+      "check": "contract_fields_present",
+      "detail": "14 contract fields in result.json; unfilled: none",
+      "status": "PASS"
+    },
+    {
+      "check": "grade_derivation",
+      "detail": "partially_reproduced from basis {'attempted': ['T1', 'T2', 'T3', 'T4', 'T5'], 'match': [], 'near': ['T5'], 'mismatch': ['T4'], 'variant_dependent': ['T1', 'T2', 'T3'], 'not_attempted': [], 'not_attemptable': ['T6'], 'central_not_attemptable': [], 'flagged_central': [], 'sub_case': None, 'central_fatal_attributed': []}",
+      "status": "PASS"
+    }
+  ],
+  "fails": [],
+  "overall_verdict": "partially_reproduced",
+  "stage": "finalize",
+  "status": "complete"
+}

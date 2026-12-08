@@ -1,0 +1,127 @@
+{
+  "case_id": "sample-trial-case",
+  "status": "complete",
+  "steps": [
+    {
+      "id": "inventory",
+      "status": "passed",
+      "detail": {
+        "files": 3,
+        "tables": [
+          "trial"
+        ]
+      },
+      "duration_s": 0.003
+    },
+    {
+      "id": "profile",
+      "status": "passed",
+      "detail": {
+        "tables_profiled": [
+          "trial"
+        ]
+      },
+      "duration_s": 0.011
+    },
+    {
+      "id": "clean",
+      "status": "passed",
+      "detail": {
+        "accounting": {
+          "trial": {
+            "rows_in": 33,
+            "rows_cleaned": 32,
+            "excluded_by_code": {
+              "DUP_EXACT": 1
+            },
+            "conservation": "33 = 32 + 1",
+            "conservation_holds": true,
+            "outlier_flags": 2
+          }
+        }
+      },
+      "duration_s": 0.001
+    },
+    {
+      "id": "describe",
+      "status": "passed",
+      "detail": {
+        "tables": [
+          "trial"
+        ]
+      },
+      "duration_s": 0.011
+    },
+    {
+      "id": "group_comparisons",
+      "status": "passed",
+      "detail": {
+        "comparisons": 6,
+        "categorical_pairs": 1
+      },
+      "duration_s": 0.049
+    },
+    {
+      "id": "correlations",
+      "status": "passed",
+      "detail": {
+        "pairs_computed": 3,
+        "reported": 3
+      },
+      "duration_s": 0.001
+    },
+    {
+      "id": "regression",
+      "status": "passed",
+      "detail": {
+        "target": "response",
+        "r_squared": 0.830184
+      },
+      "duration_s": 0.006
+    },
+    {
+      "id": "charts",
+      "status": "passed",
+      "detail": {
+        "charts": 7
+      },
+      "duration_s": 0.004
+    },
+    {
+      "id": "conclusions",
+      "status": "passed",
+      "detail": {
+        "conclusions": 10
+      },
+      "duration_s": 0.001
+    },
+    {
+      "id": "report",
+      "status": "passed",
+      "detail": {
+        "report": "report.md"
+      },
+      "duration_s": 0.0
+    }
+  ],
+  "input_files": [
+    {
+      "path": "case.json",
+      "size": 227,
+      "sha256": "e6c9b11de92a08edd6df3815bb7f070560529d9c9b22cbcaa822b4bb52536401"
+    },
+    {
+      "path": "task.md",
+      "size": 626,
+      "sha256": "c62819b42de37277250a4761ee9c15e1879f133ce692494665160d2c3c8c8a6a"
+    },
+    {
+      "path": "trial.csv",
+      "size": 799,
+      "sha256": "2d8448ba5c12fa283535efd7f11e48c52c3ff866b90c5ce3935cd2922a0e3b4a",
+      "table": "trial",
+      "rows": 33
+    }
+  ],
+  "finished_at": "2026-12-08T14:10:23+0000"
+}

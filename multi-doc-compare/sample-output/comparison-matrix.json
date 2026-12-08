@@ -1,0 +1,468 @@
+{
+  "band_gap": {
+    "doc-A": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-002",
+            "quote": "The catalyst has a band gap of 3.2 eV",
+            "source_document_id": "doc-A"
+          },
+          "claim_text": "band gap of 3.2 eV",
+          "conditions": {
+            "material": "TiO2 P25",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "A-02",
+          "kind": "numeric",
+          "unit": "eV",
+          "value": 3.2
+        }
+      ],
+      "status": "reported"
+    },
+    "doc-B": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-002",
+            "quote": "The band gap of the catalyst is 3.2 eV.",
+            "source_document_id": "doc-B"
+          },
+          "claim_text": "band gap of the catalyst is 3.2 eV",
+          "conditions": {
+            "material": "TiO2 P25",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "B-03",
+          "kind": "numeric",
+          "unit": "eV",
+          "value": 3.2
+        }
+      ],
+      "status": "reported"
+    },
+    "doc-C": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-002",
+            "quote": "The band gap is 3.18 eV.",
+            "source_document_id": "doc-C"
+          },
+          "claim_text": "band gap is 3.18 eV",
+          "conditions": {
+            "material": "TiO2 P25",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "C-02",
+          "kind": "numeric",
+          "unit": "eV",
+          "value": 3.18
+        }
+      ],
+      "status": "reported"
+    },
+    "doc-D": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-001",
+            "quote": "We report a band gap of 3.2 eV for TiO2 P25",
+            "source_document_id": "doc-D"
+          },
+          "claim_text": "band gap of 3.2 eV for TiO2 P25 (abstract)",
+          "conditions": {
+            "material": "TiO2 P25",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "D-03",
+          "kind": "numeric",
+          "unit": "eV",
+          "value": 3.2
+        },
+        {
+          "anchor": {
+            "paragraph_id": "p-006",
+            "quote": "Table 2 lists the band gap as 2.9 eV (Tauc plot, indirect transition).",
+            "source_document_id": "doc-D"
+          },
+          "claim_text": "Table 2 lists the band gap as 2.9 eV (Tauc plot, indirect transition)",
+          "conditions": {
+            "material": "TiO2 P25",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "D-04",
+          "kind": "numeric",
+          "unit": "eV",
+          "value": 2.9
+        }
+      ],
+      "status": "reported"
+    }
+  },
+  "catalyst_cost": {
+    "doc-A": {
+      "items": [],
+      "status": "silent_not_reported"
+    },
+    "doc-B": {
+      "items": [],
+      "status": "silent_not_reported"
+    },
+    "doc-C": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-004",
+            "quote": "Catalyst cost was 0.42 USD per gram at laboratory scale.",
+            "source_document_id": "doc-C"
+          },
+          "claim_text": "catalyst cost was 0.42 USD per gram at laboratory scale",
+          "conditions": {
+            "budget": "laboratory scale",
+            "material": "TiO2 P25",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "C-04",
+          "kind": "numeric",
+          "unit": "USD/g",
+          "value": 0.42
+        }
+      ],
+      "status": "reported"
+    },
+    "doc-D": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-004",
+            "quote": "Catalyst cost was 0.38 USD per gram at pilot scale.",
+            "source_document_id": "doc-D"
+          },
+          "claim_text": "catalyst cost was 0.38 USD per gram at pilot scale",
+          "conditions": {
+            "budget": "pilot scale",
+            "material": "TiO2 P25",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "D-06",
+          "kind": "numeric",
+          "unit": "USD/g",
+          "value": 0.38
+        }
+      ],
+      "status": "reported"
+    }
+  },
+  "removal_efficiency": {
+    "doc-A": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-003",
+            "quote": "At pH 7.0 and 60 min irradiation, 92% of the methylene blue was removed.",
+            "source_document_id": "doc-A"
+          },
+          "claim_text": "92% of the methylene blue was removed at pH 7.0, 60 min",
+          "conditions": {
+            "budget": "not reported",
+            "duration_min": 60,
+            "material": "TiO2 P25",
+            "metric_definition": "absorbance at 664 nm relative to initial concentration",
+            "pH": 7.0,
+            "pollutant": "methylene blue",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "A-01",
+          "kind": "numeric",
+          "unit": "%",
+          "value": 92.0
+        }
+      ],
+      "status": "reported"
+    },
+    "doc-B": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-003",
+            "quote": "At pH 3.0 and 60 min irradiation, 61% of the methylene blue was removed.",
+            "source_document_id": "doc-B"
+          },
+          "claim_text": "61% of the methylene blue was removed at pH 3.0, 60 min",
+          "conditions": {
+            "budget": "not reported",
+            "duration_min": 60,
+            "material": "TiO2 P25",
+            "metric_definition": "absorbance at 664 nm relative to initial concentration",
+            "pH": 3.0,
+            "pollutant": "methylene blue",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "B-01",
+          "kind": "numeric",
+          "unit": "%",
+          "value": 61.0
+        },
+        {
+          "anchor": {
+            "paragraph_id": "p-003",
+            "quote": "Under the same conditions, 88% of rhodamine B was removed.",
+            "source_document_id": "doc-B"
+          },
+          "claim_text": "88% of rhodamine B was removed under the same conditions",
+          "conditions": {
+            "budget": "not reported",
+            "duration_min": 60,
+            "material": "TiO2 P25",
+            "metric_definition": "absorbance at 664 nm relative to initial concentration",
+            "pH": 3.0,
+            "pollutant": "rhodamine B",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "B-02",
+          "kind": "numeric",
+          "unit": "%",
+          "value": 88.0
+        }
+      ],
+      "status": "reported"
+    },
+    "doc-C": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-003",
+            "quote": "At pH 7.0 and 60 min irradiation, 48% of the methylene blue was removed.",
+            "source_document_id": "doc-C"
+          },
+          "claim_text": "48% of the methylene blue was removed at pH 7.0, 60 min",
+          "conditions": {
+            "budget": "not reported",
+            "duration_min": 60,
+            "material": "TiO2 P25",
+            "metric_definition": "absorbance at 664 nm relative to initial concentration",
+            "pH": 7.0,
+            "pollutant": "methylene blue",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "C-01",
+          "kind": "numeric",
+          "unit": "%",
+          "value": 48.0
+        }
+      ],
+      "status": "reported"
+    },
+    "doc-D": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-003",
+            "quote": "TOC removal reached 40% after 60 min at pH 7.0 (mineralization basis, relative to initial TOC).",
+            "source_document_id": "doc-D"
+          },
+          "claim_text": "TOC removal reached 40% after 60 min at pH 7.0 (mineralization basis)",
+          "conditions": {
+            "budget": "not reported",
+            "duration_min": 60,
+            "material": "TiO2 P25",
+            "metric_definition": "TOC removal (mineralization) relative to initial TOC",
+            "pH": 7.0,
+            "pollutant": "methylene blue",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "D-01",
+          "kind": "numeric",
+          "unit": "%",
+          "value": 40.0
+        },
+        {
+          "anchor": {
+            "paragraph_id": "p-003",
+            "quote": "The degradation efficiency, measured from the absorbance at 664 nm relative to the initial concentration, was 0.92 as a fraction after 60 min at pH 7.0.",
+            "source_document_id": "doc-D"
+          },
+          "claim_text": "degradation efficiency was 0.92 as a fraction after 60 min at pH 7.0",
+          "conditions": {
+            "budget": "not reported",
+            "duration_min": 60,
+            "material": "TiO2 P25",
+            "metric_definition": "absorbance at 664 nm relative to initial concentration",
+            "pH": 7.0,
+            "pollutant": "methylene blue",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "D-02",
+          "kind": "numeric",
+          "unit": "fraction",
+          "value": 0.92
+        }
+      ],
+      "status": "reported"
+    }
+  },
+  "reusability_stability": {
+    "doc-A": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-004",
+            "quote": "The catalyst remained stable over five reuse cycles, with less than 5% loss of removal efficiency.",
+            "source_document_id": "doc-A"
+          },
+          "claim_text": "stable over five reuse cycles, less than 5% loss of removal efficiency",
+          "conditions": {
+            "material": "TiO2 P25",
+            "pollutant": "methylene blue",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": "supports",
+          "item_id": "A-04",
+          "kind": "claim",
+          "unit": null,
+          "value": null
+        }
+      ],
+      "status": "reported"
+    },
+    "doc-B": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-005",
+            "quote": "The catalyst remained stable over five reuse cycles, with less than 5% loss of removal efficiency.",
+            "source_document_id": "doc-B"
+          },
+          "claim_text": "stable over five reuse cycles, less than 5% loss of removal efficiency",
+          "conditions": {
+            "material": "TiO2 P25",
+            "pollutant": "methylene blue",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": "supports",
+          "item_id": "B-04",
+          "kind": "claim",
+          "unit": null,
+          "value": null
+        }
+      ],
+      "status": "reported"
+    },
+    "doc-C": {
+      "items": [],
+      "status": "silent_not_reported"
+    },
+    "doc-D": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-005",
+            "quote": "The catalyst remained stable through reuse cycles 6–10, with less than 5% loss of removal efficiency.",
+            "source_document_id": "doc-D"
+          },
+          "claim_text": "stable through reuse cycles 6-10, less than 5% loss of removal efficiency",
+          "conditions": {
+            "material": "TiO2 P25",
+            "pollutant": "methylene blue",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": "supports",
+          "item_id": "D-05",
+          "kind": "claim",
+          "unit": null,
+          "value": null
+        }
+      ],
+      "status": "reported"
+    }
+  },
+  "specific_surface_area": {
+    "doc-A": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-002",
+            "quote": "a BET specific surface area of 48 m2/g",
+            "source_document_id": "doc-A"
+          },
+          "claim_text": "BET specific surface area of 48 m2/g",
+          "conditions": {
+            "material": "TiO2 P25",
+            "metric_definition": "BET specific surface area",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "A-03",
+          "kind": "numeric",
+          "unit": "m2/g",
+          "value": 48.0
+        }
+      ],
+      "status": "reported"
+    },
+    "doc-B": {
+      "items": [],
+      "status": "silent_not_reported"
+    },
+    "doc-C": {
+      "items": [],
+      "status": "silent_not_reported"
+    },
+    "doc-D": {
+      "items": [],
+      "status": "silent_unreadable"
+    }
+  },
+  "surface_area": {
+    "doc-A": {
+      "items": [],
+      "status": "silent_not_reported"
+    },
+    "doc-B": {
+      "items": [],
+      "status": "silent_not_reported"
+    },
+    "doc-C": {
+      "items": [
+        {
+          "anchor": {
+            "paragraph_id": "p-002",
+            "quote": "The surface area is 52 m2/g (measurement method not stated).",
+            "source_document_id": "doc-C"
+          },
+          "claim_text": "surface area is 52 m2/g, measurement method not stated",
+          "conditions": {
+            "material": "TiO2 P25",
+            "metric_definition": "not reported",
+            "task": "photocatalytic dye removal"
+          },
+          "direction": null,
+          "item_id": "C-03",
+          "kind": "numeric",
+          "unit": "m2/g",
+          "value": 52.0
+        }
+      ],
+      "status": "reported"
+    },
+    "doc-D": {
+      "items": [],
+      "status": "silent_not_reported"
+    }
+  }
+}

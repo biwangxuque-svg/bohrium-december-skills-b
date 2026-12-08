@@ -1,0 +1,1 @@
+{"case_id":"SAMPLE-CASE-31-CLEAN","note":"Constructed sample case for self-test only (no deliberately unfillable field).","output_contract":{"fields":["topic_evaluations","ranking","novelty_assessment","feasibility_assessment","risk_registers","decision_summary","research_gaps","uncertainties","status"]}}

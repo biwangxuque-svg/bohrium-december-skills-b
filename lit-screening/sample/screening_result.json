@@ -1,5 +1,7 @@
 {
   "question": "Does retrieval-augmented generation improve the factual accuracy of LLM answers to biomedical questions, compared with parametric (non-retrieval) LLMs?",
+  "criteria_hash": "684f43663f40cf02",
+  "criteria_frozen": true,
   "weights_used": {
     "evidence_type": 0.25,
     "method_quality": 0.2,
@@ -7,39 +9,39 @@
     "relevance": 0.45
   },
   "threshold": 0.35,
+  "borderline_margin": 0.08,
+  "tie_break": "score_desc,relevance_desc,year_desc,id_asc",
   "dedup_report": {
     "clusters": [
       {
-        "key": "title:retrieval augmented generation improves factual accuracy",
         "members": [
           "R01",
           "R02",
           "R11"
         ],
-        "reason": "preprint/published version pair",
         "canonical": "R01",
         "dropped": [
           "R02",
           "R11"
         ],
+        "reason": "preprint/published version pair",
         "metadata_conflicts": [
-          "year differs across versions: [2024, 2025]",
+          "year differs across versions: ['2024', '2025']",
           "multiple DOIs: ['10.1000/rag.2025.01', '10.1101/2024.11.01.2431']"
         ]
       },
       {
-        "key": "title:retrieval augmented generation for biomedical qa",
         "members": [
           "R04",
           "R05"
         ],
-        "reason": "preprint/published version pair",
         "canonical": "R05",
         "dropped": [
           "R04"
         ],
+        "reason": "preprint/published version pair",
         "metadata_conflicts": [
-          "year differs across versions: [2024, 2025]"
+          "year differs across versions: ['2024', '2025']"
         ]
       }
     ],
@@ -50,6 +52,7 @@
       "R04"
     ]
   },
+  "unprocessable_records": [],
   "decisions": [
     {
       "id": "R01",
@@ -57,19 +60,66 @@
       "year": 2025,
       "type": "rct",
       "source": "PubMed",
+      "doi": "10.1000/rag.2025.01",
       "tier": "core_evidence",
+      "relevance_grade": "direct",
       "versions_merged": [
         "R02",
         "R11"
       ],
       "decision": "include",
+      "reason_code": "included_score",
       "deciding_factor": "score 0.8168 ≥ threshold 0.35, no exclusion matched",
       "stage2": null,
+      "stage2_score": null,
       "include_rules_matched": [
         "I1",
         "I2"
       ],
       "exclude_rules_matched": [],
+      "rule_evidence": {
+        "I1": {
+          "matched_keywords": [
+            {
+              "keyword": "retrieval-augmented",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "I2": {
+          "matched_keywords": [
+            {
+              "keyword": "biomedical",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "E1": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "type 'rct' not in ['editorial']"
+          ],
+          "notes": []
+        },
+        "E2": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "keywords_any none of ['recipe', 'cooking', 'culinary'] present"
+          ],
+          "notes": []
+        },
+        "E3": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "year 2025 > year_max 2019"
+          ],
+          "notes": []
+        }
+      },
       "score": 0.8168,
       "score_breakdown": {
         "relevance": 0.8095,
@@ -86,6 +136,7 @@
       "facet_hits": [
         {
           "facet": "intervention: retrieval augmentation",
+          "core": true,
           "matched": [
             "retrieval-augmented",
             "retrieval"
@@ -95,6 +146,7 @@
         },
         {
           "facet": "domain: biomedical",
+          "core": true,
           "matched": [
             "biomedical",
             "medical"
@@ -104,6 +156,7 @@
         },
         {
           "facet": "outcome: factual accuracy",
+          "core": true,
           "matched": [
             "factual accuracy",
             "accuracy"
@@ -113,6 +166,7 @@
         },
         {
           "facet": "task: question answering",
+          "core": false,
           "matched": [
             "question answering",
             "questions"
@@ -128,83 +182,7 @@
       ],
       "recency_note": "published 2025, age 1y over 8y window",
       "has_abstract": true,
-      "notes": []
-    },
-    {
-      "id": "R05",
-      "title": "Retrieval-augmented generation for biomedical QA: a benchmark study",
-      "year": 2025,
-      "type": "cohort",
-      "source": "PubMed",
-      "tier": "supporting",
-      "versions_merged": [
-        "R04"
-      ],
-      "decision": "include",
-      "deciding_factor": "score 0.6625 ≥ threshold 0.35, no exclusion matched",
-      "stage2": null,
-      "include_rules_matched": [
-        "I1",
-        "I2"
-      ],
-      "exclude_rules_matched": [],
-      "score": 0.6625,
-      "score_breakdown": {
-        "relevance": 0.6667,
-        "evidence_type": 0.7,
-        "recency": 0.875,
-        "method_quality": 0.5,
-        "weighted": {
-          "relevance": 0.3,
-          "evidence_type": 0.175,
-          "recency": 0.0875,
-          "method_quality": 0.1
-        }
-      },
-      "facet_hits": [
-        {
-          "facet": "intervention: retrieval augmentation",
-          "matched": [
-            "retrieval-augmented",
-            "retrieval"
-          ],
-          "negated_by": [],
-          "coverage": 0.667
-        },
-        {
-          "facet": "domain: biomedical",
-          "matched": [
-            "biomedical",
-            "medical"
-          ],
-          "negated_by": [],
-          "coverage": 0.667
-        },
-        {
-          "facet": "outcome: factual accuracy",
-          "matched": [
-            "accuracy"
-          ],
-          "negated_by": [],
-          "coverage": 0.5
-        },
-        {
-          "facet": "task: question answering",
-          "matched": [
-            "question answering",
-            "questions"
-          ],
-          "negated_by": [],
-          "coverage": 1.0
-        }
-      ],
-      "method_signals_found": [
-        "preregistered",
-        "confidence interval",
-        "held-out"
-      ],
-      "recency_note": "published 2025, age 1y over 8y window",
-      "has_abstract": true,
+      "flip_analysis": null,
       "notes": []
     },
     {
@@ -213,16 +191,63 @@
       "year": 2024,
       "type": "meta_analysis",
       "source": "PubMed",
+      "doi": "10.1000/meta.2024.07",
       "tier": "core_evidence",
+      "relevance_grade": "direct",
       "versions_merged": [],
       "decision": "include",
+      "reason_code": "included_score",
       "deciding_factor": "score 0.7293 ≥ threshold 0.35, no exclusion matched",
       "stage2": null,
+      "stage2_score": null,
       "include_rules_matched": [
         "I1",
         "I2"
       ],
       "exclude_rules_matched": [],
+      "rule_evidence": {
+        "I1": {
+          "matched_keywords": [
+            {
+              "keyword": "retrieval-augmented",
+              "field": "abstract"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "I2": {
+          "matched_keywords": [
+            {
+              "keyword": "medical",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "E1": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "type 'meta_analysis' not in ['editorial']"
+          ],
+          "notes": []
+        },
+        "E2": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "keywords_any none of ['recipe', 'cooking', 'culinary'] present"
+          ],
+          "notes": []
+        },
+        "E3": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "year 2024 > year_max 2019"
+          ],
+          "notes": []
+        }
+      },
       "score": 0.7293,
       "score_breakdown": {
         "relevance": 0.8095,
@@ -239,6 +264,7 @@
       "facet_hits": [
         {
           "facet": "intervention: retrieval augmentation",
+          "core": true,
           "matched": [
             "retrieval-augmented",
             "retrieval augmentation",
@@ -249,6 +275,7 @@
         },
         {
           "facet": "domain: biomedical",
+          "core": true,
           "matched": [
             "medical"
           ],
@@ -257,6 +284,7 @@
         },
         {
           "facet": "outcome: factual accuracy",
+          "core": true,
           "matched": [
             "factual accuracy",
             "accuracy"
@@ -266,6 +294,7 @@
         },
         {
           "facet": "task: question answering",
+          "core": false,
           "matched": [
             "question answering",
             "questions"
@@ -279,6 +308,136 @@
       ],
       "recency_note": "published 2024, age 2y over 8y window",
       "has_abstract": true,
+      "flip_analysis": null,
+      "notes": []
+    },
+    {
+      "id": "R05",
+      "title": "Retrieval-augmented generation for biomedical QA: a benchmark study",
+      "year": 2025,
+      "type": "cohort",
+      "source": "PubMed",
+      "doi": "10.1000/bench.2025.03",
+      "tier": "supporting",
+      "relevance_grade": "direct",
+      "versions_merged": [
+        "R04"
+      ],
+      "decision": "include",
+      "reason_code": "included_score",
+      "deciding_factor": "score 0.6625 ≥ threshold 0.35, no exclusion matched",
+      "stage2": null,
+      "stage2_score": null,
+      "include_rules_matched": [
+        "I1",
+        "I2"
+      ],
+      "exclude_rules_matched": [],
+      "rule_evidence": {
+        "I1": {
+          "matched_keywords": [
+            {
+              "keyword": "retrieval-augmented",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "I2": {
+          "matched_keywords": [
+            {
+              "keyword": "biomedical",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "E1": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "type 'cohort' not in ['editorial']"
+          ],
+          "notes": []
+        },
+        "E2": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "keywords_any none of ['recipe', 'cooking', 'culinary'] present"
+          ],
+          "notes": []
+        },
+        "E3": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "year 2025 > year_max 2019"
+          ],
+          "notes": []
+        }
+      },
+      "score": 0.6625,
+      "score_breakdown": {
+        "relevance": 0.6667,
+        "evidence_type": 0.7,
+        "recency": 0.875,
+        "method_quality": 0.5,
+        "weighted": {
+          "relevance": 0.3,
+          "evidence_type": 0.175,
+          "recency": 0.0875,
+          "method_quality": 0.1
+        }
+      },
+      "facet_hits": [
+        {
+          "facet": "intervention: retrieval augmentation",
+          "core": true,
+          "matched": [
+            "retrieval-augmented",
+            "retrieval"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "domain: biomedical",
+          "core": true,
+          "matched": [
+            "biomedical",
+            "medical"
+          ],
+          "negated_by": [],
+          "coverage": 0.667
+        },
+        {
+          "facet": "outcome: factual accuracy",
+          "core": true,
+          "matched": [
+            "accuracy"
+          ],
+          "negated_by": [],
+          "coverage": 0.5
+        },
+        {
+          "facet": "task: question answering",
+          "core": false,
+          "matched": [
+            "question answering",
+            "questions"
+          ],
+          "negated_by": [],
+          "coverage": 1.0
+        }
+      ],
+      "method_signals_found": [
+        "preregistered",
+        "confidence interval",
+        "held-out"
+      ],
+      "recency_note": "published 2025, age 1y over 8y window",
+      "has_abstract": true,
+      "flip_analysis": null,
       "notes": []
     },
     {
@@ -287,11 +446,15 @@
       "year": 2025,
       "type": "other",
       "source": "Crossref",
+      "doi": "10.1000/food.2025.02",
       "tier": "pending_review",
+      "relevance_grade": "indirect",
       "versions_merged": [],
       "decision": "borderline",
+      "reason_code": "rule_conflict",
       "deciding_factor": "rule conflict: include ['I1', 'I2'] and exclude ['E2'] both matched; needs stage-2 / human adjudication",
       "stage2": "escalated: no full text available to resolve",
+      "stage2_score": null,
       "include_rules_matched": [
         "I1",
         "I2"
@@ -299,6 +462,52 @@
       "exclude_rules_matched": [
         "E2"
       ],
+      "rule_evidence": {
+        "I1": {
+          "matched_keywords": [
+            {
+              "keyword": "retrieval-augmented",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "I2": {
+          "matched_keywords": [
+            {
+              "keyword": "biomedical",
+              "field": "abstract"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "E1": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "type 'other' not in ['editorial']"
+          ],
+          "notes": []
+        },
+        "E2": {
+          "matched_keywords": [
+            {
+              "keyword": "recipe",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "E3": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "year 2025 > year_max 2019"
+          ],
+          "notes": []
+        }
+      },
       "score": 0.309,
       "score_breakdown": {
         "relevance": 0.381,
@@ -315,6 +524,7 @@
       "facet_hits": [
         {
           "facet": "intervention: retrieval augmentation",
+          "core": true,
           "matched": [
             "retrieval-augmented",
             "retrieval"
@@ -324,6 +534,7 @@
         },
         {
           "facet": "domain: biomedical",
+          "core": true,
           "matched": [
             "biomedical",
             "medical"
@@ -333,12 +544,14 @@
         },
         {
           "facet": "outcome: factual accuracy",
+          "core": true,
           "matched": [],
           "negated_by": [],
           "coverage": 0.0
         },
         {
           "facet": "task: question answering",
+          "core": false,
           "matched": [],
           "negated_by": [],
           "coverage": 0.0
@@ -347,6 +560,7 @@
       "method_signals_found": [],
       "recency_note": "published 2025, age 1y over 8y window",
       "has_abstract": true,
+      "flip_analysis": null,
       "notes": []
     },
     {
@@ -355,15 +569,59 @@
       "year": 2023,
       "type": "cohort",
       "source": "PubMed",
+      "doi": "10.1000/clin.2023.11",
       "tier": "supporting",
+      "relevance_grade": "indirect",
       "versions_merged": [],
       "decision": "include",
+      "reason_code": "included_score",
       "deciding_factor": "score 0.4732 ≥ threshold 0.35, no exclusion matched",
       "stage2": null,
+      "stage2_score": null,
       "include_rules_matched": [
         "I2"
       ],
       "exclude_rules_matched": [],
+      "rule_evidence": {
+        "I1": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "keywords_any none of ['retrieval-augmented', 'retrieval augmentation', 'hybrid retrieval'] present"
+          ],
+          "notes": []
+        },
+        "I2": {
+          "matched_keywords": [
+            {
+              "keyword": "clinical",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "E1": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "type 'cohort' not in ['editorial']"
+          ],
+          "notes": []
+        },
+        "E2": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "keywords_any none of ['recipe', 'cooking', 'culinary'] present"
+          ],
+          "notes": []
+        },
+        "E3": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "year 2023 > year_max 2019"
+          ],
+          "notes": []
+        }
+      },
       "score": 0.4732,
       "score_breakdown": {
         "relevance": 0.5238,
@@ -380,6 +638,7 @@
       "facet_hits": [
         {
           "facet": "intervention: retrieval augmentation",
+          "core": true,
           "matched": [
             "retrieval"
           ],
@@ -391,6 +650,7 @@
         },
         {
           "facet": "domain: biomedical",
+          "core": true,
           "matched": [
             "clinical"
           ],
@@ -399,6 +659,7 @@
         },
         {
           "facet": "outcome: factual accuracy",
+          "core": true,
           "matched": [
             "factual accuracy",
             "accuracy"
@@ -408,6 +669,7 @@
         },
         {
           "facet": "task: question answering",
+          "core": false,
           "matched": [
             "question answering",
             "questions"
@@ -419,6 +681,7 @@
       "method_signals_found": [],
       "recency_note": "published 2023, age 3y over 8y window",
       "has_abstract": true,
+      "flip_analysis": null,
       "notes": []
     },
     {
@@ -427,32 +690,80 @@
       "year": 2022,
       "type": "methods",
       "source": "SemanticScholar",
+      "doi": "10.1000/early.2022.05",
       "tier": "supporting",
+      "relevance_grade": "direct",
       "versions_merged": [],
       "decision": "include",
+      "reason_code": "stage2_inclusion",
       "deciding_factor": "inclusion rule matched on title only; abstract missing, stage-2 full-text check required",
-      "stage2": "stage-2 full text confirmed inclusion ['I1', 'I2']",
+      "stage2": "stage-2 full text confirmed inclusion ['I1', 'I2']; rescored 0.5568 (stage-1 0.3661)",
+      "stage2_score": 0.5568,
       "include_rules_matched": [
         "I1",
         "I2"
       ],
       "exclude_rules_matched": [],
-      "score": 0.3661,
+      "rule_evidence": {
+        "I1": {
+          "matched_keywords": [
+            {
+              "keyword": "retrieval-augmented",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "I2": {
+          "matched_keywords": [
+            {
+              "keyword": "biomedical",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "E1": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "type 'methods' not in ['editorial']"
+          ],
+          "notes": []
+        },
+        "E2": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "keywords_any none of ['recipe', 'cooking', 'culinary'] present"
+          ],
+          "notes": []
+        },
+        "E3": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "year 2022 > year_max 2019"
+          ],
+          "notes": []
+        }
+      },
+      "score": 0.5568,
       "score_breakdown": {
-        "relevance": 0.4524,
+        "relevance": 0.8095,
         "evidence_type": 0.45,
         "recency": 0.5,
-        "method_quality": 0.0,
+        "method_quality": 0.15,
         "weighted": {
-          "relevance": 0.2036,
+          "relevance": 0.3643,
           "evidence_type": 0.1125,
           "recency": 0.05,
-          "method_quality": 0.0
+          "method_quality": 0.03
         }
       },
       "facet_hits": [
         {
           "facet": "intervention: retrieval augmentation",
+          "core": true,
           "matched": [
             "retrieval-augmented",
             "retrieval"
@@ -462,6 +773,7 @@
         },
         {
           "facet": "domain: biomedical",
+          "core": true,
           "matched": [
             "biomedical",
             "medical"
@@ -471,12 +783,14 @@
         },
         {
           "facet": "outcome: factual accuracy",
+          "core": true,
           "matched": [],
           "negated_by": [],
           "coverage": 0.0
         },
         {
           "facet": "task: question answering",
+          "core": false,
           "matched": [
             "question answering"
           ],
@@ -487,6 +801,7 @@
       "method_signals_found": [],
       "recency_note": "published 2022, age 4y over 8y window",
       "has_abstract": false,
+      "flip_analysis": null,
       "notes": []
     },
     {
@@ -495,16 +810,63 @@
       "year": 2025,
       "type": "cohort",
       "source": "PubMed",
+      "doi": "10.1000/hybrid.2025.09",
       "tier": "supporting",
+      "relevance_grade": "direct",
       "versions_merged": [],
       "decision": "include",
+      "reason_code": "included_score",
       "deciding_factor": "score 0.611 ≥ threshold 0.35, no exclusion matched",
       "stage2": null,
+      "stage2_score": null,
       "include_rules_matched": [
         "I1",
         "I2"
       ],
       "exclude_rules_matched": [],
+      "rule_evidence": {
+        "I1": {
+          "matched_keywords": [
+            {
+              "keyword": "hybrid retrieval",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "I2": {
+          "matched_keywords": [
+            {
+              "keyword": "medical",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "E1": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "type 'cohort' not in ['editorial']"
+          ],
+          "notes": []
+        },
+        "E2": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "keywords_any none of ['recipe', 'cooking', 'culinary'] present"
+          ],
+          "notes": []
+        },
+        "E3": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "year 2025 > year_max 2019"
+          ],
+          "notes": []
+        }
+      },
       "score": 0.611,
       "score_breakdown": {
         "relevance": 0.619,
@@ -521,6 +883,7 @@
       "facet_hits": [
         {
           "facet": "intervention: retrieval augmentation",
+          "core": true,
           "matched": [
             "retrieval"
           ],
@@ -529,6 +892,7 @@
         },
         {
           "facet": "domain: biomedical",
+          "core": true,
           "matched": [
             "medical"
           ],
@@ -537,6 +901,7 @@
         },
         {
           "facet": "outcome: factual accuracy",
+          "core": true,
           "matched": [
             "factual accuracy",
             "accuracy"
@@ -546,6 +911,7 @@
         },
         {
           "facet": "task: question answering",
+          "core": false,
           "matched": [
             "question answering",
             "questions"
@@ -560,6 +926,7 @@
       ],
       "recency_note": "published 2025, age 1y over 8y window",
       "has_abstract": true,
+      "flip_analysis": null,
       "notes": []
     },
     {
@@ -568,17 +935,54 @@
       "year": 2025,
       "type": "editorial",
       "source": "PubMed",
+      "doi": "10.1000/ed.2025.01",
       "tier": "excluded",
+      "relevance_grade": "none",
       "versions_merged": [],
       "decision": "exclude",
+      "reason_code": "hard_exclusion",
       "deciding_factor": "hard exclusion rule(s) matched: ['E1']",
       "stage2": null,
+      "stage2_score": null,
       "include_rules_matched": [
         "I1"
       ],
       "exclude_rules_matched": [
         "E1"
       ],
+      "rule_evidence": {
+        "I1": {
+          "matched_keywords": [
+            {
+              "keyword": "retrieval-augmented",
+              "field": "abstract"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "I2": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "keywords_any none of ['biomedical', 'medical', 'clinical'] present"
+          ],
+          "notes": []
+        },
+        "E2": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "keywords_any none of ['recipe', 'cooking', 'culinary'] present"
+          ],
+          "notes": []
+        },
+        "E3": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "year 2025 > year_max 2019"
+          ],
+          "notes": []
+        }
+      },
       "score": 0.1857,
       "score_breakdown": {
         "relevance": 0.1905,
@@ -595,6 +999,7 @@
       "facet_hits": [
         {
           "facet": "intervention: retrieval augmentation",
+          "core": true,
           "matched": [
             "retrieval-augmented",
             "retrieval"
@@ -604,18 +1009,21 @@
         },
         {
           "facet": "domain: biomedical",
+          "core": true,
           "matched": [],
           "negated_by": [],
           "coverage": 0.0
         },
         {
           "facet": "outcome: factual accuracy",
+          "core": true,
           "matched": [],
           "negated_by": [],
           "coverage": 0.0
         },
         {
           "facet": "task: question answering",
+          "core": false,
           "matched": [],
           "negated_by": [],
           "coverage": 0.0
@@ -624,6 +1032,7 @@
       "method_signals_found": [],
       "recency_note": "published 2025, age 1y over 8y window",
       "has_abstract": true,
+      "flip_analysis": null,
       "notes": []
     },
     {
@@ -632,16 +1041,63 @@
       "year": 2026,
       "type": "rct",
       "source": "PubMed",
+      "doi": "10.1000/longctx.2026.01",
       "tier": "core_evidence",
+      "relevance_grade": "direct",
       "versions_merged": [],
       "decision": "include",
+      "reason_code": "included_score",
       "deciding_factor": "score 0.8593 ≥ threshold 0.35, no exclusion matched",
       "stage2": null,
+      "stage2_score": null,
       "include_rules_matched": [
         "I1",
         "I2"
       ],
       "exclude_rules_matched": [],
+      "rule_evidence": {
+        "I1": {
+          "matched_keywords": [
+            {
+              "keyword": "retrieval-augmented",
+              "field": "abstract"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "I2": {
+          "matched_keywords": [
+            {
+              "keyword": "biomedical",
+              "field": "title"
+            }
+          ],
+          "failed_conditions": [],
+          "notes": []
+        },
+        "E1": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "type 'rct' not in ['editorial']"
+          ],
+          "notes": []
+        },
+        "E2": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "keywords_any none of ['recipe', 'cooking', 'culinary'] present"
+          ],
+          "notes": []
+        },
+        "E3": {
+          "matched_keywords": [],
+          "failed_conditions": [
+            "year 2026 > year_max 2019"
+          ],
+          "notes": []
+        }
+      },
       "score": 0.8593,
       "score_breakdown": {
         "relevance": 0.8095,
@@ -658,6 +1114,7 @@
       "facet_hits": [
         {
           "facet": "intervention: retrieval augmentation",
+          "core": true,
           "matched": [
             "retrieval-augmented",
             "retrieval"
@@ -667,6 +1124,7 @@
         },
         {
           "facet": "domain: biomedical",
+          "core": true,
           "matched": [
             "biomedical",
             "medical"
@@ -676,6 +1134,7 @@
         },
         {
           "facet": "outcome: factual accuracy",
+          "core": true,
           "matched": [
             "factual accuracy",
             "accuracy"
@@ -685,6 +1144,7 @@
         },
         {
           "facet": "task: question answering",
+          "core": false,
           "matched": [
             "question answering",
             "questions"
@@ -701,6 +1161,7 @@
       ],
       "recency_note": "published 2026 (within window)",
       "has_abstract": true,
+      "flip_analysis": null,
       "notes": []
     }
   ],
@@ -710,61 +1171,283 @@
       "id": "R12",
       "title": "Long-context models versus retrieval for biomedical question answering: a head-to-head comparison",
       "score": 0.8593,
-      "tie_note": null
+      "tier": "core_evidence",
+      "relevance_grade": "direct",
+      "tie_note": null,
+      "score_breakdown": {
+        "relevance": 0.8095,
+        "evidence_type": 0.9,
+        "recency": 1.0,
+        "method_quality": 0.85,
+        "weighted": {
+          "relevance": 0.3643,
+          "evidence_type": 0.225,
+          "recency": 0.1,
+          "method_quality": 0.17
+        }
+      }
     },
     {
       "rank": 2,
       "id": "R01",
       "title": "Retrieval-augmented generation improves factual accuracy in biomedical question answering: a randomized evaluation",
       "score": 0.8168,
-      "tie_note": null
+      "tier": "core_evidence",
+      "relevance_grade": "direct",
+      "tie_note": null,
+      "score_breakdown": {
+        "relevance": 0.8095,
+        "evidence_type": 0.9,
+        "recency": 0.875,
+        "method_quality": 0.7,
+        "weighted": {
+          "relevance": 0.3643,
+          "evidence_type": 0.225,
+          "recency": 0.0875,
+          "method_quality": 0.14
+        }
+      }
     },
     {
       "rank": 3,
       "id": "R03",
       "title": "Does retrieval augmentation help large language models answer medical questions? A systematic review and meta-analysis",
       "score": 0.7293,
-      "tie_note": null
+      "tier": "core_evidence",
+      "relevance_grade": "direct",
+      "tie_note": null,
+      "score_breakdown": {
+        "relevance": 0.8095,
+        "evidence_type": 1.0,
+        "recency": 0.75,
+        "method_quality": 0.2,
+        "weighted": {
+          "relevance": 0.3643,
+          "evidence_type": 0.25,
+          "recency": 0.075,
+          "method_quality": 0.04
+        }
+      }
     },
     {
       "rank": 4,
       "id": "R05",
       "title": "Retrieval-augmented generation for biomedical QA: a benchmark study",
       "score": 0.6625,
-      "tie_note": null
+      "tier": "supporting",
+      "relevance_grade": "direct",
+      "tie_note": null,
+      "score_breakdown": {
+        "relevance": 0.6667,
+        "evidence_type": 0.7,
+        "recency": 0.875,
+        "method_quality": 0.5,
+        "weighted": {
+          "relevance": 0.3,
+          "evidence_type": 0.175,
+          "recency": 0.0875,
+          "method_quality": 0.1
+        }
+      }
     },
     {
       "rank": 5,
       "id": "R09",
       "title": "Hybrid retrieval strategies for medical LLM systems: accuracy and latency trade-offs",
       "score": 0.611,
-      "tie_note": null
+      "tier": "supporting",
+      "relevance_grade": "direct",
+      "tie_note": null,
+      "score_breakdown": {
+        "relevance": 0.619,
+        "evidence_type": 0.7,
+        "recency": 0.875,
+        "method_quality": 0.35,
+        "weighted": {
+          "relevance": 0.2786,
+          "evidence_type": 0.175,
+          "recency": 0.0875,
+          "method_quality": 0.07
+        }
+      }
     },
     {
       "rank": 6,
-      "id": "R07",
-      "title": "Factual accuracy of large language models in clinical question answering without retrieval",
-      "score": 0.4732,
-      "tie_note": null
+      "id": "R08",
+      "title": "Retrieval-augmented generation in biomedical question answering",
+      "score": 0.5568,
+      "tier": "supporting",
+      "relevance_grade": "direct",
+      "tie_note": null,
+      "score_breakdown": {
+        "relevance": 0.8095,
+        "evidence_type": 0.45,
+        "recency": 0.5,
+        "method_quality": 0.15,
+        "weighted": {
+          "relevance": 0.3643,
+          "evidence_type": 0.1125,
+          "recency": 0.05,
+          "method_quality": 0.03
+        }
+      }
     },
     {
       "rank": 7,
-      "id": "R08",
-      "title": "Retrieval-augmented generation in biomedical question answering",
-      "score": 0.3661,
-      "tie_note": null
+      "id": "R07",
+      "title": "Factual accuracy of large language models in clinical question answering without retrieval",
+      "score": 0.4732,
+      "tier": "supporting",
+      "relevance_grade": "indirect",
+      "tie_note": null,
+      "score_breakdown": {
+        "relevance": 0.5238,
+        "evidence_type": 0.7,
+        "recency": 0.625,
+        "method_quality": 0.0,
+        "weighted": {
+          "relevance": 0.2357,
+          "evidence_type": 0.175,
+          "recency": 0.0625,
+          "method_quality": 0.0
+        }
+      }
     }
   ],
+  "sensitivity": {
+    "perturbations": [
+      {
+        "relevance_weight_delta": 0.15,
+        "weights": {
+          "relevance": 0.6,
+          "evidence_type": 0.1818,
+          "method_quality": 0.1455,
+          "recency": 0.0727
+        },
+        "order": [
+          "R12",
+          "R01",
+          "R03",
+          "R05",
+          "R08",
+          "R09",
+          "R07"
+        ],
+        "moved": [
+          {
+            "id": "R09",
+            "base_rank": 5,
+            "perturbed_rank": 6
+          },
+          {
+            "id": "R08",
+            "base_rank": 6,
+            "perturbed_rank": 5
+          }
+        ],
+        "top_k_stable": true,
+        "top_k": 7
+      },
+      {
+        "relevance_weight_delta": -0.15,
+        "weights": {
+          "relevance": 0.3,
+          "evidence_type": 0.3182,
+          "method_quality": 0.2545,
+          "recency": 0.1273
+        },
+        "order": [
+          "R12",
+          "R01",
+          "R03",
+          "R05",
+          "R09",
+          "R08",
+          "R07"
+        ],
+        "moved": [],
+        "top_k_stable": true,
+        "top_k": 7
+      }
+    ],
+    "unstable_ids": [
+      "R08",
+      "R09"
+    ]
+  },
   "flow_counts": {
     "identified": 12,
+    "unprocessable": 0,
     "duplicates_removed": 3,
     "after_dedup": 9,
     "screened_title_abstract": 9,
-    "excluded": 1,
-    "borderline_escalated": 1,
     "included": 7,
-    "exclusion_reasons_tally": {
+    "excluded": 1,
+    "pending": 1,
+    "exclusion_reasons_by_code": {
+      "hard_exclusion": 1
+    },
+    "exclusion_reasons_by_rule": {
       "E1": 1
+    },
+    "pending_reasons_by_code": {
+      "rule_conflict": 1
+    },
+    "included_by_tier": {
+      "core_evidence": 3,
+      "supporting": 4
+    },
+    "conservation": {
+      "identified_eq_unprocessable_plus_records": true,
+      "records_eq_duplicates_plus_after_dedup": true,
+      "after_dedup_eq_included_plus_excluded_plus_pending": true
     }
+  },
+  "self_check": {
+    "passed": true,
+    "checks": [
+      {
+        "check": "conservation_equations_hold",
+        "pass": true,
+        "detail": {
+          "identified_eq_unprocessable_plus_records": true,
+          "records_eq_duplicates_plus_after_dedup": true,
+          "after_dedup_eq_included_plus_excluded_plus_pending": true
+        }
+      },
+      {
+        "check": "every_exclusion_has_reason_code",
+        "pass": true,
+        "detail": []
+      },
+      {
+        "check": "every_pending_names_deciding_factor",
+        "pass": true,
+        "detail": []
+      },
+      {
+        "check": "coverage_all_input_rows_accounted",
+        "pass": true,
+        "detail": {
+          "covered": 12,
+          "identified": 12
+        }
+      },
+      {
+        "check": "decision_ids_unique",
+        "pass": true,
+        "detail": {
+          "n": 9
+        }
+      },
+      {
+        "check": "ranking_covers_exactly_included",
+        "pass": true,
+        "detail": {
+          "ranking": 7,
+          "included": 7
+        }
+      }
+    ]
   }
 }

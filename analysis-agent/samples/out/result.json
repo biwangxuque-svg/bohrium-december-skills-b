@@ -1,0 +1,1310 @@
+{
+  "case_id": "sample-trial-case",
+  "status": "partial",
+  "steps": [
+    {
+      "id": "inventory",
+      "status": "passed"
+    },
+    {
+      "id": "profile",
+      "status": "passed"
+    },
+    {
+      "id": "clean",
+      "status": "passed"
+    },
+    {
+      "id": "describe",
+      "status": "passed"
+    },
+    {
+      "id": "group_comparisons",
+      "status": "passed"
+    },
+    {
+      "id": "correlations",
+      "status": "passed"
+    },
+    {
+      "id": "regression",
+      "status": "passed"
+    },
+    {
+      "id": "charts",
+      "status": "passed"
+    },
+    {
+      "id": "conclusions",
+      "status": "passed"
+    },
+    {
+      "id": "report",
+      "status": "passed"
+    },
+    {
+      "id": "finalize",
+      "status": "passed"
+    }
+  ],
+  "artifacts": [
+    "anomalies",
+    "chart:boxplot_biomarker_by_group.svg",
+    "chart:boxplot_dose_by_group.svg",
+    "chart:boxplot_response_by_group.svg",
+    "chart:histogram_biomarker.svg",
+    "chart:histogram_dose.svg",
+    "chart:histogram_response.svg",
+    "chart:scatter_response_vs_dose.svg",
+    "chart_data",
+    "cleaned_trial",
+    "conclusions",
+    "correlations",
+    "describe",
+    "group_comparisons",
+    "profile",
+    "regression",
+    "report"
+  ],
+  "unfilled_contract_fields": [
+    "sponsor_notes"
+  ],
+  "contract_fill_method": {
+    "analysis_summary": "exact",
+    "cleaned_data": "exact",
+    "statistics": "exact",
+    "group_comparisons": "exact",
+    "visualizations": "alias:charts",
+    "report": "exact",
+    "quality_checks": "exact",
+    "anomalies": "exact",
+    "methods": "exact",
+    "conclusions": "exact",
+    "limitations": "exact"
+  },
+  "limitations": [
+    "方法选择使用声明式启发规则（|skew|≤1 且 |超额峰度|≤2 视为近似正态），Jarque-Bera 检验结果一并报告于 describe.json；启发规则不是正态性证明。",
+    "异常值以 1.5×IQR 标记保留在清洗表中；组间比较在含标记值的全样本上进行，标记清单见 anomalies.json，可据此做敏感性复算。"
+  ],
+  "reason_codes": {
+    "DUP_EXACT": "exact duplicate row removed",
+    "ROW_UNPARSEABLE": "row could not be parsed into the table schema",
+    "MISSING_VALUE": "value missing under the declared missing-token set",
+    "TYPE_COERCE_FAIL": "value present but not coercible to the column type",
+    "OUTLIER_IQR_FLAG": "value outside 1.5*IQR fences (flagged, kept)",
+    "STEP_EXCEPTION": "analysis step raised; degraded with diagnosis",
+    "INSUFFICIENT_N": "too few observations for the requested statistic",
+    "ZERO_VARIANCE": "column has zero variance; statistic not computable",
+    "NO_TARGET": "no regression target identifiable from task/columns",
+    "SINGULAR_DESIGN": "regression design matrix singular; degraded"
+  },
+  "analysis_summary": {
+    "primary_table": "trial",
+    "tables": [
+      "trial"
+    ],
+    "conclusions": 10,
+    "charts": 7,
+    "headline": [
+      "dose across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0",
+      "response across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.88172",
+      "biomarker across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.882163",
+      "dose across batch groups (A, B): no statistically significant difference detected (Welch two-sample t-test, p=0.051); mean difference -2.8125 (95% CI [-5.642845, 0.017845]), Cohen's d -0.717517",
+      "response across batch groups (A, B): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.067); Hodges-Lehmann median difference -5.45 (95% CI [-25.9, 0.3]), rank-biserial r -0.392857"
+    ]
+  },
+  "cleaned_data": {
+    "trial": {
+      "file": "artifacts/cleaned_trial.csv",
+      "accounting": {
+        "rows_in": 33,
+        "rows_cleaned": 32,
+        "excluded_by_code": {
+          "DUP_EXACT": 1
+        },
+        "conservation": "33 = 32 + 1",
+        "conservation_holds": true,
+        "outlier_flags": 2
+      }
+    }
+  },
+  "statistics": {
+    "numeric": {
+      "dose": {
+        "n": 32,
+        "mean": 5.15625,
+        "sd": 4.112211,
+        "se": 0.726943,
+        "mean_ci95": [
+          3.67364,
+          6.63886
+        ],
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 5.0,
+        "q3": 10.0,
+        "iqr": 10.0,
+        "max": 10.0,
+        "skewness": -0.056958,
+        "excess_kurtosis": -1.471794,
+        "missing": 0,
+        "jarque_bera": {
+          "jb": 2.905539,
+          "p": 0.233922
+        },
+        "approx_normal_heuristic": true
+      },
+      "response": {
+        "n": 30,
+        "mean": 40.37,
+        "sd": 50.648029,
+        "se": 9.247023,
+        "mean_ci95": [
+          21.457715,
+          59.282285
+        ],
+        "min": 18.7,
+        "q1": 20.95,
+        "median": 26.1,
+        "q3": 48.65,
+        "iqr": 27.7,
+        "max": 300.0,
+        "skewness": 4.696222,
+        "excess_kurtosis": 21.643595,
+        "missing": 2,
+        "jarque_bera": {
+          "jb": 695.829015,
+          "p": 0.0
+        },
+        "approx_normal_heuristic": false
+      },
+      "biomarker": {
+        "n": 32,
+        "mean": 3.4125,
+        "sd": 2.617035,
+        "se": 0.462631,
+        "mean_ci95": [
+          2.468958,
+          4.356042
+        ],
+        "min": 0.8,
+        "q1": 1.3,
+        "median": 2.45,
+        "q3": 5.15,
+        "iqr": 3.85,
+        "max": 12.4,
+        "skewness": 1.472884,
+        "excess_kurtosis": 2.365679,
+        "missing": 0,
+        "jarque_bera": {
+          "jb": 19.031983,
+          "p": 7.4e-05
+        },
+        "approx_normal_heuristic": false
+      }
+    },
+    "categorical": {
+      "sample_id": {
+        "counts": {
+          "S01": 1,
+          "S02": 1,
+          "S03": 1,
+          "S04": 1,
+          "S05": 1,
+          "S06": 1,
+          "S07": 1,
+          "S08": 1,
+          "S09": 1,
+          "S10": 1,
+          "S11": 1,
+          "S12": 1,
+          "S13": 1,
+          "S14": 1,
+          "S15": 1,
+          "S16": 1,
+          "S17": 1,
+          "S18": 1,
+          "S19": 1,
+          "S20": 1,
+          "S21": 1,
+          "S22": 1,
+          "S23": 1,
+          "S24": 1,
+          "S25": 1,
+          "S26": 1,
+          "S27": 1,
+          "S28": 1,
+          "S29": 1,
+          "S30": 1,
+          "S31": 1,
+          "S32": 1
+        },
+        "missing": 0
+      },
+      "group": {
+        "counts": {
+          "control": 10,
+          "high": 11,
+          "low": 11
+        },
+        "missing": 0
+      },
+      "batch": {
+        "counts": {
+          "A": 16,
+          "B": 16
+        },
+        "missing": 0
+      }
+    }
+  },
+  "group_comparisons": {
+    "numeric_by_group": [
+      {
+        "group_column": "group",
+        "value_column": "dose",
+        "groups": [
+          "control",
+          "high",
+          "low"
+        ],
+        "n_per_group": {
+          "control": 10,
+          "high": 11,
+          "low": 11
+        },
+        "per_group_describe": {
+          "control": {
+            "n": 10,
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "mean_ci95": [
+              0.0,
+              0.0
+            ],
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0,
+            "iqr": 0.0,
+            "max": 0.0,
+            "skewness": 0.0,
+            "excess_kurtosis": 0.0
+          },
+          "high": {
+            "n": 11,
+            "mean": 10.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "mean_ci95": [
+              10.0,
+              10.0
+            ],
+            "min": 10.0,
+            "q1": 10.0,
+            "median": 10.0,
+            "q3": 10.0,
+            "iqr": 0.0,
+            "max": 10.0,
+            "skewness": 0.0,
+            "excess_kurtosis": 0.0
+          },
+          "low": {
+            "n": 11,
+            "mean": 5.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "mean_ci95": [
+              5.0,
+              5.0
+            ],
+            "min": 5.0,
+            "q1": 5.0,
+            "median": 5.0,
+            "q3": 5.0,
+            "iqr": 0.0,
+            "max": 5.0,
+            "skewness": 0.0,
+            "excess_kurtosis": 0.0
+          }
+        },
+        "test": {
+          "method": "Kruskal-Wallis H test (tie-corrected)",
+          "statistic_H": 31.0,
+          "df": 2,
+          "p": 0.0,
+          "epsilon_squared": 1.0
+        },
+        "decision": {
+          "rule": "normality heuristic failed -> Kruskal-Wallis",
+          "approx_normal_all": false
+        },
+        "pairwise_holm": []
+      },
+      {
+        "group_column": "group",
+        "value_column": "response",
+        "groups": [
+          "control",
+          "high",
+          "low"
+        ],
+        "n_per_group": {
+          "control": 10,
+          "high": 10,
+          "low": 10
+        },
+        "per_group_describe": {
+          "control": {
+            "n": 10,
+            "mean": 20.2,
+            "sd": 0.880656,
+            "se": 0.278488,
+            "mean_ci95": [
+              19.570016,
+              20.829984
+            ],
+            "min": 18.7,
+            "q1": 19.575,
+            "median": 20.35,
+            "q3": 20.85,
+            "iqr": 1.275,
+            "max": 21.4,
+            "skewness": -0.313811,
+            "excess_kurtosis": -1.077068
+          },
+          "high": {
+            "n": 10,
+            "mean": 74.91,
+            "sd": 79.101769,
+            "se": 25.014176,
+            "mean_ci95": [
+              18.324003,
+              131.495997
+            ],
+            "min": 47.9,
+            "q1": 48.875,
+            "median": 50.15,
+            "q3": 51.375,
+            "iqr": 2.5,
+            "max": 300.0,
+            "skewness": 2.664999,
+            "excess_kurtosis": 5.105918
+          },
+          "low": {
+            "n": 10,
+            "mean": 26.0,
+            "sd": 0.900617,
+            "se": 0.2848,
+            "mean_ci95": [
+              25.355737,
+              26.644263
+            ],
+            "min": 24.7,
+            "q1": 25.225,
+            "median": 26.1,
+            "q3": 26.725,
+            "iqr": 1.5,
+            "max": 27.2,
+            "skewness": -0.149107,
+            "excess_kurtosis": -1.394483
+          }
+        },
+        "test": {
+          "method": "Kruskal-Wallis H test (tie-corrected)",
+          "statistic_H": 25.806452,
+          "df": 2,
+          "p": 2e-06,
+          "epsilon_squared": 0.88172
+        },
+        "decision": {
+          "rule": "normality heuristic failed -> Kruskal-Wallis",
+          "approx_normal_all": false
+        },
+        "pairwise_holm": [
+          {
+            "pair": [
+              "control",
+              "high"
+            ],
+            "test": {
+              "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+              "statistic_U": 0.0,
+              "z": -3.779645,
+              "p": 0.000157,
+              "hl_median_diff": -29.9,
+              "hl_ci95": [
+                -31.5,
+                -28.4
+              ],
+              "rank_biserial_r": -1.0,
+              "p_holm": 0.000314
+            }
+          },
+          {
+            "pair": [
+              "control",
+              "low"
+            ],
+            "test": {
+              "method": "Welch two-sample t-test",
+              "statistic": -14.560797,
+              "df": 17.990966,
+              "p": 0.0,
+              "mean_diff": -5.8,
+              "mean_diff_ci95": [
+                -6.63689,
+                -4.96311
+              ],
+              "cohens_d": -6.511786,
+              "hedges_g": -6.23664,
+              "p_holm": 0.0
+            }
+          },
+          {
+            "pair": [
+              "high",
+              "low"
+            ],
+            "test": {
+              "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+              "statistic_U": 100.0,
+              "z": 3.779645,
+              "p": 0.000157,
+              "hl_median_diff": 24.1,
+              "hl_ci95": [
+                22.7,
+                25.8
+              ],
+              "rank_biserial_r": 1.0,
+              "p_holm": 0.000314
+            }
+          }
+        ]
+      },
+      {
+        "group_column": "group",
+        "value_column": "biomarker",
+        "groups": [
+          "control",
+          "high",
+          "low"
+        ],
+        "n_per_group": {
+          "control": 10,
+          "high": 11,
+          "low": 11
+        },
+        "per_group_describe": {
+          "control": {
+            "n": 10,
+            "mean": 1.13,
+            "sd": 0.188856,
+            "se": 0.059722,
+            "mean_ci95": [
+              0.9949,
+              1.2651
+            ],
+            "min": 0.8,
+            "q1": 1.025,
+            "median": 1.15,
+            "q3": 1.275,
+            "iqr": 0.25,
+            "max": 1.4,
+            "skewness": -0.350536,
+            "excess_kurtosis": -0.867092
+          },
+          "high": {
+            "n": 11,
+            "mean": 6.454545,
+            "sd": 2.167655,
+            "se": 0.653573,
+            "mean_ci95": [
+              4.998295,
+              7.910796
+            ],
+            "min": 4.8,
+            "q1": 5.2,
+            "median": 5.9,
+            "q3": 6.5,
+            "iqr": 1.3,
+            "max": 12.4,
+            "skewness": 2.064532,
+            "excess_kurtosis": 3.337267
+          },
+          "low": {
+            "n": 11,
+            "mean": 2.445455,
+            "sd": 0.287623,
+            "se": 0.086722,
+            "mean_ci95": [
+              2.252226,
+              2.638683
+            ],
+            "min": 2.0,
+            "q1": 2.25,
+            "median": 2.4,
+            "q3": 2.65,
+            "iqr": 0.4,
+            "max": 2.9,
+            "skewness": 0.049178,
+            "excess_kurtosis": -1.055672
+          }
+        },
+        "test": {
+          "method": "Kruskal-Wallis H test (tie-corrected)",
+          "statistic_H": 27.582722,
+          "df": 2,
+          "p": 1e-06,
+          "epsilon_squared": 0.882163
+        },
+        "decision": {
+          "rule": "normality heuristic failed -> Kruskal-Wallis",
+          "approx_normal_all": false
+        },
+        "pairwise_holm": [
+          {
+            "pair": [
+              "control",
+              "high"
+            ],
+            "test": {
+              "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+              "statistic_U": 0.0,
+              "z": -3.876761,
+              "p": 0.000106,
+              "hl_median_diff": -4.7,
+              "hl_ci95": [
+                -5.5,
+                -4.0
+              ],
+              "rank_biserial_r": -1.0,
+              "p_holm": 0.000142
+            }
+          },
+          {
+            "pair": [
+              "control",
+              "low"
+            ],
+            "test": {
+              "method": "Welch two-sample t-test",
+              "statistic": -12.492875,
+              "df": 17.38864,
+              "p": 0.0,
+              "mean_diff": -1.315455,
+              "mean_diff_ci95": [
+                -1.537233,
+                -1.093676
+              ],
+              "cohens_d": -5.35094,
+              "hedges_g": -5.136903,
+              "p_holm": 0.0
+            }
+          },
+          {
+            "pair": [
+              "high",
+              "low"
+            ],
+            "test": {
+              "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+              "statistic_U": 121.0,
+              "z": 3.973855,
+              "p": 7.1e-05,
+              "hl_median_diff": 3.4,
+              "hl_ci95": [
+                2.8,
+                4.1
+              ],
+              "rank_biserial_r": 1.0,
+              "p_holm": 0.000142
+            }
+          }
+        ]
+      },
+      {
+        "group_column": "batch",
+        "value_column": "dose",
+        "groups": [
+          "A",
+          "B"
+        ],
+        "n_per_group": {
+          "A": 16,
+          "B": 16
+        },
+        "per_group_describe": {
+          "A": {
+            "n": 16,
+            "mean": 3.75,
+            "sd": 3.872983,
+            "se": 0.968246,
+            "mean_ci95": [
+              1.686233,
+              5.813767
+            ],
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 5.0,
+            "q3": 5.0,
+            "iqr": 5.0,
+            "max": 10.0,
+            "skewness": 0.444444,
+            "excess_kurtosis": -1.111111
+          },
+          "B": {
+            "n": 16,
+            "mean": 6.5625,
+            "sd": 3.966001,
+            "se": 0.9915,
+            "mean_ci95": [
+              4.449167,
+              8.675833
+            ],
+            "min": 0.0,
+            "q1": 5.0,
+            "median": 7.5,
+            "q3": 10.0,
+            "iqr": 5.0,
+            "max": 10.0,
+            "skewness": -0.598215,
+            "excess_kurtosis": -1.071093
+          }
+        },
+        "test": {
+          "method": "Welch two-sample t-test",
+          "statistic": -2.029444,
+          "df": 29.983118,
+          "p": 0.051371,
+          "mean_diff": -2.8125,
+          "mean_diff_ci95": [
+            -5.642845,
+            0.017845
+          ],
+          "cohens_d": -0.717517,
+          "hedges_g": -0.699428
+        },
+        "decision": {
+          "rule": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test",
+          "approx_normal": true,
+          "skewness": [
+            0.444444,
+            -0.598215
+          ]
+        }
+      },
+      {
+        "group_column": "batch",
+        "value_column": "response",
+        "groups": [
+          "A",
+          "B"
+        ],
+        "n_per_group": {
+          "A": 16,
+          "B": 14
+        },
+        "per_group_describe": {
+          "A": {
+            "n": 16,
+            "mean": 27.88125,
+            "sd": 11.172181,
+            "se": 2.793045,
+            "mean_ci95": [
+              21.928015,
+              33.834485
+            ],
+            "min": 18.7,
+            "q1": 20.65,
+            "median": 25.0,
+            "q3": 26.625,
+            "iqr": 5.975,
+            "max": 50.6,
+            "skewness": 1.379221,
+            "excess_kurtosis": 0.244083
+          },
+          "B": {
+            "n": 14,
+            "mean": 54.642857,
+            "sd": 71.882219,
+            "se": 19.211331,
+            "mean_ci95": [
+              13.1393,
+              96.146415
+            ],
+            "min": 19.5,
+            "q1": 25.0,
+            "median": 37.55,
+            "q3": 50.525,
+            "iqr": 25.525,
+            "max": 300.0,
+            "skewness": 3.127874,
+            "excess_kurtosis": 8.266247
+          }
+        },
+        "test": {
+          "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+          "statistic_U": 68.0,
+          "z": -1.829104,
+          "p": 0.067384,
+          "hl_median_diff": -5.45,
+          "hl_ci95": [
+            -25.9,
+            0.3
+          ],
+          "rank_biserial_r": -0.392857
+        },
+        "decision": {
+          "rule": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption)",
+          "approx_normal": false,
+          "skewness": [
+            1.379221,
+            3.127874
+          ]
+        }
+      },
+      {
+        "group_column": "batch",
+        "value_column": "biomarker",
+        "groups": [
+          "A",
+          "B"
+        ],
+        "n_per_group": {
+          "A": 16,
+          "B": 16
+        },
+        "per_group_describe": {
+          "A": {
+            "n": 16,
+            "mean": 2.4,
+            "sd": 1.745088,
+            "se": 0.436272,
+            "mean_ci95": [
+              1.470108,
+              3.329892
+            ],
+            "min": 0.8,
+            "q1": 1.175,
+            "median": 2.05,
+            "q3": 2.475,
+            "iqr": 1.3,
+            "max": 6.8,
+            "skewness": 1.395361,
+            "excess_kurtosis": 0.832862
+          },
+          "B": {
+            "n": 16,
+            "mean": 4.425,
+            "sd": 2.986972,
+            "se": 0.746743,
+            "mean_ci95": [
+              2.833355,
+              6.016645
+            ],
+            "min": 0.9,
+            "q1": 2.475,
+            "median": 3.95,
+            "q3": 5.95,
+            "iqr": 3.475,
+            "max": 12.4,
+            "skewness": 1.111069,
+            "excess_kurtosis": 1.123057
+          }
+        },
+        "test": {
+          "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+          "statistic_U": 62.0,
+          "z": -2.488381,
+          "p": 0.012833,
+          "hl_median_diff": -1.5,
+          "hl_ci95": [
+            -3.8,
+            -0.2
+          ],
+          "rank_biserial_r": -0.515625
+        },
+        "decision": {
+          "rule": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption)",
+          "approx_normal": false,
+          "skewness": [
+            1.395361,
+            1.111069
+          ]
+        }
+      }
+    ],
+    "categorical_pairs": [
+      {
+        "columns": [
+          "group",
+          "batch"
+        ],
+        "levels": [
+          [
+            "control",
+            "high",
+            "low"
+          ],
+          [
+            "A",
+            "B"
+          ]
+        ],
+        "table": [
+          [
+            7,
+            3
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            6,
+            5
+          ]
+        ],
+        "test": {
+          "method": "Chi-square test of independence",
+          "statistic_chi2": 3.963636,
+          "df": 2,
+          "p": 0.137818,
+          "cramers_v": 0.351943,
+          "min_expected": 5.0,
+          "expected_below_5": false
+        }
+      }
+    ]
+  },
+  "visualizations": [
+    {
+      "file": "artifacts/charts/histogram_dose.svg",
+      "spec": {
+        "type": "histogram",
+        "column": "dose",
+        "bins": 12,
+        "n": 32,
+        "x_range": [
+          0.0,
+          10.0
+        ],
+        "y_starts_at_zero": true
+      }
+    },
+    {
+      "file": "artifacts/charts/histogram_response.svg",
+      "spec": {
+        "type": "histogram",
+        "column": "response",
+        "bins": 12,
+        "n": 30,
+        "x_range": [
+          18.7,
+          300.0
+        ],
+        "y_starts_at_zero": true
+      }
+    },
+    {
+      "file": "artifacts/charts/histogram_biomarker.svg",
+      "spec": {
+        "type": "histogram",
+        "column": "biomarker",
+        "bins": 12,
+        "n": 32,
+        "x_range": [
+          0.8,
+          12.4
+        ],
+        "y_starts_at_zero": true
+      }
+    },
+    {
+      "file": "artifacts/charts/boxplot_dose_by_group.svg",
+      "spec": {
+        "type": "boxplot",
+        "group_column": "group",
+        "value_column": "dose",
+        "groups": [
+          "control",
+          "high",
+          "low"
+        ],
+        "y_range": [
+          -0.8,
+          10.8
+        ],
+        "note": "red dots = points beyond 1.5*IQR fences"
+      }
+    },
+    {
+      "file": "artifacts/charts/boxplot_response_by_group.svg",
+      "spec": {
+        "type": "boxplot",
+        "group_column": "group",
+        "value_column": "response",
+        "groups": [
+          "control",
+          "high",
+          "low"
+        ],
+        "y_range": [
+          -3.804,
+          322.504
+        ],
+        "note": "red dots = points beyond 1.5*IQR fences"
+      }
+    },
+    {
+      "file": "artifacts/charts/boxplot_biomarker_by_group.svg",
+      "spec": {
+        "type": "boxplot",
+        "group_column": "group",
+        "value_column": "biomarker",
+        "groups": [
+          "control",
+          "high",
+          "low"
+        ],
+        "y_range": [
+          -0.128,
+          13.328
+        ],
+        "note": "red dots = points beyond 1.5*IQR fences"
+      }
+    },
+    {
+      "file": "artifacts/charts/scatter_response_vs_dose.svg",
+      "spec": {
+        "type": "scatter",
+        "x": "dose",
+        "y": "response",
+        "n": 30,
+        "ols_slope": 5.471,
+        "ols_intercept": 13.015,
+        "x_range": [
+          -0.6,
+          10.6
+        ],
+        "y_range": [
+          1.822,
+          316.878
+        ]
+      }
+    }
+  ],
+  "report": "report.md",
+  "quality_checks": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "case_id_present",
+        "passed": true,
+        "detail": "result case_id=sample-trial-case, case case_id=sample-trial-case"
+      },
+      {
+        "name": "contract_fields_present",
+        "passed": true,
+        "detail": "all 12 fields present"
+      },
+      {
+        "name": "conservation_accounting",
+        "passed": true,
+        "detail": "trial: holds=True, file_rows=32"
+      },
+      {
+        "name": "headline_stats_recompute",
+        "passed": true,
+        "detail": "means/n recomputed from cleaned tables match"
+      },
+      {
+        "name": "report_contains_conclusions",
+        "passed": true,
+        "detail": "all 10 claims present in report.md"
+      }
+    ],
+    "note": "recomputed from delivered files, not from in-memory state"
+  },
+  "anomalies": "artifacts/anomalies.json",
+  "methods": {
+    "decisions": [
+      {
+        "step": "group_comparisons",
+        "comparison": "dose by group",
+        "decision": {
+          "rule": "normality heuristic failed -> Kruskal-Wallis",
+          "approx_normal_all": false
+        }
+      },
+      {
+        "step": "group_comparisons",
+        "comparison": "response by group",
+        "decision": {
+          "rule": "normality heuristic failed -> Kruskal-Wallis",
+          "approx_normal_all": false
+        }
+      },
+      {
+        "step": "group_comparisons",
+        "comparison": "biomarker by group",
+        "decision": {
+          "rule": "normality heuristic failed -> Kruskal-Wallis",
+          "approx_normal_all": false
+        }
+      },
+      {
+        "step": "group_comparisons",
+        "comparison": "dose by batch",
+        "decision": {
+          "rule": "both groups pass the declared normality heuristic (|skew|<=1, |excess kurtosis|<=2) -> Welch t-test",
+          "approx_normal": true,
+          "skewness": [
+            0.444444,
+            -0.598215
+          ]
+        }
+      },
+      {
+        "step": "group_comparisons",
+        "comparison": "response by batch",
+        "decision": {
+          "rule": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption)",
+          "approx_normal": false,
+          "skewness": [
+            1.379221,
+            3.127874
+          ]
+        }
+      },
+      {
+        "step": "group_comparisons",
+        "comparison": "biomarker by batch",
+        "decision": {
+          "rule": "at least one group fails the normality heuristic -> Mann-Whitney U (rank-based, no normality assumption)",
+          "approx_normal": false,
+          "skewness": [
+            1.395361,
+            1.111069
+          ]
+        }
+      },
+      {
+        "step": "regression",
+        "decision": {
+          "rule": "target 'response' identified from task/column naming"
+        }
+      }
+    ],
+    "reason_codes": {
+      "DUP_EXACT": "exact duplicate row removed",
+      "ROW_UNPARSEABLE": "row could not be parsed into the table schema",
+      "MISSING_VALUE": "value missing under the declared missing-token set",
+      "TYPE_COERCE_FAIL": "value present but not coercible to the column type",
+      "OUTLIER_IQR_FLAG": "value outside 1.5*IQR fences (flagged, kept)",
+      "STEP_EXCEPTION": "analysis step raised; degraded with diagnosis",
+      "INSUFFICIENT_N": "too few observations for the requested statistic",
+      "ZERO_VARIANCE": "column has zero variance; statistic not computable",
+      "NO_TARGET": "no regression target identifiable from task/columns",
+      "SINGULAR_DESIGN": "regression design matrix singular; degraded"
+    }
+  },
+  "conclusions": [
+    {
+      "claim": "dose across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0",
+      "evidence_step": "group_comparisons",
+      "artifact": "artifacts/group_comparisons.json",
+      "statistic": {
+        "statistic_H": 31.0,
+        "df": 2,
+        "p": 0.0,
+        "epsilon_squared": 1.0
+      },
+      "method": "Kruskal-Wallis H test (tie-corrected)",
+      "n_per_group": {
+        "control": 10,
+        "high": 11,
+        "low": 11
+      },
+      "significant_at_0.05": true,
+      "caveat": "check effect size/CI for practical importance"
+    },
+    {
+      "claim": "response across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.88172",
+      "evidence_step": "group_comparisons",
+      "artifact": "artifacts/group_comparisons.json",
+      "statistic": {
+        "statistic_H": 25.806452,
+        "df": 2,
+        "p": 2e-06,
+        "epsilon_squared": 0.88172
+      },
+      "method": "Kruskal-Wallis H test (tie-corrected)",
+      "n_per_group": {
+        "control": 10,
+        "high": 10,
+        "low": 10
+      },
+      "significant_at_0.05": true,
+      "caveat": "check effect size/CI for practical importance"
+    },
+    {
+      "claim": "biomarker across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.882163",
+      "evidence_step": "group_comparisons",
+      "artifact": "artifacts/group_comparisons.json",
+      "statistic": {
+        "statistic_H": 27.582722,
+        "df": 2,
+        "p": 1e-06,
+        "epsilon_squared": 0.882163
+      },
+      "method": "Kruskal-Wallis H test (tie-corrected)",
+      "n_per_group": {
+        "control": 10,
+        "high": 11,
+        "low": 11
+      },
+      "significant_at_0.05": true,
+      "caveat": "check effect size/CI for practical importance"
+    },
+    {
+      "claim": "dose across batch groups (A, B): no statistically significant difference detected (Welch two-sample t-test, p=0.051); mean difference -2.8125 (95% CI [-5.642845, 0.017845]), Cohen's d -0.717517",
+      "evidence_step": "group_comparisons",
+      "artifact": "artifacts/group_comparisons.json",
+      "statistic": {
+        "statistic": -2.029444,
+        "df": 29.983118,
+        "p": 0.051371,
+        "mean_diff": -2.8125,
+        "mean_diff_ci95": [
+          -5.642845,
+          0.017845
+        ],
+        "cohens_d": -0.717517,
+        "hedges_g": -0.699428
+      },
+      "method": "Welch two-sample t-test",
+      "n_per_group": {
+        "A": 16,
+        "B": 16
+      },
+      "significant_at_0.05": false,
+      "caveat": "absence of significance is not proof of no effect; read the effect size and CI"
+    },
+    {
+      "claim": "response across batch groups (A, B): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.067); Hodges-Lehmann median difference -5.45 (95% CI [-25.9, 0.3]), rank-biserial r -0.392857",
+      "evidence_step": "group_comparisons",
+      "artifact": "artifacts/group_comparisons.json",
+      "statistic": {
+        "statistic_U": 68.0,
+        "z": -1.829104,
+        "p": 0.067384,
+        "hl_median_diff": -5.45,
+        "hl_ci95": [
+          -25.9,
+          0.3
+        ],
+        "rank_biserial_r": -0.392857
+      },
+      "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+      "n_per_group": {
+        "A": 16,
+        "B": 14
+      },
+      "significant_at_0.05": false,
+      "caveat": "absence of significance is not proof of no effect; read the effect size and CI"
+    },
+    {
+      "claim": "biomarker across batch groups (A, B): statistically significant difference (Mann-Whitney U test (normal approx., tie-corrected), p=0.013); Hodges-Lehmann median difference -1.5 (95% CI [-3.8, -0.2]), rank-biserial r -0.515625",
+      "evidence_step": "group_comparisons",
+      "artifact": "artifacts/group_comparisons.json",
+      "statistic": {
+        "statistic_U": 62.0,
+        "z": -2.488381,
+        "p": 0.012833,
+        "hl_median_diff": -1.5,
+        "hl_ci95": [
+          -3.8,
+          -0.2
+        ],
+        "rank_biserial_r": -0.515625
+      },
+      "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+      "n_per_group": {
+        "A": 16,
+        "B": 16
+      },
+      "significant_at_0.05": true,
+      "caveat": "check effect size/CI for practical importance"
+    },
+    {
+      "claim": "dose vs response: spearman coefficient 0.943333 (95% CI [0.883242, 0.972942], p=<0.001, n=30)",
+      "evidence_step": "correlations",
+      "artifact": "artifacts/correlations.json",
+      "statistic": {
+        "p": 0.0,
+        "ci95": [
+          0.883242,
+          0.972942
+        ],
+        "n": 30,
+        "rho": 0.943333,
+        "method": "Spearman rank correlation (t approximation)"
+      },
+      "method": "Spearman rank correlation (t approximation)",
+      "significant_at_0.05": true,
+      "caveat": "correlation does not establish causation"
+    },
+    {
+      "claim": "dose vs biomarker: spearman coefficient 0.943274 (95% CI [0.886003, 0.972196], p=<0.001, n=32)",
+      "evidence_step": "correlations",
+      "artifact": "artifacts/correlations.json",
+      "statistic": {
+        "p": 0.0,
+        "ci95": [
+          0.886003,
+          0.972196
+        ],
+        "n": 32,
+        "rho": 0.943274,
+        "method": "Spearman rank correlation (t approximation)"
+      },
+      "method": "Spearman rank correlation (t approximation)",
+      "significant_at_0.05": true,
+      "caveat": "correlation does not establish causation"
+    },
+    {
+      "claim": "response vs biomarker: spearman coefficient 0.910426 (95% CI [0.818695, 0.956847], p=<0.001, n=30)",
+      "evidence_step": "correlations",
+      "artifact": "artifacts/correlations.json",
+      "statistic": {
+        "p": 0.0,
+        "ci95": [
+          0.818695,
+          0.956847
+        ],
+        "n": 30,
+        "rho": 0.910426,
+        "method": "Spearman rank correlation (t approximation)"
+      },
+      "method": "Spearman rank correlation (t approximation)",
+      "significant_at_0.05": true,
+      "caveat": "correlation does not establish causation"
+    },
+    {
+      "claim": "OLS regression of response on dose, biomarker: R²=0.830184 (adj. 0.817605), RMSE=21.630634, n=30; significant predictors at 0.05: dose, biomarker",
+      "evidence_step": "regression",
+      "artifact": "artifacts/regression.json",
+      "statistic": {
+        "r_squared": 0.830184,
+        "adj_r_squared": 0.817605,
+        "rmse": 21.630634
+      },
+      "method": "OLS multiple linear regression (complete cases)",
+      "caveat": "coefficients are associational; check residual diagnostics in regression.json"
+    }
+  ],
+  "sponsor_notes": null
+}

@@ -1,0 +1,19 @@
+graph LR
+  e001["二氧化钛 (material)"]
+  e002["紫外光照射 (method)"]
+  e003["降解率 (metric)"]
+  e004["pH=5时降解率92% (claim)"]
+  e005["pH=9时降解率61% (claim)"]
+  e006["甲基橙 (material)"]
+  e007["attention (mechanism) (method)"]
+  e008["attention (cognitive) (concept)"]
+  e009["光催化降解 (task)"]
+  e010["光催化降解 (task)"]
+  e002 -->|uses| e001
+  e001 -->|uses| e006
+  e003 -->|measures| e004
+  e003 -->|measures| e005
+  e004 -.->|contradicts| e005
+  e007 -->|uses| e001
+  e002 -->|addresses| e009
+  e009 -.->|same_as_candidate| e010

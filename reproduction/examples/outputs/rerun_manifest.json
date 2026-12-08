@@ -1,0 +1,33 @@
+{
+  "artifact_sha256": {
+    "attribution.json": "beccdeb6b6cccc17c41f2873bf7a12005123a829636ffb5d9489fe2b39f27237",
+    "case_contract.json": "bfa1f7322d6b9070b59207607201965f5ffe0733f78eac947723bf86fb5ba612",
+    "discrepancy_register.md": "6e6c0650c53368f0eed74011103f489dfd8d30f8a4639e4dbaf51550e64dfeb3",
+    "env_snapshot.json": "914de66ab30ac969e60a3be1a00454858d50ff9877beb7a63880f39d5b449dcb",
+    "materials.json": "707c65bf616dca00adca2e9a9a69cd98294bfef1eec2529eb7c36002622f81ac",
+    "materials_register.md": "ccb2db37b31961839d8797dfa0cb7a8d71161e860cbfbad35d7ddfbbdc545cc5",
+    "method_elements.json": "fe448e875319da7bb611796c4ded3b9b5d4a20167987d9573e98ac618547a64d",
+    "method_elements.md": "c6ae7d94831249b63f6d928e0ed4f37c89f388e178fe14642310c5cc80796f21",
+    "obtained.json": "07d92cf71b58aeb23f6b1c2d35e2aac026a2dbbecf46b681aca962d7fa20c14d",
+    "parameter_table.md": "93f7fe133e4772c85cee25b01f6e93e59daa08a985ffb09ad037d342ec470474",
+    "parameters.json": "744b02e4bcc4f859f6fcd0648f4dc4901a0121d3493f5d2c30a9e011832e74bc",
+    "reproduction_report.md": "a7361c66c289597d67af8422c76f3188bc6dcab8ea3772ac32b15276253db749",
+    "result.json": "6278bc2a73de291a80469605bf7fce93c1e96147a853c41d4f29c26a9cfaec40",
+    "runs.json": "33d8a59b525b052fe38c7bc4b5085a51869080d7d47033f8e0b4af7154ed7538",
+    "sensitivity.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "targets.json": "9b858c815d8fcebc3d0efd871f02925647ef75992ad4b7f59a94d26ba0a7c199",
+    "verdict_table.md": "a597c9860491955503bc14a0c3ec3f74564c93ae719c47e654f0fef622dffdcf",
+    "verdicts.json": "81c0f921fcdfd0fb67c4be6b10413defca8f1f1997c32af4d0cd8e41acfb8195"
+  },
+  "case_id": "EXAMPLE-REPRO-001",
+  "commands": [
+    "python3 scripts/reproduce_example.py examples/raw_data.csv --out-dir examples/outputs",
+    "python3 scripts/env_snapshot.py --out examples/outputs/env_snapshot.json examples/raw_data.csv examples/targets.json examples/paper-excerpt.md",
+    "python3 scripts/compare_results.py examples/targets.json examples/outputs/obtained.json --out-dir examples/outputs",
+    "python3 $SKILL_DIR/scripts/reproduce.py init --case /input/case.json --out-dir /app/output",
+    "python3 $SKILL_DIR/scripts/env_snapshot.py --out /app/work/env_snapshot.json <input files...>",
+    "python3 $SKILL_DIR/scripts/reproduce.py finalize --case /input/case.json --targets /app/work/targets.json --obtained /app/work/obtained.json --method-elements /app/work/method_elements.json --materials /app/work/materials.json --parameters /app/work/parameters.json --attribution /app/work/attribution.json --runs /app/work/runs.json --env-snapshot /app/work/env_snapshot.json --out-dir /app/output",
+    "python3 $SKILL_DIR/scripts/reproduce.py verify --out-dir /app/output --case /input/case.json"
+  ],
+  "note": "Re-run commands in order; verify recomputes these hashes. Environment differences may change env_snapshot.json only."
+}

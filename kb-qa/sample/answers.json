@@ -1,0 +1,111 @@
+{
+ "questions": [
+  {
+   "question_id": "Q1",
+   "question": "What sample size does the current protocol specify?",
+   "verdict": "answered",
+   "uncertainty": "none",
+   "gap": "",
+   "claims": [
+    {
+     "claim_id": "Q1.c1",
+     "layer": "stated",
+     "text": "The current protocol specifies a planned sample size of 150 samples, with 50 samples per site.",
+     "citations": [
+      {
+       "chunk_id": "protocol_v2.md#p002",
+       "quote": "planned sample size is 150 samples, with 50 samples per site"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "Q2",
+   "question": "How many samples were actually processed, and how does that compare with the planned sample size?",
+   "verdict": "answered",
+   "uncertainty": "none",
+   "gap": "",
+   "claims": [
+    {
+     "claim_id": "Q2.c1",
+     "layer": "stated",
+     "text": "148 samples were collected and processed; two samples from site B were lost in transit.",
+     "citations": [
+      {
+       "chunk_id": "results_memo.md#p001",
+       "quote": "148 samples were collected and processed"
+      }
+     ]
+    },
+    {
+     "claim_id": "Q2.c2",
+     "layer": "synthesized",
+     "text": "The processed count 148 is 2 below the planned 150 samples in the current protocol.",
+     "citations": [
+      {
+       "chunk_id": "results_memo.md#p001",
+       "quote": "148 samples were collected and processed"
+      },
+      {
+       "chunk_id": "protocol_v2.md#p002",
+       "quote": "planned sample size is 150 samples"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "Q3",
+   "question": "What was the p-value for the site comparison?",
+   "verdict": "not_in_kb",
+   "uncertainty": "retrieval",
+   "gap": "No p-value is recorded. The memo states final statistical testing is pending and no p-values are available yet; the completed analysis results would settle it. Coverage note: scanned_report.pdf has no text layer and could not be searched.",
+   "claims": [
+    {
+     "claim_id": "Q3.c1",
+     "layer": "stated",
+     "text": "Final statistical testing is pending the completed dataset, so no p-values are available yet.",
+     "citations": [
+      {
+       "chunk_id": "results_memo.md#p003",
+       "quote": "no p-values are available yet"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "Q4",
+   "question": "At what temperature was incubation performed?",
+   "verdict": "conflicting_evidence",
+   "uncertainty": "conflict",
+   "gap": "",
+   "claims": [
+    {
+     "claim_id": "Q4.c1",
+     "layer": "stated",
+     "text": "The current protocol specifies incubation at 30 degrees Celsius for 48 hours.",
+     "citations": [
+      {
+       "chunk_id": "protocol_v2.md#p002",
+       "quote": "incubated at 30 degrees Celsius"
+      }
+     ]
+    },
+    {
+     "claim_id": "Q4.c2",
+     "layer": "stated",
+     "text": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run.",
+     "citations": [
+      {
+       "chunk_id": "results_memo.md#p002",
+       "quote": "Incubation was performed at 28 degrees Celsius"
+      }
+     ]
+    }
+   ],
+   "adjudication": "Planned 30 degrees Celsius (protocol v2) vs performed 28 degrees Celsius (results memo, thermostat fault, affected batch repeated). Presented as planned-vs-actual; the memo itself supplies the warrant, so the performed value is 28 and the specified value is 30."
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+  "trial": {
+    "exclusions": [
+      {
+        "row_index": 30,
+        "code": "DUP_EXACT",
+        "detail": "row identical to an earlier row on all columns"
+      }
+    ],
+    "outlier_flags": [
+      {
+        "row_index_in_cleaned": 29,
+        "column": "response",
+        "value": 300.0,
+        "code": "OUTLIER_IQR_FLAG",
+        "fences": [
+          -20.6,
+          90.2
+        ]
+      },
+      {
+        "row_index_in_cleaned": 29,
+        "column": "biomarker",
+        "value": 12.4,
+        "code": "OUTLIER_IQR_FLAG",
+        "fences": [
+          -4.475,
+          10.925
+        ]
+      }
+    ],
+    "accounting": {
+      "rows_in": 33,
+      "rows_cleaned": 32,
+      "excluded_by_code": {
+        "DUP_EXACT": 1
+      },
+      "conservation": "33 = 32 + 1",
+      "conservation_holds": true,
+      "outlier_flags": 2
+    }
+  }
+}

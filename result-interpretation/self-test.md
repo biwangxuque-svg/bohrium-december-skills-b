@@ -1,5 +1,138 @@
 # Self-test — result-interpretation
 
+## v2 (current): driver script, contract injection, ground-truth test
+
+All outputs below are real runs of `scripts/analyze_results.py` v2
+(stdlib only). The sample dataset is illustrative, not a formal case
+answer; every planted truth is disclosed so detections can be checked
+against it.
+
+### V2-1. Ground-truth sample: planted truths vs detections
+
+`sample/results.csv`: 4 conditions (control, dose_1–3) × batches
+A/B/C, run-order column, source anchors per row.
+`sample/expectations.json`: control 100±10%, dose_2 150±10%,
+monotone increasing trend, saturation 250, reported summaries
+(control mean 100.0 — correct; dose_1 mean 135.0 — planted wrong).
+
+Planted truths and what the driver reported (21 anomalies, 6 critical):
+
+| Planted truth | Detection |
+|---|---|
+| True dose effect (dose_1 ≈ +20% median) | effect vs control: diff 28.5, 95% CI [17.6, 39.4], Hedges g 2.47, median diff 20.5 |
+| Batch C +24% shift in dose_1 and dose_2 only | A13/A14 `batch_effect`, A15 `systematic_batch_shift` (same-sign in 2 conditions); the six batch-C points also flag as outliers (A2–A6, A8) and are attributed to the batch in the cause worksheet |
+| Single-well outlier dose_2 r6 = 210 | A7 `outlier_point` critical (modified z 9.78) |
+| Unit-factor point dose_3 r3 = 0.147 | A9 `outlier_point` critical + A10 `suspected_unit_factor` (ratio 0.001007, implied corrected 147.0) |
+| Saturated reading dose_3 r8 = 250 | A11 `outlier_point` critical + A12 `instrument_saturation` (censored) |
+| Trend reversal dose_2→dose_3 inside scatter (medians 152→146.5, IQRs overlap) | recorded as `reversals_within_scatter` (delta −5.5, SE 20.5) — **not** called a break |
+| Control-block temporal drift 96→104 over run order | A1 `temporal_drift` (Spearman rho = 1.0); control still passes its criterion (mean 100.0) |
+| Patterned missingness (3 of 4 missing in dose_3 batch C) | A18/A19 `patterned_missingness` (condition and batch dimensions) |
+| Exact duplicate row (dose_1 r2 twice) | A16 `duplicate_row` |
+| Replicate-id conflict (dose_3 r5 = 144 and 147) | A17 `replicate_id_conflict` |
+| Workbook summary wrong (dose_1 reported 135 vs recomputed 128.5) | A21 `internal_inconsistency`; control's correct 100.0 does not flag |
+| Dose_2 mean inflated by A7 + batch C | A20 `expectation_deviation`: mean dev +12.89% (fail) vs median dev +1.33% (pass), expected value outside the mean's 95% CI — flagged as mean-only |
+
+No planted truth was missed; no clean condition was flagged
+(control: only the planted drift A1). One honest nuance: batch-C
+points carry both outlier and batch flags — the register reports
+both, and the cause worksheet attributes them to the batch
+(excluding evidence: control batch C normal, ratio 1.24 is not a
+unit factor). Dose_3's effect vs control is +42.2% with 95% CI
+[−0.6, 85.0]: the mean-level effect is **not established** (CI
+spans zero), median difference +46.5 — the calibration block caps
+the dose_3 claim at "suggested" until the batch-C rerun. That is
+the intended behavior, not a miss.
+
+### V2-2. Full chain: init → run → fill → rebuild → verify
+
+```
+python3 scripts/analyze_results.py run --case sample/case.json \
+  --results sample/results.csv --expectations sample/expectations.json \
+  --out-dir sample/out \
+  --causes sample/cause-worksheet.filled.json \
+  --exclusions sample/exclusions.json
+# stderr: status=partial anomalies=21 critical=6 contract_filled=14/15 problems=0
+python3 scripts/analyze_results.py verify --out-dir sample/out --case sample/case.json
+# VERIFY: PASS
+```
+
+`status=partial` for exactly one honest reason: the sample contract
+deliberately includes `regulatory_filing_reference`, a field with no
+honest source in the materials; it is listed in
+`unfilled_contract_fields`, never fabricated. With that field
+removed from the contract, the same run yields `status=complete`,
+`contract_filled=14/14`, `VERIFY: PASS`, and zero PENDING markers
+in the report. Exclusion sensitivities are computed by the script,
+e.g. A7: dose_2 mean 169.33→164.25, median 152.0→151.5 (n 9→8);
+A9: dose_3 mean 142.21→158.0, median 146.5→147.0.
+
+Before the worksheet is filled, the same run reports 40 open
+problems (21 anomalies without candidates + 19 undecided
+major/critical exclusions) and `verify` fails with each problem
+named — the gate cannot be passed by prose alone.
+
+### V2-3. Platform-layout simulation
+
+The package was copied to an independent skill directory and the
+worked-example commands from SKILL.md were run verbatim against
+it: `problems=0`, `VERIFY: PASS`. (The only byte difference vs
+the bundled `sample/out/` is the worksheet path recorded in
+`change_log`.)
+
+### V2-4. Legacy regression, clean data, parser tolerance
+
+- v1 synthetic (`examples/`): still exactly 3 anomalies —
+  A1 outlier (now severity **critical** under the written bands:
+  modified z 26.8), A2 control_failure critical, A3 trend_break
+  (IQRs do not overlap, so the noise gate passes it). Effect
+  sizes now reported (dose_2 diff 81.5, 95% CI [55.7, 107.3]).
+- Clean monotone data: `anomalies=0`, no breaks, no plateaus —
+  the noise gate does not manufacture findings.
+- Messy CSV (semicolon delimiter, `group/sample/reading/lot`
+  aliases, `1,020 RFU`, `1.01e3`, `<50`, `n.d.`): all rows parsed
+  with notes recorded (`unit_suffix:RFU;thousands_separator`,
+  `censored:below_limit`); `n.d.` listed as missing with its row
+  anchor; the censored 50 flags as an outlier and drives a
+  mean-only control failure (median 995 passes) — visible, not
+  silently absorbed.
+
+### V2-5. Failure fallbacks, determinism, tamper detection
+
+- Missing results CSV → exit 0, full six-artifact set written,
+  `status=partial`, problem recorded ("cannot read results CSV");
+  declared conditions flag `missing_condition`.
+- Garbage CSV + missing expectations file → exit 0, full set,
+  both failures recorded with the exact column/alias diagnostic.
+- Determinism: identical re-run produces byte-identical
+  `result.json` and `anomaly-register.json`.
+- Tamper: editing one stored summary (dose_2 mean → 999) makes
+  `verify` fail with `summary recompute mismatch dose_2.mean:
+  stored 999.0 vs recomputed 169.3333`, exit 1.
+
+### V2-6. Honest boundaries
+
+- The driver verifies structure, arithmetic and consistency; it
+  cannot judge whether a cause candidate is semantically right —
+  that remains the interpreting agent's work, constrained by the
+  worksheet's required supporting/excluding evidence fields.
+- Effect CIs are Welch/t-based on condition means; with heavy
+  skew or n < 4 they are optimistic — the register also reports
+  median differences, and claim strength is capped accordingly.
+- Trend noise gate uses IQR overlap or 2×SE; borderline steps
+  near the gate are reported with both statistics so a reviewer
+  can disagree with the gate, not with hidden arithmetic.
+- Temporal drift uses Spearman rho on the order column as given;
+  if run order is confounded with condition by design, the flag
+  is a confounding warning, not proof of drift.
+- Contract filling maps by field-name semantics
+  (exact → alias → substring); a field whose name shares no token
+  with any computed block is honestly left unfilled (partial).
+- Batch-effect detection uses batch medians; a batch with n=2
+  and one bad point can still mislead — batch n is reported in
+  every flag.
+
+## v1 record (superseded by v2 above)
+
 All outputs below are real runs of `scripts/analyze_results.py`
 (stdlib only). The synthetic dataset is illustrative: it is not a
 formal case answer, and its planted anomalies are disclosed here so

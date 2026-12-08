@@ -1,10 +1,93 @@
 # Self-test — deep-research-ledger
 
-All outputs below are real runs of `research_ledger.py`
+## v2 (current)
+
+v2 turns the v1 ledger checker into a full driver
+(`research_ledger.py` modes `init` / `build` / `verify`, legacy
+positional mode retained): contract injection from
+`/input/case.json`, provisional artifact set before any research,
+distinct-usable-source coverage, fixed source-credibility tiers,
+screening-ledger reconciliation, mandatory conflict adjudication
+records, claim strength derivation, unanchored-assertion audit,
+tool-log validation, metrics, and hash-verified artifacts.
+
+### Real run — worked example
+
+```
+$ python3 research_ledger.py build --case sample/case.json --ledger sample/ledger.json --tool-log sample/tool-log.jsonl --out-dir sample/out-v2
+BUILD status=partial problems=0 unfilled=['journal_submission_id']
+VERIFY integrity_pass=True
+$ python3 research_ledger.py verify --case sample/case.json --out-dir sample/out-v2
+VERIFY PASS (48/48)
+```
+
+The sample case deliberately contains one unfillable contract
+field (`journal_submission_id`), so status is honestly `partial`
+while artifact integrity passes. Coverage states match the planted
+design (SQ1 sufficient / SQ2 conflicting / SQ3 thin_weak_only);
+claim strengths derive as C1 multi_source_consistent, C2
+conflicting, C3 weak_only; gaps: SQ2 unresolved_conflict, SQ3
+weak_evidence_only. Metrics from the real run:
+claim_backlink_rate 1.0, evidence_anchor_rate 1.0, records 10
+(included 6), adjudications_complete 1, duplicate retrieval
+steps 0, validation_problems 0. Proposal P1 inherits `contested`
+from its weakest premise claim. Artifacts in `sample/out-v2/`
+(result.json with all 10 contract fields present, report,
+coverage, evidence matrix, screening ledger, metrics, tool log,
+verification with SHA-256 hashes).
+
+### Real run — truth suite
+
+```
+$ python3 sample/selftest_v2.py
+31/31 passed
+```
+
+Coverage of the suite: planted states/strengths/gaps (T1);
+same-source fragments demoted to thin_single_source and
+single-source `established` blocked unless high-quality A/B-tier
+with scope_bounded (T2); missing conflict adjudication blocked
+(T3); screening arithmetic mismatch and reason-less exclusion
+blocked (T4); unanchored assertion listed and quote-less evidence
+blocked (T5); vendor-only (tier D) evidence cannot establish (T6);
+inference on a contested premise blocked (T7); duplicate
+retrieval counted and note-less failed tool step blocked (T8);
+build/verify round trip, tampered report detected by hash (T9);
+malformed ledger still delivers a field-complete partial set (T9);
+init provisional set + platform-layout simulation from an
+independent weekly-skill directory with a foreign cwd (T10);
+byte-identical rebuilds (T11).
+
+### v2 honest limits
+
+- The driver checks structure, arithmetic and gate consistency. It
+  cannot judge whether a `finding` faithfully paraphrases its
+  `quote`, whether an adjudication is substantively right, or
+  whether a credibility tier assignment matches the real source —
+  anchors and mandatory basis fields make those judgements
+  auditable, not automatic.
+- Contract filling is semantic (exact → explicit `contract_values`
+  → token mapping); a field with no honest source stays null and
+  is named in `unfilled_contract_fields`.
+- Retrieval itself (search engines, PDF parsing) remains the
+  agent's runtime work; the driver validates the recorded protocol,
+  screening ledger and tool log, and counts duplicate retrievals.
+- Thresholds (usable = quality ≥ moderate and tier A/B;
+  scope-bounded single-source exception) are declared rules, not
+  statistical guarantees.
+
+## v1 records (retained)
+
+All outputs below are real runs of the v1 `research_ledger.py`
 (stdlib only). Sample sources are synthetic, constructed to
 exercise the ledger mechanics; they are labelled
 "(synthetic sample)" in the sample itself and are not
-presented as real literature.
+presented as real literature. Note: under v2's stricter
+credibility rules the v1 bad-sample probe now reports more
+problems (9, including missing quotes/screening ledger) and its
+state derives as thin_weak_only; the original planted defects
+(unknown evidence citation, established-with-no-evidence) are
+still caught with exit 1.
 
 ## Sample task
 

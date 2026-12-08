@@ -1,4 +1,168 @@
-# Self-test — multi-document comparison & integration
+# Self-test v2 — multi-document comparison & integration
+
+Synthetic samples only (not formal case material). v2 keeps the
+three v1 documents (TiO2 P25 photocatalytic dye removal) and adds
+doc-D plus case/dictionary/alignment/disposition inputs, planting
+additional truths:
+
+- **异名同义 merge + unit conversion**: doc-D reports
+  `degradation_efficiency` 0.92 (fraction) with a metric
+  definition identical to `removal_efficiency`; the alignment
+  decision merges it, the driver converts fraction → 92.0 %, and
+  the pair with doc-A (92 %) verdicts `agree`.
+- **同名异义口径冲突**: doc-D also reports `removal_efficiency`
+  40 % on a TOC/mineralization basis — same field name, different
+  metric definition → terminology table flags homonym risk and
+  every cross-definition pair is `noncomparable`.
+- **Budget blocking** (organizer revision v2): catalyst cost
+  0.42 USD/g at laboratory scale (doc-C) vs 0.38 USD/g at pilot
+  scale (doc-D) → `noncomparable` on `budget`, never pooled.
+- **Complementary coverage （互补）**: reusability claims scoped
+  to cycles [1,5] (doc-A/B) vs [6,10] (doc-D), same direction →
+  `complementary`, not conflict.
+- **Intra-document inconsistency**: doc-D band gap 3.2 eV
+  (abstract p-001) vs 2.9 eV (Table 2 p-006) → flagged as an
+  intra-document conflict; cross-document pairs against 2.9 eV
+  verdict `conflict_open`.
+- **Evidence-graded explanations**: doc-B carries mechanism note
+  MN-B1 (p-004, pH mechanism). The pH candidate explanations
+  grade `direct`; disposition `explained` is accepted only for
+  A-01|B-01 with the note anchor, while B-01|C-01 and B-01|D-02
+  stay candidates. A-01|C-01 (92 % vs 48 %, matching conditions)
+  is dispositioned `unresolvable_from_materials`.
+- **Silence, two kinds**: doc-D `specific_surface_area` is
+  `silent_unreadable` (declared field gap); other silences are
+  `silent_not_reported`. Coverage reconciles 24 cells =
+  15 reported + 8 silent_not_reported + 1 silent_unreadable.
+- **Near-match rejected**: `specific_surface_area` (BET) vs
+  `surface_area` (method not stated) — alignment decision
+  `rejected` with basis; rows stay separate.
+
+## Worked example (real run)
+
+```bash
+python3 compare_docs.py --init --case samples/case.json --out sample-output/
+python3 compare_docs.py samples/ --out sample-output/
+python3 compare_docs.py --verify --case samples/case.json --out sample-output/
+```
+
+Real build stdout:
+
+```
+documents: 4 (doc-A, doc-B, doc-C, doc-D)
+fields: 6
+verdict counts: {"agree": 8, "conflict_open": 5, "noncomparable": 8, "conflict_explainable_by_conditions": 3, "complementary": 2}
+intra-document conflicts: 1
+alignment candidates: 2 (undecided: 0)
+quarantined items: 0
+status: partial
+SELF_CHECK: PASS
+outputs written to sample-output/
+```
+
+`VERIFY: PASS`. `status: partial` is the honest result: doc-D
+declares an unreadable appendix (`field_gaps`), which blocks
+`ok` while all 10 self-checks pass (contract fields present,
+verdict counts recompute, CSV rows == fields, provenance
+resolves, coverage reconciles, statement provenance resolves,
+synthesis carries all statements, extraction copies shipped).
+
+Pair-level truths (from `sample-output/agreement-conflict-matrix.json`):
+
+- `removal_efficiency`: A-01|B-01 explainable (rel 0.337, pH
+  candidate evidence `direct`, disposition `explained` via
+  MN-B1); A-01|C-01 `conflict_open` (rel 0.478, disposition
+  `unresolvable_from_materials`); A-01|D-02 `agree` (rel 0.0,
+  conversion `0.92 fraction -> 92.0 (percent)` recorded);
+  C-01|D-02 `conflict_open` (rel 0.478); all 7 pairs involving
+  B-02 (rhodamine B) or D-01 (TOC basis) `noncomparable`
+  (blocking: pollutant / metric_definition).
+- `band_gap`: 6 agree pairs among {A-02, B-03, C-02, D-03};
+  3 `conflict_open` pairs against D-04 (2.9 eV); intra-document
+  conflict D-03|D-04 flagged. Field relation: consensus +
+  conflict, strength `contested` (n=4 sources) — counts report
+  coverage, not truth.
+- `reusability_stability`: A-04|B-04 `agree`; A-04|D-05 and
+  B-04|D-05 `complementary` (disjoint cycle scopes). Relation:
+  consensus+complementary, strength moderate.
+- `catalyst_cost`: C-04|D-06 `noncomparable`
+  (blocking_differences: budget laboratory scale vs pilot scale).
+- `specific_surface_area` / `surface_area`: single-source each;
+  alignment candidate decided `rejected`.
+- Terminology: `removal_efficiency` homonym_risk = true with 2
+  distinct metric definitions listed per document.
+- Statements: 19 generated (consensus 3, conflict 8,
+  complementary 2, noncomparable 2, silence 2, single-source 2),
+  each with item provenance; `synthesis.md` carries all 19 IDs.
+
+## Scenario tests (real runs)
+
+- **T1 platform-layout simulation**: package copied to a
+  `skills/weekly-skill` directory, inputs under a simulated
+  `/input`, extractions under `work/extractions`; `--init` →
+  build → `--verify` using the SKILL.md verbatim commands:
+  identical verdict counts, `SELF_CHECK: PASS`,
+  `VERIFY: PASS`.
+- **T2 broken inputs**: doc-A item anchor stripped of
+  paragraph_id, doc-B item anchor pointing at doc-Z, plus an
+  unparseable `doc-E.json` → 3 items/files quarantined and
+  named in `uncertainties`, build continues with 16 items,
+  exit 0, `SELF_CHECK: PASS`, status partial. (v1 exited 2
+  with zero artifacts on the first bad anchor.)
+- **T3 unknown contract field**: case contract extended with
+  `quantum_entanglement_index` → listed in
+  `unfilled_contract_fields`, left null, status partial; all
+  real fields still filled (exact/alias/substring).
+- **T4 no alignment decisions**: `alignments.json` removed →
+  7 fields (degradation stays separate), 2 undecided
+  candidates, status partial, agree count drops 8 → 7 (the
+  A-01|D-02 agree honestly disappears without a merge decision).
+- **T5 disposition abuse**: `explained` for A-01|C-01 without
+  an evidence anchor → downgraded to
+  `candidate_explanations_listed` with a named flag.
+- **T6 verify gate**: clean output `VERIFY: PASS`; after
+  hand-editing one CSV cell (92.0 → 55.0) →
+  `VERIFY: FAIL - CSV cell removal_efficiency/doc-A value 55.0
+  does not match extraction values [92.0] (tampered?)`, exit 1.
+- **T7 determinism**: rebuild into a second directory;
+  `diff -r` against `sample-output/` is empty (byte-identical).
+- **T8 init provisional**: `--init` writes the full 14-entry
+  artifact set with status partial, case_id filled, all 16
+  contract fields present and listed unfilled.
+- **T9 v1 regression**: build on doc-A/B/C only reproduces the
+  v1 verdict counts exactly — agree 4,
+  conflict_explainable_by_conditions 2, noncomparable 2,
+  conflict_open 1.
+- **T10 missing extractions directory**: fallback provisional
+  set written with the cause named, exit 0, status partial.
+- **T11 status-ok path**: doc-A/B/C + the ssa alignment
+  decision → `status: ok`, `SELF_CHECK: PASS`,
+  `VERIFY: PASS`; the open conflict A-01|C-01 remains listed
+  as an uncertainty — a finding, not a defect.
+
+## What the v2 self-test does and does not show
+
+It shows the mechanical layer: contract injection, comparability
+blocking (including budget and unreported blocking keys),
+unit conversion, alignment decisions, relation classification
+（一致/冲突/互补/缺失）, conflict quantification with
+evidence-graded explanations, disposition validation,
+intra-document conflict detection, coverage reconciliation,
+quarantine-instead-of-abort, self-check and tamper-evident
+verify. It does not by itself show extraction quality on real
+papers — that is exercised by the Skill procedure (per-document
+extraction, definition checks, conflict analysis against the
+documents' own evidence) on the platform's fixed cases.
+Complementary detection is mechanical only where scope or
+proposition metadata exists; semantic complementarity without
+such metadata remains the executing agent's judgement, recorded
+through extractions. Contract filling maps by field-name
+semantics (exact → alias → substring); a contract field with no
+honest source is left null and named, never fabricated.
+
+---
+
+# Self-test v1 (superseded by v2 above; kept as record)
 
 Synthetic samples only (not formal case material). Three short
 documents about TiO2 P25 photocatalytic dye removal, written for

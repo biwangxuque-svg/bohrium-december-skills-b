@@ -1,0 +1,194 @@
+{
+  "band_gap": [
+    {
+      "anchor": {
+        "paragraph_id": "p-002",
+        "quote": "The catalyst has a band gap of 3.2 eV",
+        "source_document_id": "doc-A"
+      },
+      "claim_text": "band gap of 3.2 eV",
+      "document": "doc-A",
+      "item_id": "A-02"
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-002",
+        "quote": "The band gap of the catalyst is 3.2 eV.",
+        "source_document_id": "doc-B"
+      },
+      "claim_text": "band gap of the catalyst is 3.2 eV",
+      "document": "doc-B",
+      "item_id": "B-03"
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-002",
+        "quote": "The band gap is 3.18 eV.",
+        "source_document_id": "doc-C"
+      },
+      "claim_text": "band gap is 3.18 eV",
+      "document": "doc-C",
+      "item_id": "C-02"
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-001",
+        "quote": "We report a band gap of 3.2 eV for TiO2 P25",
+        "source_document_id": "doc-D"
+      },
+      "claim_text": "band gap of 3.2 eV for TiO2 P25 (abstract)",
+      "document": "doc-D",
+      "item_id": "D-03"
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-006",
+        "quote": "Table 2 lists the band gap as 2.9 eV (Tauc plot, indirect transition).",
+        "source_document_id": "doc-D"
+      },
+      "claim_text": "Table 2 lists the band gap as 2.9 eV (Tauc plot, indirect transition)",
+      "document": "doc-D",
+      "item_id": "D-04"
+    }
+  ],
+  "catalyst_cost": [
+    {
+      "anchor": {
+        "paragraph_id": "p-004",
+        "quote": "Catalyst cost was 0.42 USD per gram at laboratory scale.",
+        "source_document_id": "doc-C"
+      },
+      "claim_text": "catalyst cost was 0.42 USD per gram at laboratory scale",
+      "document": "doc-C",
+      "item_id": "C-04"
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-004",
+        "quote": "Catalyst cost was 0.38 USD per gram at pilot scale.",
+        "source_document_id": "doc-D"
+      },
+      "claim_text": "catalyst cost was 0.38 USD per gram at pilot scale",
+      "document": "doc-D",
+      "item_id": "D-06"
+    }
+  ],
+  "removal_efficiency": [
+    {
+      "anchor": {
+        "paragraph_id": "p-003",
+        "quote": "At pH 7.0 and 60 min irradiation, 92% of the methylene blue was removed.",
+        "source_document_id": "doc-A"
+      },
+      "claim_text": "92% of the methylene blue was removed at pH 7.0, 60 min",
+      "document": "doc-A",
+      "item_id": "A-01"
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-003",
+        "quote": "At pH 3.0 and 60 min irradiation, 61% of the methylene blue was removed.",
+        "source_document_id": "doc-B"
+      },
+      "claim_text": "61% of the methylene blue was removed at pH 3.0, 60 min",
+      "document": "doc-B",
+      "item_id": "B-01"
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-003",
+        "quote": "Under the same conditions, 88% of rhodamine B was removed.",
+        "source_document_id": "doc-B"
+      },
+      "claim_text": "88% of rhodamine B was removed under the same conditions",
+      "document": "doc-B",
+      "item_id": "B-02"
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-003",
+        "quote": "At pH 7.0 and 60 min irradiation, 48% of the methylene blue was removed.",
+        "source_document_id": "doc-C"
+      },
+      "claim_text": "48% of the methylene blue was removed at pH 7.0, 60 min",
+      "document": "doc-C",
+      "item_id": "C-01"
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-003",
+        "quote": "TOC removal reached 40% after 60 min at pH 7.0 (mineralization basis, relative to initial TOC).",
+        "source_document_id": "doc-D"
+      },
+      "claim_text": "TOC removal reached 40% after 60 min at pH 7.0 (mineralization basis)",
+      "document": "doc-D",
+      "item_id": "D-01"
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-003",
+        "quote": "The degradation efficiency, measured from the absorbance at 664 nm relative to the initial concentration, was 0.92 as a fraction after 60 min at pH 7.0.",
+        "source_document_id": "doc-D"
+      },
+      "claim_text": "degradation efficiency was 0.92 as a fraction after 60 min at pH 7.0",
+      "document": "doc-D",
+      "item_id": "D-02"
+    }
+  ],
+  "reusability_stability": [
+    {
+      "anchor": {
+        "paragraph_id": "p-004",
+        "quote": "The catalyst remained stable over five reuse cycles, with less than 5% loss of removal efficiency.",
+        "source_document_id": "doc-A"
+      },
+      "claim_text": "stable over five reuse cycles, less than 5% loss of removal efficiency",
+      "document": "doc-A",
+      "item_id": "A-04"
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-005",
+        "quote": "The catalyst remained stable over five reuse cycles, with less than 5% loss of removal efficiency.",
+        "source_document_id": "doc-B"
+      },
+      "claim_text": "stable over five reuse cycles, less than 5% loss of removal efficiency",
+      "document": "doc-B",
+      "item_id": "B-04"
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-005",
+        "quote": "The catalyst remained stable through reuse cycles 6–10, with less than 5% loss of removal efficiency.",
+        "source_document_id": "doc-D"
+      },
+      "claim_text": "stable through reuse cycles 6-10, less than 5% loss of removal efficiency",
+      "document": "doc-D",
+      "item_id": "D-05"
+    }
+  ],
+  "specific_surface_area": [
+    {
+      "anchor": {
+        "paragraph_id": "p-002",
+        "quote": "a BET specific surface area of 48 m2/g",
+        "source_document_id": "doc-A"
+      },
+      "claim_text": "BET specific surface area of 48 m2/g",
+      "document": "doc-A",
+      "item_id": "A-03"
+    }
+  ],
+  "surface_area": [
+    {
+      "anchor": {
+        "paragraph_id": "p-002",
+        "quote": "The surface area is 52 m2/g (measurement method not stated).",
+        "source_document_id": "doc-C"
+      },
+      "claim_text": "surface area is 52 m2/g, measurement method not stated",
+      "document": "doc-C",
+      "item_id": "C-03"
+    }
+  ]
+}

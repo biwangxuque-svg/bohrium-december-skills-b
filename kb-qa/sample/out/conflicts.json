@@ -1,0 +1,129 @@
+{
+ "conflict_candidates": [
+  {
+   "quantity_key": "degrees celsius",
+   "kind": "conflict",
+   "distinct_values": [
+    "25",
+    "28",
+    "30"
+   ],
+   "facts": [
+    {
+     "quantity_key": "degrees celsius",
+     "value": "25",
+     "stage": "neutral",
+     "doc_id": "protocol_v1.md",
+     "chunk_id": "protocol_v1.md#p002",
+     "paragraph": 2,
+     "snippet": "Samples are incubated at 25 degrees Celsius for 48 hours before assay.",
+     "version": "1",
+     "base_name": "protocol"
+    },
+    {
+     "quantity_key": "degrees celsius",
+     "value": "30",
+     "stage": "neutral",
+     "doc_id": "protocol_v2.md",
+     "chunk_id": "protocol_v2.md#p002",
+     "paragraph": 2,
+     "snippet": "Samples are incubated at 30 degrees Celsius for 48 hours before assay.",
+     "version": "2",
+     "base_name": "protocol"
+    },
+    {
+     "quantity_key": "degrees celsius",
+     "value": "28",
+     "stage": "actual",
+     "doc_id": "results_memo.md",
+     "chunk_id": "results_memo.md#p002",
+     "paragraph": 2,
+     "snippet": "Incubation was performed at 28 degrees Celsius because the incubator thermostat faulted during the first run.",
+     "version": null,
+     "base_name": "results_memo"
+    }
+   ],
+   "note": "candidate conflict: same quantity carries different values in different documents; present both sides or adjudicate on textual warrant"
+  },
+  {
+   "quantity_key": "samples",
+   "kind": "stage_contrast",
+   "distinct_values": [
+    "120",
+    "148",
+    "150"
+   ],
+   "facts": [
+    {
+     "quantity_key": "samples",
+     "value": "120",
+     "stage": "planned",
+     "doc_id": "protocol_v1.md",
+     "chunk_id": "protocol_v1.md#p002",
+     "paragraph": 2,
+     "snippet": "The planned sample size is 120 samples, with 40 samples per site.",
+     "version": "1",
+     "base_name": "protocol"
+    },
+    {
+     "quantity_key": "samples",
+     "value": "150",
+     "stage": "planned",
+     "doc_id": "protocol_v2.md",
+     "chunk_id": "protocol_v2.md#p002",
+     "paragraph": 2,
+     "snippet": "The planned sample size is 150 samples, with 50 samples per site.",
+     "version": "2",
+     "base_name": "protocol"
+    },
+    {
+     "quantity_key": "samples",
+     "value": "148",
+     "stage": "actual",
+     "doc_id": "results_memo.md",
+     "chunk_id": "results_memo.md#p001",
+     "paragraph": 1,
+     "snippet": "Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced.",
+     "version": null,
+     "base_name": "results_memo"
+    }
+   ],
+   "note": "planned-vs-actual contrast: present both stages labelled, never blend"
+  },
+  {
+   "quantity_key": "samples per site",
+   "kind": "conflict",
+   "distinct_values": [
+    "40",
+    "50"
+   ],
+   "facts": [
+    {
+     "quantity_key": "samples per site",
+     "value": "40",
+     "stage": "planned",
+     "doc_id": "protocol_v1.md",
+     "chunk_id": "protocol_v1.md#p002",
+     "paragraph": 2,
+     "snippet": "The planned sample size is 120 samples, with 40 samples per site.",
+     "version": "1",
+     "base_name": "protocol"
+    },
+    {
+     "quantity_key": "samples per site",
+     "value": "50",
+     "stage": "planned",
+     "doc_id": "protocol_v2.md",
+     "chunk_id": "protocol_v2.md#p002",
+     "paragraph": 2,
+     "snippet": "The planned sample size is 150 samples, with 50 samples per site.",
+     "version": "2",
+     "base_name": "protocol"
+    }
+   ],
+   "note": "candidate conflict: same quantity carries different values in different documents; present both sides or adjudicate on textual warrant"
+  }
+ ],
+ "version_conflicts": [],
+ "facts_extracted": 11
+}

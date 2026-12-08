@@ -1,0 +1,8 @@
+Constructed sample source text for self-test only. Not a real paper.
+
+We re-examined catalyst X in a continuous-flow setup. At pH 7 and
+80 degrees in flow, catalyst X decreases the yield relative to the
+empty reactor (38% versus 44%). We attribute the difference to
+residence-time distribution: in flow, part of the feed bypasses
+the catalyst bed. Batch and flow results are therefore not
+directly comparable without a residence-time correction.

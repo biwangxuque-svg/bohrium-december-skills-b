@@ -1,0 +1,14 @@
+{
+  "case_id": "sample-case-001",
+  "output_contract": {
+    "case_questions": "answers to the case questions with citations",
+    "failures_and_recovery": "skipped, failed and recovery records",
+    "knowledge_structure": "documents, notes, cards and coverage",
+    "operation_evidence": "hashes, logs and validation evidence"
+  },
+  "questions": [
+    "Does catalyst X raise yield in batch reactors, and under what conditions?",
+    "Do batch and flow results agree after residence-time correction?",
+    "What is the catalyst deactivation rate constant?"
+  ]
+}

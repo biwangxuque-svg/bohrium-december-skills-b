@@ -1,9 +1,9 @@
 ---
 name: result-interpretation
-description: Interpret a finished experiment's results into five checkable conclusions — result trend, anomaly points, possible causes, recheck steps, and next-experiment recommendations. Builds a per-condition result inventory from the actual data, compares it against the design's pre-registered criteria with quantified deviations, flags anomalies under stated thresholds (outlier points, trend breaks, control failures, batch effects, instrument saturation) bound to sample/batch/channel/time, ranks candidate causes by evidence with supporting and excluding evidence, writes cause-discrimination tests a second person can execute, and calibrates conclusions — distinguishing "the result contradicts the hypothesis" from "the experiment failed to test the hypothesis". Anomalies are never silently dropped; every excluded point is listed with its reason. Use whenever a task asks to interpret experiment results, analyze anomalies/outliers, explain deviations from expected values, or decide what to recheck or rerun （实验结果解释/异常分析/结果判读）.
+description: Interpret a finished experiment's results into five checkable conclusions — result trend, anomaly points, possible causes, recheck steps, and next-experiment recommendations. A driver script computes the per-condition inventory with confidence intervals and effect sizes, flags anomalies under stated thresholds with graded severity (outliers by IQR fence + z + MAD modified z, noise-gated trend breaks, control failures checked on mean AND median, batch effects with systematic-shift detection, suspected unit factors, temporal drift, saturation, patterned missingness, summary-recompute mismatches), injects every output_contract field into result.json, and enforces a four-layer cause framework (data / experiment / statistics / mechanism) with supporting and excluding evidence plus executable discrimination tests. Conclusions are calibrated — "the result contradicts the hypothesis" is separated from "the experiment failed to test the hypothesis" by stated preconditions. Anomalies are never silently dropped; every exclusion carries a reason and a computed sensitivity. Use whenever a task asks to interpret experiment results, analyze anomalies/outliers, explain deviations from expected values, or decide what to recheck or rerun （实验结果解释/异常分析/结果判读）.
 ---
 
-# Result Interpretation — 实验结果解释与异常分析
+# Result Interpretation — 实验结果解释与异常分析 (v2)
 
 ## Why this skill exists
 
@@ -21,412 +21,529 @@ execute. A fluent interpretation that cannot be traced back to
 data rows, stated thresholds and a recomputable procedure is
 not an experimental conclusion.
 
-This skill forces the interpretation to be built the way a
-reviewer checks it: inventory first (what was actually measured,
-per condition, with numbers), expectations compared against
-criteria fixed before the run, anomalies flagged under stated
-rules and bound to sample/batch/channel/time, causes ranked by
-evidence with the excluding evidence shown, discrimination
-tests that would actually separate the causes, and conclusions
-calibrated to what the data do and do not establish.
+v2 moves every mechanical step into a driver script so the
+deliverables cannot silently lose fields, numbers or anomalies:
+the script writes a provisional artifact set first, computes
+the inventory/effect sizes/anomaly register under stated
+thresholds, injects the case's `output_contract` into
+`result.json`, computes exclusion sensitivities, and verifies
+the final set by recomputation. The agent's judgment is spent
+where it belongs: extracting the design's criteria, filling
+the four-layer cause worksheet with evidence, and calibrating
+conclusions. A `verify` gate fails the run if any anomaly
+lacks cause candidates, any major/critical anomaly lacks an
+exclusion decision, or any number does not recompute.
 
 ## Runtime contract
 
-- Inputs: `/input/case.json` and `task.md`, plus the case
-  materials — results workbooks (possibly multi-sheet), raw
-  traces, device logs, the original paper or design document,
-  and for computational experiments the split/estimator/seed
-  records. Read the actual files; material is the only factual
-  basis. Source units, method descriptions and threshold
-  ambiguities are retained verbatim and flagged, never
-  silently resolved.
-- Work under `/app/work`. Deliverables go to `/app/output`:
-  - `result.json` — `case_id` plus every field named in the
-    case's `output_contract`, copied field-for-field, with
-    honest `status`, sources with locations, uncertainties and
-    change records.
-  - The interpretation report artifact (Markdown): the five
-    required sections — 结果趋势 / 异常点 / 可能原因 /
-    复核步骤 / 后续实验建议 — plus the result inventory, the
-    expectation-comparison table, the exclusions ledger and
-    the conclusion-calibration block.
-  - The anomaly register (`anomaly-register.json`): the
-    machine-readable output of `scripts/analyze_results.py`
-    (or an equivalent hand-built register when the data are
-    not tabular), with the `exclusions` array filled in.
-- Save a provisional `result.json` early (honest `status`,
-  inventory filled, interpretation marked pending), then
-  improve it. A partial result must name its limits.
+- Inputs: `/input/case.json` (carries `case_id` and
+  `output_contract`), `task.md`, plus the case materials —
+  results workbooks (possibly multi-sheet), raw traces, device
+  logs, the original paper or design document, and for
+  computational experiments the split/estimator/seed records.
+  Read the actual files; material is the only factual basis.
+  Source units, method descriptions and threshold ambiguities
+  are retained verbatim and flagged, never silently resolved.
+- Work under `/app/work`. Deliverables go to `/app/output`,
+  all six written by the driver script:
+  1. `result.json` — `case_id` plus every `output_contract`
+     field (filled by exact → alias → substring mapping;
+     fields with no honest source are listed in
+     `unfilled_contract_fields` and force `status: partial`),
+     honest `status`, `self_check`, `change_log`, sources,
+     uncertainties.
+  2. `anomaly-register.json` — machine-readable register:
+     per-condition summaries with 95% CIs, effect sizes vs
+     control (Welch CI, Bonferroni interval, Hedges g),
+     expectation checks (mean AND median, expected-in-CI),
+     noise-gated trend analysis, every anomaly with rule,
+     threshold, severity and source anchor, the stored rows
+     (so any number recomputes), and the exclusions ledger
+     with computed sensitivities.
+  3. `anomaly-register.md` — the same register as a table.
+  4. `inventory.csv` — per-condition summaries + effect sizes.
+  5. `cause-worksheet.json` — per-anomaly cause candidates
+     under the four-layer framework, discrimination tests,
+     recheck steps and next-experiment recommendations.
+  6. `interpretation-report.md` — the five required sections
+     （结果趋势 / 异常点 / 可能原因 / 复核步骤 / 后续实验建议）
+     plus inventory, expectation comparison, exclusions
+     ledger and conclusion-calibration block, with computed
+     numbers filled in by the script.
+- The script never exits with zero products in case mode:
+  unreadable inputs produce a field-complete `partial` set
+  with the failure recorded in `self_check.problems`.
 - Honest status always: what the data show, what is inferred,
   what is undetermined. Never fabricate readings, replicates,
   mechanisms, thresholds or literature values. A cause with no
   evidence in the materials is a hypothesis to test, labeled
   as such — never a finding.
 - Budget: 64 model requests, 900 seconds. Spend them on the
-  inventory, the anomaly work and the discrimination tests,
-  not on prose polish.
+  inventory, the cause worksheet and the discrimination
+  tests, not on prose polish.
 
-## The procedure
+## Evidence tiers and claim strength
+
+Every statement in the deliverables carries one of four tiers,
+and **claim strength never exceeds its tier**:
+
+1. **Direct record** — a source row, log entry or design fact
+   (cite file + sheet/field/row or page).
+2. **Computed statistic** — recomputable from the register
+   (cite the anomaly/summary ID).
+3. **Inference** — pattern-consistent reading of records and
+   statistics (name the live alternatives).
+4. **Speculation** — plausibility without evidence in the
+   materials (label it speculation; it ranks last).
+
+Observation vs inference is kept explicit: inventory numbers
+and anomaly flags are observations under stated rules; trend
+claims, causes and recommendations are inferences and must
+name their evidence tier.
+
+## The procedure (execute in order)
+
+### Step 0 — Locate the skill and write the provisional set
+
+```bash
+SKILL_DIR=$(dirname "$(find /skills -maxdepth 3 -name analyze_results.py -path '*scripts*' | head -1)")/..
+mkdir -p /app/work /app/output
+python3 "$SKILL_DIR/scripts/analyze_results.py" init --case /input/case.json --out-dir /app/output
+```
+
+The provisional set (all six artifacts, honest `partial`)
+now exists; every later step only improves it.
 
 ### Step 1 — Inventory the case and its evidence
 
 Read `case.json`, `task.md` and every material file. Record,
 each with its source location (file, sheet, column/field, page):
 
-- The research question and hypothesis the experiment was
-  meant to test, and the design's pre-registered readout
-  criteria (success thresholds, expected values, tolerances,
-  trend expectations) **if the materials state them**. If no
-  pre-registered criteria exist, say so explicitly; any
-  expectation formed after seeing the data is labeled
-  post-hoc and carries less weight in Step 8.
-- The six design elements the conclusions must trace back to:
-  假设与变量 (hypothesis & variables), 对照组 (controls),
+- The research question and hypothesis, and the design's
+  pre-registered readout criteria (success thresholds,
+  expected values, tolerances, trend expectations) **if the
+  materials state them**. If none exist, say so; expectations
+  formed after seeing the data are post-hoc and carry less
+  weight in Step 7.
+- The six design elements every conclusion must trace back
+  to: 假设与变量 (hypothesis & variables), 对照组 (controls),
   设备材料 (equipment & materials, incl. batches), 时间成本
-  (time/cost constraints), 参数范围 (parameter ranges),
-  风险和异常 (risks & anomaly rules fixed in the design).
+  (time/cost), 参数范围 (parameter ranges), 风险和异常
+  (risks & anomaly rules fixed in the design).
 - The data assets: each results file/sheet/trace set — what
-  was measured, in what unit as stated in the source, at what
-  sampling structure (conditions × replicates × batches ×
-  channels × time points), and what is missing. For
-  computational experiments, "conditions" are the declared
-  splits/estimators/configurations and "replicates" are the
-  declared runs/seeds — never invent replicates the materials
-  do not contain.
+  was measured, unit as stated in the source, sampling
+  structure (conditions × replicates × batches × channels ×
+  time points), and what is missing. For computational
+  experiments, "conditions" are the declared
+  splits/estimators/configurations and "replicates" the
+  declared runs/seeds — never invent replicates.
+- Any workbook summary numbers the materials report (means,
+  medians, n per condition) — these go into the expectations
+  file as `reported_summaries` so the script can recompute
+  them against the raw rows.
 - The `output_contract` fields, verbatim.
 
-Ambiguities (unit conflicts between sheets, two different
-threshold statements, a method described two ways) are logged
-as ambiguities with both readings preserved. Interpretation
-proceeds under each reading where it matters, or states which
-reading was used and why.
+Ambiguities (unit conflicts, two threshold statements, a
+method described two ways) are logged with both readings
+preserved; interpretation proceeds under each reading where
+it matters, or states which was used and why.
 
-### Step 2 — Result inventory: what was actually measured
+### Step 2 — Build the tabular results file and expectations file
 
-Before any interpretation, build the inventory table:
+Under `/app/work`, write:
 
-- Per condition (and per batch/channel/time point where the
-  structure exists): n, mean, median, SD, min–max, IQR, CV% —
-  computed from the data, not copied from a summary sheet
-  unless the raw data are absent (then say the summary is
-  unverifiable against raw rows).
-- For curves/traces: the extracted features the design
-  defines (peak, slope, plateau, endpoint) with the extraction
-  rule stated; the number of traces per condition and how
-  many were unreadable or truncated.
-- Data-quality ledger: missing values (located by row/sheet),
-  non-numeric entries, readings at or above instrument
-  saturation, unit inconsistencies, duplicated rows,
-  conditions declared in the design but absent from the data.
-  Nothing is dropped at this stage; everything is listed.
+- `results.csv` with header
+  `condition,replicate,value,batch,channel,order,source_ref`
+  (batch/channel/order/source_ref optional but include every
+  dimension the materials carry). `source_ref` anchors each
+  row to its source (e.g. `workbook.xlsx:Results!B12`).
+  Keep values exactly as recorded — do not convert units,
+  do not drop rows; missing values stay as empty cells.
+  For curves/traces, extract the features the design defines
+  (peak, slope, plateau, endpoint) with the extraction rule
+  stated in the report, and record how many traces were
+  unreadable or truncated.
+- `expectations.json` from `templates/expectations.template.json`:
+  metric, unit (verbatim), per-condition `expected` +
+  `tolerance_pct` + `role` + `_source` for every criterion
+  the design states, the declared trend order/direction,
+  `saturation_value` if the instrument ceiling is stated,
+  `reported_summaries` from Step 1, and thresholds. Fields
+  the design does not state stay absent — absent means "no
+  criterion", never zero tolerance.
 
-The inventory is the factual floor of the whole report: every
-later number must be recomputable from it.
+Choose thresholds **before** running: defaults are
+`iqr_k=1.5`, `z=3.0`, `modified_z=3.5`,
+`batch_tolerance_pct=15`, `min_replicates_for_outliers=4`.
+Change one only with a stated reason recorded in the report;
+changing a threshold after seeing which points it flags
+requires the reason plus a re-run.
 
-### Step 3 — Expectation comparison
+### Step 3 — Run the driver
 
-Compare the inventory against the design's criteria, one row
-per criterion:
+```bash
+python3 "$SKILL_DIR/scripts/analyze_results.py" run \
+  --case /input/case.json \
+  --results /app/work/results.csv \
+  --expectations /app/work/expectations.json \
+  --out-dir /app/output
+```
 
-- criterion (source location) → observed value → deviation
-  quantified in absolute and relative terms → verdict
-  (within tolerance / outside tolerance / criterion not
-  applicable because its precondition failed).
-- Control checks are separated from treatment expectations:
-  a control outside its tolerance is a validity problem for
-  the whole run, not one more deviation.
-- Where the design gave a directional or monotone expectation
-  (dose–response, time course), state the expected shape and
-  compare condition medians (medians, not means, when outliers
-  are in play) against it.
+Read stderr: it lists every open problem (anomalies without
+cause candidates, undecided exclusions). The register now
+contains, computed under the stated thresholds:
 
-### Step 4 — Trend interpretation （结果趋势）
+- Per-condition summaries (n, mean, median, SD, IQR, MAD,
+  CV%, mean 95% CI) and effect sizes vs the control
+  condition: Welch difference with 95% CI, Bonferroni
+  interval across the comparisons made, Hedges g, relative
+  effect %, median difference. Effect claims cite the CI,
+  never significance alone.
+- Expectation checks on **mean and median both**, with
+  absolute and relative deviation and whether the expected
+  value lies inside the observed mean's 95% CI. A mean-only
+  failure with a passing median points at outlier/batch
+  contamination, not a condition-level miss — the register
+  says which.
+- Noise-gated trend analysis: a reversal is a `trend_break`
+  only if it exceeds replicate scatter (non-overlapping IQRs
+  or |delta| > 2×SE of the step difference); smaller
+  reversals are recorded as `reversals_within_scatter`, and
+  flat steps as plateaus. No trend claim beyond the measured
+  range; extrapolation is labeled and excluded.
+- Anomalies under the taxonomy below, each with ID, type,
+  severity, location (condition/replicate/batch/channel/
+  source anchor), magnitude, the rule and threshold that
+  fired, and candidate cause layers.
 
-State the trend as a checkable claim, not a restatement:
+### Anomaly taxonomy and severity bands
 
-- Direction, turning points, plateau regions and deviation
-  amplitudes, each tied to the interval and the reference
-  (which control, which baseline) it was computed against.
-- The fitting or smoothing method, if any, with its
-  parameters; if no fit is justified (too few points,
-  non-monotone noise), say the trend is described by condition
-  medians only.
-- Amplitude in the source unit and relative to control;
-  uncertainty from replicate scatter (SD or IQR), never from
-  an invented error model.
-- No trend claim beyond the measured range: extrapolation is
-  labeled extrapolation and excluded from conclusions.
-
-### Step 5 — Anomaly detection and taxonomy （异常点）
-
-Run `scripts/analyze_results.py` on the tabular form of the
-results (build the CSV from the materials under `/app/work`,
-keeping a mapping back to source rows). For non-tabular data
-(traces, spectra), apply the same taxonomy by the stated
-rules and record the rule per anomaly. Thresholds are chosen
-and written down **before** looking at which points they flag;
-changing a threshold after seeing the flags requires a stated
-reason and re-running.
-
-Taxonomy — every anomaly gets: ID, type, location (sample /
-batch / channel / well / time point / trace), magnitude,
-the rule and threshold that flagged it, and severity:
-
-1. `outlier_point` — a replicate outside its condition's IQR
-   fence (default k=1.5) or beyond the z threshold (default
-   3.0). Report both statistics; note masking (an extreme
-   point inflates SD and can hide under z while the IQR fence
-   still catches it).
-2. `trend_break` — a reversal against the declared monotone
-   trend on condition medians, with the delta quantified.
-3. `control_failure` — a control condition outside its
-   pre-registered tolerance. Severity critical: it undermines
-   every comparison that uses that control.
-4. `expectation_deviation` — a treatment condition outside
-   its stated expectation tolerance.
-5. `batch_effect` — a batch/channel mean deviating from its
-   condition median beyond the configured tolerance.
-6. `instrument_saturation` — readings at/above the stated
-   saturation or range limit; the true value is unknown
-   (≥ reading), so the point is censored, not exact.
-7. `missing_condition` / patterned missingness — a declared
-   condition absent, or missing values concentrated in one
-   batch/channel/time window (patterned missingness is itself
-   evidence, not a nuisance).
-8. `insufficient_replicates` — n below the configured minimum
-   for outlier statistics; report range only and cap the
-   strength of any claim about that condition.
-9. `internal_inconsistency` — two indicators that should move
-   together (per the design or the paper) moving apart, or a
-   workbook summary that does not recompute from its raw rows.
+1. `outlier_point` — outside the IQR fence, |z| > 3.0, or
+   |MAD modified z| > 3.5 (all three reported; the modified
+   z resists the masking that hides outliers from classical
+   z). Severity bands (written, fixed): **critical** if
+   |modified z| > 7 or > 3 IQR beyond the fence; **major**
+   if > 5 or > 1 IQR; **minor** otherwise.
+2. `suspected_unit_factor` — value/median ratio within 2% of
+   10/100/1000 (or reciprocal); the implied corrected value
+   is reported, never silently applied.
+3. `trend_break` — reversal beyond the noise gate (above).
+4. `control_failure` — control outside its tolerance
+   (critical: it undermines every comparison using it).
+5. `expectation_deviation` — treatment condition outside
+   its stated tolerance.
+6. `batch_effect` — batch **median** deviating from the
+   condition median beyond tolerance (median, so one bad
+   point cannot manufacture a batch effect; the batch mean
+   is still reported).
+7. `systematic_batch_shift` — the same batch deviating in
+   the same direction beyond tolerance in ≥ 2 conditions:
+   favors a batch-level cause over condition-specific ones.
+8. `temporal_drift` — |Spearman rho| ≥ 0.7 between run
+   order/time and value within a condition (n ≥ 5).
+9. `instrument_saturation` — reading at/above the stated
+   ceiling; censored (≥ value), not exact.
+10. `missing_condition` / `patterned_missingness` — a
+    declared condition absent, or ≥ 60% of missing values
+    concentrated in one condition/batch (patterned
+    missingness is evidence, not a nuisance).
+11. `insufficient_replicates` — n below the configured
+    minimum; range only, claim strength capped.
+12. `internal_inconsistency` — a reported summary that does
+    not recompute from raw rows (> 0.5% relative mismatch).
+13. `duplicate_row` / `replicate_id_conflict` — exact
+    duplicate rows; one replicate id carrying two values.
 
 An anomaly is a candidate for explanation, not yet an
-exclusion. Exclusion decisions happen in Step 8 and are
-recorded in the exclusions ledger with reasons.
+exclusion. Exclusions are decided in Step 6.
 
-### Step 6 — Candidate causes, ranked by evidence （可能原因）
+### Step 4 — Fill the cause worksheet （可能原因）
 
-For each anomaly (or anomaly cluster sharing a location
-pattern), build a candidate-cause list. Each candidate gets:
+Edit `/app/output/cause-worksheet.json` (the script wrote
+the scaffold). For **every** anomaly, add candidates under
+the four-layer framework; the scaffold's `candidate_layers`
+hints which layers are plausible for that type:
 
-- the mechanism or failure mode in one sentence, tied to the
-  six design elements (variable setting, control setup,
-  equipment/material batch, timing, parameter range, known
-  risk);
-- supporting evidence: the specific data rows, log entries,
-  batch records or design facts that point to it;
-- excluding evidence: what in the materials argues against
-  it, or what it fails to explain;
-- a correlation-vs-causation flag where the link is
-  associational only;
-- rank by evidence strength (direct record > consistent
-  pattern > plausibility alone). Plausibility without
-  evidence ranks last and is labeled speculation.
+- **data 数据层** — transcription, unit, range, duplication.
+  Discriminated by recomputing from source rows, the
+  unit-factor check, raw-export comparison.
+- **experiment 实验层** — batch, instrument, operator,
+  timing. Discriminated by batch×condition cross-tabs,
+  device-log timestamps, control behavior.
+- **statistics 统计层** — outlier masking, small-n, multiple
+  comparisons, distribution shape. Discriminated by
+  robust-vs-classical statistics and leave-one-out
+  sensitivity.
+- **mechanism 机制层** — genuine effect, non-monotone
+  response. Discriminated by pattern consistency across
+  doses/conditions and a rerun under one changed parameter.
 
-A single-cause answer with no exclusion process is a defect.
-If the materials contain no evidence bearing on causes, the
-honest output is a ranked list of untested hypotheses plus
-the discrimination tests of Step 7 — not a chosen cause.
+Each candidate MUST carry: `layer`, `candidate` (one
+sentence, tied to the six design elements),
+`supporting_evidence` (specific rows/records/statistics),
+`excluding_evidence` (what argues against it, or
+"none in materials"), `evidence_strength` (direct record /
+consistent pattern / computed statistic / plausibility
+only). Rank candidates by evidence strength; plausibility
+alone ranks last and is labeled speculation. Flag
+correlation-vs-causation explicitly where the link is only
+associational. A single-cause answer with no exclusion
+process is a defect. If the materials contain no evidence
+bearing on causes, set `no_evidence_in_materials: true` —
+the honest output is then ranked untested hypotheses plus
+discrimination tests, not a chosen cause.
 
-### Step 7 — Cause-discrimination tests and recheck steps （复核步骤）
+### Step 5 — Discrimination tests, rechecks, next experiments
 
-For the top candidate causes, write tests that would actually
-separate them. Each test is executable by a second person:
+In the same worksheet, per anomaly:
 
-- the exact action (recompute field X from sheet Y rows a–b;
-  compare batch Z's log timestamps against the run window;
-  re-read trace files …; add a parallel replicate under
-  condition C);
-- the expected outcome under each candidate cause, stated
-  in advance (if cause 1, the check shows …; if cause 2, …);
-- cost/time where the materials support an estimate, else
-  `to-be-determined`;
-- which anomaly IDs the test resolves.
+- `discrimination_tests`: for the top candidates, tests a
+  second person can execute. Each test MUST carry `action`
+  (exact: recompute field X from sheet Y rows a–b; compare
+  batch Z log timestamps against the run window; re-read
+  trace files …), `expected_if_candidate_1`,
+  `expected_if_candidate_2` (stated in advance), and
+  `cost_time` where the materials support an estimate
+  (else omit). A test that cannot distinguish any two
+  candidates is rewritten or dropped. "Check data quality"
+  and similar unexecutable phrases are forbidden.
+- `recheck_steps`: executable verification actions not tied
+  to a candidate pair (recomputation, log audit,
+  re-extraction with a stated rule).
+- `next_experiment_recommendations`: each tied to the
+  anomaly ID and the evidence gap it closes — added or
+  strengthened control, denser sampling around a turning
+  point, narrowed/shifted parameter range, more replicates
+  in the weak condition, batch randomization, warm-up reads
+  — with what each change would discriminate. Stop/redirect
+  advice where warranted (e.g. fix the control failure
+  before any dose–response claim). Recommendations needing
+  safety, ethics, equipment or expert confirmation go to
+  the confirmation items, never written as settled facts.
 
-"Check data quality", "verify the experiment" and similar
-unexecutable phrases are forbidden. A recheck that cannot
-distinguish any two causes is rewritten or dropped.
+### Step 6 — Exclusion decisions
 
-### Step 8 — Conclusion calibration
+Write `/app/work/exclusions.json`: one decision per
+major/critical anomaly (minor/info optional but welcome):
 
-Separate three grades of statement:
+```json
+[{"anomaly_id": "A7", "action": "exclude", "reason": "…"},
+ {"anomaly_id": "A13", "action": "keep", "reason": "…"}]
+```
+
+`exclude` removes the point from mean-based summaries;
+`keep` retains it with the reason stated (batch effects and
+missingness patterns are usually kept — excluding them
+would hide the finding). The script computes the
+sensitivity of every exclusion (condition mean/median/n
+with and without the point). A conclusion that flips on a
+single exclusion is reported as fragile.
+
+### Step 7 — Rebuild and calibrate conclusions
+
+```bash
+python3 "$SKILL_DIR/scripts/analyze_results.py" run \
+  --case /input/case.json \
+  --results /app/work/results.csv \
+  --expectations /app/work/expectations.json \
+  --out-dir /app/output \
+  --causes /app/output/cause-worksheet.json \
+  --exclusions /app/work/exclusions.json
+```
+
+Then state the calibration verdict in the report's
+conclusion block (edit `interpretation-report.md` only
+through a rebuild — if you add prose, keep every number
+traceable to the register):
 
 - **Established**: follows from the inventory under the
-  stated rules (e.g., "dose_3 median is 7.3% below dose_2").
-- **Suggested**: consistent with the data but with live
-  alternatives (name them).
+  stated rules (e.g. "dose_3 median is 3.6% below dose_2,
+  within replicate scatter").
+- **Suggested**: consistent with the data, live alternatives
+  named.
 - **Not established**: claims the data cannot carry (no
-  control, n too small, criterion post-hoc, saturation
-  censoring) — listed explicitly so nobody upgrades them
-  later.
+  control, n too small, post-hoc criterion, saturation
+  censoring, effect CI spanning zero) — listed explicitly.
 
-Apply the decisive distinction:
+Decisive distinction, preconditions stated in the register's
+calibration block:
 
 - **"The result contradicts the hypothesis"** requires:
   controls within tolerance, the comparison the hypothesis
   needs actually present, and the observed effect absent or
-  opposite beyond the pre-registered threshold.
+  opposite beyond the pre-registered threshold (effect CI
+  excluding the threshold value).
 - **"The experiment failed to test the hypothesis"** applies
   when a precondition failed: control failure, a missing
   comparison arm, patterned missingness in the decisive
   condition, saturation censoring the decisive readings, or
-  an uncontrolled confound the design was meant to exclude.
-  In this case the hypothesis is neither confirmed nor
-  refuted, and the report says so in those words.
+  an uncontrolled confound. The hypothesis is then neither
+  confirmed nor refuted, and the report says so in those
+  words.
 
-Exclusions ledger: every point excluded from any summary or
-conclusion is listed with ID, reason, the rule applied, and
-the sensitivity of the affected conclusion (does the verdict
-change with the point included?). Conclusions that flip on a
-single exclusion are reported as fragile.
+Deviation-from-expectation statements are always quantified:
+absolute difference, relative %, and whether the expected
+value lies inside the observed 95% CI. Effect statements
+always carry the effect size and its CI.
 
-### Step 9 — Next-experiment recommendations （后续实验建议）
+### Step 8 — Verify gate (mandatory)
 
-Each recommendation is tied to anomaly IDs and to the
-evidence gap it closes:
+```bash
+python3 "$SKILL_DIR/scripts/analyze_results.py" verify \
+  --out-dir /app/output --case /input/case.json
+```
 
-- rechecks that need no new run (recomputation, log audit,
-  re-extraction with a stated rule);
-- reruns with one named change each: added/strengthened
-  control, denser sampling around a turning point, narrowed
-  or shifted parameter range, more replicates in the weak
-  condition, batch randomization — with what each change
-  would discriminate;
-- stop/redirect advice where the evidence warrants it (e.g.,
-  fix the control failure before any dose–response claim).
+Exit 0 = PASS. On FAIL, fix by the repair table and re-run
+Steps 7–8. Do not finish with a failing verify unless the
+failure is an honest limit (e.g. an unfillable contract
+field) — then `status` must be `partial` with the limit
+named in `uncertainties`.
 
-Recommendations requiring safety, ethics, equipment or expert
-confirmation are listed as confirmation items, never written
-as settled executable facts.
+| Verify failure | Repair |
+|---|---|
+| `contract field … absent` | Re-run Step 7 (script injects fields); if the field has no honest source, it belongs in `unfilled_contract_fields` — check the mapping in `contract_mapping` |
+| `no cause candidates` | Fill that anomaly in `cause-worksheet.json` (Step 4), or set `no_evidence_in_materials: true` with discrimination tests |
+| `candidate … missing excluding_evidence` | Add the excluding evidence, or write "none in materials" |
+| `no discrimination test` | Add a test separating the top two candidates (Step 5) |
+| `no exclusion decision recorded` | Add the decision to `exclusions.json` (Step 6) |
+| `summary recompute mismatch` | The register was hand-edited or stale — rebuild with Step 7; never hand-edit register numbers |
+| `report cites unknown anomaly ids` | Fix the ID in the worksheet/report to an existing register ID |
+| `status=complete but … PENDING` | Complete the pending worksheet sections, or downgrade to partial by leaving the problem open |
 
-### Step 10 — Validate, then write outputs
+## Worked example (verbatim, uses the bundled sample)
 
-1. Recompute every number in the report from the register and
-   inventory; a number that does not recompute is corrected
-   or removed.
-2. Check the five sections are present and separable （结果
-   趋势 / 异常点 / 可能原因 / 复核步骤 / 后续实验建议）,
-   every anomaly ID cited in causes/rechecks/next steps
-   exists in the register, every exclusion has a reason, and
-   the calibration block states the contradicts-vs-failed-to-
-   test verdict with its preconditions.
-3. Write the report artifact from
-   `templates/interpretation-report.template.md`.
-4. Write `/app/output/result.json`: `case_id`, all
-   `output_contract` fields, `status`, sources with
-   locations, uncertainties, the exclusions ledger and the
-   change record. The three content blocks the topic requires
-   must be present and separable: 实验方案 (the design as
-   executed: hypothesis, variables, controls, parameters and
-   readout criteria the interpretation relied on), 依据与风险
-   (basis for each judgment; anomaly register summary and
-   risk/validity assessment), 确认项 (safety, ethics,
-   equipment availability and expert confirmations the
-   recommendations depend on).
+The sample plants: a true dose effect, a systematic batch-C
+shift (+24% in dose_1/dose_2), a unit-factor point (0.147),
+a single-well outlier (210), a saturated reading (250), a
+trend reversal within scatter (dose_3 median 146.5 vs dose_2
+152 — must NOT be called a break), patterned missingness, a
+duplicate row, a replicate-id conflict, control-block
+temporal drift, and a workbook summary that does not
+recompute. `sample/cause-worksheet.filled.json` and
+`sample/exclusions.json` show the agent-filled inputs;
+`sample/out/` holds the real outputs.
 
-## Templates
+```bash
+SKILL_DIR=/skills/weekly-skill   # adjust to where the skill is installed
+python3 "$SKILL_DIR/scripts/analyze_results.py" run \
+  --case "$SKILL_DIR/sample/case.json" \
+  --results "$SKILL_DIR/sample/results.csv" \
+  --expectations "$SKILL_DIR/sample/expectations.json" \
+  --out-dir /tmp/ri-sample-out \
+  --causes "$SKILL_DIR/sample/cause-worksheet.filled.json" \
+  --exclusions "$SKILL_DIR/sample/exclusions.json"
+python3 "$SKILL_DIR/scripts/analyze_results.py" verify \
+  --out-dir /tmp/ri-sample-out --case "$SKILL_DIR/sample/case.json"
+```
 
-- `templates/expectations.template.json` — the expectations
-  file the analyzer consumes: metric/unit, per-condition
-  expected values with tolerances and roles, declared trend,
-  saturation value, thresholds. Fill it from the design's
-  pre-registered criteria; fields the design does not state
-  stay absent (absent ≠ zero tolerance).
-- `templates/interpretation-report.template.md` — the report
-  skeleton: inventory, expectation comparison, the five
-  sections, exclusions ledger, calibration block,
-  confirmation items.
-- `examples/synthetic-results.csv` +
-  `examples/synthetic-expectations.json` — a runnable
-  illustrative dataset with three planted anomalies (one
-  outlier, one failed control, one trend break);
-  `examples/synthetic-register.json` is the real analyzer
-  output on it. Illustrative only — not a formal case answer.
+Expected: `status=partial … problems=0` (partial only
+because the sample contract deliberately includes one field
+with no honest source, `regulatory_filing_reference`, listed
+in `unfilled_contract_fields`) and `VERIFY: PASS`. The
+register flags 21 anomalies; the trend block records the
+dose_2→dose_3 step as a reversal within scatter, not a
+break; dose_3's effect vs control is +42.2% with 95% CI
+[−0.6, 85.0] — not established at the mean level, median
+difference +46.5, so the dose_3 claim is capped at
+"suggested" until the batch-C rerun.
 
 ## Failure handling
 
-- Missing control condition: conclusions are capped at
-  descriptive trend statements; the contradicts-vs-failed
-  verdict is "failed to test" for any claim needing that
-  control, and the missing arm becomes the first
-  recommendation.
-- Unit inconsistency: do not convert silently. Report both
-  units as stated, convert only with a factor given in the
-  materials (cite it), and mark every converted number.
-- Insufficient replicates (n < 4 by default): no outlier
-  statistics; report range and median, flag
-  `insufficient_replicates`, and downgrade affected claims
-  to "suggested" at best.
-- Saturation/range clipping: treat readings as censored
+- Missing control condition: conclusions capped at
+  descriptive trend statements; verdict "failed to test"
+  for any claim needing that control; the missing arm is
+  the first recommendation.
+- Unit inconsistency: never convert silently. Report units
+  as stated; convert only with a factor given in the
+  materials (cite it) and mark every converted number. The
+  `suspected_unit_factor` flag proposes, the raw-export
+  check disposes.
+- Insufficient replicates (n < 4): no outlier statistics;
+  range and median only; affected claims downgraded to
+  "suggested" at best.
+- Saturation/range clipping: readings are censored
   (≥ value); medians may survive censoring, means do not —
-  say which summaries are invalid.
-- Workbook summaries that do not recompute from raw rows:
-  flag `internal_inconsistency`, use the recomputed values,
-  and list the discrepancy with locations.
-- Conflicting indicators: report both, check whether the
-  design defines a primary endpoint (it decides), otherwise
-  present the conflict as unresolved with a discrimination
-  test.
+  the register's exclusion sensitivity shows both.
+- Censored markers in source data (`<50`, `>250`): parsed at
+  the bound value with a `censored:` parse note; treat them
+  as censored in interpretation, not exact.
+- Workbook summaries that do not recompute: flagged
+  `internal_inconsistency`; recomputed values govern.
+- Conflicting indicators: report both; if the design
+  defines a primary endpoint it decides, otherwise present
+  the conflict as unresolved with a discrimination test.
 - Computational experiments: check split leakage and seed
   reuse as anomaly classes; an estimator compared on
   different splits is an invalid comparison, flagged like a
   control failure.
-- Analyzer cannot run (non-tabular data): build the register
-  by hand under the same taxonomy and schema, stating the
-  rule applied per anomaly. A missing register is a failed
-  deliverable; a hand-built one is not.
+- Non-tabular data (traces, spectra): extract design-defined
+  features into `results.csv` with the extraction rule
+  stated; if features cannot be extracted, build the
+  register by hand under the same taxonomy in
+  `anomaly-register.json` form and state the rule per
+  anomaly. A missing register is a failed deliverable; a
+  hand-built one is not.
+- Analyzer failure on any input: the partial artifact set
+  already exists from Step 0; record the failure in the
+  report and proceed by hand under the same taxonomy.
 
 ## Configuration
 
 - `scripts/analyze_results.py` — stdlib-only Python 3.8+.
-  Usage: `python3 scripts/analyze_results.py <results.csv>
-  <expectations.json> [--out register.json] [--md register.md]`.
-  Exit 0 = ran (anomalies may exist); exit 2 = unreadable
-  input. Prints a one-line summary to stderr. CSV requires
-  `condition,replicate,value`; optional `batch` enables batch
-  checks, optional `unit` enables the unit-match check.
-- Thresholds live in the expectations JSON (`iqr_k` default
-  1.5, `z` default 3.0, `batch_tolerance_pct` default 15,
-  `min_replicates_for_outliers` default 4) and are echoed in
-  the register's `config` so any flag is recomputable.
-- No network, no third-party packages, no writes outside the
-  paths the runtime contract names.
+  Case mode: `init|run|verify` as above. Legacy mode
+  (`results.csv expectations.json [--out] [--md]`) still
+  works and emits the same register.
+- CSV parsing tolerates `,`/`;`/tab delimiters, column
+  aliases (condition/group/treatment, replicate/sample,
+  value/reading, batch/lot, order/timestamp…), thousands
+  separators, unit suffixes and censored markers; every
+  parse decision is recorded in `data_quality.parse_notes`.
+- Thresholds live in the expectations JSON and are echoed
+  in the register's `config` so any flag is recomputable.
+- No network, no third-party packages, no writes outside
+  the paths the runtime contract names.
 
 ## Hard rules
 
-- No anomaly silently dropped: every excluded point appears
-  in the exclusions ledger with its reason and the
-  sensitivity of the affected conclusion.
+- No anomaly silently dropped: every exclusion appears in
+  the ledger with its reason and computed sensitivity.
 - No threshold chosen or changed after seeing which points
   it flags, without a stated reason and a re-run.
 - No cause asserted without supporting and excluding
   evidence; plausibility alone is labeled speculation.
-- No "contradicts the hypothesis" verdict while a control
-  failure or missing comparison arm stands — that is
-  "failed to test the hypothesis".
-- No fabricated readings, replicates, mechanisms, thresholds
-  or literature values; source ambiguities are retained, not
-  resolved by invention.
+- No trend break called inside replicate scatter; no trend
+  claim beyond the measured range.
+- No effect claim without effect size and CI; no
+  "contradicts the hypothesis" verdict while a control
+  failure or missing comparison arm stands.
+- No fabricated readings, replicates, mechanisms,
+  thresholds or literature values; source ambiguities are
+  retained, not resolved by invention.
 - No unexecutable recheck steps; every recheck names the
   file/field/action and the outcome expected under each
   candidate cause.
+- Claim strength never exceeds its evidence tier.
 - Confirmation items (safety, ethics, availability, expert)
   are never written as settled facts.
 
 ## Bundled resources
 
-- `scripts/analyze_results.py` — anomaly-register analyzer
-  (see Configuration).
+- `scripts/analyze_results.py` — driver (init/run/verify +
+  legacy register mode).
 - `templates/expectations.template.json` — expectations
-  schema for the analyzer.
+  schema (criteria, trend, saturation, reported summaries,
+  thresholds).
 - `templates/interpretation-report.template.md` — report
-  skeleton with the five sections and calibration block.
-- `examples/synthetic-results.csv`,
-  `examples/synthetic-expectations.json`,
-  `examples/synthetic-register.json`,
-  `examples/synthetic-register.md` — illustrative runnable
-  example with planted anomalies and real analyzer output.
-- `self-test.md` — worked interpretation of the synthetic
-  example with real outputs, plus clean-data and edge-case
-  checks proving the analyzer neither over-flags nor
-  silently drops rows.
+  skeleton (the driver generates the filled report; the
+  template documents the section structure).
+- `sample/` — worked example: `case.json`, `results.csv`,
+  `expectations.json`, agent-filled
+  `cause-worksheet.filled.json` + `exclusions.json`, and
+  real outputs in `sample/out/`.
+- `examples/` — v1 illustrative dataset (three planted
+  anomalies) with real register output; legacy-mode
+  regression fixture.
+- `self-test.md` — v2 ground-truth test record (planted
+  truths vs detections, complete/partial paths, failure
+  fallbacks, determinism, tamper detection) plus the v1
+  record.

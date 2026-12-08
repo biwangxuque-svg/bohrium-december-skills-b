@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "answer": "Yes: under condition C (80 degrees, pH 7) yield rises from 41% to 63% versus the uncatalyzed baseline (five replicates 63.1% sd 1.8 vs 41.2% sd 2.4); the effect disappears above pH 9.",
+      "citations": [
+        "n001"
+      ],
+      "qid": "cq001",
+      "reason": "",
+      "status": "answered",
+      "text": "Does catalyst X raise yield in batch reactors, and under what conditions?"
+    },
+    {
+      "answer": "Not yet determinable: flow yield is lower (38% vs 44%) and the flow paper attributes this to residence-time distribution, but no corrected comparison is reported.",
+      "citations": [
+        "n002",
+        "n008"
+      ],
+      "qid": "cq002",
+      "reason": "residence-time correction framed by n008 but not computed in either source",
+      "status": "partial",
+      "text": "Do batch and flow results agree after residence-time correction?"
+    },
+    {
+      "answer": "",
+      "citations": [],
+      "qid": "cq003",
+      "reason": "",
+      "status": "unanswered",
+      "text": "What is the catalyst deactivation rate constant?"
+    }
+  ]
+}

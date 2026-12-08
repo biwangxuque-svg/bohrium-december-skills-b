@@ -1,0 +1,1 @@
+{"notes":"Every obtained.json entry's run_ref must match a run_id here. sanity_check records the checkpoint check that passed before the output was compared (row counts, ranges, schema, independent recomputation).","runs":[{"command":"<exact command as run>","exit_status":0,"output_ref":"<artifact produced>","run_id":"R1","sanity_check":"pass: <what was checked>","seed":null}]}

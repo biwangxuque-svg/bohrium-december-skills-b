@@ -2,12 +2,310 @@
   "draft": "sample/draft-flawed.md",
   "manifest": "sample/manifest.json",
   "summary": {
-    "errors": 6,
-    "warnings": 7,
+    "errors": 10,
+    "warnings": 19,
     "placeholders": 1,
-    "word_count_excl_references": 311
+    "word_count_excl_references": 335,
+    "word_count_method": "English word tokens + CJK characters, excluding references and headings",
+    "findings_by_type": {
+      "abbreviation_not_defined": 1,
+      "absence_overclaim": 1,
+      "caption_missing": 2,
+      "caption_number_mismatch": 1,
+      "caption_number_not_supported": 1,
+      "claim_not_written": 1,
+      "declaration_missing": 1,
+      "duplicate_sentence": 1,
+      "hedge_stacking": 1,
+      "missing_section": 1,
+      "numeric_mismatch": 4,
+      "phantom_reference_entry": 1,
+      "placeholder": 1,
+      "reference_field_missing": 1,
+      "rq_not_stated": 1,
+      "term_variant": 1,
+      "unanchored_claims": 1,
+      "uncited_reference": 1,
+      "undeclared_figure_table": 1,
+      "unmentioned_figure_table": 1,
+      "unresolved_citation": 1,
+      "untraceable_number": 5
+    },
+    "claims_total": 7,
+    "claims_written": 6,
+    "claims_anchored": 7,
+    "unanchored_claims": 3
+  },
+  "quantity_sections": {
+    "degradation_efficiency": {
+      "Abstract": [
+        83.7
+      ],
+      "Conclusion": [
+        87.3
+      ],
+      "Discussion": [
+        87.3
+      ],
+      "Results": [
+        83.7,
+        87.3
+      ]
+    },
+    "baseline_efficiency": {
+      "Results": [
+        61.0
+      ]
+    },
+    "n_runs": {
+      "Methods": [
+        102.0
+      ],
+      "Results": [
+        120.0
+      ]
+    },
+    "temperature": {
+      "Methods": [
+        180.0
+      ]
+    },
+    "p_value": {
+      "Abstract": [
+        0.003
+      ],
+      "Results": [
+        0.003
+      ]
+    },
+    "rate_constant": {
+      "Abstract": [
+        0.042
+      ],
+      "Results": [
+        0.042
+      ]
+    },
+    "relative_improvement": {
+      "Results": [
+        48.2
+      ]
+    }
+  },
+  "derived_checks": [
+    {
+      "id": "relative_improvement",
+      "declared": 43.1,
+      "recomputed": 43.11475409836065,
+      "tolerance": 0.05,
+      "ok": true
+    }
+  ],
+  "structure_detail": {
+    "sections_found": [
+      "Visible-Light Photocatalytic Degradation of Methylene Blue by a Composite Photocatalyst",
+      "Abstract",
+      "Introduction",
+      "Methods",
+      "Results",
+      "Discussion",
+      "Conclusion",
+      "Funding",
+      "References"
+    ],
+    "order_ok": true,
+    "declarations": [
+      {
+        "field": "Data availability",
+        "found": false,
+        "placeholder_only": false,
+        "declared_status": "provided"
+      },
+      {
+        "field": "Funding",
+        "found": true,
+        "placeholder_only": false,
+        "declared_status": "placeholder"
+      }
+    ],
+    "word_count_excl_references": 335
+  },
+  "claim_audit": {
+    "claims_total": 7,
+    "claims_written": 6,
+    "claims_anchored": 7,
+    "claims": [
+      {
+        "id": "C1",
+        "section": "Introduction",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "reference",
+            "ref": "chen2021",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "section": "Results",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "degradation_efficiency",
+            "ok": true,
+            "note": ""
+          },
+          {
+            "type": "table",
+            "ref": "Table 1",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C3",
+        "section": "Results",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "rate_constant",
+            "ok": true,
+            "note": ""
+          },
+          {
+            "type": "figure",
+            "ref": "Figure 1",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C4",
+        "section": "Results",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "p_value",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C5",
+        "section": "Results",
+        "written": false,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "relative_improvement",
+            "ok": true,
+            "note": ""
+          },
+          {
+            "type": "quantity",
+            "ref": "baseline_efficiency",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C6",
+        "section": "Discussion",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "reference",
+            "ref": "chen2021",
+            "ok": true,
+            "note": ""
+          },
+          {
+            "type": "quantity",
+            "ref": "degradation_efficiency",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C7",
+        "section": "Conclusion",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "degradation_efficiency",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "research_questions": [
+      {
+        "id": "RQ1",
+        "stated_in_introduction": false,
+        "answered_in_conclusion": true
+      }
+    ],
+    "unanchored_sentences": [
+      {
+        "section": "Methods",
+        "line": 13,
+        "sentence": "Each condition was evaluated across 102 independent runs."
+      },
+      {
+        "section": "Discussion",
+        "line": 23,
+        "sentence": "The composite also offers a 37% lower treatment cost than the unmodified catalyst, which strengthens its practical appeal."
+      },
+      {
+        "section": "Discussion",
+        "line": 23,
+        "sentence": "The composite had no effect on solution pH."
+      }
+    ],
+    "unanchored_total": 3
   },
   "findings": [
+    {
+      "severity": "error",
+      "type": "caption_number_mismatch",
+      "message": "Caption of Figure 1 reports 83.7, which matches no manifest quantity",
+      "section": "Results",
+      "line": 19
+    },
+    {
+      "severity": "error",
+      "type": "declaration_missing",
+      "message": "Declaration field 'Data availability' is absent from the draft (write it from the materials or as an [AUTHOR: ...] placeholder)",
+      "section": null,
+      "line": null
+    },
+    {
+      "severity": "error",
+      "type": "missing_section",
+      "message": "Required section 'Data availability' is absent from the draft",
+      "section": null,
+      "line": null
+    },
     {
       "severity": "error",
       "type": "numeric_mismatch",
@@ -18,9 +316,142 @@
     {
       "severity": "error",
       "type": "numeric_mismatch",
-      "message": "Quantity 'n_runs' reported as 102.0 but manifest value is 120 (matched: '102 independent runs')",
+      "message": "Quantity 'n_runs' reported as 102.0 but manifest value is 120.0 (matched: '102 independent runs')",
       "section": "Methods",
       "line": 13
+    },
+    {
+      "severity": "error",
+      "type": "numeric_mismatch",
+      "message": "Quantity 'relative_improvement' reported as 48.2 but manifest value is 43.11475409836065 (matched: 'relative improvement of 48.2')",
+      "section": "Results",
+      "line": 17
+    },
+    {
+      "severity": "error",
+      "type": "numeric_mismatch",
+      "message": "Quantity 'degradation_efficiency' reported as 83.7 but manifest value is 87.3 (matched: 'degradation efficiency of 83.7')",
+      "section": "Results",
+      "line": 19
+    },
+    {
+      "severity": "error",
+      "type": "phantom_reference_entry",
+      "message": "Reference list entry [wang2022] is not in the manifest reference list",
+      "section": "References",
+      "line": 37
+    },
+    {
+      "severity": "error",
+      "type": "undeclared_figure_table",
+      "message": "Text mentions Table 3, which is not in the manifest",
+      "section": "Results",
+      "line": 17
+    },
+    {
+      "severity": "error",
+      "type": "unresolved_citation",
+      "message": "Citation [wang2022] is not in the manifest reference list (phantom or reconstructed reference)",
+      "section": "Introduction",
+      "line": 9
+    },
+    {
+      "severity": "warning",
+      "type": "abbreviation_not_defined",
+      "message": "Abbreviation 'MB' is first used without its expansion 'methylene blue'",
+      "section": "Introduction",
+      "line": 9
+    },
+    {
+      "severity": "warning",
+      "type": "absence_overclaim",
+      "message": "Absence claim without a declared equivalence margin; non-significance is not evidence of no effect: \"The composite had no effect on solution pH.\"",
+      "section": "Discussion",
+      "line": 23
+    },
+    {
+      "severity": "warning",
+      "type": "caption_missing",
+      "message": "Figure 2 is declared in the manifest but the draft carries no caption line for it",
+      "section": null,
+      "line": null
+    },
+    {
+      "severity": "warning",
+      "type": "caption_missing",
+      "message": "Table 1 is declared in the manifest but the draft carries no caption line for it",
+      "section": null,
+      "line": null
+    },
+    {
+      "severity": "warning",
+      "type": "caption_number_not_supported",
+      "message": "Caption of Figure 1 reports numbers, none of which is a quantity this figure supports",
+      "section": "Results",
+      "line": 19
+    },
+    {
+      "severity": "warning",
+      "type": "claim_not_written",
+      "message": "Claim 'C5' is in the ledger but its keywords do not appear in section 'Results'",
+      "section": "Results",
+      "line": null
+    },
+    {
+      "severity": "warning",
+      "type": "duplicate_sentence",
+      "message": "Sentence duplicates one at [Conclusion, line 27]: \"The composite photocatalyst degrades methylene blue efficiently under visible light, with a degradation efficiency of 87\"",
+      "section": "Conclusion",
+      "line": 27
+    },
+    {
+      "severity": "warning",
+      "type": "hedge_stacking",
+      "message": "Sentence stacks 4 hedges; one hedge calibrated to the evidence reads stronger: \"The composite may possibly suggest a potentially promising direction for dye wastewater treatment.\"",
+      "section": "Discussion",
+      "line": 23
+    },
+    {
+      "severity": "warning",
+      "type": "reference_field_missing",
+      "message": "Reference [chen2021] lacks field(s) venue in the provided materials; flag for the author, do not reconstruct",
+      "section": null,
+      "line": null
+    },
+    {
+      "severity": "warning",
+      "type": "rq_not_stated",
+      "message": "Research question 'RQ1' keywords do not appear in the introduction; the aim must be stated where the reader can find it",
+      "section": "Introduction",
+      "line": null
+    },
+    {
+      "severity": "warning",
+      "type": "term_variant",
+      "message": "Non-canonical term 'photo-catalyst' used; canonical form is 'photocatalyst'",
+      "section": "Methods",
+      "line": 13
+    },
+    {
+      "severity": "warning",
+      "type": "unanchored_claims",
+      "message": "3 factual sentence(s) carry no evidence anchor (no citation, no manifest quantity, no ledger claim); see claim_audit.unanchored_sentences in the JSON report",
+      "section": null,
+      "line": null
+    },
+    {
+      "severity": "warning",
+      "type": "uncited_reference",
+      "message": "Reference [park2021] is in the manifest but never cited in the draft",
+      "section": null,
+      "line": null
+    },
+    {
+      "severity": "warning",
+      "type": "unmentioned_figure_table",
+      "message": "Figure 2 is declared in the manifest but never mentioned in the draft text",
+      "section": null,
+      "line": null
     },
     {
       "severity": "warning",
@@ -32,6 +463,13 @@
     {
       "severity": "warning",
       "type": "untraceable_number",
+      "message": "Number 37 matches no manifest quantity; verify it comes from the materials or add it to the manifest with its source",
+      "section": "Discussion",
+      "line": 23
+    },
+    {
+      "severity": "warning",
+      "type": "untraceable_number",
       "message": "Number 102 matches no manifest quantity; verify it comes from the materials or add it to the manifest with its source",
       "section": "Methods",
       "line": 13
@@ -39,72 +477,23 @@
     {
       "severity": "warning",
       "type": "untraceable_number",
-      "message": "Number 37 matches no manifest quantity; verify it comes from the materials or add it to the manifest with its source",
-      "section": "Discussion",
-      "line": 21
-    },
-    {
-      "severity": "error",
-      "type": "unresolved_citation",
-      "message": "Citation [wang2022] is not in the manifest reference list (phantom or reconstructed reference)",
-      "section": "Introduction",
-      "line": 9
-    },
-    {
-      "severity": "error",
-      "type": "phantom_reference_entry",
-      "message": "Reference list entry [wang2022] is not in the manifest reference list",
-      "section": "References",
-      "line": 35
+      "message": "Number 48.2 matches no manifest quantity; verify it comes from the materials or add it to the manifest with its source",
+      "section": "Results",
+      "line": 17
     },
     {
       "severity": "warning",
-      "type": "uncited_reference",
-      "message": "Reference [park2021] is in the manifest but never cited in the draft",
-      "section": null,
-      "line": null
-    },
-    {
-      "severity": "warning",
-      "type": "reference_field_missing",
-      "message": "Reference [chen2021] lacks field(s) venue in the provided materials; flag for the author, do not reconstruct",
-      "section": null,
-      "line": null
-    },
-    {
-      "severity": "warning",
-      "type": "term_variant",
-      "message": "Non-canonical term 'photo-catalyst' used; canonical form is 'photocatalyst'",
-      "section": "Methods",
-      "line": 13
+      "type": "untraceable_number",
+      "message": "Number 83.7 matches no manifest quantity; verify it comes from the materials or add it to the manifest with its source",
+      "section": "Results",
+      "line": 19
     },
     {
       "severity": "info",
       "type": "placeholder",
       "message": "Placeholder '[AUTHOR: confirm funding grant number]' awaits author input",
       "section": "Funding",
-      "line": 29
-    },
-    {
-      "severity": "error",
-      "type": "missing_section",
-      "message": "Required section 'Data availability' is absent from the draft",
-      "section": null,
-      "line": null
-    },
-    {
-      "severity": "error",
-      "type": "undeclared_figure_table",
-      "message": "Text mentions Table 3, which is not in the manifest",
-      "section": "Results",
-      "line": 17
-    },
-    {
-      "severity": "warning",
-      "type": "unmentioned_figure_table",
-      "message": "Figure 2 is declared in the manifest but never mentioned in the draft text",
-      "section": null,
-      "line": null
+      "line": 31
     }
   ]
 }

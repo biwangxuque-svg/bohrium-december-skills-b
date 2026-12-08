@@ -1,0 +1,11 @@
+id,name,type,aliases,anchor_count,sources,conditions,values
+e001,二氧化钛,material,TiO2,1,paper-A,,[]
+e002,紫外光照射,method,,1,paper-A,,[]
+e003,降解率,metric,,2,paper-A;paper-B,,[]
+e004,pH=5时降解率92%,claim,,1,paper-A,pH=5，紫外光照射60分钟，初始浓度10 mg/L,"[{""metric"": ""降解率"", ""unit"": ""%"", ""value"": ""92""}]"
+e005,pH=9时降解率61%,claim,,1,paper-B,pH=9，紫外光照射60分钟，初始浓度10 mg/L（paper-B独立实验，非同一批样品）,"[{""metric"": ""降解率"", ""unit"": ""%"", ""value"": ""61""}]"
+e006,甲基橙,material,,1,paper-A,,[]
+e007,attention (mechanism),method,attention,1,paper-A,,[]
+e008,attention (cognitive),concept,attention,1,paper-B,,[]
+e009,光催化降解,task,,1,paper-A,,[]
+e010,光催化降解,task,,1,paper-B,,[]

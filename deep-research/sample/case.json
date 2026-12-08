@@ -1,0 +1,16 @@
+{
+  "case_id": "DR-V2-SAMPLE-001",
+  "research_question": "磁性纳米颗粒吸附剂去除水中磷酸盐的实际效果与适用边界是什么？",
+  "output_contract": {
+    "research_question": "string",
+    "sub_questions": "array",
+    "search_coverage": "object",
+    "evidence_matrix": "string (file)",
+    "conclusions": "array",
+    "conflicts": "object",
+    "research_gaps": "array",
+    "limitations": "array",
+    "metrics": "object",
+    "journal_submission_id": "string (deliberately unfillable in the sample)"
+  }
+}

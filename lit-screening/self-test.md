@@ -1,5 +1,95 @@
 # Self-test — literature-screening-ranking
 
+## v2 (2026-12-08, after v1 attempt scored 64.67)
+
+v1 weaknesses found by re-reading the code against the rubric
+（可核验性/完整性/异常处理）: the script never read `case.json`
+(no `case_id`, no output_contract filling — the Agent had to
+assemble the contract by hand); flow counts held only implicitly
+(no conservation equations, exclusion reasons merged into one
+bucket, no per-rule evidence); malformed records (missing
+title/id, duplicate ids, non-object rows) crashed or vanished;
+no self-check, no fallback partial output; stage-2 never rescored;
+sensitivity analysis existed only as prose; criteria were not
+hashed, so "frozen before screening" was unverifiable.
+
+v2 changes in `screen_rank.py` (stdlib only, legacy CLI kept):
+case mode (`run --case … --out-dir …`) emitting contract-complete
+`result.json` + `ranked_records.json` + `excluded_records.json` +
+`flow_counts.json` + `screening_ledger.md`; record sanitation
+(synthesized ids, duplicate-id disambiguation, unprocessable
+queue); union-find dedup; rule matching with keyword evidence;
+reason codes on every decision; relevance grades
+direct/indirect/none anchored on core facets; flip analysis for
+score-margin pending records; stage-2 rescoring; sensitivity
+perturbation report; conservation equations recomputed by an
+independent `verify` mode; criteria hash in every output;
+exception fallback writes a field-complete partial result.
+
+### v2 runs (real output)
+
+Sample regression (same 12 records/criteria as v1):
+
+```
+$ python3 screen_rank.py sample/records.json sample/criteria.json --out sample/screening_result.json --md sample/ledger.md
+{"identified": 12, "unprocessable": 0, "duplicates_removed": 3, "after_dedup": 9, "screened_title_abstract": 9, "included": 7, "excluded": 1, "pending": 1, "exclusion_reasons_by_code": {"hard_exclusion": 1}, "exclusion_reasons_by_rule": {"E1": 1}, "pending_reasons_by_code": {"rule_conflict": 1}, "included_by_tier": {"core_evidence": 3, "supporting": 4}, "conservation": {"identified_eq_unprocessable_plus_records": true, "records_eq_duplicates_plus_after_dedup": true, "after_dedup_eq_included_plus_excluded_plus_pending": true}}
+ranking: [(1, 'R12', 0.8593), (2, 'R01', 0.8168), (3, 'R03', 0.7293), (4, 'R05', 0.6625), (5, 'R09', 0.611), (6, 'R08', 0.5568), (7, 'R07', 0.4732)]
+SELF_CHECK: PASS
+```
+
+Same decisions and flow counts as v1; one ranking change is
+intentional: R08 (missing abstract, stage-2 confirmed) is now
+**rescored** on full-text evidence (0.3661 → 0.5568, grade
+direct), moving above the negation-trap baseline R07 — v1 kept
+the title-only score after stage-2 inclusion. Sensitivity now
+computed by the script: relevance +0.15 swaps R08/R09 (ranks
+5–6), top-k set stable; unstable ids [R08, R09]. Determinism:
+re-run byte-identical.
+
+Edge set (`sample/v2_edge_records.json`, 9 rows: duplicate id,
+empty title, non-object row, missing id, missing year, missing
+abstract without full text, twin-title pair) in case mode with
+`sample/case.json` (11 contract fields incl. one deliberately
+unfillable `mystery_field_xyz`):
+
+```
+{"identified": 9, "unprocessable": 2, "duplicates_removed": 2, "after_dedup": 5, ... "included": 2, "excluded": 0, "pending": 3, "pending_reasons_by_code": {"score_margin": 2, "insufficient_info": 1}, "conservation": {...all true}}
+ranking: [(1, 'X01', 0.5496), (2, 'row_8', 0.5125)]
+SELF_CHECK: PASS status=partial unfilled_contract_fields=['mystery_field_xyz']
+```
+
+Decisions: X03 (no year) pending `score_margin` 0.3553 with flip
+analysis (delta −0.0053, cheapest flip: relevance); X04 (no
+abstract, no full text) pending `insufficient_info`; X05 pending
+`score_margin` (delta −0.0625); duplicate-id X01#2 deduped into
+X01 by DOI; twin X06 deduped into X05; unprocessable rows named
+with problems. Status is honestly `partial` because one contract
+field cannot be filled from screening data.
+
+Verify gate: `verify` on the edge output → all PASS, exit 0.
+Tamper test (reason_code stripped from the excluded record +
+included count falsified) → `FAIL conservation…`,
+`FAIL every_exclusion_has_reason_code: ['R10']`, exit 1 — the
+gate recomputes equations from numbers rather than trusting
+stored booleans. Fallback test (nonexistent records path) →
+field-complete partial `result.json` written with the error
+named, exit 1, no empty output dir. Empty input `[]` → exit 0,
+all-zero reconciled counts, SELF_CHECK PASS.
+
+### v2 known limits
+
+Contract filling is semantic-token based; a contract field whose
+name matches no known token stays unfilled and forces `partial`
+(honest, but the Agent should map it manually when the case
+defines it). Relevance grades inherit keyword-facet limits
+(semantic negation still needs Step-5 adjudication). Pairwise
+title dedup is capped at 3000 records. Flip analysis assumes
+single-factor changes; joint changes can flip sooner.
+
+---
+
+## v1 record (retained)
+
 Sample data in `sample/` (constructed for this test, clearly
 synthetic): 12 candidate records for the question "Does
 retrieval-augmented generation improve the factual accuracy of LLM

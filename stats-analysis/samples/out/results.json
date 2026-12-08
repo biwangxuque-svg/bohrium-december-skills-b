@@ -1,0 +1,1227 @@
+{
+  "research_question": "Does treatment B change the primary outcome vs control A, and are secondary signals consistent?",
+  "design": {
+    "type": "independent_groups with paired pre/post sub-measure",
+    "causal_claims_allowed": false,
+    "note": "synthetic demonstration; design labels come from the case, not assumed"
+  },
+  "alpha": 0.05,
+  "meaningful_effect": null,
+  "spec_sha256": "23b6883cb44bb0d7cef53ff15feb765d0432b781cd0048cb19e36d51991d5b5a",
+  "data_source": {
+    "type": "csv",
+    "file": "samples/synthetic.csv",
+    "sha256": "8656ea27f3e46260b488753ac8ca4042553e01ed1d7b5d1e428d3f900bdab519",
+    "columns": [
+      "subject_id",
+      "arm",
+      "outcome_effect",
+      "outcome_clean",
+      "outcome_null",
+      "biomarker_skew",
+      "response",
+      "pre",
+      "post",
+      "dose",
+      "dose_response"
+    ]
+  },
+  "field_inventory": {
+    "subject_id": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 0,
+      "n_distinct": 120
+    },
+    "arm": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 0,
+      "n_distinct": 2
+    },
+    "outcome_effect": {
+      "n_rows": 122,
+      "n_missing": 1,
+      "missing_percent": 0.819672131147541,
+      "n_numeric_parseable": 121,
+      "n_distinct": 117
+    },
+    "outcome_clean": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 122,
+      "n_distinct": 117
+    },
+    "outcome_null": {
+      "n_rows": 122,
+      "n_missing": 1,
+      "missing_percent": 0.819672131147541,
+      "n_numeric_parseable": 121,
+      "n_distinct": 116
+    },
+    "biomarker_skew": {
+      "n_rows": 122,
+      "n_missing": 1,
+      "missing_percent": 0.819672131147541,
+      "n_numeric_parseable": 121,
+      "n_distinct": 119
+    },
+    "response": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 0,
+      "n_distinct": 2
+    },
+    "pre": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 122,
+      "n_distinct": 118
+    },
+    "post": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 122,
+      "n_distinct": 118
+    },
+    "dose": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 122,
+      "n_distinct": 107
+    },
+    "dose_response": {
+      "n_rows": 122,
+      "n_missing": 0,
+      "missing_percent": 0.0,
+      "n_numeric_parseable": 122,
+      "n_distinct": 115
+    }
+  },
+  "duplicates": {
+    "id_column": "subject_id",
+    "n_rows": 122,
+    "n_unique_ids": 120,
+    "n_duplicate_ids": 1,
+    "duplicate_ids": {
+      "S011": 3
+    },
+    "policy": "duplicates are reported, not silently dropped; analyses use rows as delivered unless the spec declares dedupe",
+    "dedupe_applied": "kept first occurrence; rows 122 -> 120"
+  },
+  "missing_data_policy": "complete-case per analysis; every analysis reports its own n, excluded-missing count and n reconciliation; differential missingness across groups is screened and reported; no imputation unless the spec declares a method",
+  "multiplicity": "Holm (family-wise) and Benjamini-Hochberg (FDR) adjusted p reported across all completed declared analyses with p-values; primary/exploratory labels come from the spec, written before outcomes were examined",
+  "analyses": [
+    {
+      "name": "primary_outcome_by_arm",
+      "kind": "two_group",
+      "outcome": "outcome_effect",
+      "group": "arm",
+      "primary": true,
+      "missing_by_group": {
+        "A_control": 1
+      },
+      "nonnumeric_by_group": {},
+      "groups": {
+        "A_control": {
+          "n": 59,
+          "mean": 49.57983050847458,
+          "sd": 7.255320400141428,
+          "median": 49.31,
+          "q1": 44.629999999999995,
+          "q3": 54.739999999999995,
+          "min": 33.37,
+          "max": 65.98,
+          "iqr": 10.11,
+          "skewness": -0.015009004822156238,
+          "excess_kurtosis": -0.4759151683939793,
+          "se_mean": 0.9445622617113678,
+          "n_iqr_outliers": 0,
+          "iqr_outlier_values": []
+        },
+        "B_treatment": {
+          "n": 60,
+          "mean": 57.368,
+          "sd": 11.380546113017093,
+          "median": 56.43,
+          "q1": 50.324999999999996,
+          "q3": 63.0625,
+          "min": 38.57,
+          "max": 120.5,
+          "iqr": 12.737500000000004,
+          "skewness": 2.7365620625100355,
+          "excess_kurtosis": 13.278923422710225,
+          "se_mean": 1.4692221855486918,
+          "n_iqr_outliers": 1,
+          "iqr_outlier_values": [
+            120.5
+          ]
+        }
+      },
+      "n_reconciliation": {
+        "rows_total": 120,
+        "analysed": 119,
+        "excluded_missing": 1,
+        "excluded_nonnumeric": 0,
+        "excluded_other": 0,
+        "balances": true
+      },
+      "missingness_by_group": {
+        "groups": [
+          "A_control",
+          "B_treatment"
+        ],
+        "table_present_missing": [
+          [
+            59,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "test": "Fisher exact",
+        "p": 1.0,
+        "missing_rate_by_group": {
+          "A_control": 0.016666666666666666,
+          "B_treatment": 0.0
+        },
+        "note": "p < alpha suggests missingness is associated with group (not MCAR); complete-case estimates may be biased and this is reported, not hidden"
+      },
+      "assumption_checks": {
+        "normality[A_control]": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 0.4054702366427413,
+            "p": 0.8164944872149369,
+            "z_skew": -0.0517969287688436,
+            "z_kurtosis": -0.6346552724218532
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 0.5590159740090861,
+            "p": 0.7561556883721318
+          },
+          "skewness": -0.015009004822156238,
+          "excess_kurtosis": -0.4759151683939793,
+          "gate": "pass",
+          "borderline": false,
+          "reasons": []
+        },
+        "normality[B_treatment]": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 62.13795387373234,
+            "p": 3.2085445411667024e-14,
+            "z_skew": 5.924878061061142,
+            "z_kurtosis": 5.199401295850198
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 515.7122373851975,
+            "p": 0.0
+          },
+          "skewness": 2.7365620625100355,
+          "excess_kurtosis": 13.278923422710225,
+          "gate": "fail",
+          "borderline": false,
+          "reasons": [
+            "D'Agostino-Pearson p=3.209e-14 < 0.05",
+            "|skewness|=2.74 > 1"
+          ]
+        },
+        "variance_brown_forsythe": {
+          "statistic": 1.818368929601121,
+          "df": [
+            1,
+            117
+          ],
+          "p": 0.18011209838867015
+        }
+      },
+      "minimum_detectable_effect": {
+        "power": 0.8,
+        "alpha": 0.05,
+        "cohens_d": 0.5136599284963561,
+        "raw_units": 4.910943168428657,
+        "note": "normal approximation; exact t-based value is slightly larger"
+      },
+      "headline_effect": {
+        "measure": "Hodges-Lehmann median difference (A_control - B_treatment)",
+        "estimate": -6.859999999999999,
+        "ci95": [
+          -9.759999999999998,
+          -3.9200000000000017
+        ],
+        "rank_biserial_r": -0.45932203389830506,
+        "cohens_d_for_reference": -0.8146033148688365,
+        "d_ci95_for_reference": [
+          -1.1885609761646498,
+          -0.4406456535730231
+        ]
+      },
+      "sensitivity_alternative_test": {
+        "test": "Welch two-sample t",
+        "p": 2.1505816526449666e-05,
+        "note": "parametric sensitivity; headline remains the rule-selected test"
+      },
+      "test_selection_rule": "normality gate failed for at least one group -> Mann-Whitney U by pre-declared rule (not by significance)",
+      "test": {
+        "test": "Mann-Whitney U (normal approx., tie-corrected)",
+        "statistic": 957.0,
+        "U_a": 957.0,
+        "z": -4.318404154822595,
+        "p": 1.571614442907876e-05,
+        "rank_biserial": -0.45932203389830506,
+        "method": "normal approximation with tie and continuity correction"
+      },
+      "p_raw": 1.571614442907876e-05,
+      "sensitivity_excluding_iqr_outliers": {
+        "n": [
+          59,
+          59
+        ],
+        "p": 2.5052142205383987e-05,
+        "note": "outliers are retained in the primary analysis; this row shows whether the conclusion depends on them"
+      },
+      "status": "complete",
+      "chart": "strip + box per group (points shown; n small enough to see every observation)",
+      "p_adj_holm": 9.429686657447256e-05,
+      "p_adj_bh": 4.190971847754336e-05,
+      "interpretation": "Headline: Hodges-Lehmann median difference (A_control - B_treatment) = -6.86 (95% CI -9.76 to -3.92). Test: Mann-Whitney U (normal approx., tie-corrected), statistic = 957, exact p = 1.572e-05, Holm-adjusted p = 9.43e-05 across the declared family. The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Outlier sensitivity: excluding IQR-flagged values (n=[59, 59]) gives p = 2.505e-05 — same conclusion; the finding does not depend on the flagged values. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+    },
+    {
+      "name": "clean_outcome_by_arm",
+      "kind": "two_group",
+      "outcome": "outcome_clean",
+      "group": "arm",
+      "primary": false,
+      "missing_by_group": {},
+      "nonnumeric_by_group": {},
+      "groups": {
+        "A_control": {
+          "n": 60,
+          "mean": 19.968666666666664,
+          "sd": 3.7656356371019792,
+          "median": 20.035,
+          "q1": 17.34,
+          "q3": 21.8675,
+          "min": 12.57,
+          "max": 29.0,
+          "iqr": 4.5275,
+          "skewness": 0.33905541086250696,
+          "excess_kurtosis": -0.2629800039885488,
+          "se_mean": 0.4861414703460374,
+          "n_iqr_outliers": 1,
+          "iqr_outlier_values": [
+            29.0
+          ]
+        },
+        "B_treatment": {
+          "n": 60,
+          "mean": 22.442833333333333,
+          "sd": 3.9741678978405015,
+          "median": 22.295,
+          "q1": 20.04,
+          "q3": 24.8575,
+          "min": 13.62,
+          "max": 33.7,
+          "iqr": 4.817500000000003,
+          "skewness": 0.16049453739632466,
+          "excess_kurtosis": 0.15640472889185908,
+          "se_mean": 0.5130628694456133,
+          "n_iqr_outliers": 1,
+          "iqr_outlier_values": [
+            33.7
+          ]
+        }
+      },
+      "n_reconciliation": {
+        "rows_total": 120,
+        "analysed": 120,
+        "excluded_missing": 0,
+        "excluded_nonnumeric": 0,
+        "excluded_other": 0,
+        "balances": true
+      },
+      "missingness_by_group": {
+        "groups": [
+          "A_control",
+          "B_treatment"
+        ],
+        "table_present_missing": [
+          [
+            60,
+            0
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "note": "no missing values; differential-missingness check not applicable"
+      },
+      "assumption_checks": {
+        "normality[A_control]": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 1.351472259192869,
+            "p": 0.5087817534158486,
+            "z_skew": 1.1556139341604053,
+            "z_kurtosis": -0.12660448004387323
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 1.322481922595977,
+            "p": 0.5162103397958464
+          },
+          "skewness": 0.33905541086250696,
+          "excess_kurtosis": -0.2629800039885488,
+          "gate": "pass",
+          "borderline": false,
+          "reasons": []
+        },
+        "normality[B_treatment]": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 0.7379869210193668,
+            "p": 0.6914299320348691,
+            "z_skew": 0.5553406154635384,
+            "z_kurtosis": 0.6554263664485471
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 0.31874106338994235,
+            "p": 0.8526803553307358
+          },
+          "skewness": 0.16049453739632466,
+          "excess_kurtosis": 0.15640472889185908,
+          "gate": "pass",
+          "borderline": false,
+          "reasons": []
+        },
+        "variance_brown_forsythe": {
+          "statistic": 0.01146546430323314,
+          "df": [
+            1,
+            118
+          ],
+          "p": 0.914909805070257
+        }
+      },
+      "minimum_detectable_effect": {
+        "power": 0.8,
+        "alpha": 0.05,
+        "cohens_d": 0.5114971402440247,
+        "raw_units": 1.980162012102366,
+        "note": "normal approximation; exact t-based value is slightly larger"
+      },
+      "headline_effect": {
+        "measure": "mean difference (A_control - B_treatment)",
+        "estimate": -2.474166666666669,
+        "ci95": [
+          -3.8738662507558246,
+          -1.0744670825775129
+        ],
+        "cohens_d": -0.6391038545090874,
+        "hedges_g": -0.6350331293211314,
+        "d_ci95": [
+          -1.0059640077315763,
+          -0.27224370128659847
+        ]
+      },
+      "sensitivity_alternative_test": {
+        "test": "Mann-Whitney U (normal approx., tie-corrected)",
+        "p": 0.0004285384908608858,
+        "note": "nonparametric sensitivity; headline remains the rule-selected test"
+      },
+      "test_selection_rule": "both groups pass normality gate -> Welch t (Welch is the default; it does not assume equal variances, so the Brown-Forsythe result is reported but does not switch the test)",
+      "test": {
+        "test": "Welch two-sample t",
+        "statistic": -3.500515977031269,
+        "df": 117.65885348535419,
+        "p": 0.0006568215340640248,
+        "mean_diff": -2.474166666666669
+      },
+      "p_raw": 0.0006568215340640248,
+      "sensitivity_excluding_iqr_outliers": {
+        "n": [
+          59,
+          59
+        ],
+        "p": 0.0004497962898652398,
+        "note": "outliers are retained in the primary analysis; this row shows whether the conclusion depends on them"
+      },
+      "status": "complete",
+      "chart": "strip + box per group (points shown; n small enough to see every observation)",
+      "p_adj_holm": 0.0026272861362560992,
+      "p_adj_bh": 0.0010509144545024396,
+      "interpretation": "Headline: mean difference (A_control - B_treatment) = -2.474 (95% CI -3.874 to -1.074). Standardized effect: Cohen's d = -0.639 (95% CI -1.006 to -0.272); judge practical importance against the domain's meaningful difference, not against 0.2/0.5/0.8 conventions alone. Test: Welch two-sample t, statistic = -3.501, exact p = 0.0006568, Holm-adjusted p = 0.002627 across the declared family. The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Outlier sensitivity: excluding IQR-flagged values (n=[59, 59]) gives p = 0.0004498 — same conclusion; the finding does not depend on the flagged values. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+    },
+    {
+      "name": "null_outcome_by_arm",
+      "kind": "two_group",
+      "outcome": "outcome_null",
+      "group": "arm",
+      "primary": false,
+      "missing_by_group": {
+        "A_control": 1
+      },
+      "nonnumeric_by_group": {},
+      "groups": {
+        "A_control": {
+          "n": 59,
+          "mean": 30.82220338983051,
+          "sd": 4.90352057473861,
+          "median": 30.59,
+          "q1": 28.155,
+          "q3": 32.879999999999995,
+          "min": 22.15,
+          "max": 46.65,
+          "iqr": 4.724999999999994,
+          "skewness": 0.5947093387841156,
+          "excess_kurtosis": 0.6433825357089265,
+          "se_mean": 0.6383840035972832,
+          "n_iqr_outliers": 3,
+          "iqr_outlier_values": [
+            40.02,
+            41.2,
+            46.65
+          ]
+        },
+        "B_treatment": {
+          "n": 60,
+          "mean": 29.117833333333333,
+          "sd": 10.079363225055385,
+          "median": 29.82,
+          "q1": 26.419999999999998,
+          "q3": 33.682500000000005,
+          "min": -40.0,
+          "max": 41.03,
+          "iqr": 7.262500000000006,
+          "skewness": -5.293991335907578,
+          "excess_kurtosis": 33.95134332671991,
+          "se_mean": 1.3012401970338328,
+          "n_iqr_outliers": 1,
+          "iqr_outlier_values": [
+            -40.0
+          ]
+        }
+      },
+      "n_reconciliation": {
+        "rows_total": 120,
+        "analysed": 119,
+        "excluded_missing": 1,
+        "excluded_nonnumeric": 0,
+        "excluded_other": 0,
+        "balances": true
+      },
+      "missingness_by_group": {
+        "groups": [
+          "A_control",
+          "B_treatment"
+        ],
+        "table_present_missing": [
+          [
+            59,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "test": "Fisher exact",
+        "p": 1.0,
+        "missing_rate_by_group": {
+          "A_control": 0.016666666666666666,
+          "B_treatment": 0.0
+        },
+        "note": "p < alpha suggests missingness is associated with group (not MCAR); complete-case estimates may be biased and this is reported, not hidden"
+      },
+      "assumption_checks": {
+        "normality[A_control]": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 5.500290624556571,
+            "p": 0.06391857237845644,
+            "z_skew": 1.9415103916437724,
+            "z_kurtosis": 1.3156093735208092
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 4.495450616266711,
+            "p": 0.1056392482071481
+          },
+          "skewness": 0.5947093387841156,
+          "excess_kurtosis": 0.6433825357089265,
+          "gate": "pass",
+          "borderline": true,
+          "reasons": []
+        },
+        "normality[B_treatment]": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 105.48735558248836,
+            "p": 0.0,
+            "z_skew": -8.068867048986395,
+            "z_kurtosis": 6.354584182168802
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 3161.997726868666,
+            "p": 0.0
+          },
+          "skewness": -5.293991335907578,
+          "excess_kurtosis": 33.95134332671991,
+          "gate": "fail",
+          "borderline": false,
+          "reasons": [
+            "D'Agostino-Pearson p=0 < 0.05",
+            "|skewness|=5.29 > 1"
+          ]
+        },
+        "variance_brown_forsythe": {
+          "statistic": 0.8916469129934365,
+          "df": [
+            1,
+            117
+          ],
+          "p": 0.34697729138490574
+        }
+      },
+      "minimum_detectable_effect": {
+        "power": 0.8,
+        "alpha": 0.05,
+        "cohens_d": 0.5136599284963561,
+        "raw_units": 4.0819144050757625,
+        "note": "normal approximation; exact t-based value is slightly larger"
+      },
+      "headline_effect": {
+        "measure": "Hodges-Lehmann median difference (A_control - B_treatment)",
+        "estimate": 0.45500000000000185,
+        "ci95": [
+          -1.3200000000000003,
+          2.3500000000000014
+        ],
+        "rank_biserial_r": 0.06158192090395476,
+        "cohens_d_for_reference": 0.2144745123178105,
+        "d_ci95_for_reference": [
+          -0.1459089543701806,
+          0.5748579790058016
+        ]
+      },
+      "sensitivity_alternative_test": {
+        "test": "Welch two-sample t",
+        "p": 0.24288300930005857,
+        "note": "parametric sensitivity; headline remains the rule-selected test"
+      },
+      "test_selection_rule": "normality gate failed for at least one group -> Mann-Whitney U by pre-declared rule (not by significance)",
+      "test": {
+        "test": "Mann-Whitney U (normal approx., tie-corrected)",
+        "statistic": 1661.0,
+        "U_a": 1879.0,
+        "z": -0.576674073839582,
+        "p": 0.564159649530622,
+        "rank_biserial": 0.06158192090395476,
+        "method": "normal approximation with tie and continuity correction"
+      },
+      "p_raw": 0.564159649530622,
+      "sensitivity_excluding_iqr_outliers": {
+        "n": [
+          56,
+          59
+        ],
+        "p": 0.966525196327337,
+        "note": "outliers are retained in the primary analysis; this row shows whether the conclusion depends on them"
+      },
+      "status": "complete",
+      "chart": "strip + box per group (points shown; n small enough to see every observation)",
+      "p_adj_holm": 0.564159649530622,
+      "p_adj_bh": 0.564159649530622,
+      "interpretation": "Headline: Hodges-Lehmann median difference (A_control - B_treatment) = 0.455 (95% CI -1.32 to 2.35). Test: Mann-Whitney U (normal approx., tie-corrected), statistic = 1661, exact p = 0.5642, Holm-adjusted p = 0.5642 across the declared family. The interval includes the null value: the data do not detect an effect at the declared alpha. This is absence of evidence, not evidence of absence — read the CI width: effects inside the interval remain compatible with the data. Precision: at 80% power this design detects effects of about 4.082 (raw units; Cohen's d ≈ 0.514) or larger; smaller true effects would likely go undetected, which bounds what this null result can claim. Outlier sensitivity: excluding IQR-flagged values (n=[56, 59]) gives p = 0.9665 — same conclusion; the finding does not depend on the flagged values. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+    },
+    {
+      "name": "skewed_biomarker_by_arm",
+      "kind": "two_group",
+      "outcome": "biomarker_skew",
+      "group": "arm",
+      "primary": false,
+      "missing_by_group": {
+        "A_control": 1
+      },
+      "nonnumeric_by_group": {},
+      "groups": {
+        "A_control": {
+          "n": 59,
+          "mean": 7.848508474576271,
+          "sd": 4.565963543637148,
+          "median": 6.054,
+          "q1": 4.5985,
+          "q3": 10.613,
+          "min": 2.687,
+          "max": 20.185,
+          "iqr": 6.0145,
+          "skewness": 0.9961386588485296,
+          "excess_kurtosis": -0.18296159326166395,
+          "se_mean": 0.5944378213242637,
+          "n_iqr_outliers": 1,
+          "iqr_outlier_values": [
+            20.185
+          ]
+        },
+        "B_treatment": {
+          "n": 60,
+          "mean": 11.0448,
+          "sd": 5.0322292084899765,
+          "median": 10.1905,
+          "q1": 7.48125,
+          "q3": 13.30775,
+          "min": 3.136,
+          "max": 28.732,
+          "iqr": 5.8265,
+          "skewness": 1.0673942651686381,
+          "excess_kurtosis": 1.538802507060443,
+          "se_mean": 0.6496579972926736,
+          "n_iqr_outliers": 2,
+          "iqr_outlier_values": [
+            25.063,
+            28.732
+          ]
+        }
+      },
+      "n_reconciliation": {
+        "rows_total": 120,
+        "analysed": 119,
+        "excluded_missing": 1,
+        "excluded_nonnumeric": 0,
+        "excluded_other": 0,
+        "balances": true
+      },
+      "missingness_by_group": {
+        "groups": [
+          "A_control",
+          "B_treatment"
+        ],
+        "table_present_missing": [
+          [
+            59,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "test": "Fisher exact",
+        "p": 1.0,
+        "missing_rate_by_group": {
+          "A_control": 0.016666666666666666,
+          "B_treatment": 0.0
+        },
+        "note": "p < alpha suggests missingness is associated with group (not MCAR); complete-case estimates may be biased and this is reported, not hidden"
+      },
+      "assumption_checks": {
+        "normality[A_control]": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 9.081615086757482,
+            "p": 0.010664790793999956,
+            "z_skew": 3.0131794853820764,
+            "z_kurtosis": 0.04862587408045507
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 9.839832810746795,
+            "p": 0.0072997410404103125
+          },
+          "skewness": 0.9961386588485296,
+          "excess_kurtosis": -0.18296159326166395,
+          "gate": "fail",
+          "borderline": false,
+          "reasons": [
+            "D'Agostino-Pearson p=0.01066 < 0.05"
+          ]
+        },
+        "normality[B_treatment]": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 14.954363018626637,
+            "p": 0.0005658500131497934,
+            "z_skew": 3.202508339289205,
+            "z_kurtosis": 2.167557001651798
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 17.31308806248773,
+            "p": 0.0001739845542716445
+          },
+          "skewness": 1.0673942651686381,
+          "excess_kurtosis": 1.538802507060443,
+          "gate": "fail",
+          "borderline": false,
+          "reasons": [
+            "D'Agostino-Pearson p=0.0005659 < 0.05",
+            "|skewness|=1.07 > 1"
+          ]
+        },
+        "variance_brown_forsythe": {
+          "statistic": 0.5303972308029593,
+          "df": [
+            1,
+            117
+          ],
+          "p": 0.4678950145140226
+        }
+      },
+      "minimum_detectable_effect": {
+        "power": 0.8,
+        "alpha": 0.05,
+        "cohens_d": 0.5136599284963561,
+        "raw_units": 2.469032543911034,
+        "note": "normal approximation; exact t-based value is slightly larger"
+      },
+      "headline_effect": {
+        "measure": "Hodges-Lehmann median difference (A_control - B_treatment)",
+        "estimate": -3.1825,
+        "ci95": [
+          -4.820000000000001,
+          -1.6879999999999997
+        ],
+        "rank_biserial_r": -0.41807909604519766,
+        "cohens_d_for_reference": -0.6649595933644448,
+        "d_ci95_for_reference": [
+          -1.0341081940991363,
+          -0.2958109926297532
+        ]
+      },
+      "sensitivity_alternative_test": {
+        "test": "Welch two-sample t",
+        "p": 0.0004230265604031116,
+        "note": "parametric sensitivity; headline remains the rule-selected test"
+      },
+      "test_selection_rule": "normality gate failed for at least one group -> Mann-Whitney U by pre-declared rule (not by significance)",
+      "test": {
+        "test": "Mann-Whitney U (normal approx., tie-corrected)",
+        "statistic": 1030.0,
+        "U_a": 1030.0,
+        "z": -3.930398155532967,
+        "p": 8.480531002519331e-05,
+        "rank_biserial": -0.41807909604519766,
+        "method": "normal approximation with tie and continuity correction"
+      },
+      "p_raw": 8.480531002519331e-05,
+      "sensitivity_excluding_iqr_outliers": {
+        "n": [
+          58,
+          58
+        ],
+        "p": 9.149835388755356e-05,
+        "note": "outliers are retained in the primary analysis; this row shows whether the conclusion depends on them"
+      },
+      "status": "complete",
+      "chart": "strip + box per group (points shown; n small enough to see every observation)",
+      "p_adj_holm": 0.00042402655012596657,
+      "p_adj_bh": 0.00016961062005038663,
+      "interpretation": "Headline: Hodges-Lehmann median difference (A_control - B_treatment) = -3.183 (95% CI -4.82 to -1.688). Test: Mann-Whitney U (normal approx., tie-corrected), statistic = 1030, exact p = 8.481e-05, Holm-adjusted p = 0.000424 across the declared family. The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Outlier sensitivity: excluding IQR-flagged values (n=[58, 58]) gives p = 9.15e-05 — same conclusion; the finding does not depend on the flagged values. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+    },
+    {
+      "name": "response_by_arm",
+      "kind": "categorical",
+      "row": "arm",
+      "col": "response",
+      "primary": false,
+      "n_excluded_missing": 0,
+      "row_labels": [
+        "A_control",
+        "B_treatment"
+      ],
+      "col_labels": [
+        "nonresponder",
+        "responder"
+      ],
+      "table": [
+        [
+          39,
+          21
+        ],
+        [
+          30,
+          30
+        ]
+      ],
+      "n_reconciliation": {
+        "rows_total": 120,
+        "analysed": 120,
+        "excluded_missing": 0,
+        "excluded_nonnumeric": 0,
+        "excluded_other": 0,
+        "balances": true
+      },
+      "assumption_checks": {
+        "min_expected_count": 25.5,
+        "cells_expected_lt5": 0,
+        "n_cells": 4,
+        "rule": "chi-square approximation requires expected counts >= 5 in (nearly) all cells; 2x2 with small expected -> Fisher exact headline; larger tables with small expected -> seeded Monte Carlo permutation p headline"
+      },
+      "test": {
+        "test": "Pearson chi-square",
+        "statistic": 2.762148337595908,
+        "df": 1,
+        "p": 0.09651854508025814,
+        "min_expected": 25.5,
+        "cells_expected_lt5": 0,
+        "n_cells": 4,
+        "cramers_v": 0.1517165212272521,
+        "n": 120,
+        "fisher_exact_p": 0.1392539093137196,
+        "odds_ratio": 1.8571428571428572,
+        "odds_ratio_ci95": [
+          0.8921506522686066,
+          3.865916124217913
+        ]
+      },
+      "expected_counts": [
+        [
+          34.5,
+          25.5
+        ],
+        [
+          34.5,
+          25.5
+        ]
+      ],
+      "headline_test": "Pearson chi-square",
+      "headline_effect": {
+        "measure": "Cramér's V",
+        "estimate": 0.1517165212272521,
+        "odds_ratio": 1.8571428571428572,
+        "odds_ratio_ci95": [
+          0.8921506522686066,
+          3.865916124217913
+        ]
+      },
+      "p_raw": 0.09651854508025814,
+      "row_percent": [
+        [
+          65.0,
+          35.0
+        ],
+        [
+          50.0,
+          50.0
+        ]
+      ],
+      "status": "complete",
+      "chart": "100% stacked bar by row group with counts labelled (mosaic if both margins matter)",
+      "p_adj_holm": 0.28955563524077443,
+      "p_adj_bh": 0.1286913934403442,
+      "interpretation": "Headline: Cramér's V = 0.1517. Test: Pearson chi-square, statistic = 2.762, exact p = 0.09652, Holm-adjusted p = 0.2896 across the declared family. The interval includes the null value: the data do not detect an effect at the declared alpha. This is absence of evidence, not evidence of absence — read the CI width: effects inside the interval remain compatible with the data. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+    },
+    {
+      "name": "pre_post_change",
+      "kind": "paired",
+      "before": "pre",
+      "after": "post",
+      "primary": false,
+      "n_pairs": 120,
+      "n_incomplete_pairs_excluded": 0,
+      "n_reconciliation": {
+        "rows_total": 120,
+        "analysed": 120,
+        "excluded_missing": 0,
+        "excluded_nonnumeric": 0,
+        "excluded_other": 0,
+        "balances": true
+      },
+      "descriptives": {
+        "before": {
+          "n": 120,
+          "mean": 39.10841666666667,
+          "sd": 6.113794568564653,
+          "median": 38.57,
+          "q1": 34.790000000000006,
+          "q3": 44.035
+        },
+        "after": {
+          "n": 120,
+          "mean": 41.96658333333333,
+          "sd": 7.423054423065152,
+          "median": 42.925,
+          "q1": 36.835,
+          "q3": 47.3
+        },
+        "differences": {
+          "n": 120,
+          "mean": 2.858166666666667,
+          "sd": 4.357333426975441,
+          "median": 3.3249999999999993,
+          "q1": -0.00999999999999801,
+          "q3": 5.610000000000001,
+          "skewness": -0.03538771206120065
+        }
+      },
+      "assumption_checks": {
+        "normality_of_differences": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 0.028762451507696466,
+            "p": 0.9857216901303719,
+            "z_skew": -0.1668972720648997,
+            "z_kurtosis": 0.03012892439154298
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 0.08223750816242842,
+            "p": 0.9597151530890918
+          },
+          "skewness": -0.03538771206120065,
+          "excess_kurtosis": -0.1069501798632424,
+          "gate": "pass",
+          "borderline": false,
+          "reasons": []
+        }
+      },
+      "minimum_detectable_effect": {
+        "power": 0.8,
+        "alpha": 0.05,
+        "cohens_dz": 0.25574857012201235,
+        "raw_units": 1.1143817934938172,
+        "note": "normal approximation"
+      },
+      "headline_effect": {
+        "measure": "mean change (after - before)",
+        "estimate": 2.858166666666667,
+        "ci95": [
+          2.070545702164552,
+          3.645787631168782
+        ],
+        "cohens_dz": 0.6559439883512903
+      },
+      "sensitivity_alternative_test": {
+        "test": "Wilcoxon signed-rank (normal approx., tie-corrected)",
+        "p": 8.889882163742868e-10,
+        "note": "nonparametric sensitivity; headline remains the rule-selected test"
+      },
+      "test_selection_rule": "differences pass normality gate -> paired t",
+      "test": {
+        "test": "Paired t",
+        "statistic": 7.185506377598153,
+        "df": 119,
+        "p": 6.344978881606107e-11,
+        "mean_diff": 2.858166666666667
+      },
+      "p_raw": 6.344978881606107e-11,
+      "status": "complete",
+      "chart": "paired slope plot (one line per pair) + difference histogram",
+      "p_adj_holm": 4.4414852171242753e-10,
+      "p_adj_bh": 2.537991552642443e-10,
+      "interpretation": "Headline: mean change (after - before) = 2.858 (95% CI 2.071 to 3.646). Test: Paired t, statistic = 7.186, exact p = 6.345e-11, Holm-adjusted p = 4.441e-10 across the declared family. The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+    },
+    {
+      "name": "dose_response_corr",
+      "kind": "correlation",
+      "x": "dose",
+      "y": "dose_response",
+      "primary": false,
+      "n_pairs": 120,
+      "n_excluded_missing": 0,
+      "n_reconciliation": {
+        "rows_total": 120,
+        "analysed": 120,
+        "excluded_missing": 0,
+        "excluded_nonnumeric": 0,
+        "excluded_other": 0,
+        "balances": true
+      },
+      "assumption_checks": {
+        "normality_x": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 0.4595728828363965,
+            "p": 0.7947033000922217,
+            "z_skew": -0.2466330211348061,
+            "z_kurtosis": 0.6314626162508077
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 0.16420182849310666,
+            "p": 0.9211789939215801
+          },
+          "skewness": -0.052310547958059686,
+          "excess_kurtosis": 0.14796888858111856,
+          "gate": "pass",
+          "borderline": false,
+          "reasons": []
+        },
+        "normality_y": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 0.013290631533946318,
+            "p": 0.993376715515226,
+            "z_skew": -0.045481373838791,
+            "z_kurtosis": -0.10593430118560491
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 0.1259629734312787,
+            "p": 0.9389608567775687
+          },
+          "skewness": -0.009641206651775749,
+          "excess_kurtosis": -0.15754613046167387,
+          "gate": "pass",
+          "borderline": false,
+          "reasons": []
+        },
+        "note": "Pearson requires approximate bivariate normality/linearity; the gate uses marginal normality as a screen and the scatterplot must be inspected"
+      },
+      "minimum_detectable_effect": {
+        "power": 0.8,
+        "alpha": 0.05,
+        "r": 0.25336617971856623,
+        "note": "Fisher-z approximation"
+      },
+      "headline_effect": {
+        "measure": "Pearson r",
+        "estimate": 0.7347499100119154,
+        "ci95": [
+          0.6397639153981197,
+          0.8076285429694529
+        ]
+      },
+      "sensitivity_alternative_test": {
+        "test": "Spearman rank correlation",
+        "p": 2.268906869170164e-19,
+        "note": "rank-based sensitivity; headline remains the rule-selected test"
+      },
+      "test_selection_rule": "both marginals pass normality gate -> Pearson (inspect scatterplot for linearity)",
+      "test": {
+        "test": "Pearson correlation",
+        "r": 0.7347499100119154,
+        "statistic": 11.766148855977466,
+        "df": 118,
+        "p": 1.278082983118262e-21
+      },
+      "p_raw": 1.278082983118262e-21,
+      "status": "complete",
+      "chart": "scatterplot with marginal distributions; never a bar chart of means for a correlation",
+      "p_adj_holm": 1.0224663864946095e-20,
+      "p_adj_bh": 1.0224663864946095e-20,
+      "interpretation": "Headline: Pearson r = 0.7347 (95% CI 0.6398 to 0.8076). Test: Pearson correlation, statistic = 11.77, exact p = 1.278e-21, Holm-adjusted p = 1.022e-20 across the declared family. The interval excludes the null value at the declared alpha; the effect is statistically detectable. Statistical detectability is not practical importance — compare the CI with the smallest effect that would matter in this domain. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+    },
+    {
+      "name": "biomarker_vs_outcome_corr",
+      "kind": "correlation",
+      "x": "biomarker_skew",
+      "y": "outcome_effect",
+      "primary": false,
+      "n_pairs": 118,
+      "n_excluded_missing": 2,
+      "n_reconciliation": {
+        "rows_total": 120,
+        "analysed": 118,
+        "excluded_missing": 2,
+        "excluded_nonnumeric": 0,
+        "excluded_other": 0,
+        "balances": true
+      },
+      "assumption_checks": {
+        "normality_x": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 19.218267020384904,
+            "p": 6.711295180439336e-05,
+            "z_skew": 3.942536012239399,
+            "z_kurtosis": 1.9169446555861653
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 22.913251239637713,
+            "p": 1.0579148468248256e-05
+          },
+          "skewness": 0.9725664924417092,
+          "excess_kurtosis": 0.9363652904430686,
+          "gate": "fail",
+          "borderline": false,
+          "reasons": [
+            "D'Agostino-Pearson p=6.711e-05 < 0.05"
+          ]
+        },
+        "normality_y": {
+          "dagostino_pearson": {
+            "test": "D'Agostino-Pearson",
+            "statistic": 86.30352756757023,
+            "p": 0.0,
+            "z_skew": 6.926657553758844,
+            "z_kurtosis": 6.190714231857726
+          },
+          "jarque_bera": {
+            "test": "Jarque-Bera",
+            "statistic": 937.6661747075237,
+            "p": 0.0
+          },
+          "skewness": 2.2553531403867635,
+          "excess_kurtosis": 13.052405647844509,
+          "gate": "fail",
+          "borderline": false,
+          "reasons": [
+            "D'Agostino-Pearson p=0 < 0.05",
+            "|skewness|=2.26 > 1"
+          ]
+        },
+        "note": "Pearson requires approximate bivariate normality/linearity; the gate uses marginal normality as a screen and the scatterplot must be inspected"
+      },
+      "minimum_detectable_effect": {
+        "power": 0.8,
+        "alpha": 0.05,
+        "r": 0.255463550634204,
+        "note": "Fisher-z approximation"
+      },
+      "headline_effect": {
+        "measure": "Spearman rho",
+        "estimate": 0.12937060383260499,
+        "ci95": [
+          -0.05261925333975537,
+          0.30304331065951684
+        ]
+      },
+      "sensitivity_alternative_test": {
+        "test": "Pearson correlation",
+        "p": 0.08562945226719253,
+        "note": "parametric sensitivity; headline remains the rule-selected test"
+      },
+      "test_selection_rule": "normality gate failed -> Spearman by rule",
+      "test": {
+        "test": "Spearman rank correlation",
+        "statistic": 1.4051726778126226,
+        "df": 116,
+        "p": 0.1626423808996268,
+        "rho": 0.12937060383260499
+      },
+      "p_raw": 0.1626423808996268,
+      "status": "complete",
+      "chart": "scatterplot with marginal distributions; never a bar chart of means for a correlation",
+      "p_adj_holm": 0.3252847617992536,
+      "p_adj_bh": 0.18587700674243063,
+      "interpretation": "Headline: Spearman rho = 0.1294 (95% CI -0.05262 to 0.303). Test: Spearman rank correlation, statistic = 1.405, exact p = 0.1626, Holm-adjusted p = 0.3253 across the declared family. The interval includes the null value: the data do not detect an effect at the declared alpha. This is absence of evidence, not evidence of absence — read the CI width: effects inside the interval remain compatible with the data. Precision: at 80% power this sample detects correlations of about |r| ≥ 0.255; weaker associations would likely go undetected. Design note: causal language is not licensed by this design; report as association/difference observed, not as proof that the grouping caused the outcome."
+    }
+  ],
+  "figures": {
+    "primary_outcome_by_arm": "fig_primary_outcome_by_arm.svg",
+    "clean_outcome_by_arm": "fig_clean_outcome_by_arm.svg",
+    "null_outcome_by_arm": "fig_null_outcome_by_arm.svg",
+    "skewed_biomarker_by_arm": "fig_skewed_biomarker_by_arm.svg",
+    "response_by_arm": "fig_response_by_arm.svg",
+    "pre_post_change": "fig_pre_post_change.svg",
+    "dose_response_corr": "fig_dose_response_corr.svg",
+    "biomarker_vs_outcome_corr": "fig_biomarker_vs_outcome_corr.svg"
+  }
+}

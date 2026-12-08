@@ -1,1 +1,149 @@
-{"document_id":"doc-B","items":[{"anchor":{"paragraph_id":"p-003","quote":"At pH 3.0 and 60 min irradiation, 61% of the methylene blue was removed.","source_document_id":"doc-B"},"claim_text":"61% of the methylene blue was removed at pH 3.0, 60 min","conditions":{"budget":"not reported","duration_min":60,"material":"TiO2 P25","metric_definition":"absorbance at 664 nm relative to initial concentration","pH":3.0,"pollutant":"methylene blue","task":"photocatalytic dye removal"},"direction":null,"field":"removal_efficiency","item_id":"B-01","kind":"numeric","label":"Removal efficiency","unit":"%","value":61.0},{"anchor":{"paragraph_id":"p-003","quote":"Under the same conditions, 88% of rhodamine B was removed.","source_document_id":"doc-B"},"claim_text":"88% of rhodamine B was removed under the same conditions","conditions":{"budget":"not reported","duration_min":60,"material":"TiO2 P25","metric_definition":"absorbance at 664 nm relative to initial concentration","pH":3.0,"pollutant":"rhodamine B","task":"photocatalytic dye removal"},"direction":null,"field":"removal_efficiency","item_id":"B-02","kind":"numeric","label":"Removal efficiency","unit":"%","value":88.0},{"anchor":{"paragraph_id":"p-002","quote":"The band gap of the catalyst is 3.2 eV.","source_document_id":"doc-B"},"claim_text":"band gap of the catalyst is 3.2 eV","conditions":{"material":"TiO2 P25","task":"photocatalytic dye removal"},"direction":null,"field":"band_gap","item_id":"B-03","kind":"numeric","label":"Band gap","unit":"eV","value":3.2},{"anchor":{"paragraph_id":"p-005","quote":"The catalyst remained stable over five reuse cycles, with less than 5% loss of removal efficiency.","source_document_id":"doc-B"},"claim_text":"stable over five reuse cycles, less than 5% loss of removal efficiency","conditions":{"material":"TiO2 P25","pollutant":"methylene blue","task":"photocatalytic dye removal"},"direction":"supports","field":"reusability_stability","item_id":"B-04","kind":"claim","label":"Reusability stability","unit":null,"value":null}],"title":"Sample B: TiO2 P25 dye removal under acidic conditions"}
+{
+  "document_id": "doc-B",
+  "heading_coverage": {
+    "Characterization": {
+      "items": [
+        "B-03"
+      ],
+      "status": "extracted"
+    },
+    "Introduction": {
+      "items": [
+        "B-01"
+      ],
+      "status": "extracted"
+    },
+    "Mechanism": {
+      "items": [],
+      "status": "extracted"
+    },
+    "Removal results": {
+      "items": [
+        "B-01",
+        "B-02"
+      ],
+      "status": "extracted"
+    },
+    "Reusability": {
+      "items": [
+        "B-04"
+      ],
+      "status": "extracted"
+    }
+  },
+  "headings": [
+    "Introduction",
+    "Characterization",
+    "Removal results",
+    "Mechanism",
+    "Reusability"
+  ],
+  "items": [
+    {
+      "anchor": {
+        "paragraph_id": "p-003",
+        "quote": "At pH 3.0 and 60 min irradiation, 61% of the methylene blue was removed.",
+        "source_document_id": "doc-B"
+      },
+      "claim_text": "61% of the methylene blue was removed at pH 3.0, 60 min",
+      "conditions": {
+        "budget": "not reported",
+        "duration_min": 60,
+        "material": "TiO2 P25",
+        "metric_definition": "absorbance at 664 nm relative to initial concentration",
+        "pH": 3.0,
+        "pollutant": "methylene blue",
+        "task": "photocatalytic dye removal"
+      },
+      "direction": null,
+      "field": "removal_efficiency",
+      "item_id": "B-01",
+      "kind": "numeric",
+      "label": "Removal efficiency",
+      "unit": "%",
+      "value": 61.0
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-003",
+        "quote": "Under the same conditions, 88% of rhodamine B was removed.",
+        "source_document_id": "doc-B"
+      },
+      "claim_text": "88% of rhodamine B was removed under the same conditions",
+      "conditions": {
+        "budget": "not reported",
+        "duration_min": 60,
+        "material": "TiO2 P25",
+        "metric_definition": "absorbance at 664 nm relative to initial concentration",
+        "pH": 3.0,
+        "pollutant": "rhodamine B",
+        "task": "photocatalytic dye removal"
+      },
+      "direction": null,
+      "field": "removal_efficiency",
+      "item_id": "B-02",
+      "kind": "numeric",
+      "label": "Removal efficiency",
+      "unit": "%",
+      "value": 88.0
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-002",
+        "quote": "The band gap of the catalyst is 3.2 eV.",
+        "source_document_id": "doc-B"
+      },
+      "claim_text": "band gap of the catalyst is 3.2 eV",
+      "conditions": {
+        "material": "TiO2 P25",
+        "task": "photocatalytic dye removal"
+      },
+      "direction": null,
+      "field": "band_gap",
+      "item_id": "B-03",
+      "kind": "numeric",
+      "label": "Band gap",
+      "unit": "eV",
+      "value": 3.2
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-005",
+        "quote": "The catalyst remained stable over five reuse cycles, with less than 5% loss of removal efficiency.",
+        "source_document_id": "doc-B"
+      },
+      "claim_text": "stable over five reuse cycles, less than 5% loss of removal efficiency",
+      "condition_scope": {
+        "cycles": [
+          1,
+          5
+        ]
+      },
+      "conditions": {
+        "material": "TiO2 P25",
+        "pollutant": "methylene blue",
+        "task": "photocatalytic dye removal"
+      },
+      "direction": "supports",
+      "field": "reusability_stability",
+      "item_id": "B-04",
+      "kind": "claim",
+      "label": "Reusability stability",
+      "unit": null,
+      "value": null
+    }
+  ],
+  "mechanism_notes": [
+    {
+      "about_key": "pH",
+      "anchor": {
+        "paragraph_id": "p-004",
+        "quote": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, which lowers the observed removal.",
+        "source_document_id": "doc-B"
+      },
+      "note_id": "MN-B1",
+      "text": "Acidic pH reduces adsorption of the cationic dye on the positively charged surface, lowering observed removal."
+    }
+  ],
+  "title": "Sample B: TiO2 P25 dye removal under acidic conditions"
+}

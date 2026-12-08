@@ -1,22 +1,29 @@
 {
-  "python": {
-    "version": "3.12.3",
-    "executable": "/usr/bin/python3",
-    "implementation": "CPython"
-  },
-  "platform": {
-    "system": "Linux",
-    "release": "7.0.0-44-generic",
-    "machine": "x86_64"
-  },
   "cpu_count": 4,
   "environment_allowlist": {
+    "CUDA_VISIBLE_DEVICES": null,
+    "OMP_NUM_THREADS": null,
     "PATH": "/opt/hatch/bin:/opt/hatch-image/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
     "PYTHONHASHSEED": null,
-    "OMP_NUM_THREADS": null,
-    "CUDA_VISIBLE_DEVICES": null,
     "TZ": null
   },
+  "input_files": [
+    {
+      "path": "raw_data.csv",
+      "sha256": "3e1d74fbf7df71cf934ac57a5202f543c0188be800433caf68468b291cb16527",
+      "size_bytes": 791
+    },
+    {
+      "path": "targets.json",
+      "sha256": "1b3e1b505d0bd31b4027b29c69f9759f49a5c0ecb4b4187afa8bbed8d2f1875f",
+      "size_bytes": 3051
+    },
+    {
+      "path": "paper-excerpt.md",
+      "sha256": "1968527d248fef83b59dc64631c4c0f23fa9a4b4a218ef4133073828284ab57d",
+      "size_bytes": 1323
+    }
+  ],
   "packages": {
     "Brotli": "1.1.0",
     "PyYAML": "6.0.1",
@@ -67,21 +74,14 @@
     "urllib3": "2.0.7",
     "wheel": "0.42.0"
   },
-  "input_files": [
-    {
-      "path": "examples/raw_data.csv",
-      "sha256": "3e1d74fbf7df71cf934ac57a5202f543c0188be800433caf68468b291cb16527",
-      "size_bytes": 791
-    },
-    {
-      "path": "examples/targets.json",
-      "sha256": "662e6dd77b9729a2fd13cb91d721f51b8dd389fca8d5b05c7a0c5e313ddaa2b8",
-      "size_bytes": 2087
-    },
-    {
-      "path": "examples/paper-excerpt.md",
-      "sha256": "1968527d248fef83b59dc64631c4c0f23fa9a4b4a218ef4133073828284ab57d",
-      "size_bytes": 1323
-    }
-  ]
+  "platform": {
+    "machine": "x86_64",
+    "release": "7.0.0-44-generic",
+    "system": "Linux"
+  },
+  "python": {
+    "executable": "/usr/bin/python3",
+    "implementation": "CPython",
+    "version": "3.12.3"
+  }
 }

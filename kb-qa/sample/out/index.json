@@ -1,5 +1,5 @@
 {
- "format": "kb-qa-index/1",
+ "format": "kb-qa-index/2",
  "corpus_dir": "sample/corpus",
  "documents": [
   {
@@ -18,6 +18,13 @@
    "status": "indexed",
    "status_detail": "",
    "chunk_count": 2,
+   "metadata": {
+    "title": "Budget notes, third quarter.",
+    "title_source": "content_first_line",
+    "author": "",
+    "date": "",
+    "dates_in_content": []
+   },
    "base_name": "budget_notes",
    "version": null,
    "is_copy_name": false,
@@ -35,11 +42,18 @@
    "readable": true,
    "permission": "0o660",
    "provenance": "lab shared drive, /protocols",
-   "version_note": "superseded by protocol_v2 after pilot variance estimate",
+   "version_note": "superseded by v2 after pilot variance estimate",
    "aliases": [],
    "status": "indexed",
    "status_detail": "",
    "chunk_count": 3,
+   "metadata": {
+    "title": "Study Protocol — Enzyme Activity in Soil Samples",
+    "title_source": "content_heading",
+    "author": "Field Methods Group",
+    "date": "2026-10-15",
+    "dates_in_content": []
+   },
    "base_name": "protocol",
    "version": "1",
    "is_copy_name": false,
@@ -58,10 +72,20 @@
    "permission": "0o660",
    "provenance": "lab shared drive, /protocols",
    "version_note": "current version; supersedes v1 (lab meeting 2026-11-02)",
-   "aliases": [],
+   "aliases": [
+    "current protocol",
+    "现行协议"
+   ],
    "status": "indexed",
    "status_detail": "",
    "chunk_count": 3,
+   "metadata": {
+    "title": "Study Protocol — Enzyme Activity in Soil Samples",
+    "title_source": "content_heading",
+    "author": "Field Methods Group",
+    "date": "2026-11-02",
+    "dates_in_content": []
+   },
    "base_name": "protocol",
    "version": "2",
    "is_copy_name": false,
@@ -84,6 +108,13 @@
    "status": "indexed",
    "status_detail": "",
    "chunk_count": 3,
+   "metadata": {
+    "title": "Study Protocol — Enzyme Activity in Soil Samples",
+    "title_source": "content_heading",
+    "author": "",
+    "date": "",
+    "dates_in_content": []
+   },
    "base_name": "protocol",
    "version": "2",
    "is_copy_name": true,
@@ -102,10 +133,19 @@
    "permission": "0o660",
    "provenance": "field team memo, 2026-11-20",
    "version_note": "",
-   "aliases": [],
+   "aliases": [
+    "field memo"
+   ],
    "status": "indexed",
    "status_detail": "",
    "chunk_count": 3,
+   "metadata": {
+    "title": "Results Memo — Enzyme Activity Study",
+    "title_source": "content_heading",
+    "author": "",
+    "date": "",
+    "dates_in_content": []
+   },
    "base_name": "results_memo",
    "version": null,
    "is_copy_name": false,
@@ -118,16 +158,23 @@
    "directory": ".",
    "extension": ".pdf",
    "file_type": "pdf",
-   "size_bytes": 118,
-   "sha256": "5a1cdb2fda4c2a5d8bb26afb148f5946a4a53f305f22e266df746c4963070bdb",
+   "size_bytes": 36,
+   "sha256": "479cc1f87ddd6193501ff90e6f026c91fd9bbc56603f3d29ffa96f39a1f5c704",
    "readable": false,
    "permission": "0o660",
    "provenance": "scanned lab report; paper original in cabinet 3",
    "version_note": "",
    "aliases": [],
    "status": "no_text_layer",
-   "status_detail": ".pdf file: this tool extracts no text; supply extracted text (e.g. via a PDF parser or OCR) and rebuild, or record as an evidence gap",
+   "status_detail": ".pdf file: this tool extracts no text; supply extracted text (e.g. via a PDF parser or OCR) and run repair, or record as an evidence gap",
    "chunk_count": 0,
+   "metadata": {
+    "title": "",
+    "title_source": "",
+    "author": "",
+    "date": "",
+    "dates_in_content": []
+   },
    "base_name": "scanned_report",
    "version": null,
    "is_copy_name": false,
@@ -163,6 +210,33 @@
    "latest": "protocol_v2.md"
   }
  ],
+ "supersession_edges": [
+  {
+   "from": "protocol_v2_copy.md",
+   "supersedes": "protocol_v1.md",
+   "supersedes_version": "1",
+   "source": "manifest version_note"
+  },
+  {
+   "from": "protocol_v2.md",
+   "supersedes": "protocol_v1.md",
+   "supersedes_version": "1",
+   "source": "manifest version_note"
+  }
+ ],
+ "version_conflicts": [],
+ "alias_map": {
+  "budget_notes.txt": "budget_notes.txt",
+  "protocol_v1.md": "protocol_v1.md",
+  "current protocol": "protocol_v2.md",
+  "现行协议": "protocol_v2.md",
+  "protocol_v2.md": "protocol_v2.md",
+  "latest protocol": "protocol_v2.md",
+  "protocol_v2_copy.md": "protocol_v2_copy.md",
+  "field memo": "results_memo.md",
+  "results_memo.md": "results_memo.md",
+  "scanned_report.pdf": "scanned_report.pdf"
+ },
  "chunks": [
   {
    "chunk_id": "budget_notes.txt#p001",
@@ -577,6 +651,13 @@
    }
   }
  ],
+ "build_log": [
+  {
+   "path": "scanned_report.pdf",
+   "event": "no_text_layer",
+   "detail": ".pdf file: this tool extracts no text; supply extracted text (e.g. via a PDF parser or OCR) and run repair, or record as an evidence gap"
+  }
+ ],
  "bm25": {
   "n_chunks": 14,
   "avgdl": 19.0,
@@ -708,17 +789,13 @@
   "k1": 1.5,
   "b": 0.75
  },
- "build_log": [
-  {
-   "path": "scanned_report.pdf",
-   "event": "no_text_layer",
-   "detail": ".pdf file: this tool extracts no text; supply extracted text (e.g. via a PDF parser or OCR) and rebuild, or record as an evidence gap"
-  }
- ],
  "coverage": {
   "files_seen": 6,
   "indexed": 5,
   "unreadable_or_empty": 1,
-  "chunks": 14
+  "chunks": 14,
+  "duplicate_groups_exact": 1,
+  "version_chains": 1,
+  "version_conflicts": 0
  }
 }

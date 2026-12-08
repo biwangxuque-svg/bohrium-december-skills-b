@@ -112,19 +112,19 @@ def main():
         for vname, vm in variants.items():
             results.append({
                 "id": target, "variant": vname, "value": vm[key],
-                "run_ref": "reproduce_example.py",
+                "run_ref": "R1",
                 "params_ref": "targets.json tolerance_policy; decision log D-001..D-003",
             })
     results.append({"id": "T4", "variant": "rank_auc", "value": auc_rank,
-                    "run_ref": "reproduce_example.py"})
+                    "run_ref": "R1"})
     results.append({"id": "T4", "variant": "independent_recompute_full_roc",
-                    "value": auc_full, "run_ref": "reproduce_example.py",
+                    "value": auc_full, "run_ref": "R1",
                     "params_ref": "discriminating check for implementation_difference"})
     results.append({"id": "T4", "variant": "coarse_grid_auc", "value": auc_coarse,
-                    "run_ref": "reproduce_example.py",
+                    "run_ref": "R1",
                     "params_ref": "discriminating check for metric variant"})
     results.append({"id": "T5", "variant": "primary", "value": mean_pos,
-                    "run_ref": "reproduce_example.py"})
+                    "run_ref": "R1"})
 
     checks = {
         "n_samples": len(data),

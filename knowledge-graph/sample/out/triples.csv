@@ -1,0 +1,9 @@
+subject_id,subject,relation,object_id,object,basis,confidence,evidence_strength,conditions,source_id,locator,quote
+e002,紫外光照射,uses,e001,二氧化钛,stated,0.7,moderate,,paper-A,p-A2,在紫外光照射下以二氧化钛为光催化剂
+e001,二氧化钛,uses,e006,甲基橙,stated,0.7,moderate,,paper-A,p-A2,以甲基橙为目标污染物
+e003,降解率,measures,e004,pH=5时降解率92%,stated,0.7,moderate,,paper-A,p-A5,降解率达到92%
+e003,降解率,measures,e005,pH=9时降解率61%,stated,0.7,moderate,,paper-B,p-B3,降解率为61%
+e004,pH=5时降解率92%,contradicts,e005,pH=9时降解率61%,inferred,0.4,weak,,,,
+e007,attention (mechanism),uses,e001,二氧化钛,stated,0.7,moderate,,paper-A,p-A7,注意力机制用于加权表面位点贡献
+e002,紫外光照射,addresses,e009,光催化降解,stated,0.7,moderate,,paper-A,p-A2,光催化降解甲基橙
+e009,光催化降解,same_as_candidate,e010,光催化降解,inferred,0.4,weak,,,,

@@ -1,0 +1,125 @@
+{
+  "profile": {
+    "artifact": "artifacts/profile.json",
+    "step": "profile",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "cleaned_trial": {
+    "artifact": "artifacts/cleaned_trial.csv",
+    "step": "clean",
+    "inputs": [
+      "trial.csv"
+    ]
+  },
+  "anomalies": {
+    "artifact": "artifacts/anomalies.json",
+    "step": "clean",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "describe": {
+    "artifact": "artifacts/describe.json",
+    "step": "describe",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "group_comparisons": {
+    "artifact": "artifacts/group_comparisons.json",
+    "step": "group_comparisons",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "correlations": {
+    "artifact": "artifacts/correlations.json",
+    "step": "correlations",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "regression": {
+    "artifact": "artifacts/regression.json",
+    "step": "regression",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "chart:histogram_dose.svg": {
+    "artifact": "artifacts/charts/histogram_dose.svg",
+    "step": "charts",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "chart:histogram_response.svg": {
+    "artifact": "artifacts/charts/histogram_response.svg",
+    "step": "charts",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "chart:histogram_biomarker.svg": {
+    "artifact": "artifacts/charts/histogram_biomarker.svg",
+    "step": "charts",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "chart:boxplot_dose_by_group.svg": {
+    "artifact": "artifacts/charts/boxplot_dose_by_group.svg",
+    "step": "charts",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "chart:boxplot_response_by_group.svg": {
+    "artifact": "artifacts/charts/boxplot_response_by_group.svg",
+    "step": "charts",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "chart:boxplot_biomarker_by_group.svg": {
+    "artifact": "artifacts/charts/boxplot_biomarker_by_group.svg",
+    "step": "charts",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "chart:scatter_response_vs_dose.svg": {
+    "artifact": "artifacts/charts/scatter_response_vs_dose.svg",
+    "step": "charts",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "chart_data": {
+    "artifact": "artifacts/chart_data.json",
+    "step": "charts",
+    "inputs": [
+      "trial"
+    ]
+  },
+  "conclusions": {
+    "artifact": "artifacts/conclusions.json",
+    "step": "conclusions",
+    "inputs": [
+      "group_comparisons",
+      "correlations",
+      "regression"
+    ]
+  },
+  "report": {
+    "artifact": "report.md",
+    "step": "report",
+    "inputs": [
+      "conclusions",
+      "describe",
+      "charts"
+    ]
+  }
+}

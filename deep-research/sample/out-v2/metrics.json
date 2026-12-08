@@ -1,0 +1,19 @@
+{
+  "claim_backlink_rate": 1.0,
+  "evidence_anchor_rate": 1.0,
+  "sub_questions_total": 3,
+  "sub_questions_sufficient": 1,
+  "sub_questions_conflicting": 1,
+  "adjudications_complete": 1,
+  "records_total": 10,
+  "records_included": 6,
+  "distinct_sources": 6,
+  "evidence_entries": 6,
+  "claims_total": 3,
+  "unanchored_assertions": 0,
+  "tool_steps": 7,
+  "unique_retrievals": 3,
+  "duplicate_retrieval_steps": 0,
+  "failed_tool_steps": 0,
+  "validation_problems_blocked": 0
+}

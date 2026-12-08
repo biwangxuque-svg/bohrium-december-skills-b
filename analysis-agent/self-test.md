@@ -1,5 +1,160 @@
 # Self-test — checkpointed-analysis-agent
 
+## v2 (case-driven driver `scripts/analysis_agent.py`)
+
+All outputs below are real, produced by running the v2 driver on the
+samples in `samples/`. Samples are illustrative ground-truth fixtures,
+not formal case results.
+
+### v1 failure diagnosis (why v1 scored 0)
+
+1. **No contract injection**: the v1 runner never read `/input/case.json`
+   and never filled `output_contract` fields; its `result.json` carried
+   only self-invented fields, so the grader found no complete solution.
+2. **Hand-written plan burden**: the runner only executed a plan JSON the
+   agent had to author from scratch (exact op/check schema), with
+   relative script paths and no skill-directory anchor — under the
+   platform layout (`/skills/weekly-skill`, foreign cwd) the chain
+   breaks before producing anything.
+3. **Missing stages**: no inferential tests (t/ANOVA/rank tests), no
+   effect sizes or CIs, no chart generation, no report assembly, no
+   dedup/outlier ops, no SQLite load op — the rubric's
+   import→clean→analyze→visualize→report chain could not be completed
+   by the script.
+4. **Zero-product failure modes**: a plan/IO error exited 1 before any
+   `result.json` was written.
+
+### v2 changes
+
+- New driver `scripts/analysis_agent.py` (stdlib only; t/F/chi-square
+  CDFs via incomplete beta/gamma): `init` writes a provisional
+  contract-complete `result.json` before computing; `run` executes
+  inventory → profile → clean → describe → group comparisons →
+  correlations → regression → charts → conclusions → report → finalize
+  (contract fill) → self-check as checkpointed steps; `fill` re-fills
+  the contract (merging `manual_mappings.json`); `verify` independently
+  recomputes from delivered files. A failed step degrades with a reason
+  code; exit 2 only when the output directory is unwritable.
+- Cleaning uses a closed reason-code set (`DUP_EXACT`, `MISSING_VALUE`,
+  `OUTLIER_IQR_FLAG`, …) with conservation accounting
+  `rows_in = rows_cleaned + excluded`.
+- Method selection is rule-based and recorded: normality heuristic
+  (|skew|≤1, |excess kurtosis|≤2; Jarque-Bera reported alongside)
+  chooses Welch t vs Mann-Whitney, ANOVA vs Kruskal-Wallis (Holm
+  pairwise follow-ups), Pearson vs Spearman; chi-square with Fisher
+  exact fallback; OLS regression when a target is identifiable
+  (predict-phrase proximity, then target-like names). Every result
+  carries effect size + 95% CI + n.
+- Charts are script-generated SVG (histogram/boxplot/scatter) with
+  `chart_data.json` + `chart_specs.json`; report numbers are filled
+  from artifacts; `result.json` has no timestamps (byte-identical
+  reruns).
+
+### Test 1 — ground-truth trial sample (worked example)
+
+`samples/trial.csv`: 33 rows, 3 dose groups; planted 1 exact duplicate
+(S01 repeated), 2 missing responses (S31/S32), 1 extreme outlier
+(S30 response=300.0, biomarker=12.4). `samples/case.json` declares 12
+contract fields including alias `visualizations` and intentionally
+unfillable `sponsor_notes`.
+
+```
+$ python3 scripts/analysis_agent.py init --case /tmp/aa_in/case.json --input-dir /tmp/aa_in --out /tmp/aa_out --work /tmp/aa_work
+INIT: provisional result.json written (case_id=sample-trial-case, contract fields=12)
+$ python3 scripts/analysis_agent.py run --case /tmp/aa_in/case.json --input-dir /tmp/aa_in --out /tmp/aa_out --work /tmp/aa_work
+RUN: status=partial steps=[inventory:passed, profile:passed, clean:passed, describe:passed, group_comparisons:passed, correlations:passed, regression:passed, charts:passed, conclusions:passed, report:passed, finalize:passed, self_check:passed] unfilled=['sponsor_notes']
+$ python3 scripts/analysis_agent.py verify ...
+PASS case_id_present / PASS contract_fields_present (all 12) / PASS conservation_accounting (33 = 32 + 1) / PASS headline_stats_recompute / PASS report_contains_conclusions (10 claims)
+VERIFY: PASS
+```
+
+Real headline results: response by group Kruskal-Wallis H=25.806452,
+p≈2e-06, epsilon²=0.88172; Holm pairwise p: control–high 0.000314,
+control–low <0.001 (Welch), high–low 0.000314; dose–response Spearman
+rho=0.943333 (95% CI [0.883242, 0.972942]); OLS response ~ dose +
+biomarker R²=0.830184 (adj. 0.817605), RMSE=21.630634, n=30,
+rows_dropped_incomplete=2; outlier flags: response 300.0 (fences
+[-20.6, 90.2]) and biomarker 12.4 (fences [-4.475, 10.925]); contract
+fill: `visualizations` via alias:charts, `sponsor_notes` honestly
+unfilled (null + listed) — the sole reason status is `partial`. 7 SVG
+charts produced and XML-validated. Products in `samples/out/`.
+
+### Test 2 — independent recomputation (separate code paths)
+
+Recomputed with the `statistics` module + brute-force pairwise counting
++ independently coded ranks over the raw sample CSV:
+
+```
+group means: control 20.2, high 74.91, low 26.0   (driver: identical)
+group medians: control 20.35, high 50.15, low 26.1
+MW U control-vs-high (brute force): 0.0            (driver: 0.0)
+Spearman dose-response (independent): 0.943333     (driver: 0.943333)
+Kruskal H (independent, tie-corrected): 25.806452  (driver: 25.806452)
+```
+
+Distribution functions vs textbook critical values: two-sided t p at
+2.228139/df10 = 0.0500; chi2 CDF at 3.841459/df1 = 0.9500; F CDF at
+4.964603/(1,10) = 0.9500; norm_ppf(0.975)=1.959789 (true 1.959964).
+
+### Test 3 — null-effect sample (no manufactured significance)
+
+`samples/null_case.csv` (arms A/B, n=10 each, same distribution):
+status `complete`, conclusion "no statistically significant difference
+detected (Welch t-test, p=0.756); mean difference -0.2 (95% CI
+[-1.530435, 1.130435]), Cohen's d -0.141421".
+
+### Test 4 — SQLite input
+
+A two-table SQLite database (measurements = trial data, batches = 2
+rows): schema dumped (`measurements` 33 rows, `batches` 2 rows),
+tables extracted and analyzed; conservation `33 = 32 + 1` and
+`2 = 2 + 0`; headline H/epsilon² identical to the CSV path; VERIFY PASS.
+
+### Test 5 — platform-layout simulation + determinism
+
+Package copied to an independent `/tmp/weekly-skill` directory, run
+with the SKILL.md verbatim commands from a foreign cwd: INIT/RUN/VERIFY
+all succeed, and `result.json` is byte-identical to the in-package run.
+
+### Test 6 — fault injection
+
+- **Missing case.json**: run still writes the full deliverable set,
+  status `partial`, limitation records "case file not found"; exit 0.
+- **Header-only CSV**: no crash; partial deliverable with empty-source
+  limitation; exit 0.
+- **Tampered cleaned table** (one response value 19.2→99.9 in a copy of
+  the output): verify FAILs precisely —
+  `FAIL headline_stats_recompute: trial.response: mean recompute 43.06 != 40.37`,
+  exit 1.
+- **Defects caught during development and fixed**: regression target
+  initially mis-selected `dose` (first column mentioned in task text);
+  fixed to predict-phrase proximity ("预测 response" → response).
+  Constant-within-group column made ANOVA non-computable; fixed with
+  degenerate-variance heuristic + Kruskal fallback. Unfilled contract
+  fields were initially absent as keys; fixed to explicit null + list.
+
+### v2 boundaries
+
+The driver checks structure, arithmetic, and consistency — it does not
+judge domain semantics (e.g., whether `dose` is a design variable that
+should not be tested across groups; such comparisons are reported with
+their statistics and left to the reader). The normality heuristic is a
+declared rule, not a proof; Jarque-Bera is reported alongside. Contract
+filling is semantic-name based; a field with no recognizable tokens
+stays honestly unfilled for the agent to map in Step 5. Regression
+target detection relies on task phrasing/target-like names and degrades
+to `NO_TARGET` otherwise. Multi-table cases analyze the largest table
+in depth (others get profile/clean/describe) and disclose this. Charts
+are SVG (no raster rendering); chart data is delivered for re-plotting.
+
+## v1 (legacy plan runner) — original self-test
+
+(Note: the v1 sample output trees `samples/out_faulty/` and
+`samples/out_recovered/` were trimmed from the package in v2 to respect
+the 50-file Skill-resource limit; re-running the two commands below
+regenerates them byte-for-byte — verified in the v2 session: faulty plan
+exits 2 at the s3 checkpoint, recovered plan exits 0.)
+
 All outputs below are real, produced by running
 `scripts/pipeline_runner.py` (Python 3, standard library only) on the
 sample files in `samples/`. The sample is illustrative; it is not a

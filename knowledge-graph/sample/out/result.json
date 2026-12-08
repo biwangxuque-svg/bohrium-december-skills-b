@@ -1,0 +1,2871 @@
+{
+  "artifacts": [
+    "result.json",
+    "graph.json",
+    "triples.csv",
+    "nodes.csv",
+    "graph.graphml",
+    "graph.jsonld",
+    "graph.mmd",
+    "graph-summary.md",
+    "validation_report.json",
+    "validation_report.md"
+  ],
+  "case_id": "SAMPLE-KG-001",
+  "change_log": [
+    {
+      "kind": "confidence_filled",
+      "relation": "e002->e001 [uses]",
+      "rule": "stated, single anchor",
+      "value": 0.7
+    },
+    {
+      "kind": "evidence_strength_filled",
+      "relation": "e002->e001 [uses]",
+      "rule": "stated, single anchor",
+      "value": "moderate"
+    },
+    {
+      "kind": "confidence_filled",
+      "relation": "e001->e006 [uses]",
+      "rule": "stated, single anchor",
+      "value": 0.7
+    },
+    {
+      "kind": "evidence_strength_filled",
+      "relation": "e001->e006 [uses]",
+      "rule": "stated, single anchor",
+      "value": "moderate"
+    },
+    {
+      "kind": "confidence_filled",
+      "relation": "e003->e004 [measures]",
+      "rule": "stated, single anchor",
+      "value": 0.7
+    },
+    {
+      "kind": "evidence_strength_filled",
+      "relation": "e003->e004 [measures]",
+      "rule": "stated, single anchor",
+      "value": "moderate"
+    },
+    {
+      "kind": "confidence_filled",
+      "relation": "e003->e005 [measures]",
+      "rule": "stated, single anchor",
+      "value": 0.7
+    },
+    {
+      "kind": "evidence_strength_filled",
+      "relation": "e003->e005 [measures]",
+      "rule": "stated, single anchor",
+      "value": "moderate"
+    },
+    {
+      "kind": "confidence_filled",
+      "relation": "e004->e005 [contradicts]",
+      "rule": "inferred relation: fixed weak prior 0.4",
+      "value": 0.4
+    },
+    {
+      "kind": "evidence_strength_filled",
+      "relation": "e004->e005 [contradicts]",
+      "rule": "inferred relation: fixed weak prior 0.4",
+      "value": "weak"
+    },
+    {
+      "kind": "confidence_filled",
+      "relation": "e007->e001 [uses]",
+      "rule": "stated, single anchor",
+      "value": 0.7
+    },
+    {
+      "kind": "evidence_strength_filled",
+      "relation": "e007->e001 [uses]",
+      "rule": "stated, single anchor",
+      "value": "moderate"
+    },
+    {
+      "kind": "confidence_filled",
+      "relation": "e002->e009 [addresses]",
+      "rule": "stated, single anchor",
+      "value": 0.7
+    },
+    {
+      "kind": "evidence_strength_filled",
+      "relation": "e002->e009 [addresses]",
+      "rule": "stated, single anchor",
+      "value": "moderate"
+    },
+    {
+      "kind": "confidence_filled",
+      "relation": "e009->e010 [same_as_candidate]",
+      "rule": "inferred relation: fixed weak prior 0.4",
+      "value": 0.4
+    },
+    {
+      "kind": "evidence_strength_filled",
+      "relation": "e009->e010 [same_as_candidate]",
+      "rule": "inferred relation: fixed weak prior 0.4",
+      "value": "weak"
+    }
+  ],
+  "conflicts": [
+    {
+      "between": [
+        "e004",
+        "e005"
+      ],
+      "kind": "condition-difference",
+      "note": "不同论文、不同pH、不同样品批次，数值不可合并"
+    }
+  ],
+  "counts": {
+    "coverage": {
+      "paper-A": {
+        "covered": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "headings": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "rate": 1.0,
+        "uncovered": []
+      },
+      "paper-B": {
+        "covered": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "headings": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "rate": 1.0,
+        "uncovered": []
+      }
+    },
+    "entities_by_type": {
+      "claim": 2,
+      "concept": 1,
+      "material": 2,
+      "method": 2,
+      "metric": 1,
+      "task": 2
+    },
+    "entity_anchor_coverage": 1.0,
+    "entity_count": 10,
+    "merge_candidate_count": 2,
+    "orphan_count": 1,
+    "relation_count": 8,
+    "relations_by_basis": {
+      "inferred": 2,
+      "stated": 6
+    },
+    "relations_by_type": {
+      "addresses": 1,
+      "contradicts": 1,
+      "measures": 2,
+      "same_as_candidate": 1,
+      "uses": 3
+    },
+    "stated_relation_anchor_coverage": 1.0
+  },
+  "coverage": {
+    "paper-A": {
+      "covered": [
+        "方法",
+        "结果",
+        "讨论"
+      ],
+      "headings": [
+        "方法",
+        "结果",
+        "讨论"
+      ],
+      "rate": 1.0,
+      "uncovered": []
+    },
+    "paper-B": {
+      "covered": [
+        "方法",
+        "结果",
+        "讨论"
+      ],
+      "headings": [
+        "方法",
+        "结果",
+        "讨论"
+      ],
+      "rate": 1.0,
+      "uncovered": []
+    }
+  },
+  "edges": [
+    {
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "在紫外光照射下以二氧化钛为光催化剂",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "basis": "stated",
+      "conditions": "",
+      "confidence": 0.7,
+      "evidence_strength": "moderate",
+      "from": "e002",
+      "to": "e001",
+      "type": "uses"
+    },
+    {
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以甲基橙为目标污染物",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "basis": "stated",
+      "conditions": "",
+      "confidence": 0.7,
+      "evidence_strength": "moderate",
+      "from": "e001",
+      "to": "e006",
+      "type": "uses"
+    },
+    {
+      "anchors": [
+        {
+          "locator": "p-A5",
+          "quote": "降解率达到92%",
+          "section": "结果",
+          "source_id": "paper-A"
+        }
+      ],
+      "basis": "stated",
+      "conditions": "",
+      "confidence": 0.7,
+      "evidence_strength": "moderate",
+      "from": "e003",
+      "to": "e004",
+      "type": "measures"
+    },
+    {
+      "anchors": [
+        {
+          "locator": "p-B3",
+          "quote": "降解率为61%",
+          "section": "结果",
+          "source_id": "paper-B"
+        }
+      ],
+      "basis": "stated",
+      "conditions": "",
+      "confidence": 0.7,
+      "evidence_strength": "moderate",
+      "from": "e003",
+      "to": "e005",
+      "type": "measures"
+    },
+    {
+      "anchors": [],
+      "basis": "inferred",
+      "conditions": "",
+      "confidence": 0.4,
+      "evidence_strength": "weak",
+      "from": "e004",
+      "inference_note": "两篇在不同pH与不同样品下数值不同，记为条件差异下的对照关系，不合并为同一结论",
+      "to": "e005",
+      "type": "contradicts"
+    },
+    {
+      "anchors": [
+        {
+          "locator": "p-A7",
+          "quote": "注意力机制用于加权表面位点贡献",
+          "section": "讨论",
+          "source_id": "paper-A"
+        }
+      ],
+      "basis": "stated",
+      "conditions": "",
+      "confidence": 0.7,
+      "evidence_strength": "moderate",
+      "from": "e007",
+      "to": "e001",
+      "type": "uses"
+    },
+    {
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "光催化降解甲基橙",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "basis": "stated",
+      "conditions": "",
+      "confidence": 0.7,
+      "evidence_strength": "moderate",
+      "from": "e002",
+      "to": "e009",
+      "type": "addresses"
+    },
+    {
+      "anchors": [],
+      "basis": "inferred",
+      "conditions": "",
+      "confidence": 0.4,
+      "evidence_strength": "weak",
+      "from": "e009",
+      "inference_note": "跨篇同名通用任务术语，无同一对象依据，仅记候选",
+      "to": "e010",
+      "type": "same_as_candidate"
+    }
+  ],
+  "entities": [
+    {
+      "aliases": [
+        {
+          "anchors": [
+            {
+              "locator": "p-A2",
+              "quote": "以二氧化钛（TiO2）为光催化剂",
+              "section": "方法",
+              "source_id": "paper-A"
+            }
+          ],
+          "name": "TiO2"
+        }
+      ],
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以二氧化钛（TiO2）为光催化剂",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "id": "e001",
+      "name": "二氧化钛",
+      "type": "material"
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "在紫外光照射下进行降解实验",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "id": "e002",
+      "name": "紫外光照射",
+      "type": "method"
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-A5",
+          "quote": "降解率达到92%",
+          "section": "结果",
+          "source_id": "paper-A"
+        },
+        {
+          "locator": "p-B3",
+          "quote": "降解率为61%",
+          "section": "结果",
+          "source_id": "paper-B"
+        }
+      ],
+      "id": "e003",
+      "name": "降解率",
+      "type": "metric"
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-A5",
+          "quote": "pH=5时，60分钟降解率达到92%",
+          "section": "结果",
+          "source_id": "paper-A"
+        }
+      ],
+      "conditions": "pH=5，紫外光照射60分钟，初始浓度10 mg/L",
+      "id": "e004",
+      "name": "pH=5时降解率92%",
+      "type": "claim",
+      "values": [
+        {
+          "metric": "降解率",
+          "unit": "%",
+          "value": "92"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-B3",
+          "quote": "pH=9时降解率为61%",
+          "section": "结果",
+          "source_id": "paper-B"
+        }
+      ],
+      "conditions": "pH=9，紫外光照射60分钟，初始浓度10 mg/L（paper-B独立实验，非同一批样品）",
+      "id": "e005",
+      "name": "pH=9时降解率61%",
+      "type": "claim",
+      "values": [
+        {
+          "metric": "降解率",
+          "unit": "%",
+          "value": "61"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以甲基橙为目标污染物",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "id": "e006",
+      "name": "甲基橙",
+      "type": "material"
+    },
+    {
+      "aliases": [
+        {
+          "anchors": [
+            {
+              "locator": "p-A7",
+              "quote": "注意力机制（attention）用于加权表面位点贡献",
+              "section": "讨论",
+              "source_id": "paper-A"
+            }
+          ],
+          "name": "attention"
+        }
+      ],
+      "anchors": [
+        {
+          "locator": "p-A7",
+          "quote": "注意力机制（attention）用于加权表面位点贡献",
+          "section": "讨论",
+          "source_id": "paper-A"
+        }
+      ],
+      "id": "e007",
+      "name": "attention (mechanism)",
+      "type": "method"
+    },
+    {
+      "aliases": [
+        {
+          "anchors": [
+            {
+              "locator": "p-B6",
+              "quote": "实验员的注意力（attention）状态被记录为协变量",
+              "section": "讨论",
+              "source_id": "paper-B"
+            }
+          ],
+          "name": "attention"
+        }
+      ],
+      "anchors": [
+        {
+          "locator": "p-B6",
+          "quote": "实验员的注意力（attention）状态被记录为协变量",
+          "section": "讨论",
+          "source_id": "paper-B"
+        }
+      ],
+      "id": "e008",
+      "name": "attention (cognitive)",
+      "type": "concept"
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "光催化降解甲基橙",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "id": "e009",
+      "name": "光催化降解",
+      "type": "task"
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-B2",
+          "quote": "光催化降解在碱性条件下减弱",
+          "section": "方法",
+          "source_id": "paper-B"
+        }
+      ],
+      "id": "e010",
+      "name": "光催化降解",
+      "type": "task"
+    }
+  ],
+  "evidence": {
+    "anchor_scheme": "source_id + locator（JATS 段落 ID/章节/图表）+ 原文短引；不虚构 PDF 页码",
+    "confidence_rule": "stated≥2锚含跨源或图表=0.9/strong；stated≥2锚=0.8/strong；stated单锚=0.7/moderate；stated缺锚=0.3/weak；inferred=0.4/weak（脚本填充均记 change_log）",
+    "query_log": [
+      "邻域查询：e001（e001）参与了哪些关系？",
+      "路径查询：e002 到 e006 的最短路径？",
+      "证据审计：关于指标 降解率 的全部结论（按来源分组，不合并）？",
+      "跨篇对齐视图：哪些实体被多个来源共同锚定？"
+    ],
+    "validation_flags": [],
+    "validation_notes": [
+      "orphan entity e008 (attention (cognitive)): degree 0 — connect, justify, or remove"
+    ]
+  },
+  "graph": {
+    "change_log": [
+      {
+        "kind": "confidence_filled",
+        "relation": "e002->e001 [uses]",
+        "rule": "stated, single anchor",
+        "value": 0.7
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e002->e001 [uses]",
+        "rule": "stated, single anchor",
+        "value": "moderate"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e001->e006 [uses]",
+        "rule": "stated, single anchor",
+        "value": 0.7
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e001->e006 [uses]",
+        "rule": "stated, single anchor",
+        "value": "moderate"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e003->e004 [measures]",
+        "rule": "stated, single anchor",
+        "value": 0.7
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e003->e004 [measures]",
+        "rule": "stated, single anchor",
+        "value": "moderate"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e003->e005 [measures]",
+        "rule": "stated, single anchor",
+        "value": 0.7
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e003->e005 [measures]",
+        "rule": "stated, single anchor",
+        "value": "moderate"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e004->e005 [contradicts]",
+        "rule": "inferred relation: fixed weak prior 0.4",
+        "value": 0.4
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e004->e005 [contradicts]",
+        "rule": "inferred relation: fixed weak prior 0.4",
+        "value": "weak"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e007->e001 [uses]",
+        "rule": "stated, single anchor",
+        "value": 0.7
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e007->e001 [uses]",
+        "rule": "stated, single anchor",
+        "value": "moderate"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e002->e009 [addresses]",
+        "rule": "stated, single anchor",
+        "value": 0.7
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e002->e009 [addresses]",
+        "rule": "stated, single anchor",
+        "value": "moderate"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e009->e010 [same_as_candidate]",
+        "rule": "inferred relation: fixed weak prior 0.4",
+        "value": 0.4
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e009->e010 [same_as_candidate]",
+        "rule": "inferred relation: fixed weak prior 0.4",
+        "value": "weak"
+      }
+    ],
+    "conflicts": [
+      {
+        "between": [
+          "e004",
+          "e005"
+        ],
+        "kind": "condition-difference",
+        "note": "不同论文、不同pH、不同样品批次，数值不可合并"
+      }
+    ],
+    "entities": [
+      {
+        "aliases": [
+          {
+            "anchors": [
+              {
+                "locator": "p-A2",
+                "quote": "以二氧化钛（TiO2）为光催化剂",
+                "section": "方法",
+                "source_id": "paper-A"
+              }
+            ],
+            "name": "TiO2"
+          }
+        ],
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "以二氧化钛（TiO2）为光催化剂",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "id": "e001",
+        "name": "二氧化钛",
+        "type": "material"
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "在紫外光照射下进行降解实验",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "id": "e002",
+        "name": "紫外光照射",
+        "type": "method"
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-A5",
+            "quote": "降解率达到92%",
+            "section": "结果",
+            "source_id": "paper-A"
+          },
+          {
+            "locator": "p-B3",
+            "quote": "降解率为61%",
+            "section": "结果",
+            "source_id": "paper-B"
+          }
+        ],
+        "id": "e003",
+        "name": "降解率",
+        "type": "metric"
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-A5",
+            "quote": "pH=5时，60分钟降解率达到92%",
+            "section": "结果",
+            "source_id": "paper-A"
+          }
+        ],
+        "conditions": "pH=5，紫外光照射60分钟，初始浓度10 mg/L",
+        "id": "e004",
+        "name": "pH=5时降解率92%",
+        "type": "claim",
+        "values": [
+          {
+            "metric": "降解率",
+            "unit": "%",
+            "value": "92"
+          }
+        ]
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-B3",
+            "quote": "pH=9时降解率为61%",
+            "section": "结果",
+            "source_id": "paper-B"
+          }
+        ],
+        "conditions": "pH=9，紫外光照射60分钟，初始浓度10 mg/L（paper-B独立实验，非同一批样品）",
+        "id": "e005",
+        "name": "pH=9时降解率61%",
+        "type": "claim",
+        "values": [
+          {
+            "metric": "降解率",
+            "unit": "%",
+            "value": "61"
+          }
+        ]
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "以甲基橙为目标污染物",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "id": "e006",
+        "name": "甲基橙",
+        "type": "material"
+      },
+      {
+        "aliases": [
+          {
+            "anchors": [
+              {
+                "locator": "p-A7",
+                "quote": "注意力机制（attention）用于加权表面位点贡献",
+                "section": "讨论",
+                "source_id": "paper-A"
+              }
+            ],
+            "name": "attention"
+          }
+        ],
+        "anchors": [
+          {
+            "locator": "p-A7",
+            "quote": "注意力机制（attention）用于加权表面位点贡献",
+            "section": "讨论",
+            "source_id": "paper-A"
+          }
+        ],
+        "id": "e007",
+        "name": "attention (mechanism)",
+        "type": "method"
+      },
+      {
+        "aliases": [
+          {
+            "anchors": [
+              {
+                "locator": "p-B6",
+                "quote": "实验员的注意力（attention）状态被记录为协变量",
+                "section": "讨论",
+                "source_id": "paper-B"
+              }
+            ],
+            "name": "attention"
+          }
+        ],
+        "anchors": [
+          {
+            "locator": "p-B6",
+            "quote": "实验员的注意力（attention）状态被记录为协变量",
+            "section": "讨论",
+            "source_id": "paper-B"
+          }
+        ],
+        "id": "e008",
+        "name": "attention (cognitive)",
+        "type": "concept"
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "光催化降解甲基橙",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "id": "e009",
+        "name": "光催化降解",
+        "type": "task"
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-B2",
+            "quote": "光催化降解在碱性条件下减弱",
+            "section": "方法",
+            "source_id": "paper-B"
+          }
+        ],
+        "id": "e010",
+        "name": "光催化降解",
+        "type": "task"
+      }
+    ],
+    "merge_decisions": [
+      {
+        "decision": "rejected",
+        "pair": [
+          "e007",
+          "e008"
+        ],
+        "reason": "同名异物：e007 是模型注意力机制，e008 是实验员认知状态，原文语境不同，不得合并"
+      },
+      {
+        "decision": "candidate",
+        "pair": [
+          "e009",
+          "e010"
+        ],
+        "reason": "跨篇同名通用任务术语；两篇样品与条件不同，无同一对象依据，保留为候选不合并"
+      }
+    ],
+    "merges": [
+      {
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "以二氧化钛（TiO2）为光催化剂",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "into": "e001",
+        "merge_basis": "原文以括号形式给出化学式：二氧化钛（TiO2）",
+        "merged_names": [
+          "二氧化钛",
+          "TiO2"
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "以甲基橙为目标污染物",
+            "section": "方法",
+            "source_id": "paper-A"
+          },
+          {
+            "locator": "p-A2",
+            "quote": "在紫外光照射下以二氧化钛为光催化剂",
+            "section": "方法",
+            "source_id": "paper-A"
+          },
+          {
+            "locator": "p-A7",
+            "quote": "注意力机制用于加权表面位点贡献",
+            "section": "讨论",
+            "source_id": "paper-A"
+          }
+        ],
+        "edges": [
+          {
+            "anchors": [
+              {
+                "locator": "p-A2",
+                "quote": "以甲基橙为目标污染物",
+                "section": "方法",
+                "source_id": "paper-A"
+              }
+            ],
+            "basis": "stated",
+            "conditions": "",
+            "confidence": 0.7,
+            "evidence_strength": "moderate",
+            "from": "e001",
+            "to": "e006",
+            "type": "uses"
+          },
+          {
+            "anchors": [
+              {
+                "locator": "p-A2",
+                "quote": "在紫外光照射下以二氧化钛为光催化剂",
+                "section": "方法",
+                "source_id": "paper-A"
+              }
+            ],
+            "basis": "stated",
+            "conditions": "",
+            "confidence": 0.7,
+            "evidence_strength": "moderate",
+            "from": "e002",
+            "to": "e001",
+            "type": "uses"
+          },
+          {
+            "anchors": [
+              {
+                "locator": "p-A7",
+                "quote": "注意力机制用于加权表面位点贡献",
+                "section": "讨论",
+                "source_id": "paper-A"
+              }
+            ],
+            "basis": "stated",
+            "conditions": "",
+            "confidence": 0.7,
+            "evidence_strength": "moderate",
+            "from": "e007",
+            "to": "e001",
+            "type": "uses"
+          }
+        ],
+        "kind": "neighborhood",
+        "question": "邻域查询：e001（e001）参与了哪些关系？",
+        "result": "3 条关系，涉及 4 个实体"
+      },
+      {
+        "anchors": [],
+        "kind": "path",
+        "path": [
+          {
+            "anchors": [
+              {
+                "locator": "p-A2",
+                "quote": "在紫外光照射下以二氧化钛为光催化剂",
+                "section": "方法",
+                "source_id": "paper-A"
+              }
+            ],
+            "basis": "stated",
+            "conditions": "",
+            "confidence": 0.7,
+            "evidence_strength": "moderate",
+            "from": "e002",
+            "to": "e001",
+            "type": "uses"
+          },
+          {
+            "anchors": [
+              {
+                "locator": "p-A2",
+                "quote": "以甲基橙为目标污染物",
+                "section": "方法",
+                "source_id": "paper-A"
+              }
+            ],
+            "basis": "stated",
+            "conditions": "",
+            "confidence": 0.7,
+            "evidence_strength": "moderate",
+            "from": "e001",
+            "to": "e006",
+            "type": "uses"
+          }
+        ],
+        "question": "路径查询：e002 到 e006 的最短路径？",
+        "result": "找到 stated 路径，共 2 跳"
+      },
+      {
+        "anchors": [
+          {
+            "locator": "p-A5",
+            "quote": "pH=5时，60分钟降解率达到92%",
+            "section": "结果",
+            "source_id": "paper-A"
+          },
+          {
+            "locator": "p-B3",
+            "quote": "pH=9时降解率为61%",
+            "section": "结果",
+            "source_id": "paper-B"
+          }
+        ],
+        "by_source": {
+          "paper-A": [
+            {
+              "anchors": [
+                {
+                  "locator": "p-A5",
+                  "quote": "pH=5时，60分钟降解率达到92%",
+                  "section": "结果",
+                  "source_id": "paper-A"
+                }
+              ],
+              "conditions": "pH=5，紫外光照射60分钟，初始浓度10 mg/L",
+              "id": "e004",
+              "name": "pH=5时降解率92%",
+              "values": [
+                {
+                  "metric": "降解率",
+                  "unit": "%",
+                  "value": "92"
+                }
+              ]
+            }
+          ],
+          "paper-B": [
+            {
+              "anchors": [
+                {
+                  "locator": "p-B3",
+                  "quote": "pH=9时降解率为61%",
+                  "section": "结果",
+                  "source_id": "paper-B"
+                }
+              ],
+              "conditions": "pH=9，紫外光照射60分钟，初始浓度10 mg/L（paper-B独立实验，非同一批样品）",
+              "id": "e005",
+              "name": "pH=9时降解率61%",
+              "values": [
+                {
+                  "metric": "降解率",
+                  "unit": "%",
+                  "value": "61"
+                }
+              ]
+            }
+          ]
+        },
+        "kind": "evidence_audit",
+        "question": "证据审计：关于指标 降解率 的全部结论（按来源分组，不合并）？",
+        "result": "2 条 claim，分布于 2 个来源（条件与数值分开呈现，不合成结论）"
+      },
+      {
+        "anchors": [],
+        "entities": [
+          {
+            "id": "e003",
+            "name": "降解率",
+            "sources": [
+              "paper-A",
+              "paper-B"
+            ]
+          }
+        ],
+        "kind": "cross_source",
+        "question": "跨篇对齐视图：哪些实体被多个来源共同锚定？",
+        "result": "1 个实体被 ≥2 个来源锚定"
+      }
+    ],
+    "relations": [
+      {
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "在紫外光照射下以二氧化钛为光催化剂",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "basis": "stated",
+        "conditions": "",
+        "confidence": 0.7,
+        "evidence_strength": "moderate",
+        "from": "e002",
+        "to": "e001",
+        "type": "uses"
+      },
+      {
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "以甲基橙为目标污染物",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "basis": "stated",
+        "conditions": "",
+        "confidence": 0.7,
+        "evidence_strength": "moderate",
+        "from": "e001",
+        "to": "e006",
+        "type": "uses"
+      },
+      {
+        "anchors": [
+          {
+            "locator": "p-A5",
+            "quote": "降解率达到92%",
+            "section": "结果",
+            "source_id": "paper-A"
+          }
+        ],
+        "basis": "stated",
+        "conditions": "",
+        "confidence": 0.7,
+        "evidence_strength": "moderate",
+        "from": "e003",
+        "to": "e004",
+        "type": "measures"
+      },
+      {
+        "anchors": [
+          {
+            "locator": "p-B3",
+            "quote": "降解率为61%",
+            "section": "结果",
+            "source_id": "paper-B"
+          }
+        ],
+        "basis": "stated",
+        "conditions": "",
+        "confidence": 0.7,
+        "evidence_strength": "moderate",
+        "from": "e003",
+        "to": "e005",
+        "type": "measures"
+      },
+      {
+        "anchors": [],
+        "basis": "inferred",
+        "conditions": "",
+        "confidence": 0.4,
+        "evidence_strength": "weak",
+        "from": "e004",
+        "inference_note": "两篇在不同pH与不同样品下数值不同，记为条件差异下的对照关系，不合并为同一结论",
+        "to": "e005",
+        "type": "contradicts"
+      },
+      {
+        "anchors": [
+          {
+            "locator": "p-A7",
+            "quote": "注意力机制用于加权表面位点贡献",
+            "section": "讨论",
+            "source_id": "paper-A"
+          }
+        ],
+        "basis": "stated",
+        "conditions": "",
+        "confidence": 0.7,
+        "evidence_strength": "moderate",
+        "from": "e007",
+        "to": "e001",
+        "type": "uses"
+      },
+      {
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "光催化降解甲基橙",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "basis": "stated",
+        "conditions": "",
+        "confidence": 0.7,
+        "evidence_strength": "moderate",
+        "from": "e002",
+        "to": "e009",
+        "type": "addresses"
+      },
+      {
+        "anchors": [],
+        "basis": "inferred",
+        "conditions": "",
+        "confidence": 0.4,
+        "evidence_strength": "weak",
+        "from": "e009",
+        "inference_note": "跨篇同名通用任务术语，无同一对象依据，仅记候选",
+        "to": "e010",
+        "type": "same_as_candidate"
+      }
+    ],
+    "sources": [
+      {
+        "authors": [
+          "张三"
+        ],
+        "doi": "10.0000/example-a",
+        "source_headings": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "source_id": "paper-A",
+        "title": "示例论文A（虚构）"
+      },
+      {
+        "authors": [
+          "李四"
+        ],
+        "doi": "10.0000/example-b",
+        "source_headings": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "source_id": "paper-B",
+        "title": "示例论文B（虚构）"
+      }
+    ],
+    "theme": "光催化剂对有机污染物的降解效果与条件",
+    "title": "示例图谱：光催化降解（自测用虚构材料）"
+  },
+  "key_paths": [
+    "e007 -uses-> e001",
+    "e002 -uses-> e001 ; e002 -addresses-> e009",
+    "e002 -uses-> e001 ; e001 -uses-> e006",
+    "e002 -uses-> e001 ; e007 -uses-> e001",
+    "e003 -measures-> e004"
+  ],
+  "knowledge_graph": {
+    "change_log": [
+      {
+        "kind": "confidence_filled",
+        "relation": "e002->e001 [uses]",
+        "rule": "stated, single anchor",
+        "value": 0.7
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e002->e001 [uses]",
+        "rule": "stated, single anchor",
+        "value": "moderate"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e001->e006 [uses]",
+        "rule": "stated, single anchor",
+        "value": 0.7
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e001->e006 [uses]",
+        "rule": "stated, single anchor",
+        "value": "moderate"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e003->e004 [measures]",
+        "rule": "stated, single anchor",
+        "value": 0.7
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e003->e004 [measures]",
+        "rule": "stated, single anchor",
+        "value": "moderate"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e003->e005 [measures]",
+        "rule": "stated, single anchor",
+        "value": 0.7
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e003->e005 [measures]",
+        "rule": "stated, single anchor",
+        "value": "moderate"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e004->e005 [contradicts]",
+        "rule": "inferred relation: fixed weak prior 0.4",
+        "value": 0.4
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e004->e005 [contradicts]",
+        "rule": "inferred relation: fixed weak prior 0.4",
+        "value": "weak"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e007->e001 [uses]",
+        "rule": "stated, single anchor",
+        "value": 0.7
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e007->e001 [uses]",
+        "rule": "stated, single anchor",
+        "value": "moderate"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e002->e009 [addresses]",
+        "rule": "stated, single anchor",
+        "value": 0.7
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e002->e009 [addresses]",
+        "rule": "stated, single anchor",
+        "value": "moderate"
+      },
+      {
+        "kind": "confidence_filled",
+        "relation": "e009->e010 [same_as_candidate]",
+        "rule": "inferred relation: fixed weak prior 0.4",
+        "value": 0.4
+      },
+      {
+        "kind": "evidence_strength_filled",
+        "relation": "e009->e010 [same_as_candidate]",
+        "rule": "inferred relation: fixed weak prior 0.4",
+        "value": "weak"
+      }
+    ],
+    "conflicts": [
+      {
+        "between": [
+          "e004",
+          "e005"
+        ],
+        "kind": "condition-difference",
+        "note": "不同论文、不同pH、不同样品批次，数值不可合并"
+      }
+    ],
+    "entities": [
+      {
+        "aliases": [
+          {
+            "anchors": [
+              {
+                "locator": "p-A2",
+                "quote": "以二氧化钛（TiO2）为光催化剂",
+                "section": "方法",
+                "source_id": "paper-A"
+              }
+            ],
+            "name": "TiO2"
+          }
+        ],
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "以二氧化钛（TiO2）为光催化剂",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "id": "e001",
+        "name": "二氧化钛",
+        "type": "material"
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "在紫外光照射下进行降解实验",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "id": "e002",
+        "name": "紫外光照射",
+        "type": "method"
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-A5",
+            "quote": "降解率达到92%",
+            "section": "结果",
+            "source_id": "paper-A"
+          },
+          {
+            "locator": "p-B3",
+            "quote": "降解率为61%",
+            "section": "结果",
+            "source_id": "paper-B"
+          }
+        ],
+        "id": "e003",
+        "name": "降解率",
+        "type": "metric"
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-A5",
+            "quote": "pH=5时，60分钟降解率达到92%",
+            "section": "结果",
+            "source_id": "paper-A"
+          }
+        ],
+        "conditions": "pH=5，紫外光照射60分钟，初始浓度10 mg/L",
+        "id": "e004",
+        "name": "pH=5时降解率92%",
+        "type": "claim",
+        "values": [
+          {
+            "metric": "降解率",
+            "unit": "%",
+            "value": "92"
+          }
+        ]
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-B3",
+            "quote": "pH=9时降解率为61%",
+            "section": "结果",
+            "source_id": "paper-B"
+          }
+        ],
+        "conditions": "pH=9，紫外光照射60分钟，初始浓度10 mg/L（paper-B独立实验，非同一批样品）",
+        "id": "e005",
+        "name": "pH=9时降解率61%",
+        "type": "claim",
+        "values": [
+          {
+            "metric": "降解率",
+            "unit": "%",
+            "value": "61"
+          }
+        ]
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "以甲基橙为目标污染物",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "id": "e006",
+        "name": "甲基橙",
+        "type": "material"
+      },
+      {
+        "aliases": [
+          {
+            "anchors": [
+              {
+                "locator": "p-A7",
+                "quote": "注意力机制（attention）用于加权表面位点贡献",
+                "section": "讨论",
+                "source_id": "paper-A"
+              }
+            ],
+            "name": "attention"
+          }
+        ],
+        "anchors": [
+          {
+            "locator": "p-A7",
+            "quote": "注意力机制（attention）用于加权表面位点贡献",
+            "section": "讨论",
+            "source_id": "paper-A"
+          }
+        ],
+        "id": "e007",
+        "name": "attention (mechanism)",
+        "type": "method"
+      },
+      {
+        "aliases": [
+          {
+            "anchors": [
+              {
+                "locator": "p-B6",
+                "quote": "实验员的注意力（attention）状态被记录为协变量",
+                "section": "讨论",
+                "source_id": "paper-B"
+              }
+            ],
+            "name": "attention"
+          }
+        ],
+        "anchors": [
+          {
+            "locator": "p-B6",
+            "quote": "实验员的注意力（attention）状态被记录为协变量",
+            "section": "讨论",
+            "source_id": "paper-B"
+          }
+        ],
+        "id": "e008",
+        "name": "attention (cognitive)",
+        "type": "concept"
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "光催化降解甲基橙",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "id": "e009",
+        "name": "光催化降解",
+        "type": "task"
+      },
+      {
+        "aliases": [],
+        "anchors": [
+          {
+            "locator": "p-B2",
+            "quote": "光催化降解在碱性条件下减弱",
+            "section": "方法",
+            "source_id": "paper-B"
+          }
+        ],
+        "id": "e010",
+        "name": "光催化降解",
+        "type": "task"
+      }
+    ],
+    "merge_decisions": [
+      {
+        "decision": "rejected",
+        "pair": [
+          "e007",
+          "e008"
+        ],
+        "reason": "同名异物：e007 是模型注意力机制，e008 是实验员认知状态，原文语境不同，不得合并"
+      },
+      {
+        "decision": "candidate",
+        "pair": [
+          "e009",
+          "e010"
+        ],
+        "reason": "跨篇同名通用任务术语；两篇样品与条件不同，无同一对象依据，保留为候选不合并"
+      }
+    ],
+    "merges": [
+      {
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "以二氧化钛（TiO2）为光催化剂",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "into": "e001",
+        "merge_basis": "原文以括号形式给出化学式：二氧化钛（TiO2）",
+        "merged_names": [
+          "二氧化钛",
+          "TiO2"
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "以甲基橙为目标污染物",
+            "section": "方法",
+            "source_id": "paper-A"
+          },
+          {
+            "locator": "p-A2",
+            "quote": "在紫外光照射下以二氧化钛为光催化剂",
+            "section": "方法",
+            "source_id": "paper-A"
+          },
+          {
+            "locator": "p-A7",
+            "quote": "注意力机制用于加权表面位点贡献",
+            "section": "讨论",
+            "source_id": "paper-A"
+          }
+        ],
+        "edges": [
+          {
+            "anchors": [
+              {
+                "locator": "p-A2",
+                "quote": "以甲基橙为目标污染物",
+                "section": "方法",
+                "source_id": "paper-A"
+              }
+            ],
+            "basis": "stated",
+            "conditions": "",
+            "confidence": 0.7,
+            "evidence_strength": "moderate",
+            "from": "e001",
+            "to": "e006",
+            "type": "uses"
+          },
+          {
+            "anchors": [
+              {
+                "locator": "p-A2",
+                "quote": "在紫外光照射下以二氧化钛为光催化剂",
+                "section": "方法",
+                "source_id": "paper-A"
+              }
+            ],
+            "basis": "stated",
+            "conditions": "",
+            "confidence": 0.7,
+            "evidence_strength": "moderate",
+            "from": "e002",
+            "to": "e001",
+            "type": "uses"
+          },
+          {
+            "anchors": [
+              {
+                "locator": "p-A7",
+                "quote": "注意力机制用于加权表面位点贡献",
+                "section": "讨论",
+                "source_id": "paper-A"
+              }
+            ],
+            "basis": "stated",
+            "conditions": "",
+            "confidence": 0.7,
+            "evidence_strength": "moderate",
+            "from": "e007",
+            "to": "e001",
+            "type": "uses"
+          }
+        ],
+        "kind": "neighborhood",
+        "question": "邻域查询：e001（e001）参与了哪些关系？",
+        "result": "3 条关系，涉及 4 个实体"
+      },
+      {
+        "anchors": [],
+        "kind": "path",
+        "path": [
+          {
+            "anchors": [
+              {
+                "locator": "p-A2",
+                "quote": "在紫外光照射下以二氧化钛为光催化剂",
+                "section": "方法",
+                "source_id": "paper-A"
+              }
+            ],
+            "basis": "stated",
+            "conditions": "",
+            "confidence": 0.7,
+            "evidence_strength": "moderate",
+            "from": "e002",
+            "to": "e001",
+            "type": "uses"
+          },
+          {
+            "anchors": [
+              {
+                "locator": "p-A2",
+                "quote": "以甲基橙为目标污染物",
+                "section": "方法",
+                "source_id": "paper-A"
+              }
+            ],
+            "basis": "stated",
+            "conditions": "",
+            "confidence": 0.7,
+            "evidence_strength": "moderate",
+            "from": "e001",
+            "to": "e006",
+            "type": "uses"
+          }
+        ],
+        "question": "路径查询：e002 到 e006 的最短路径？",
+        "result": "找到 stated 路径，共 2 跳"
+      },
+      {
+        "anchors": [
+          {
+            "locator": "p-A5",
+            "quote": "pH=5时，60分钟降解率达到92%",
+            "section": "结果",
+            "source_id": "paper-A"
+          },
+          {
+            "locator": "p-B3",
+            "quote": "pH=9时降解率为61%",
+            "section": "结果",
+            "source_id": "paper-B"
+          }
+        ],
+        "by_source": {
+          "paper-A": [
+            {
+              "anchors": [
+                {
+                  "locator": "p-A5",
+                  "quote": "pH=5时，60分钟降解率达到92%",
+                  "section": "结果",
+                  "source_id": "paper-A"
+                }
+              ],
+              "conditions": "pH=5，紫外光照射60分钟，初始浓度10 mg/L",
+              "id": "e004",
+              "name": "pH=5时降解率92%",
+              "values": [
+                {
+                  "metric": "降解率",
+                  "unit": "%",
+                  "value": "92"
+                }
+              ]
+            }
+          ],
+          "paper-B": [
+            {
+              "anchors": [
+                {
+                  "locator": "p-B3",
+                  "quote": "pH=9时降解率为61%",
+                  "section": "结果",
+                  "source_id": "paper-B"
+                }
+              ],
+              "conditions": "pH=9，紫外光照射60分钟，初始浓度10 mg/L（paper-B独立实验，非同一批样品）",
+              "id": "e005",
+              "name": "pH=9时降解率61%",
+              "values": [
+                {
+                  "metric": "降解率",
+                  "unit": "%",
+                  "value": "61"
+                }
+              ]
+            }
+          ]
+        },
+        "kind": "evidence_audit",
+        "question": "证据审计：关于指标 降解率 的全部结论（按来源分组，不合并）？",
+        "result": "2 条 claim，分布于 2 个来源（条件与数值分开呈现，不合成结论）"
+      },
+      {
+        "anchors": [],
+        "entities": [
+          {
+            "id": "e003",
+            "name": "降解率",
+            "sources": [
+              "paper-A",
+              "paper-B"
+            ]
+          }
+        ],
+        "kind": "cross_source",
+        "question": "跨篇对齐视图：哪些实体被多个来源共同锚定？",
+        "result": "1 个实体被 ≥2 个来源锚定"
+      }
+    ],
+    "relations": [
+      {
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "在紫外光照射下以二氧化钛为光催化剂",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "basis": "stated",
+        "conditions": "",
+        "confidence": 0.7,
+        "evidence_strength": "moderate",
+        "from": "e002",
+        "to": "e001",
+        "type": "uses"
+      },
+      {
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "以甲基橙为目标污染物",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "basis": "stated",
+        "conditions": "",
+        "confidence": 0.7,
+        "evidence_strength": "moderate",
+        "from": "e001",
+        "to": "e006",
+        "type": "uses"
+      },
+      {
+        "anchors": [
+          {
+            "locator": "p-A5",
+            "quote": "降解率达到92%",
+            "section": "结果",
+            "source_id": "paper-A"
+          }
+        ],
+        "basis": "stated",
+        "conditions": "",
+        "confidence": 0.7,
+        "evidence_strength": "moderate",
+        "from": "e003",
+        "to": "e004",
+        "type": "measures"
+      },
+      {
+        "anchors": [
+          {
+            "locator": "p-B3",
+            "quote": "降解率为61%",
+            "section": "结果",
+            "source_id": "paper-B"
+          }
+        ],
+        "basis": "stated",
+        "conditions": "",
+        "confidence": 0.7,
+        "evidence_strength": "moderate",
+        "from": "e003",
+        "to": "e005",
+        "type": "measures"
+      },
+      {
+        "anchors": [],
+        "basis": "inferred",
+        "conditions": "",
+        "confidence": 0.4,
+        "evidence_strength": "weak",
+        "from": "e004",
+        "inference_note": "两篇在不同pH与不同样品下数值不同，记为条件差异下的对照关系，不合并为同一结论",
+        "to": "e005",
+        "type": "contradicts"
+      },
+      {
+        "anchors": [
+          {
+            "locator": "p-A7",
+            "quote": "注意力机制用于加权表面位点贡献",
+            "section": "讨论",
+            "source_id": "paper-A"
+          }
+        ],
+        "basis": "stated",
+        "conditions": "",
+        "confidence": 0.7,
+        "evidence_strength": "moderate",
+        "from": "e007",
+        "to": "e001",
+        "type": "uses"
+      },
+      {
+        "anchors": [
+          {
+            "locator": "p-A2",
+            "quote": "光催化降解甲基橙",
+            "section": "方法",
+            "source_id": "paper-A"
+          }
+        ],
+        "basis": "stated",
+        "conditions": "",
+        "confidence": 0.7,
+        "evidence_strength": "moderate",
+        "from": "e002",
+        "to": "e009",
+        "type": "addresses"
+      },
+      {
+        "anchors": [],
+        "basis": "inferred",
+        "conditions": "",
+        "confidence": 0.4,
+        "evidence_strength": "weak",
+        "from": "e009",
+        "inference_note": "跨篇同名通用任务术语，无同一对象依据，仅记候选",
+        "to": "e010",
+        "type": "same_as_candidate"
+      }
+    ],
+    "sources": [
+      {
+        "authors": [
+          "张三"
+        ],
+        "doi": "10.0000/example-a",
+        "source_headings": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "source_id": "paper-A",
+        "title": "示例论文A（虚构）"
+      },
+      {
+        "authors": [
+          "李四"
+        ],
+        "doi": "10.0000/example-b",
+        "source_headings": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "source_id": "paper-B",
+        "title": "示例论文B（虚构）"
+      }
+    ],
+    "theme": "光催化剂对有机污染物的降解效果与条件",
+    "title": "示例图谱：光催化降解（自测用虚构材料）"
+  },
+  "merge_candidates": [
+    {
+      "decided": true,
+      "entities": [
+        "e007",
+        "e008"
+      ],
+      "normalized_name": "attention"
+    },
+    {
+      "decided": true,
+      "entities": [
+        "e009",
+        "e010"
+      ],
+      "normalized_name": "光催化降解"
+    }
+  ],
+  "merge_decisions": [
+    {
+      "decision": "rejected",
+      "pair": [
+        "e007",
+        "e008"
+      ],
+      "reason": "同名异物：e007 是模型注意力机制，e008 是实验员认知状态，原文语境不同，不得合并"
+    },
+    {
+      "decision": "candidate",
+      "pair": [
+        "e009",
+        "e010"
+      ],
+      "reason": "跨篇同名通用任务术语；两篇样品与条件不同，无同一对象依据，保留为候选不合并"
+    }
+  ],
+  "merge_records": [
+    {
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以二氧化钛（TiO2）为光催化剂",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "into": "e001",
+      "merge_basis": "原文以括号形式给出化学式：二氧化钛（TiO2）",
+      "merged_names": [
+        "二氧化钛",
+        "TiO2"
+      ]
+    }
+  ],
+  "merges": [
+    {
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以二氧化钛（TiO2）为光催化剂",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "into": "e001",
+      "merge_basis": "原文以括号形式给出化学式：二氧化钛（TiO2）",
+      "merged_names": [
+        "二氧化钛",
+        "TiO2"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "aliases": [
+        {
+          "anchors": [
+            {
+              "locator": "p-A2",
+              "quote": "以二氧化钛（TiO2）为光催化剂",
+              "section": "方法",
+              "source_id": "paper-A"
+            }
+          ],
+          "name": "TiO2"
+        }
+      ],
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以二氧化钛（TiO2）为光催化剂",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "id": "e001",
+      "name": "二氧化钛",
+      "type": "material"
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "在紫外光照射下进行降解实验",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "id": "e002",
+      "name": "紫外光照射",
+      "type": "method"
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-A5",
+          "quote": "降解率达到92%",
+          "section": "结果",
+          "source_id": "paper-A"
+        },
+        {
+          "locator": "p-B3",
+          "quote": "降解率为61%",
+          "section": "结果",
+          "source_id": "paper-B"
+        }
+      ],
+      "id": "e003",
+      "name": "降解率",
+      "type": "metric"
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-A5",
+          "quote": "pH=5时，60分钟降解率达到92%",
+          "section": "结果",
+          "source_id": "paper-A"
+        }
+      ],
+      "conditions": "pH=5，紫外光照射60分钟，初始浓度10 mg/L",
+      "id": "e004",
+      "name": "pH=5时降解率92%",
+      "type": "claim",
+      "values": [
+        {
+          "metric": "降解率",
+          "unit": "%",
+          "value": "92"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-B3",
+          "quote": "pH=9时降解率为61%",
+          "section": "结果",
+          "source_id": "paper-B"
+        }
+      ],
+      "conditions": "pH=9，紫外光照射60分钟，初始浓度10 mg/L（paper-B独立实验，非同一批样品）",
+      "id": "e005",
+      "name": "pH=9时降解率61%",
+      "type": "claim",
+      "values": [
+        {
+          "metric": "降解率",
+          "unit": "%",
+          "value": "61"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以甲基橙为目标污染物",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "id": "e006",
+      "name": "甲基橙",
+      "type": "material"
+    },
+    {
+      "aliases": [
+        {
+          "anchors": [
+            {
+              "locator": "p-A7",
+              "quote": "注意力机制（attention）用于加权表面位点贡献",
+              "section": "讨论",
+              "source_id": "paper-A"
+            }
+          ],
+          "name": "attention"
+        }
+      ],
+      "anchors": [
+        {
+          "locator": "p-A7",
+          "quote": "注意力机制（attention）用于加权表面位点贡献",
+          "section": "讨论",
+          "source_id": "paper-A"
+        }
+      ],
+      "id": "e007",
+      "name": "attention (mechanism)",
+      "type": "method"
+    },
+    {
+      "aliases": [
+        {
+          "anchors": [
+            {
+              "locator": "p-B6",
+              "quote": "实验员的注意力（attention）状态被记录为协变量",
+              "section": "讨论",
+              "source_id": "paper-B"
+            }
+          ],
+          "name": "attention"
+        }
+      ],
+      "anchors": [
+        {
+          "locator": "p-B6",
+          "quote": "实验员的注意力（attention）状态被记录为协变量",
+          "section": "讨论",
+          "source_id": "paper-B"
+        }
+      ],
+      "id": "e008",
+      "name": "attention (cognitive)",
+      "type": "concept"
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "光催化降解甲基橙",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "id": "e009",
+      "name": "光催化降解",
+      "type": "task"
+    },
+    {
+      "aliases": [],
+      "anchors": [
+        {
+          "locator": "p-B2",
+          "quote": "光催化降解在碱性条件下减弱",
+          "section": "方法",
+          "source_id": "paper-B"
+        }
+      ],
+      "id": "e010",
+      "name": "光催化降解",
+      "type": "task"
+    }
+  ],
+  "queries": [
+    {
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以甲基橙为目标污染物",
+          "section": "方法",
+          "source_id": "paper-A"
+        },
+        {
+          "locator": "p-A2",
+          "quote": "在紫外光照射下以二氧化钛为光催化剂",
+          "section": "方法",
+          "source_id": "paper-A"
+        },
+        {
+          "locator": "p-A7",
+          "quote": "注意力机制用于加权表面位点贡献",
+          "section": "讨论",
+          "source_id": "paper-A"
+        }
+      ],
+      "edges": [
+        {
+          "anchors": [
+            {
+              "locator": "p-A2",
+              "quote": "以甲基橙为目标污染物",
+              "section": "方法",
+              "source_id": "paper-A"
+            }
+          ],
+          "basis": "stated",
+          "conditions": "",
+          "confidence": 0.7,
+          "evidence_strength": "moderate",
+          "from": "e001",
+          "to": "e006",
+          "type": "uses"
+        },
+        {
+          "anchors": [
+            {
+              "locator": "p-A2",
+              "quote": "在紫外光照射下以二氧化钛为光催化剂",
+              "section": "方法",
+              "source_id": "paper-A"
+            }
+          ],
+          "basis": "stated",
+          "conditions": "",
+          "confidence": 0.7,
+          "evidence_strength": "moderate",
+          "from": "e002",
+          "to": "e001",
+          "type": "uses"
+        },
+        {
+          "anchors": [
+            {
+              "locator": "p-A7",
+              "quote": "注意力机制用于加权表面位点贡献",
+              "section": "讨论",
+              "source_id": "paper-A"
+            }
+          ],
+          "basis": "stated",
+          "conditions": "",
+          "confidence": 0.7,
+          "evidence_strength": "moderate",
+          "from": "e007",
+          "to": "e001",
+          "type": "uses"
+        }
+      ],
+      "kind": "neighborhood",
+      "question": "邻域查询：e001（e001）参与了哪些关系？",
+      "result": "3 条关系，涉及 4 个实体"
+    },
+    {
+      "anchors": [],
+      "kind": "path",
+      "path": [
+        {
+          "anchors": [
+            {
+              "locator": "p-A2",
+              "quote": "在紫外光照射下以二氧化钛为光催化剂",
+              "section": "方法",
+              "source_id": "paper-A"
+            }
+          ],
+          "basis": "stated",
+          "conditions": "",
+          "confidence": 0.7,
+          "evidence_strength": "moderate",
+          "from": "e002",
+          "to": "e001",
+          "type": "uses"
+        },
+        {
+          "anchors": [
+            {
+              "locator": "p-A2",
+              "quote": "以甲基橙为目标污染物",
+              "section": "方法",
+              "source_id": "paper-A"
+            }
+          ],
+          "basis": "stated",
+          "conditions": "",
+          "confidence": 0.7,
+          "evidence_strength": "moderate",
+          "from": "e001",
+          "to": "e006",
+          "type": "uses"
+        }
+      ],
+      "question": "路径查询：e002 到 e006 的最短路径？",
+      "result": "找到 stated 路径，共 2 跳"
+    },
+    {
+      "anchors": [
+        {
+          "locator": "p-A5",
+          "quote": "pH=5时，60分钟降解率达到92%",
+          "section": "结果",
+          "source_id": "paper-A"
+        },
+        {
+          "locator": "p-B3",
+          "quote": "pH=9时降解率为61%",
+          "section": "结果",
+          "source_id": "paper-B"
+        }
+      ],
+      "by_source": {
+        "paper-A": [
+          {
+            "anchors": [
+              {
+                "locator": "p-A5",
+                "quote": "pH=5时，60分钟降解率达到92%",
+                "section": "结果",
+                "source_id": "paper-A"
+              }
+            ],
+            "conditions": "pH=5，紫外光照射60分钟，初始浓度10 mg/L",
+            "id": "e004",
+            "name": "pH=5时降解率92%",
+            "values": [
+              {
+                "metric": "降解率",
+                "unit": "%",
+                "value": "92"
+              }
+            ]
+          }
+        ],
+        "paper-B": [
+          {
+            "anchors": [
+              {
+                "locator": "p-B3",
+                "quote": "pH=9时降解率为61%",
+                "section": "结果",
+                "source_id": "paper-B"
+              }
+            ],
+            "conditions": "pH=9，紫外光照射60分钟，初始浓度10 mg/L（paper-B独立实验，非同一批样品）",
+            "id": "e005",
+            "name": "pH=9时降解率61%",
+            "values": [
+              {
+                "metric": "降解率",
+                "unit": "%",
+                "value": "61"
+              }
+            ]
+          }
+        ]
+      },
+      "kind": "evidence_audit",
+      "question": "证据审计：关于指标 降解率 的全部结论（按来源分组，不合并）？",
+      "result": "2 条 claim，分布于 2 个来源（条件与数值分开呈现，不合成结论）"
+    },
+    {
+      "anchors": [],
+      "entities": [
+        {
+          "id": "e003",
+          "name": "降解率",
+          "sources": [
+            "paper-A",
+            "paper-B"
+          ]
+        }
+      ],
+      "kind": "cross_source",
+      "question": "跨篇对齐视图：哪些实体被多个来源共同锚定？",
+      "result": "1 个实体被 ≥2 个来源锚定"
+    }
+  ],
+  "query_results": [
+    {
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以甲基橙为目标污染物",
+          "section": "方法",
+          "source_id": "paper-A"
+        },
+        {
+          "locator": "p-A2",
+          "quote": "在紫外光照射下以二氧化钛为光催化剂",
+          "section": "方法",
+          "source_id": "paper-A"
+        },
+        {
+          "locator": "p-A7",
+          "quote": "注意力机制用于加权表面位点贡献",
+          "section": "讨论",
+          "source_id": "paper-A"
+        }
+      ],
+      "edges": [
+        {
+          "anchors": [
+            {
+              "locator": "p-A2",
+              "quote": "以甲基橙为目标污染物",
+              "section": "方法",
+              "source_id": "paper-A"
+            }
+          ],
+          "basis": "stated",
+          "conditions": "",
+          "confidence": 0.7,
+          "evidence_strength": "moderate",
+          "from": "e001",
+          "to": "e006",
+          "type": "uses"
+        },
+        {
+          "anchors": [
+            {
+              "locator": "p-A2",
+              "quote": "在紫外光照射下以二氧化钛为光催化剂",
+              "section": "方法",
+              "source_id": "paper-A"
+            }
+          ],
+          "basis": "stated",
+          "conditions": "",
+          "confidence": 0.7,
+          "evidence_strength": "moderate",
+          "from": "e002",
+          "to": "e001",
+          "type": "uses"
+        },
+        {
+          "anchors": [
+            {
+              "locator": "p-A7",
+              "quote": "注意力机制用于加权表面位点贡献",
+              "section": "讨论",
+              "source_id": "paper-A"
+            }
+          ],
+          "basis": "stated",
+          "conditions": "",
+          "confidence": 0.7,
+          "evidence_strength": "moderate",
+          "from": "e007",
+          "to": "e001",
+          "type": "uses"
+        }
+      ],
+      "kind": "neighborhood",
+      "question": "邻域查询：e001（e001）参与了哪些关系？",
+      "result": "3 条关系，涉及 4 个实体"
+    },
+    {
+      "anchors": [],
+      "kind": "path",
+      "path": [
+        {
+          "anchors": [
+            {
+              "locator": "p-A2",
+              "quote": "在紫外光照射下以二氧化钛为光催化剂",
+              "section": "方法",
+              "source_id": "paper-A"
+            }
+          ],
+          "basis": "stated",
+          "conditions": "",
+          "confidence": 0.7,
+          "evidence_strength": "moderate",
+          "from": "e002",
+          "to": "e001",
+          "type": "uses"
+        },
+        {
+          "anchors": [
+            {
+              "locator": "p-A2",
+              "quote": "以甲基橙为目标污染物",
+              "section": "方法",
+              "source_id": "paper-A"
+            }
+          ],
+          "basis": "stated",
+          "conditions": "",
+          "confidence": 0.7,
+          "evidence_strength": "moderate",
+          "from": "e001",
+          "to": "e006",
+          "type": "uses"
+        }
+      ],
+      "question": "路径查询：e002 到 e006 的最短路径？",
+      "result": "找到 stated 路径，共 2 跳"
+    },
+    {
+      "anchors": [
+        {
+          "locator": "p-A5",
+          "quote": "pH=5时，60分钟降解率达到92%",
+          "section": "结果",
+          "source_id": "paper-A"
+        },
+        {
+          "locator": "p-B3",
+          "quote": "pH=9时降解率为61%",
+          "section": "结果",
+          "source_id": "paper-B"
+        }
+      ],
+      "by_source": {
+        "paper-A": [
+          {
+            "anchors": [
+              {
+                "locator": "p-A5",
+                "quote": "pH=5时，60分钟降解率达到92%",
+                "section": "结果",
+                "source_id": "paper-A"
+              }
+            ],
+            "conditions": "pH=5，紫外光照射60分钟，初始浓度10 mg/L",
+            "id": "e004",
+            "name": "pH=5时降解率92%",
+            "values": [
+              {
+                "metric": "降解率",
+                "unit": "%",
+                "value": "92"
+              }
+            ]
+          }
+        ],
+        "paper-B": [
+          {
+            "anchors": [
+              {
+                "locator": "p-B3",
+                "quote": "pH=9时降解率为61%",
+                "section": "结果",
+                "source_id": "paper-B"
+              }
+            ],
+            "conditions": "pH=9，紫外光照射60分钟，初始浓度10 mg/L（paper-B独立实验，非同一批样品）",
+            "id": "e005",
+            "name": "pH=9时降解率61%",
+            "values": [
+              {
+                "metric": "降解率",
+                "unit": "%",
+                "value": "61"
+              }
+            ]
+          }
+        ]
+      },
+      "kind": "evidence_audit",
+      "question": "证据审计：关于指标 降解率 的全部结论（按来源分组，不合并）？",
+      "result": "2 条 claim，分布于 2 个来源（条件与数值分开呈现，不合成结论）"
+    },
+    {
+      "anchors": [],
+      "entities": [
+        {
+          "id": "e003",
+          "name": "降解率",
+          "sources": [
+            "paper-A",
+            "paper-B"
+          ]
+        }
+      ],
+      "kind": "cross_source",
+      "question": "跨篇对齐视图：哪些实体被多个来源共同锚定？",
+      "result": "1 个实体被 ≥2 个来源锚定"
+    }
+  ],
+  "relations": [
+    {
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "在紫外光照射下以二氧化钛为光催化剂",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "basis": "stated",
+      "conditions": "",
+      "confidence": 0.7,
+      "evidence_strength": "moderate",
+      "from": "e002",
+      "to": "e001",
+      "type": "uses"
+    },
+    {
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以甲基橙为目标污染物",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "basis": "stated",
+      "conditions": "",
+      "confidence": 0.7,
+      "evidence_strength": "moderate",
+      "from": "e001",
+      "to": "e006",
+      "type": "uses"
+    },
+    {
+      "anchors": [
+        {
+          "locator": "p-A5",
+          "quote": "降解率达到92%",
+          "section": "结果",
+          "source_id": "paper-A"
+        }
+      ],
+      "basis": "stated",
+      "conditions": "",
+      "confidence": 0.7,
+      "evidence_strength": "moderate",
+      "from": "e003",
+      "to": "e004",
+      "type": "measures"
+    },
+    {
+      "anchors": [
+        {
+          "locator": "p-B3",
+          "quote": "降解率为61%",
+          "section": "结果",
+          "source_id": "paper-B"
+        }
+      ],
+      "basis": "stated",
+      "conditions": "",
+      "confidence": 0.7,
+      "evidence_strength": "moderate",
+      "from": "e003",
+      "to": "e005",
+      "type": "measures"
+    },
+    {
+      "anchors": [],
+      "basis": "inferred",
+      "conditions": "",
+      "confidence": 0.4,
+      "evidence_strength": "weak",
+      "from": "e004",
+      "inference_note": "两篇在不同pH与不同样品下数值不同，记为条件差异下的对照关系，不合并为同一结论",
+      "to": "e005",
+      "type": "contradicts"
+    },
+    {
+      "anchors": [
+        {
+          "locator": "p-A7",
+          "quote": "注意力机制用于加权表面位点贡献",
+          "section": "讨论",
+          "source_id": "paper-A"
+        }
+      ],
+      "basis": "stated",
+      "conditions": "",
+      "confidence": 0.7,
+      "evidence_strength": "moderate",
+      "from": "e007",
+      "to": "e001",
+      "type": "uses"
+    },
+    {
+      "anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "光催化降解甲基橙",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "basis": "stated",
+      "conditions": "",
+      "confidence": 0.7,
+      "evidence_strength": "moderate",
+      "from": "e002",
+      "to": "e009",
+      "type": "addresses"
+    },
+    {
+      "anchors": [],
+      "basis": "inferred",
+      "conditions": "",
+      "confidence": 0.4,
+      "evidence_strength": "weak",
+      "from": "e009",
+      "inference_note": "跨篇同名通用任务术语，无同一对象依据，仅记候选",
+      "to": "e010",
+      "type": "same_as_candidate"
+    }
+  ],
+  "sources": [
+    {
+      "authors": [
+        "张三"
+      ],
+      "doi": "10.0000/example-a",
+      "source_headings": [
+        "方法",
+        "结果",
+        "讨论"
+      ],
+      "source_id": "paper-A",
+      "title": "示例论文A（虚构）"
+    },
+    {
+      "authors": [
+        "李四"
+      ],
+      "doi": "10.0000/example-b",
+      "source_headings": [
+        "方法",
+        "结果",
+        "讨论"
+      ],
+      "source_id": "paper-B",
+      "title": "示例论文B（虚构）"
+    }
+  ],
+  "statistics": {
+    "coverage": {
+      "paper-A": {
+        "covered": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "headings": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "rate": 1.0,
+        "uncovered": []
+      },
+      "paper-B": {
+        "covered": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "headings": [
+          "方法",
+          "结果",
+          "讨论"
+        ],
+        "rate": 1.0,
+        "uncovered": []
+      }
+    },
+    "entities_by_type": {
+      "claim": 2,
+      "concept": 1,
+      "material": 2,
+      "method": 2,
+      "metric": 1,
+      "task": 2
+    },
+    "entity_anchor_coverage": 1.0,
+    "entity_count": 10,
+    "merge_candidate_count": 2,
+    "orphan_count": 1,
+    "relation_count": 8,
+    "relations_by_basis": {
+      "inferred": 2,
+      "stated": 6
+    },
+    "relations_by_type": {
+      "addresses": 1,
+      "contradicts": 1,
+      "measures": 2,
+      "same_as_candidate": 1,
+      "uses": 3
+    },
+    "stated_relation_anchor_coverage": 1.0
+  },
+  "status": "ok",
+  "summary": {
+    "entity_count": 10,
+    "relation_count": 8,
+    "theme": "光催化剂对有机污染物的降解效果与条件",
+    "title": "示例图谱：光催化降解（自测用虚构材料）"
+  },
+  "uncertainties": [],
+  "validation": {
+    "flags": [],
+    "notes": [
+      "orphan entity e008 (attention (cognitive)): degree 0 — connect, justify, or remove"
+    ],
+    "self_check": "PASS"
+  }
+}

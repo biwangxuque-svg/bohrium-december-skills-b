@@ -1,6 +1,6 @@
 ---
 name: citation-and-fact-verification
-description: Verify citations and factual claims in a scientific manuscript claim-by-claim against the sources actually provided — build a verification ledger (claim text, manuscript anchor, cited source, source anchor, verdict), check citation integrity mechanically (markers resolve, entries cited, quoted numbers match source values with units and conditions), distinguish "citation exists" from "citation supports this sentence", grade severity, and issue corrections that never invent replacement citations. Use when a manuscript's references and facts must be audited with evidence a second reviewer can re-check.
+description: Verify citations and factual claims in a scientific manuscript claim-by-claim against the sources actually provided — extract every checkable claim into a ledger with manuscript anchors, run a mechanical citation-integrity audit, judge each claim with four sub-checks (scope, strength, numbers recomputed arithmetically, quotations) under hard verdict gates, distinguish "citation exists" from "citation supports this sentence", grade severity by consequence, and deliver a contract-complete result.json whose summary any second reviewer can recompute. Use when a manuscript's references and facts must be audited with evidence that survives re-checking.
 ---
 
 # Citation & Fact Verification — 引用与事实核验
@@ -25,7 +25,10 @@ Two boundaries are absolute:
   claim to what its source supports, correct a number to the
   source value, restore a missing condition, or point to a
   provided source that genuinely supports the claim. It may
-  never fabricate a reference, DOI, page or quotation.
+  never fabricate a reference, DOI, page or quotation. The
+  driver enforces this mechanically: a DOI string in a
+  correction that appears nowhere in the provided sources
+  fails the build.
 
 ## Runtime contract
 
@@ -34,23 +37,46 @@ Two boundaries are absolute:
   case provides (PDF, text, tables, organizer-supplied
   Crossref/EuropePMC/publisher responses). Read the actual
   files; never infer source content from labels or filenames.
-- Work under `/app/work/`. Deliver under `/app/output/`,
-  including `result.json` carrying `case_id` and **every**
-  field of the case `output_contract`, plus the full
-  verification ledger and report as editable artifacts.
-- Write a provisional `result.json` early (case_id, contract
-  fields, honest `status: partial`, claims inventoried so
-  far), then improve it incrementally. Budget: 64 model
-  requests / 900 s / 16384 tokens per response — spend it on
-  claims in the abstract, results and conclusions first, but
-  account for every extracted claim in the ledger, checked or
-  explicitly unchecked.
-- Honest status always: `completed` only when every extracted
-  claim has a verdict and the coverage checklist (Step 7) is
-  fully resolved; otherwise `partial` with the limits named.
-  Record sources used, uncertainties, and what was not
-  checked. Never fabricate missing source content, page
-  numbers, statistics or benchmark scores.
+- Work under `/app/work/`. Deliver under `/app/output/`
+  exactly this artifact set (the driver writes all of them):
+  `result.json` (carrying `case_id`, honest `status`, and
+  **every** field of the case `output_contract`),
+  `ledger.json` (the full claim ledger), `audit.json`
+  (mechanical audit), `findings.md`, `corrections.md`,
+  `verification_report.md`.
+- `result.json` always contains: `case_id`, `status`
+  (`completed` only when every gate passes, every contract
+  field is filled and no claim is unchecked; otherwise
+  `partial`), `summary` (recomputed counts), `ledger`,
+  `findings`, `sources`, `coverage_checklist`,
+  `uncertainties`, `unchecked_items`, `gate_failures`,
+  `gate_warnings`, `unfilled_contract_fields`, plus each
+  `output_contract` field filled from the same payload.
+  A contract field with no honest source is listed in
+  `unfilled_contract_fields` and forces `partial` — never
+  fabricate a value for it.
+- Budget: 64 model requests / 900 s / 16384 tokens per
+  response. Spend it on claims in the abstract, results and
+  conclusions first, but account for **every** extracted
+  claim in the ledger: checked with a verdict, or explicitly
+  unchecked with a reason.
+- Never fabricate missing source content, page numbers,
+  statistics, source status or benchmark scores.
+
+## Step 0 — Locate the skill and write the provisional result
+
+Run, in order:
+
+```
+SKILL_DIR=/skills/weekly-skill
+[ -f "$SKILL_DIR/verify_citations.py" ] || SKILL_DIR=$(dirname "$(find /skills -name verify_citations.py 2>/dev/null | head -1)")
+mkdir -p /app/work /app/output
+python3 "$SKILL_DIR/verify_citations.py" init --case /input/case.json --out-dir /app/output
+```
+
+`init` writes a contract-complete provisional `result.json`
+(status `partial`) and an empty ledger skeleton. A deliverable
+exists from this moment; every later step only improves it.
 
 ## Step 1 — Inventory materials and fix the audit frame
 
@@ -60,94 +86,132 @@ Two boundaries are absolute:
    provided), supplementary tables or datasets. Assign stable
    IDs: manuscript `MS`, sources `SRC-01`, `SRC-02`, … keyed
    to bibliography entries.
-2. Record each source's status **only as evidenced in the
-   provided materials**: peer-reviewed, preprint, corrected,
-   retracted, version (e.g. preprint v2 vs published). Absent
-   evidence, status is `unknown` — do not assert retraction
-   or publication status from memory.
-3. Declare the coverage checklist before judging (Step 7):
-   factual verification, citation support, method design,
-   statistical reporting, argument chain, academic norms.
-   Every class ends as checked, not applicable, or not
-   checked with a reason — silence is not a verdict.
+2. For each source record in the ledger `sources` array:
+   `source_id`, `bibliography_key`, `material_available`,
+   `existence_status` (one of
+   `confirmed_in_provided_material`,
+   `bibliographic_entry_only`,
+   `metadata_response_match`,
+   `not_found_in_provided_material`,
+   `conflicting_records`), `bibliographic_match`
+   (`authors`/`year`/`title`/`venue`/`doi`, each
+   `match`/`mismatch`/`not_checked`, judged only against
+   provided material), `version_status` (`published`,
+   `preprint`, `corrected`, `retracted`, `unknown` — only
+   as evidenced in provided materials; absent evidence means
+   `unknown`), `status_evidence_anchor`, and `data_period`
+   (`start_year`/`end_year`) when the source states one.
+3. Declare the coverage checklist before judging: the six
+   classes `factual_verification`, `citation_support`,
+   `method_design`, `statistical_reporting`,
+   `argument_chain`, `academic_norms`. Every class ends as
+   `checked`, `not_applicable`, or
+   `not_checked: <reason>` — the build rejects an unresolved
+   class and a reasonless `not_checked`.
 
-## Step 2 — Extract checkable claims
+## Step 2 — Extract checkable claims (script draft, reviewer confirms)
 
-Extract every unit that makes a checkable assertion:
+Run:
 
-- every sentence (or clause) carrying a citation marker;
-- every numeric or factual assertion, cited or not (effect
-  sizes, percentages, sample sizes, dates, "first/largest/
-  only" claims);
-- every attribution verb phrase ("X showed / proved /
-  demonstrated / found") — the verb's strength is part of
-  the claim;
-- claims repeated in abstract, results, tables, figure
-  captions and conclusions are separate rows (they can
-  disagree with each other).
+```
+python3 "$SKILL_DIR/verify_citations.py" extract --manuscript /app/work/manuscript.txt --out /app/work/claims_draft.json
+```
 
-Assign `claim_id` C001, C002, … in manuscript order. Record
-the verbatim claim text and a manuscript anchor:
-`MS §<section> ¶<paragraph> S<sentence>` plus page number
-when the manuscript is paginated. A claim split across a
-marker ("...declined [1], mainly after 2015") is two claims
-if the marker supports only one part.
+(Extract text from PDF first if needed; keep the extraction
+method in the work log. The draft lists every sentence
+carrying a citation marker, a number, an attribution verb, a
+causal verb, a superlative or significance wording, each with
+a manuscript anchor `MS §<section> ¶<paragraph> S<sentence>`.)
+
+Then confirm the draft into the ledger:
+
+1. Keep every candidate as a ledger row unless it is not an
+   assertion (pure transition, section label); record dropped
+   candidates in `unchecked_items` with the reason — the
+   build warns when ledger rows fall below the candidate
+   count.
+2. Split compound sentences when parts have different
+   support ("...declined [1], mainly after 2015" is two
+   claims if the marker supports only one part). Claims
+   repeated in abstract, results, tables, captions and
+   conclusions are separate rows — they can disagree.
+3. Add claims the draft cannot see: assertions in tables and
+   figure captions, "first/largest/only" claims without
+   numbers, attribution phrases in narrative citations
+   ("Smith (2020) showed…").
+4. Every row carries verbatim `claim_text` and
+   `manuscript_anchor`. Assign `claim_id` C001, C002, … in
+   manuscript order.
 
 ## Step 3 — Mechanical citation-integrity audit
 
-Run the bundled script on the manuscript text (extract text
-from PDF first if needed; keep the extraction method in the
-work log):
+Run:
 
 ```
-python3 citation_audit.py <manuscript.txt> [--refs <refs.txt>] [--json audit.json]
+python3 "$SKILL_DIR/verify_citations.py" audit --manuscript /app/work/manuscript.txt --out /app/work/audit.json
 ```
 
-It checks: every in-text marker resolves to a bibliography
-entry (dangling markers), every entry is cited at least once
-(uncited entries), duplicate keys, author–year mismatches,
-mixed citation styles, and it inventories every number in
-citation-bearing sentences for Step 4 matching. Record its
-errors/warnings as findings (they are integrity findings,
-not verdicts on support). If the manuscript uses a style the
-script does not parse (superscript numbers, footnotes,
-narrative citations), say so, do the same checks manually,
-and record that the script layer was substituted — never
-report script results that did not run.
+It checks: markers resolve (dangling markers, year
+mismatches), entries cited (uncited entries), duplicate keys,
+probable duplicate references (token-similar entries under
+different keys), bibliography completeness (missing year,
+entries too short to identify a work), DOI syntax, marker
+placement (one marker group carrying several numbers),
+narrative citations the script cannot resolve, possible
+sample-size inconsistencies, and a number inventory per
+citation-bearing sentence.
 
-Also verify by eye what the script cannot: marker placement
-(a marker at paragraph end covering several distinct claims
-is a finding), bibliography completeness of each entry
-(authors, year, title, venue — missing elements flagged, not
-filled in), and duplicate references under different keys.
+Adjudicate every error and warning into the ledger
+`findings` array (`finding_id`, `type`, `location`,
+`anchors`, `severity`, `detail`, `correction`,
+`related_claims`) or record why it is benign. Also verify by
+eye what the script cannot: marker placement covering
+several distinct claims, bibliography completeness per entry
+(authors, year, title, venue — missing elements flagged,
+never filled in), duplicate references under different keys.
+If the manuscript uses a style the script does not parse
+(superscript numbers, footnotes), say so, do the same checks
+manually, and record that the script layer was substituted —
+never report script results that did not run.
 
 ## Step 4 — Semantic verification, claim by claim
 
 For each claim, open the cited source material and find the
-deciding fragment. Record the source anchor
+deciding fragment. Record `source_anchor`
 (`SRC-02 Results ¶2`, `SRC-03 Table 2`, page if paginated)
-and a short verbatim excerpt. Then run four sub-checks:
+and a short verbatim `source_excerpt`. Then run four
+sub-checks and record each as
+`{result: match|excess|mismatch|na, basis: <one sentence>}`:
 
 1. **Scope match** — population, intervention/exposure,
    comparator, outcome, direction, time frame and conditions
    in the claim vs the source fragment. Any widening
    (adults → adolescents, one cohort → "students", lab
-   condition → everyday setting) is a scope excess.
+   condition → everyday setting) is `excess`. Record
+   `claim_period` when the claim names years; the build
+   warns when it extends beyond the source `data_period`.
 2. **Strength match** — claim wording vs source design and
    wording. Causal verbs ("reduces", "improves", "proves")
    require a design that supports causation; an
    observational association supports "is associated with"
    only. "Significant" requires the source's own test, not
    the reviewer's impression.
-3. **Number match** — every number in the claim (use the
-   Step 3 inventory) against the source value: magnitude,
-   unit, denominator/base, sample size, CI and p-value,
-   and the conditions attached to the number. Match means
-   equal after the manuscript's stated rounding; a
-   difference beyond the rounding unit, a dropped unit, a
-   percentage whose base changed, or a CI/p pair that does
-   not cohere is a mismatch. Recompute percentages from
-   counts when counts are given.
+3. **Number match** — record every number as a structured
+   entry so the driver recomputes it arithmetically:
+   `{claim_value, claim_unit, source_value, source_unit,
+   source_anchor, counts: {numerator, denominator} (when the
+   source gives counts behind a percentage),
+   rounding_decimals (default: decimals in the claim)}`.
+   The driver checks: unit equality, source value rounding
+   to the claim value, and percentage recomputation from
+   counts (a count read as a percentage is caught here).
+   For significance assertions add
+   `p_ci: {claim_significant, p_value, ci: [lo, hi],
+   null_value}`; the driver flags wording that contradicts
+   the reported p or a CI crossing the null. Set
+   `quantity_key` (e.g. `cohort_n`) on numbers that report
+   the same quantity in several places; the build warns when
+   one key carries conflicting values.
 4. **Quotation match** — quoted text verbatim, ellipses and
    bracketed changes honest, quoted claim not reversed by
    omitted context.
@@ -160,40 +224,55 @@ unrelated citation as a finding. A citation that is merely
 *related* (same topic, different question) does not support
 the claim.
 
-### Verdicts (exactly one per claim)
+### Verdict gates (exactly one verdict per claim; machine-enforced)
 
-- **supported** — scope, strength, numbers and quotations
-  all match the deciding fragment(s).
-- **partially_supported** — the core assertion matches, but
-  a condition, population limit, magnitude qualifier or part
-  of a compound claim is missing or overstated. Name the
-  unsupported part precisely.
-- **unsupported** — the cited source(s) do not contain
-  evidence for the claim (related material is not evidence),
-  or the claim has no citation and none is provided.
+- **supported** — all four sub-checks are `match` or `na`,
+  the deciding excerpt and anchor are recorded, and no cited
+  source has `existence_status =
+  not_found_in_provided_material`. The build rejects
+  `supported` when any recorded number recomputes as a
+  mismatch.
+- **partially_supported** — the core assertion matches the
+  excerpt, but a condition, population limit, magnitude
+  qualifier or part of a compound claim is missing or
+  overstated. `unsupported_part` must name the unsupported
+  part precisely; the build rejects the verdict without it.
+- **unsupported** — the provided sources contain no evidence
+  for the claim (related material is not evidence), or the
+  claim has no citation and none is provided.
+  `searched_scope` must list the provided sources actually
+  searched — evidence of absence is a record, not an
+  impression. If a cited source was **not provided**, this
+  verdict is rejected: that is unverifiable, not unsupported.
 - **contradicted** — the cited source states the opposite
-  direction, a materially different value, or a null result
-  where the claim asserts an effect. Contradicted is
+  direction, a materially different value (beyond rounding),
+  or a null result where the claim asserts an effect. The
+  opposing excerpt must be recorded. Contradicted is
   stronger than unsupported: the evidence speaks against
   the claim.
 - **unverifiable_from_provided_sources** — judgment needs
   material not provided (source absent, abstract lacks the
   deciding detail, status/version cannot be confirmed).
-  State exactly what material would decide it.
-
-Distinguish "not in the provided excerpt" from "not in the
-source": if only an abstract was provided and the abstract
-is silent, the verdict is unverifiable, not unsupported.
+  `missing_material` must state exactly what would decide
+  it. Distinguish "not in the provided excerpt" from "not
+  in the source": an abstract that is silent makes the
+  claim unverifiable, not unsupported.
 
 ## Step 5 — Source reliability and status findings
 
 Per source, record findings where evidence allows:
 
+- **Existence** — a bibliography entry whose work cannot be
+  confirmed in any provided material (no source text, no
+  metadata response) is `bibliographic_entry_only` at best;
+  a marker with no entry at all is an integrity error
+  (Step 3). Absence of a record in provided responses is
+  reported as such, never as proof a source does not exist.
 - **Source level vs claim weight** — a strong causal or
   clinical claim resting solely on a preprint, conference
   abstract or non-peer-reviewed report is a finding (the
   claim's strength exceeds its evidence base), graded by
-  consequence, not by snobbery about venues.
+  consequence, not by venue prestige.
 - **Version differences** — if both preprint and published
   versions are provided and numbers or conclusions differ,
   the manuscript must cite the version it used; mismatch is
@@ -204,19 +283,23 @@ Per source, record findings where evidence allows:
   the cited one is graded by whether conclusions change.
 - **Bibliographic accuracy** — author names, year, title,
   venue, volume/pages or DOI as printed vs the source
-  material provided. Errors that still identify the source
-  uniquely are minor; errors that point to a different work
-  are major.
+  material provided (`bibliographic_match`). Errors that
+  still identify the source uniquely are minor; errors that
+  point to a different work are major.
 
 ## Step 6 — Internal consistency and argument chain
 
 - **Numeric consistency inside the manuscript**: abstract vs
   results vs tables vs figure captions vs conclusions —
-  same quantity, same value, same N, same direction.
-  Significance language must cohere with reported p/CI
-  ("significant" with p = 0.08 or a CI crossing the null is
-  a finding; "no effect" from a wide CI is an overclaim of
-  absence).
+  same quantity, same value, same N, same direction. Use
+  `quantity_key` (Step 4) so conflicts surface mechanically;
+  adjudicate each warning (subgroups may legitimately
+  differ — record the adjudication). Significance language
+  must cohere with reported p/CI ("significant" with
+  p = 0.08 or a CI crossing the null is a finding; "no
+  effect" from a wide CI is an overclaim of absence — judge
+  it in `strength_match`, the p/CI arithmetic only checks
+  significance wording).
 - **Argument chain**: flag conclusion leaps (data show A,
   conclusion asserts B), overgeneralization beyond the
   studied population/setting, circular support (claim cites
@@ -237,8 +320,8 @@ Per source, record findings where evidence allows:
 
 ## Step 7 — Severity grading and the correction list
 
-Grade every finding by consequence for the manuscript's
-conclusions, not by error category alone:
+Grade every claim verdict and finding by consequence for the
+manuscript's conclusions, not by error category alone:
 
 - **S1 critical** — a contradicted load-bearing claim; a
   fabricated or unresolvable reference presented as real; a
@@ -259,64 +342,84 @@ conclusions, not by error category alone:
   "consider citing the primary source" where a provided
   secondary source is used.
 
-Each finding carries: claim_id or location, finding type
-(factual / citation_support / numeric_statistical /
-method_design / argument_chain / academic_norm), the two
-anchors that collide (or the missing material), severity,
-and a **minimal correction**, chosen from: soften the claim
-to the source's scope/strength; replace the number with the
-source value (anchor cited); restore the missing condition;
-move or split the citation so each part is supported;
-remove the claim; or "supply a supporting source — none in
-the provided set supports this as written". Pointing to a
+S1 and S2 rows must carry `endangered_conclusion` (the
+conclusion the error endangers) and a `correction`; the
+build rejects them otherwise. Each correction is minimal
+and chosen from: soften the claim to the source's
+scope/strength; replace the number with the source value
+(anchor cited); restore the missing condition; move or
+split the citation so each part is supported; remove the
+claim; or "supply a supporting source — none in the
+provided set supports this as written". Pointing to a
 provided source that genuinely supports the claim is
-allowed and encouraged; inventing one is prohibited.
+allowed and encouraged; inventing one is prohibited and
+mechanically rejected (Step 4 gates).
 
-## Step 8 — Assemble, self-audit, deliver
+## Step 8 — Build, repair, verify (mandatory final gate)
 
-Deliverables per case (mapped into `output_contract`
-fields):
+Run:
 
-1. **Verification ledger** (`ledger.template.json` schema):
-   one row per claim — claim text, manuscript anchor, cited
-   sources, source anchor + excerpt, four sub-check results,
-   verdict, severity, correction.
-2. **Findings list**: integrity errors (Step 3), source
-   findings (Step 5), consistency/argument findings
-   (Step 6), each with anchors and severity.
-3. **Coverage checklist**: six classes resolved as checked /
-   not applicable / not checked + reason; sections covered
-   (abstract, methods, results, discussion, tables,
-   captions).
-4. **Correction list**: the minimal fixes, ordered by
-   severity.
-5. **Status block**: completed/partial, sources and
-   material levels used, uncertainties, unchecked items,
-   script run record.
+```
+python3 "$SKILL_DIR/verify_citations.py" build --case /input/case.json --ledger /app/work/ledger.json --audit /app/work/audit.json --claims /app/work/claims_draft.json --out-dir /app/output
+python3 "$SKILL_DIR/verify_citations.py" verify --out-dir /app/output --case /input/case.json
+```
 
-Self-audit before finalizing:
+Repair loop — fix the ledger, never the checker:
 
-- Ledger rows = extracted claims (counts reconcile); every
-  row has a verdict or an explicit unchecked mark.
-- Every supported/partially_supported verdict quotes a
-  deciding fragment; every contradicted verdict quotes the
-  opposing fragment. No verdict rests on memory.
-- Every number in the Step 3 inventory is either matched,
-  flagged, or listed as unchecked with a reason.
-- Severity follows consequence: re-read S1/S2 items and
-  confirm each names the conclusion it endangers.
-- No correction contains a citation, DOI, page or number
-  absent from the provided materials.
-- Re-running the audit mentally from the ledger alone
-  reproduces the same verdicts; if a row needs unstated
-  knowledge, the row is incomplete — fix the row.
+| Build output | Fix |
+|---|---|
+| `supported without source_excerpt/anchor` | paste the deciding fragment + anchor, or downgrade the verdict |
+| `supported but <check>=...` | the sub-check contradicts `supported`; re-judge the claim |
+| `number[i] recomputes as mismatch but verdict is supported` | correct the claim's number record or the verdict; the arithmetic is right |
+| `partially_supported without unsupported_part` | name the unsupported part |
+| `unsupported without searched_scope` | list the provided sources actually searched |
+| `unsupported but cited source was not provided` | change verdict to unverifiable and name the missing material |
+| `unverifiable without missing_material` | state exactly what material would decide the claim |
+| `S1/S2 without endangered_conclusion/correction` | name the endangered conclusion; write the minimal correction |
+| `correction cites DOI ... absent` | remove the invented DOI; point only to provided sources |
+| `coverage: class unresolved` | resolve all six classes (checked / not_applicable / not_checked: reason) |
+| `unfilled=['...']` | the contract field has no honest source; leave it unfilled and `partial`, or map real payload content to it |
+| `VERIFY: FAIL summary...` | result.json was edited after build; re-run build, never hand-edit outputs |
+
+Finish only when `verify` prints PASS, or when the remaining
+failures are honest limits (unfilled contract fields,
+unchecked claims) recorded in `result.json` with
+`status: partial`. Re-running the audit mentally from the
+ledger alone must reproduce the same verdicts; if a row
+needs unstated knowledge, the row is incomplete — fix the
+row.
+
+## Worked example (bundled sample, runnable verbatim)
+
+```
+cd "$SKILL_DIR"
+python3 verify_citations.py extract --manuscript sample/manuscript-v2.md --out /tmp/claims.json
+python3 verify_citations.py audit --manuscript sample/manuscript-v2.md --out /tmp/audit.json
+python3 verify_citations.py build --case sample/case.json --ledger sample/ledger-v2.json --audit /tmp/audit.json --claims /tmp/claims.json --out-dir /tmp/out
+python3 verify_citations.py verify --out-dir /tmp/out --case sample/case.json
+```
+
+Expected: extract finds 12 candidate claims; audit reports
+the (Garcia, 2018) year mismatch, uncited entries [4]/[5],
+a probable duplicate reference and a sample-size
+inconsistency; build prints `SELF_CHECK: PASS
+status=completed` with verdicts supported 3 /
+partially_supported 2 / unsupported 2 / contradicted 3 /
+unverifiable 2; verify prints PASS. The sample plants a
+fabricated meta-analysis claim, a count read as a percentage
+(68 of 412 → "68%"), an exaggerated effect (42 → 60 min), a
+population leap (adults → adolescents), significance wording
+at p = 0.08, an n conflict (412 vs 421) and a reversed
+conclusion — see `sample/ledger-v2.json` for the judged
+rows and `self-test.md` for the recorded runs. The sample is
+fictional and is **not** a formal case answer.
 
 ## Failure handling
 
 - **PDF unparseable / scanned without text layer** — extract
-  what is extractable, mark affected claims
-  unverifiable with the reason, deliver partial; never
-  reconstruct text from the title or abstract.
+  what is extractable, mark affected claims unverifiable
+  with the reason, deliver partial; never reconstruct text
+  from the title or abstract.
 - **Source not provided** — claims citing it are
   unverifiable_from_provided_sources; list the missing
   sources as a material gap, do not judge from the
@@ -338,14 +441,17 @@ Self-audit before finalizing:
 - **Budget exhaustion** — finalize the provisional result
   as partial with unchecked claims enumerated; a partial
   ledger with honest gaps beats a complete-looking one
-  with guessed verdicts.
+  with guessed verdicts. The build always writes a
+  field-complete artifact set, even from an empty ledger.
 
 ## Configuration notes
 
-- **Rounding tolerance**: numbers match when equal after
-  the manuscript's stated rounding (e.g. source 0.314 →
-  manuscript 0.31 matches; 0.31 → 0.35 does not). State the
-  tolerance used in the status block.
+- **Rounding tolerance**: numbers match when the source
+  value rounds to the claim value at the claim's decimal
+  places (source 0.314 → claim 0.31 matches; 0.35 does
+  not). Override per number with `rounding_decimals` when
+  the manuscript states a different rounding; the driver
+  records the tolerance used in `recomputed_detail`.
 - **Claim granularity**: sentence-level by default; split
   compound sentences when parts have different support.
   Tables/figures: each reported value that a text claim
@@ -375,12 +481,19 @@ Self-audit before finalizing:
 
 ## Bundled resources
 
+- `verify_citations.py` — driver: `init` (provisional
+  contract-complete result), `extract` (claim candidates
+  with anchors), `audit` (mechanical integrity + extended
+  checks), `build` (verdict gates, numeric recomputation,
+  contract filling, artifact set), `verify` (independent
+  recomputation). Stdlib only.
 - `citation_audit.py` — mechanical citation-integrity audit
-  (markers resolve, entries cited, duplicates, year
-  mismatches, number inventory). Stdlib only.
-- `ledger.template.json` — verification-ledger schema.
-- `sample/` — fictional self-test manuscripts and source
-  excerpts used by `self-test.md`.
-- `self-test.md` — recorded runs: script on a good and a
-  broken sample, and a worked claim ledger covering all
-  five verdicts.
+  used by the driver (markers resolve, entries cited,
+  duplicates, year mismatches, number inventory).
+- `ledger.template.json` — verification-ledger schema (v2).
+- `sample/` — fictional self-test manuscripts, source
+  excerpts, a sample case contract, a judged v2 ledger and
+  its built outputs (`sample/out/`).
+- `self-test.md` — recorded runs: v1 mechanical audit, the
+  v2 end-to-end worked example with planted defects, gate
+  negative tests, numeric unit checks and known limits.

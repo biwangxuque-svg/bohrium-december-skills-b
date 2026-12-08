@@ -1,1 +1,29 @@
-{"documents":{"protocol_v1.md":{"provenance":"lab shared drive, /protocols","version_note":"superseded by protocol_v2 after pilot variance estimate"},"protocol_v2.md":{"provenance":"lab shared drive, /protocols","version_note":"current version; supersedes v1 (lab meeting 2026-11-02)"},"results_memo.md":{"provenance":"field team memo, 2026-11-20"},"scanned_report.pdf":{"provenance":"scanned lab report; paper original in cabinet 3"}}}
+{
+ "documents": {
+  "protocol_v1.md": {
+   "provenance": "lab shared drive, /protocols",
+   "version_note": "superseded by v2 after pilot variance estimate",
+   "author": "Field Methods Group",
+   "date": "2026-10-15"
+  },
+  "protocol_v2.md": {
+   "provenance": "lab shared drive, /protocols",
+   "version_note": "current version; supersedes v1 (lab meeting 2026-11-02)",
+   "aliases": [
+    "current protocol",
+    "现行协议"
+   ],
+   "author": "Field Methods Group",
+   "date": "2026-11-02"
+  },
+  "results_memo.md": {
+   "provenance": "field team memo, 2026-11-20",
+   "aliases": [
+    "field memo"
+   ]
+  },
+  "scanned_report.pdf": {
+   "provenance": "scanned lab report; paper original in cabinet 3"
+  }
+ }
+}

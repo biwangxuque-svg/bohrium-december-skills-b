@@ -1,1 +1,60 @@
-{"annotations":[{"anchor_status":"verified","annotation_id":"a001","color":"#FFFF00","comment":"","doc_id":"paper-a","kind":"highlight","locator":"Abstract","page":1,"quote":"catalyst X increases the yield from 41% to 63%","source_file":"paper-a.pdf","version":"v1"},{"anchor_status":"verified","annotation_id":"a002","color":"#FFC0CB","comment":"fouling not quantified - ask about reuse cycles","doc_id":"paper-a","kind":"margin_note","locator":"Results, last paragraph","page":4,"quote":"the reaction mixture darkens after 30 minutes","source_file":"paper-a.pdf","version":"v1"},{"anchor_status":"verified","annotation_id":"a003","color":"#FFFF00","comment":"","doc_id":"paper-b","kind":"highlight","locator":"Results","page":2,"quote":"catalyst X decreases the yield relative to the empty reactor","source_file":"paper-b.pdf","version":"v1"}],"color_legend":{"#FFC0CB":"doubt / to verify","#FFFF00":"key claim"}}
+{
+  "annotations": [
+    {
+      "anchor_status": "verified",
+      "annotation_id": "a001",
+      "color": "#FFFF00",
+      "comment": "",
+      "doc_id": "paper-a",
+      "kind": "highlight",
+      "locator": "Abstract",
+      "page": 1,
+      "quote": "catalyst X increases the yield from 41% to 63%",
+      "source_file": "paper-a.pdf",
+      "version": "v1"
+    },
+    {
+      "anchor_status": "verified",
+      "annotation_id": "a002",
+      "color": "#FFC0CB",
+      "comment": "fouling not quantified - ask about reuse cycles",
+      "doc_id": "paper-a",
+      "kind": "margin_note",
+      "locator": "Results, last paragraph",
+      "page": 4,
+      "quote": "the reaction mixture darkens after 30 minutes",
+      "source_file": "paper-a.pdf",
+      "version": "v1"
+    },
+    {
+      "anchor_status": "verified",
+      "annotation_id": "a003",
+      "color": "#FFFF00",
+      "comment": "",
+      "doc_id": "paper-b",
+      "kind": "highlight",
+      "locator": "Results",
+      "page": 2,
+      "quote": "catalyst X decreases the yield relative to the empty reactor",
+      "source_file": "paper-b.pdf",
+      "version": "v1"
+    },
+    {
+      "anchor_status": "verified",
+      "annotation_id": "a004",
+      "color": "#FFFF00",
+      "comment": "",
+      "doc_id": "paper-b",
+      "kind": "highlight",
+      "locator": "Results",
+      "page": 2,
+      "quote": "part of the feed bypasses the catalyst bed",
+      "source_file": "paper-b.pdf",
+      "version": "v1"
+    }
+  ],
+  "color_legend": {
+    "#FFC0CB": "doubt / to verify",
+    "#FFFF00": "key claim"
+  }
+}

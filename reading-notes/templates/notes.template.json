@@ -1,1 +1,154 @@
-{"change_log":[],"documents":[{"aliases":[],"doc_id":"<doc-id>","sha256":"<sha256 of source file>","source_file":"<file name>","title":"<document title>","versions":["v1"]}],"notes":[{"anchors":[{"annotation_id":"a001","doc_id":"<doc-id>","locator":"<page/section/paragraph locator>","page":1,"quote":"<short verbatim fragment>"}],"body":"<one self-contained idea; claims keep numbers, units, conditions>","entities":[],"links":[{"basis":"<one line: why this link holds>","relation":"supports|contradicts|extends|uses_method|same_claim_as|answers|derived_from|about","to":"<note_id or doc_id>"}],"note_id":"n001","origin":"quotation|paraphrase|inference","status":"active","title":"<the idea in one line>","topics":[],"type":"summary|claim|method|question|critique|connection|synthesis"}],"questions":[{"note_refs":["n001"],"qid":"q001","status":"open","text":"<open question raised while reading>"}]}
+{
+  "annotation_skips": [
+    {
+      "annotation_id": "a000",
+      "reason": "<why this annotation produced no note>"
+    }
+  ],
+  "change_log": [],
+  "document_skips": [
+    {
+      "doc_id": "<doc-id>",
+      "reason": "<why this document has no notes>"
+    }
+  ],
+  "documents": [
+    {
+      "aliases": [],
+      "doc_id": "<doc-id>",
+      "metadata": {
+        "authors": [],
+        "doi": "",
+        "title": "",
+        "year": null
+      },
+      "metadata_missing": [],
+      "sha256": "<sha256 of source file>",
+      "source_file": "<file name>",
+      "title": "<document title>",
+      "version_notes": [],
+      "versions": [
+        "v1"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "anchors": [
+        {
+          "annotation_id": "a001",
+          "doc_id": "<doc-id>",
+          "locator": "<page/section/paragraph locator>",
+          "page": 1,
+          "quote": "<short verbatim fragment>"
+        }
+      ],
+      "body": "<one self-contained idea; claims keep numbers, units, conditions>",
+      "confidence": "high|medium|low (required for inference)",
+      "entities": [],
+      "links": [
+        {
+          "basis": "<one line: why this link holds>",
+          "relation": "supports|contradicts|extends|uses_method|same_claim_as|answers|derived_from|about",
+          "to": "<note_id or doc_id>"
+        }
+      ],
+      "note_id": "n001",
+      "origin": "quotation|paraphrase|inference",
+      "status": "active",
+      "tags": [
+        "<must exist in tag_registry>"
+      ],
+      "title": "<the idea in one line>",
+      "topics": [],
+      "type": "claim",
+      "verification_status": "verified|unverified|disputed"
+    },
+    {
+      "anchors": [
+        {
+          "doc_id": "<doc-id>",
+          "locator": "<locator>",
+          "quote": "<verbatim fragment>"
+        }
+      ],
+      "body": "<what the method does>",
+      "card": {
+        "applicability": "<when it applies>",
+        "kind": "method",
+        "limitations": "<known limits>",
+        "steps": [
+          "<step 1>",
+          "<step 2>"
+        ]
+      },
+      "card_kind": "method",
+      "confidence": "high",
+      "entities": [],
+      "links": [],
+      "note_id": "n002",
+      "origin": "paraphrase",
+      "status": "active",
+      "tags": [],
+      "title": "<method name>",
+      "topics": [],
+      "type": "method"
+    },
+    {
+      "anchors": [
+        {
+          "doc_id": "<doc-id>",
+          "locator": "<locator>",
+          "quote": "<verbatim fragment>"
+        }
+      ],
+      "body": "<one-line gist>",
+      "card": {
+        "applications": [
+          "<where it is used>"
+        ],
+        "definition": "<definition>",
+        "kind": "concept",
+        "related_concepts": [],
+        "source_anchor": {
+          "doc_id": "<doc-id>",
+          "quote": "<same quote as the note anchor>"
+        }
+      },
+      "card_kind": "concept",
+      "confidence": "high",
+      "entities": [],
+      "links": [],
+      "note_id": "n003",
+      "origin": "paraphrase",
+      "status": "active",
+      "tags": [],
+      "title": "Concept: <term>",
+      "topics": [],
+      "type": "summary"
+    }
+  ],
+  "questions": [
+    {
+      "answer_note_refs": [],
+      "grade": "self_answerable|needs_lookup|open",
+      "lookup_path": "<required when grade=needs_lookup>",
+      "note_refs": [
+        "n001"
+      ],
+      "qid": "q001",
+      "status": "open",
+      "text": "<open question raised while reading>"
+    }
+  ],
+  "section_skips": [
+    {
+      "doc_id": "<doc-id>",
+      "reason": "<why this section has no notes>",
+      "section": "<section>"
+    }
+  ],
+  "tag_registry": {
+    "<tag>": "<what this tag means>"
+  }
+}

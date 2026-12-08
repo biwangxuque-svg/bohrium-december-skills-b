@@ -1,0 +1,153 @@
+{
+  "alignment_candidates": [
+    {
+      "basis": "Identical metric_definition (absorbance at 664 nm relative to initial concentration), same material, pollutant and task; label difference only （异名同义）.",
+      "canonical_field": "removal_efficiency",
+      "decided": true,
+      "decision": "merged",
+      "fields": [
+        "degradation_efficiency",
+        "removal_efficiency"
+      ],
+      "signals": [
+        "field-name token overlap 0.50",
+        "field-name similarity 0.65",
+        "identical metric_definition across documents （异名同义 candidate)"
+      ]
+    },
+    {
+      "basis": "doc-A value is BET-measured; doc-C measurement method not stated — definitions not established as identical （同名近义、方法口径不同）, kept in separate rows.",
+      "canonical_field": null,
+      "decided": true,
+      "decision": "rejected",
+      "fields": [
+        "specific_surface_area",
+        "surface_area"
+      ],
+      "signals": [
+        "field-name token overlap 1.00",
+        "field-name similarity 0.73"
+      ]
+    }
+  ],
+  "fields": {
+    "band_gap": {
+      "distinct_metric_definitions": [],
+      "homonym_note": null,
+      "homonym_risk": false,
+      "labels_by_document": {
+        "doc-A": [
+          "Band gap"
+        ],
+        "doc-B": [
+          "Band gap"
+        ],
+        "doc-C": [
+          "Band gap"
+        ],
+        "doc-D": [
+          "Band gap (Table 2)",
+          "Band gap (abstract)"
+        ]
+      },
+      "metric_definitions_by_document": {}
+    },
+    "catalyst_cost": {
+      "distinct_metric_definitions": [],
+      "homonym_note": null,
+      "homonym_risk": false,
+      "labels_by_document": {
+        "doc-C": [
+          "Catalyst cost"
+        ],
+        "doc-D": [
+          "Catalyst cost"
+        ]
+      },
+      "metric_definitions_by_document": {}
+    },
+    "removal_efficiency": {
+      "distinct_metric_definitions": [
+        "absorbance at 664 nm relative to initial concentration",
+        "toc removal (mineralization) relative to initial toc"
+      ],
+      "homonym_note": "same field name carries >1 metric definition （同名异义）; cross-definition pairs are noncomparable",
+      "homonym_risk": true,
+      "labels_by_document": {
+        "doc-A": [
+          "Removal efficiency"
+        ],
+        "doc-B": [
+          "Removal efficiency"
+        ],
+        "doc-C": [
+          "Removal efficiency"
+        ],
+        "doc-D": [
+          "Degradation efficiency",
+          "Removal efficiency (TOC basis)"
+        ]
+      },
+      "metric_definitions_by_document": {
+        "doc-A": [
+          "absorbance at 664 nm relative to initial concentration"
+        ],
+        "doc-B": [
+          "absorbance at 664 nm relative to initial concentration"
+        ],
+        "doc-C": [
+          "absorbance at 664 nm relative to initial concentration"
+        ],
+        "doc-D": [
+          "absorbance at 664 nm relative to initial concentration",
+          "toc removal (mineralization) relative to initial toc"
+        ]
+      }
+    },
+    "reusability_stability": {
+      "distinct_metric_definitions": [],
+      "homonym_note": null,
+      "homonym_risk": false,
+      "labels_by_document": {
+        "doc-A": [
+          "Reusability stability"
+        ],
+        "doc-B": [
+          "Reusability stability"
+        ],
+        "doc-D": [
+          "Reusability stability (cycles 6-10)"
+        ]
+      },
+      "metric_definitions_by_document": {}
+    },
+    "specific_surface_area": {
+      "distinct_metric_definitions": [
+        "bet specific surface area"
+      ],
+      "homonym_note": null,
+      "homonym_risk": false,
+      "labels_by_document": {
+        "doc-A": [
+          "Specific surface area (BET)"
+        ]
+      },
+      "metric_definitions_by_document": {
+        "doc-A": [
+          "bet specific surface area"
+        ]
+      }
+    },
+    "surface_area": {
+      "distinct_metric_definitions": [],
+      "homonym_note": null,
+      "homonym_risk": false,
+      "labels_by_document": {
+        "doc-C": [
+          "Surface area (method not stated)"
+        ]
+      },
+      "metric_definitions_by_document": {}
+    }
+  }
+}

@@ -1,285 +1,440 @@
 ---
 name: evidence-grounded-paper-writing
-description: Write or complete an academic paper draft from provided research materials (results, records, figures, references, venue requirements) with full traceability — an evidence inventory and materials manifest are built before any prose, every empirical claim and number is tied to a material source, citations resolve only to provided references, missing author inputs stay as explicit author placeholders, and a consistency checker verifies numbers, citations, and terminology across abstract, results, and tables before delivery. Use when drafting a manuscript or manuscript sections from materials, where the main risks are invented numbers, decorative citations, and abstract/results drift.
+description: Write or complete an academic paper draft from provided research materials (results, records, figures, references, venue requirements) with full traceability and machine-verified rigor — a materials manifest with design declaration, recomputed derived numbers, and a claim ledger are built before any prose; every factual assertion carries an evidence anchor (manifest quantity, derived value, figure/table, or provided reference); citations resolve in bracket-key, author-year, and numbered styles and reference-list entries are checked against the materials (year, DOI, title); overclaiming is gated by the study design (causal verbs, absence claims, significance wording, hedge stacking); argument structure (research question stated and answered, discussion claims anchored in results) and language quality (duplicate and over-long sentences, vague openers) are mechanically scanned; and a finalize/verify pair binds the delivered manuscript to its check report by SHA-256 and fills the case output contract honestly. Use when drafting a manuscript or manuscript sections from materials, where the main risks are invented numbers, decorative citations, abstract/results drift, and conclusions stronger than the evidence.
 ---
 
-# Evidence-Grounded Paper Writing — 依据材料写论文，逐条可溯源
+# Evidence-Grounded Paper Writing — 依据材料写论文，逐条可溯源、逐条可机检
 
-## Why inventory before prose
+The expensive manuscript defects are not stylistic: a number in the
+abstract that no result supports, a citation that does not say what
+the sentence claims, a derived percentage nobody recomputed, a
+conclusion that upgrades association to causation. This skill
+inverts the writing order — inventory, manifest, and claim ledger
+first; prose second; machine verification before delivery — so those
+defects are caught by scripts, not by reviewers.
 
-The most expensive manuscript defects are not stylistic. They are a
-number in the abstract that no result supports, a citation that does
-not say what the sentence claims, and a methods section describing
-steps the record never took. All three are created at writing time,
-when a fluent sentence outruns the materials. This skill therefore
-inverts the usual order: no prose until the evidence inventory and
-the materials manifest exist. Every sentence then draws on a
-manifest entry, and a checker script verifies the finished draft
-against that manifest — numbers, citations, terminology — before
-anything is delivered.
+Four working principles, mirroring what reviewers check:
 
-Four working principles, mirroring what reviewers actually check:
-
-- **写得实 (grounded)**: every number, unit, sample size, and
-  conclusion in the draft comes from the provided materials.
+- **写得实 (grounded)**: every number, unit, sample size, derived
+  value, and conclusion comes from the provided materials; derived
+  numbers are recomputed from their formula, never trusted as
+  declared.
 - **引得对 (citations resolve)**: every citation supports the
-  sentence it sits in, and its bibliographic details come from the
-  provided reference list.
-- **全得起来 (complete)**: required sections, declarations, and
-  fields are present, or explicitly marked missing.
-- **改得动 (editable)**: the draft keeps section hierarchy, figure
-  and table numbering, and citation keys, so the author can keep
-  editing and re-checking it.
+  sentence it sits in, resolves to the provided reference list in
+  whatever style the venue uses, and its bibliographic details
+  match the materials.
+- **全得起来 (complete)**: required sections in order, declarations,
+  abstract elements, captions, and contract fields are present, or
+  explicitly marked missing.
+- **改得动 (editable)**: section hierarchy, figure/table numbering,
+  and citation keys are preserved; the delivered manuscript is
+  hash-bound to its check report so later edits are detectable.
 
 ## Runtime contract
 
-- **Inputs**: `/input/case.json` (case id, output contract, any
-  embedded materials) and `/input/task.md` (the writing task: what
-  to produce, for which venue/audience, in which format); research
-  materials under `/input/materials/` or as case artifacts —
-  results tables, experiment records, figures with captions,
-  reference lists, outlines, venue templates. Read the actual
-  files; never assume content from file names or labels.
-- **Workspace**: `/app/work/` for the evidence inventory, the
-  materials manifest, the claim map, and intermediate drafts.
-- **Deliverables** under `/app/output/`:
-  - `result.json` containing `case_id` (copied from the input),
-    every field of the case's `output_contract`, `status` (honest:
-    `completed`, or `partial` with the reason), `uncertainties`,
-    and `sources` (the fact–source mapping summary);
-  - the manuscript itself as an editable text artifact
-    (`manuscript.md`, or the format the task requires), with
-    section hierarchy, numbered figures/tables, and citation keys
-    preserved;
-  - `manifest.json` — the materials manifest the draft was checked
-    against (quantities, references, glossary, required sections);
-  - `consistency_report.json` / `.md` — checker output;
-  - `change_log.md` when revising an existing draft: what changed,
-    where, and why.
-- **Provisional result early**: as soon as a first complete draft
-  exists, write `result.json` and the manuscript, then improve in
-  place. A timed-out run must still leave an honest, usable draft.
-- **Honesty**: never fabricate results, citations, data, approvals,
-  or checks. Material gaps are reported as gaps. If a verification
-  step could not run, say so in `status`.
+- The skill is installed at `/skills/weekly-skill`. Set
+  `SKILL_DIR=/skills/weekly-skill` and always call scripts by
+  absolute path (`$SKILL_DIR/scripts/...`). Never use relative
+  script paths: your working directory is not the skill directory.
+- Inputs: `/input/case.json` (carries `case_id` and
+  `output_contract`) and `/input/task.md`, plus the research
+  materials named there.
+- Work directory: `/app/work`. Deliverables: `/app/output`.
+- Deliverable set (all files, every run):
+  - `result.json` — every `output_contract` field at top level plus
+    `case_id`, honest `status`, `sources`/`fact_source_mapping`,
+    `uncertainties`, `change_records`, `placeholders`,
+    `unfilled_contract_fields`, and `manuscript_sha256`.
+  - `manuscript.md` — the draft (Markdown, section hierarchy,
+    figure/table numbering, citation keys preserved).
+  - `manifest.json` — the materials manifest actually used.
+  - `claims.json` — the claim ledger actually used.
+  - `consistency_report.json` / `consistency_report.md` — checker
+    output on the delivered manuscript.
+  - `change_log.md` — what changed and why (revision tasks: one
+    entry per substantive edit).
+- Never exit with zero deliverables. Step 1 writes a provisional
+  complete set before any drafting; every later failure degrades to
+  an honest `partial` set, not to an empty output directory.
+- Budget discipline: the case allows a bounded number of requests
+  and wall-clock seconds. Prefer the scripted gates below over
+  re-reading materials; run `check` once per repair round.
 
-## Step 1 — Evidence inventory (before any prose)
+## Procedure (execute in order)
 
-Read every provided material and write `/app/work/inventory.md`:
+### Step 0 — Read the case and the materials
 
-- **Study identity**: research question, design, setting, what was
-  actually done (from records, not from the outline's intentions).
-- **Results**: each result with its exact value, unit, sample size,
-  uncertainty, and source location (file + table/row/figure).
-- **Negative / null results**: findings, not weaknesses; they
-  belong in the inventory with the same weight as positive ones.
-- **Figures and tables provided**: what each shows, its caption as
-  given, and which result it supports.
-- **References provided**: the closed list citations may draw on.
-- **Venue / task requirements**: sections, word limits, citation
-  style, declaration fields (ethics, data availability, funding,
-  conflicts), language.
-- **Gaps and conflicts**: results the task asks about but materials
-  do not contain; numbers that disagree between materials (record
-  both values and both sources — never silently pick one);
-  references mentioned in materials but not in the reference list.
+1. Read `/input/task.md` and `/input/case.json`. Note `case_id`,
+   every `output_contract` field, required sections/elements, word
+   limits, citation style, and which materials are provided.
+2. Read all provided materials end to end before writing anything:
+   results tables, records, figure/table files and captions,
+   reference list, venue requirements, prior draft if this is a
+   revision task.
+3. Inventory, in notes: study design (experimental / observational
+   / qualitative / review / simulation), research question(s), every
+   result including null and negative ones, every quantity with its
+   unit and source location, figures/tables and what each supports,
+   references actually provided, declarations the venue requires,
+   and every gap or conflict between materials.
 
-Anything not in the inventory does not exist for this draft. A
-result the materials do not contain must never be written, however
-plausible it sounds.
+### Step 1 — Write the provisional deliverable set (before drafting)
 
-## Step 2 — Build the materials manifest
+Run exactly:
 
-Convert the inventory into `/app/work/manifest.json` (schema:
-`templates/manifest.template.json`). The manifest is the single
-source of truth the checker verifies against:
-
-- `quantities`: every number the draft is allowed to state —
-  `id`, `label`, `value`, `unit`, `aliases` (other wordings the
-  quantity may appear under), `source` (material location).
-  Include sample sizes, effect sizes, CIs, p-values, conditions.
-- `references`: `key` (citation key), plus authors/year/title/
-  venue/DOI **as provided**. Missing fields stay missing; they are
-  flagged, not completed from memory.
-- `glossary`: canonical term → variants that must not appear
-  (e.g. `photocatalyst` vs `photo-catalyst` / `photo catalyst`).
-- `required_sections`: from the venue/task requirements.
-- `figures` / `tables`: id, caption source, supported result ids.
-
-If two materials disagree on a quantity, enter both values with
-their sources and mark the quantity `conflicted`; the draft must
-surface the conflict (see Step 5), not hide it.
-
-## Step 3 — Claim map and structure
-
-Before drafting, write the claim map in `/app/work/claim_map.md`:
-for each planned section, the claims it will make, each tied to
-manifest entries (quantity ids, figure ids, reference keys).
-Claims with no manifest support are either dropped or converted
-to explicit open questions / author placeholders — never written
-as findings.
-
-Structure follows the venue norm (default IMRaD). Each section
-has one job:
-
-| Section | Job | Draws on |
-|---|---|---|
-| Title | Name the study accurately; no result the materials do not support | Study identity |
-| Abstract | Written **last** (Step 6); compresses the finished paper | Finished text |
-| Introduction | Problem, gap, this study's aim — gap claims cited to provided references only | References, study identity |
-| Methods | What was actually done, reproducibly; every step from records | Records |
-| Results | Findings in the order of the research questions; numbers verbatim from manifest | Quantities, figures, tables |
-| Discussion | Interpretation calibrated to evidence; comparison with provided literature; limitations the record supports | Results + references |
-| Conclusion | Answer to the research question, at the strength the results earn | Results |
-| Declarations | Ethics, data availability, funding, conflicts — from materials or placeholders | Materials |
-| References | Provided list, formatted consistently; only cited entries | References |
-
-## Step 4 — Drafting rules
-
-1. **Numbers verbatim.** Write quantities exactly as in the
-   manifest (value + unit). Derived numbers (percent change,
-   ratios) must show their inputs and be recomputable; add them to
-   the manifest as derived entries with the formula.
-2. **Citations bind to sentences.** A citation is placed only
-   where the cited work supports that specific claim. If the
-   materials do not show what a reference says, cite it only for
-   what the materials attribute to it, or not at all. Never cite
-   a work outside the provided reference list. Author/year/venue/
-   DOI are copied from the manifest, never reconstructed.
-3. **Calibrated language.** Hedging matches evidence strength:
-   one hedge where evidence is partial, none where the result is
-   direct. Null results are reported as findings ("no significant
-   difference was detected"), never as defects of the study and
-   never upgraded to "no effect" unless the design supports an
-   equivalence claim. Association language for observational
-   designs; causal language only where the design earns it.
-4. **Figures and tables from data only.** Captions describe what
-   the provided figure/table shows; every figure/table is cited
-   in the text at least once; numbering is sequential. Do not
-   describe trends the figure does not show, and do not turn a
-   trend into a cause.
-5. **Placeholders, not inventions.** Anything only the author can
-   supply (ethics approval number, funding grant id, author
-   contributions, a missing result) is written as
-   `[AUTHOR: <what is needed>]`. Placeholders are inventoried in
-   the consistency report and listed in `uncertainties`.
-6. **Terminology discipline.** Use glossary canonical forms;
-   define abbreviations at first use; one term per concept
-   throughout.
-7. **Conflicts surfaced.** Where materials conflict, the draft
-   reports the value from the primary record and flags the
-   discrepancy in a bracketed note for the author
-   (`[AUTHOR: materials disagree — record A gives X, record B
-   gives Y]`), rather than choosing silently.
-
-## Step 5 — Consistency check (mandatory before delivery)
-
-Run the bundled checker against the draft and manifest:
-
-```
-python3 scripts/check_manuscript.py manuscript.md manifest.json \
-    --out consistency_report.json --md consistency_report.md
+```bash
+SKILL_DIR=/skills/weekly-skill
+python3 "$SKILL_DIR/scripts/paper_writing.py" init \
+  --case /input/case.json --out /app/output --work /app/work
 ```
 
-It verifies, mechanically:
+This writes a provisional `result.json` (all contract fields
+present, `status: partial`) and a skeleton `manuscript.md` to
+`/app/output`, and copies the manifest/claims templates into
+`/app/work`. From this point the run can never produce zero
+deliverables. If `init` itself fails (exit 2), create `/app/output`
+manually, write a minimal `result.json` with `case_id`, every
+contract field set to `null` and listed in
+`unfilled_contract_fields`, `status: partial`, and a skeleton
+`manuscript.md` with one `[PENDING: ...]` line per required
+section — then continue with the steps below.
 
-- **Numeric consistency**: each manifest quantity is reported
-  with the same value everywhere it appears (abstract = results =
-  tables); mismatches are reported with section and line.
-- **Untraceable numbers**: numeric tokens in the draft that match
-  no manifest quantity (allowing years, section/figure numbers,
-  and declared derived values) are flagged for review.
-- **Citation resolution**: every citation key in the text exists
-  in the manifest reference list; every listed reference is cited
-  at least once; reference entries missing year/venue/DOI fields
-  the task requires are flagged.
-- **Terminology**: non-canonical glossary variants are flagged
-  with locations.
-- **Placeholders**: all `[AUTHOR: ...]`, `TODO`, `TBD`, `XX`
-  markers are inventoried.
-- **Structure**: required sections present; every figure/table
-  mentioned in text; word count against the limit when declared.
+### Step 2 — Build the materials manifest
 
-Fix every error-class finding by returning to the manifest or the
-materials — never by editing the checker or deleting the flag.
-Re-run until errors are zero or each remaining item is an
-intentional, reported placeholder/conflict. Record the final
-report in `/app/output/` and summarize it in `result.json`.
+Create `/app/work/manifest.json` from
+`/app/work/manifest.template.json`. The manifest is the single
+source of truth for every fact allowed in the draft:
 
-## Step 6 — Abstract last, then final pass
+- `design`: `type`, `causal_claims_allowed` (true only for
+  experimental/randomized designs where the materials support
+  causal language), and `research_questions` (each: `id`,
+  `statement`, `keywords` — keywords must literally appear where
+  the question is stated and answered).
+- `quantities`: every number that may appear in the draft — `id`,
+  `label`, `aliases`, `value`, `unit`, `source` (exact location in
+  the materials: file + table/line/figure), and a regex `pattern`
+  with one capture group anchored on the quantity's wording (e.g.
+  `"degradation efficiency[^0-9]*([0-9.]+)"`). Declare
+  `forms: ["proportion"]` if the quantity may also be written as a
+  0–1 proportion, `alt_values` + `conflicted: true` when materials
+  disagree, and `tolerance` when rounding in the materials is
+  coarser than 0.05.
+- `derived`: every computed number (percent change, ratio, effect
+  size) as `id`, `value`, and `formula` over quantity ids (e.g.
+  `"(treatment - control) / control * 100"`). The checker recomputes
+  each formula; a declared value that disagrees is an error, so
+  compute carefully and let the checker catch slips.
+- `references`: only references actually provided — `key`,
+  `authors`, `year`, `title`, `venue`, `doi` as given. Never
+  reconstruct a missing field from memory; a missing field is
+  reported for the author instead.
+- `citation_style`: `bracket_key` (`[chen2021]`), `author_year`
+  (Chen et al. (2021) / (Chen & Wu, 2021)), or `numbered` ([1]).
+- `glossary`: canonical term + `variants` (spellings that must not
+  appear). `abbreviations`: `abbr`, `full`, `defined_in` — the
+  first use in the draft must spell the full form.
+- `figures` / `tables`: `id` (`"Figure 1"`), `supports` (quantity
+  ids the figure/table evidences), `caption_required`.
+- `required_sections`: ordered list (name + aliases, English and/or
+  Chinese). `declarations`: venue-required fields (data
+  availability, funding, ethics, conflicts of interest, ...) each
+  with `status`: `provided` or `placeholder`.
+- `limits`: `word_count_max`, per-section `section_word_max`.
+- `gaps`: material gaps the author must fill; these become
+  uncertainties, never invented content.
 
-Write the abstract only after the body passes the checker, drawing
-every number from the checked body (the checker treats the
-abstract as a section, so re-run it after adding the abstract).
-Then a final read-through for logic: introduction promises match
-conclusion answers; discussion claims match results strength;
-methods describe what results assume.
+Gate — run exactly, fix every error, re-run until exit 0:
 
-## Defect taxonomy (what this skill prevents)
+```bash
+python3 "$SKILL_DIR/scripts/paper_writing.py" validate-manifest \
+  --manifest /app/work/manifest.json
+```
 
-| Defect | Signature | Prevention |
-|---|---|---|
-| Invented number | Value in draft with no material source | Manifest-only numbers; untraceable-number check |
-| Abstract drift | Abstract value ≠ results value | Numeric consistency check across sections |
-| Transcription error | Digits transposed vs source (0.873 → 0.837) | Verbatim rule + checker value comparison |
-| Decorative citation | Citation present, claim unsupported | Sentence-level citation binding (Step 4.2) |
-| Phantom reference | Cited key not in provided list, or details reconstructed | Closed reference list; resolution check |
-| Orphan reference | Listed but never cited | Resolution check (reverse direction) |
-| Hedge inflation | "may possibly suggest" stacked hedges | One-hedge calibration rule |
-| Overclaim | Causal language from associational design; "no effect" from non-significance | Calibrated-language rules; claim map |
-| Silent gap-filling | Missing approval/funding/result written as fact | `[AUTHOR: ...]` placeholders + inventory |
-| Conflict hiding | Two materials disagree, draft picks one silently | Conflicted quantities surfaced (Steps 2, 4.7) |
-| Term drift | Same concept under 2–3 names | Glossary + terminology check |
-| Orphan figure | Figure/table never cited, or cited but absent | Structure check |
+A quantity without a source, a derived formula naming an unknown
+id, or a missing design declaration fails this gate. Do not draft
+prose against an invalid manifest.
+
+### Step 3 — Build the claim ledger
+
+Create `/app/work/claims.json` from `/app/work/claims.template.json`.
+One entry per factual claim the draft will make:
+
+- `id`, `section`, `statement` (the claim in one sentence),
+  `keywords` (2–4 strings that will literally appear in the written
+  sentence, including the key number when numeric).
+- `anchors`: at least one of `{"type": "quantity", "ref": "<id>"}`,
+  `{"type": "derived", ...}`, `{"type": "reference", "ref":
+  "<key>"}`, `{"type": "figure", "ref": "Figure 1"}`. A claim with
+  no anchor is deleted or rewritten as an open question — it is
+  never written as a finding.
+- `strength`: `causal` / `associational` / `descriptive`, matched
+  to the design: causal strength under a non-experimental design
+  fails the checker.
+
+Plan the argument chain in the ledger before drafting:
+
+- Introduction states each research question (keywords present).
+- Methods claims anchor to protocol facts in the materials only.
+- Results claims anchor to quantities/figures/tables.
+- Discussion claims anchor to results quantities (a discussion
+  claim whose anchor never appears in Results is flagged).
+- Conclusion answers each research question (keywords present) and
+  introduces no new numbers.
+
+### Step 4 — Draft against the manifest and ledger
+
+Write `/app/work/manuscript.md`. Rules, in force for every sentence:
+
+1. **Numbers verbatim from the manifest.** Copy values from
+   `quantities`/`derived`; never compute in your head while
+   writing — if a number is not in the manifest, it does not go in
+   the draft (add it to the manifest with its source first, or
+   leave a placeholder).
+2. **One claim, one anchor, same sentence.** Every factual sentence
+   carries its citation, quantity wording, or figure/table
+   reference in the sentence itself.
+3. **Citations only from the provided list**, placed on the
+   sentence they support. Bibliographic details in the reference
+   list copy the manifest exactly (year, DOI, title).
+4. **Strength matches design.** Causal verbs (reduced, improved,
+   caused, led to) only when `causal_claims_allowed` is true.
+   "No effect" / "did not affect" only when the materials report an
+   equivalence or adequately powered null; otherwise write "no
+   statistically significant difference was detected (p = ...)".
+   "Significant" only with p < 0.05 reported nearby. One hedge per
+   sentence at most.
+5. **Paragraph function.** Each paragraph does one job — context,
+   gap, method step, result, interpretation, limitation — and its
+   first sentence says which. No paragraph mixes a result with its
+   interpretation.
+6. **Captions report supported numbers only.** A caption number
+   must be a manifest quantity the figure/table supports; every
+   declared figure/table gets a caption and an in-text mention.
+7. **Conflicts are surfaced, not resolved silently.** When a
+   quantity is `conflicted`, report both values with an explicit
+   note ("the records disagree: 87.3% vs 85.1%") plus an
+   `[AUTHOR: adjudicate ...]` placeholder.
+8. **Author-only information is a placeholder.** Ethics numbers,
+   grant numbers, author contributions, submission ids:
+   `[AUTHOR: ...]` in place, never invented.
+9. **Terminology and abbreviations.** Glossary canonical forms
+   only; define each abbreviation at first use ("methylene blue
+   (MB)").
+10. **Abstract last.** Write it after the body passes `check`; it
+    must carry the design, the primary result numbers, and the
+    conclusion — the same numbers as Results, copied, not
+    retyped from memory.
+
+### Step 5 — Check and repair loop
+
+Run exactly:
+
+```bash
+python3 "$SKILL_DIR/scripts/paper_writing.py" check \
+  --draft /app/work/manuscript.md \
+  --manifest /app/work/manifest.json \
+  --claims /app/work/claims.json \
+  --out-dir /app/output
+```
+
+Exit 0 = no errors; exit 1 = errors present (report still
+written); exit 2 = output directory unwritable. Read
+`/app/output/consistency_report.md`. Repair every error using the
+finding→fix table below, then re-run. Warnings are repaired or
+carried into uncertainties with a reason; placeholders stay only
+where the author genuinely must supply information. Repeat until
+exit 0 or only author-input placeholders remain. Also work through
+`/app/work/section-checklist.md` once for the prose-level checks
+scripts cannot do (citation actually supports its sentence,
+methods describe only steps the record took, discussion does not
+outrun results).
+
+### Step 6 — Finalize
+
+Run exactly (add `--change-log /app/work/change_log.md` on revision
+tasks, one bullet per substantive edit):
+
+```bash
+python3 "$SKILL_DIR/scripts/paper_writing.py" finalize \
+  --case /input/case.json \
+  --draft /app/work/manuscript.md \
+  --manifest /app/work/manifest.json \
+  --claims /app/work/claims.json \
+  --out /app/output
+```
+
+Finalize assembles the full deliverable set, fills every
+`output_contract` field from the checked artifacts (manuscript
+text, title, abstract, fact-source mapping with derived formulas
+and recomputation results, consistency summary, structure,
+placeholders, uncertainties, change records), leaves fields with
+no honest source `null` and lists them in
+`unfilled_contract_fields`, and sets `status: complete` only when
+errors = 0, no unfilled fields, no missing sections, no
+placeholders, and the manuscript is not a skeleton — otherwise
+`partial`. The manuscript is bound to the report by SHA-256.
+
+### Step 7 — Verify before finishing (mandatory gate)
+
+Run exactly:
+
+```bash
+python3 "$SKILL_DIR/scripts/paper_writing.py" verify \
+  --case /input/case.json --out /app/output
+```
+
+Verify re-checks: result parses, `case_id` matches, all contract
+fields present, no silent nulls, manuscript hash matches, checker
+re-run agrees with the recorded summary, and a `complete` status is
+earned. If verify FAILs, fix the named cause and re-run Steps 5–7.
+Do not finish on a FAIL. If time or budget runs out mid-repair,
+run finalize anyway: an honest partial set with the provisional
+result from Step 1 already in place beats an unfinished repair.
+
+## Finding → fix table
+
+| Finding | Fix |
+|---|---|
+| `numeric_mismatch` | The draft number disagrees with the manifest. Correct the draft to the manifest value (check abstract, results, tables, captions — the report's quantity-by-section table shows every occurrence). If the manifest is wrong, fix the manifest from the materials and re-run `validate-manifest`. |
+| `derived_mismatch` | Declared derived value ≠ recomputed formula. Fix the value or the formula; never edit the draft to match a wrong derived value. |
+| `untraceable_number` | Number matches no manifest quantity. Trace it to the materials and add it to the manifest with source, or delete/replace the sentence. |
+| `quantity_not_reported` | A manifest quantity never appears. Report it where it belongs, or record in uncertainties why it is omitted. |
+| `mixed_numeric_forms` | Same quantity written as percent and proportion. Pick one form throughout. |
+| `conflict_not_surfaced` | Conflicted quantity reported as settled. Report both values with an explicit disagreement note + `[AUTHOR: adjudicate ...]`. |
+| `unresolved_citation` / `unresolved_author_year_citation` | Citation not in the provided list. Remove it or replace with a provided reference that supports the sentence. Never invent a reference. |
+| `citation_missing_from_list` | Cited key absent from the draft's reference list. Add the entry, copying manifest details exactly. |
+| `phantom_reference_entry` | Reference-list entry not in the materials. Delete it. |
+| `reference_detail_mismatch` | Entry year/DOI disagrees with the manifest. Copy the manifest values exactly. |
+| `reference_doi_missing_in_entry` / `reference_title_mismatch` | Entry omits or garbles manifest details. Restore them from the manifest. |
+| `reference_field_missing` | The materials themselves lack a field (e.g. venue). Leave it missing, keep the warning, list it for the author — do not reconstruct. |
+| `uncited_reference` | Provided reference never cited. Cite it where it genuinely supports a sentence, or note it as provided-but-unused in uncertainties. |
+| `possible_overcitation` | One reference cited >8 times. Check each placement supports its sentence; remove decorative citations. |
+| `term_variant` | Non-canonical term spelling. Replace with the glossary form everywhere. |
+| `abbreviation_not_defined` | Abbreviation used before its full form. Spell out at first use. |
+| `abbreviation_unused` / `unregistered_abbreviation` | Register the abbreviation in the manifest or remove it. |
+| `causal_language` | Causal verb under a design that does not allow it. Rewrite associationally ("was associated with", "coincided with"). |
+| `absence_overclaim` | "No effect" without equivalence evidence. Rewrite as "no statistically significant difference was detected" with the p-value, or cite the equivalence analysis. |
+| `significance_misreported` | "Significant" with p ≥ 0.05 or no p nearby. Report the p-value and match the wording to it. |
+| `hedge_stacking` | ≥2 hedges in one sentence. Keep the single hedge the evidence warrants. |
+| `duplicate_sentence` | Same sentence twice. Delete one; if emphasis was intended, say it once, precisely. |
+| `long_sentence` | Sentence over the length limit. Split at the clause boundary. |
+| `vague_sentence_opener` | Bare "This shows..." opener. Name the subject ("The 87.3% efficiency shows..."). |
+| `caption_number_mismatch` | Caption number matches no quantity (often a transposed digit). Correct to the supported quantity value. |
+| `caption_number_not_supported` | Caption reports a real quantity the figure does not support. Move the number to the text or to the right caption. |
+| `caption_missing` / `unmentioned_figure_table` / `undeclared_figure_table` | Add the caption / in-text mention, or remove the mention of an undeclared figure/table. |
+| `missing_section` / `section_out_of_order` | Add the section with manifest-grounded content (or a `[PENDING: ...]` skeleton line if materials are absent) and restore the required order. |
+| `declaration_missing` / `declaration_placeholder` | Write the declaration from the materials; if the author must supply it, leave `[AUTHOR: ...]` and keep status partial. |
+| `abstract_no_quantities` / `abstract_missing_design` | Abstract lacks primary numbers or design wording. Add them, copied from Results/Methods. |
+| `word_limit_exceeded` / `section_word_limit` | Cut to the limit; cut interpretation before results, never numbers. |
+| `claim_not_written` | Ledger claim absent from its section. Write it (with its anchor) or remove it from the ledger with a reason in the change log. |
+| `claim_unanchored` / `claim_anchor_not_in_section` | Claim's anchor does not resolve in its section. Add the quantity/citation/figure reference to the claim's sentence, or re-anchor honestly. |
+| `claim_strength_exceeds_design` | Causal claim, non-experimental design. Downgrade the claim and the sentence to associational. |
+| `discussion_claim_without_results_anchor` | Discussion interprets a quantity Results never reports. Add the result to Results first, or cut the interpretation. |
+| `rq_not_stated` / `rq_not_answered` | Research-question keywords missing in Introduction/Conclusion. State the question and answer it in those words. |
+| `unanchored_claims` | Factual sentences with no anchor (listed in the report). Anchor each to a quantity, citation, or figure/table, or delete it. |
+| `placeholder` | Author input needed. Keep only genuine author-only items; everything else gets written from the materials. |
+
+## Defect taxonomy (what the checker enforces)
+
+- **Numbers**: cross-section value agreement (abstract = results =
+  tables = captions), derived-number recomputation, percent/
+  proportion form discipline, untraceable-number scan, conflict
+  surfacing. Loose pattern bridges cannot steal another quantity's
+  number: when two patterns capture the same value on one line,
+  the shorter anchor-to-number bridge owns it.
+- **Citations**: bidirectional resolution (cited ⊆ provided,
+  provided cited or noted), three citation styles, reference-entry
+  year/DOI/title agreement with the materials (DOIs stripped
+  before year parsing so `example.chen2021` cannot masquerade as a
+  year), DOI format, over-citation flag.
+- **Claims**: ledger coverage (every planned claim written),
+  anchor resolution in-section, strength-vs-design gating,
+  discussion-anchored-in-results, research question stated and
+  answered, explicit unanchored-sentence inventory.
+- **Language**: causal-verb gating by design, absence overclaims,
+  significance wording vs reported p, hedge stacking, duplicate
+  sentences, over-long sentences, vague openers, terminology
+  variants, abbreviation first-use definition.
+- **Structure**: required sections present and in order, abstract
+  carries design + primary quantities, declaration fields present,
+  word limits (total and per-section), captions present with
+  supported numbers, every figure/table mentioned and declared.
+
+## Worked example (package sample, runnable verbatim)
+
+The sample is a fictional photocatalyst study. From the package
+root:
+
+```bash
+python3 scripts/check_manuscript.py sample/draft-flawed.md \
+  sample/manifest.json --claims sample/claims.json \
+  --out sample/report-flawed.json --md sample/report-flawed.md
+# exit 1 — 10 errors, 19 warnings: abstract 83.7 vs manifest 87.3,
+# 102 vs 120 runs, derived 48.2 vs recomputed 43.11, Figure 1
+# caption 83.7, phantom [wang2022] citation + entry, undeclared
+# Table 3, missing Data availability section + declaration,
+# "no effect on solution pH", hedge stacking, duplicate sentence,
+# MB never defined, claim C5 not written, RQ not stated,
+# 3 unanchored factual sentences.
+
+python3 scripts/check_manuscript.py sample/draft-corrected.md \
+  sample/manifest.json --claims sample/claims.json \
+  --out sample/report-corrected.json --md sample/report-corrected.md
+# exit 0 — 0 errors; claims 7/7 written and anchored, 0 unanchored;
+# one honest warning remains (chen2021 venue missing in the
+# materials) and one author placeholder (funding grant number).
+
+python3 scripts/paper_writing.py finalize --case sample/case.json \
+  --draft sample/draft-corrected.md --manifest sample/manifest.json \
+  --claims sample/claims.json --out /tmp/pw-out
+python3 scripts/paper_writing.py verify --case sample/case.json \
+  --out /tmp/pw-out
+# verify: PASS (status=partial) — partial because the sample
+# contract's journal_submission_id has no honest source and the
+# funding placeholder remains; both are declared, not hidden.
+
+python3 sample/selftest_v2.py
+# 63 passed, 0 failed — planted-defect variants for every checker
+# family plus a simulated platform-layout run of Steps 1–7,
+# tamper detection, and finalize determinism.
+```
+
+`sample/result.json` is the finalized sample output for inspection.
 
 ## Failure handling
 
-- **Materials insufficient for a required section**: write the
-  section with what the materials support, mark the missing parts
-  `[AUTHOR: ...]`, set `status: partial`, and list the gaps in
-  `uncertainties`. Never pad with generic filler.
-- **Conflicting materials**: follow Step 4.7; if the conflict
-  blocks a headline claim, state both values and downgrade the
-  claim's strength accordingly.
-- **Reference details incomplete** (no DOI/year in materials):
-  cite with what is provided, flag the missing field in the
-  report; do not complete it from memory.
-- **Figure without caption or data**: describe only what is
-  visible/provided; if the underlying data are absent, say the
-  figure is reproduced as provided and its values are not
-  independently verified.
-- **Unknown citation style**: default to author–year with a
-  consistently formatted reference list, and state the assumption
-  in `uncertainties`.
-- **Task asks for a rewrite/edit of an existing draft**: keep the
-  same inventory/manifest/checker loop; deliver `change_log.md`
-  recording each change with its reason and source.
-- **Very long materials**: inventory section by section; the
-  manifest, not memory, carries the numbers.
+- **Materials missing or unreadable**: build the manifest from what
+  exists, list the gap in `gaps`, draft what the materials support,
+  `[PENDING: ...]` the rest, finalize partial. Never fill a gap
+  from general knowledge.
+- **Case file unreadable**: `init`/`finalize` still write the
+  deliverable set with `case_id: null` and the problem recorded in
+  uncertainties; deliver partial.
+- **Checker exit 2** (output unwritable): fix the output path
+  permissions, re-run; do not hand-write a report.
+- **Budget nearly exhausted**: stop repairing, run finalize +
+  verify on the current draft. A verified partial set with honest
+  uncertainties is the correct deliverable; an unverified
+  "complete" is not.
+- **Revision tasks**: preserve the author's structure and wording
+  where they are consistent with the materials; record every
+  substantive change in the change log; re-run the full check —
+  revisions are where abstract/results drift re-enters.
 
-## Configuration
+## Boundaries (honest limits)
 
-- `language`: follow the task (draft in the language the task
-  specifies; keep citation keys and numbers unchanged).
-- `citation_style`: from venue requirements; default author–year.
-- `word_limit`: from requirements; checked when declared in the
-  manifest (`limits.word_count_max`).
-- Checker tolerances: numeric comparison is exact after
-  normalizing thousands separators and trailing zeros; percentages
-  and proportions of the same quantity must be declared as
-  separate manifest entries or aliases with `forms` (see template)
-  so the checker does not flag a legitimate 0.42 vs 42%.
-
-## Resources in this package
-
-- `scripts/check_manuscript.py` — stdlib-only consistency checker
-  (numeric consistency, untraceable numbers, citation resolution,
-  terminology, placeholders, structure). Exit 0 = no errors,
-  1 = errors found, 2 = bad input.
-- `templates/manifest.template.json` — manifest schema.
-- `templates/section-checklist.md` — per-section completeness
-  checklist for the final pass.
-- `sample/` — a worked sample: materials manifest, a draft with
-  planted inconsistencies, the checker output on it, and the
-  corrected draft passing clean. Samples are illustrative only;
-  they are not case answers.
+- The checker verifies consistency with the manifest, not the
+  truth of the manifest: a quantity transcribed wrongly from the
+  materials with a plausible source will pass. Transcription care
+  in Step 2 is load-bearing; `validate-manifest` enforces sources
+  and formula sanity, not transcription accuracy.
+- Citation *support* (does the cited work actually say this?) is a
+  reading judgment: the checker resolves keys, styles, and details,
+  and flags over-citation, but the section checklist step is where
+  support is judged.
+- Language scans are mechanical (verb lists, sentence length,
+  hedge counts). They catch the common overclaim shapes in English
+  and Chinese; they do not judge argument quality beyond the
+  ledger's anchor/strength/RQ structure.
+- Word counting is English word tokens + CJK characters, excluding
+  references and headings; venue counters may differ slightly.

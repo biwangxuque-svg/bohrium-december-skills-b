@@ -1,8 +1,7 @@
 {
- "query": "How many samples were actually processed, and how does that compare with the planned sample size?",
+ "query": "How many samples were actually processed planned sample size",
  "query_terms": [
   "actually",
-  "compare",
   "many",
   "planned",
   "processed",
@@ -28,7 +27,7 @@
     "samples",
     "size"
    ],
-   "query_term_coverage": 0.5,
+   "query_term_coverage": 0.571,
    "text": "The planned sample size is 150 samples, with 50 samples per site. Samples are incubated at 30 degrees Celsius for 48 hours before assay. Revision note: the sample size was increased from the earlier draft after the pilot variance estimate, and the incubation temperature was raised to match the assay kit specification."
   },
   {
@@ -45,8 +44,41 @@
     "processed",
     "samples"
    ],
-   "query_term_coverage": 0.375,
+   "query_term_coverage": 0.429,
    "text": "Field work is complete. Of the planned samples, 148 samples were collected and processed; two samples from site B were lost in transit and could not be replaced."
+  },
+  {
+   "chunk_id": "protocol_v2.md#p003",
+   "doc_id": "protocol_v2.md",
+   "path": "protocol_v2.md",
+   "version": "2",
+   "is_latest_version": true,
+   "paragraph": 3,
+   "heading": "Analysis",
+   "score": 2.2578,
+   "matched_terms": [
+    "activity",
+    "site",
+    "sites"
+   ],
+   "query_term_coverage": 0.231,
+   "text": "Enzyme activity will be compared across sites using one-way ANOVA at a significance level of 0.05. Site is treated as a fixed effect."
+  },
+  {
+   "chunk_id": "results_memo.md#p003",
+   "doc_id": "results_memo.md",
+   "path": "results_memo.md",
+   "version": null,
+   "is_latest_version": null,
+   "paragraph": 3,
+   "heading": "Results Memo — Enzyme Activity Study",
+   "score": 1.5046,
+   "matched_terms": [
+    "activity",
+    "site"
+   ],
+   "query_term_coverage": 0.154,
+   "text": "Preliminary analysis shows site C activity roughly 1.8 times site A. Final statistical testing is pending the completed dataset, so no p-values are available yet."
   },
   {
    "chunk_id": "protocol_v2.md#p001",
@@ -56,13 +88,60 @@
    "is_latest_version": true,
    "paragraph": 1,
    "heading": "Objective",
-   "score": 2.2006,
+   "score": 0.71,
    "matched_terms": [
-    "compare",
     "samples"
    ],
-   "query_term_coverage": 0.25,
+   "query_term_coverage": 0.143,
    "text": "This study measures enzyme activity in soil samples collected from three field sites, to compare activity levels across sites with different land-use histories."
   }
- ]
+ ],
+ "coverage": {
+  "docs_total": 6,
+  "docs_searched": [
+   "budget_notes.txt",
+   "protocol_v2.md",
+   "results_memo.md"
+  ],
+  "docs_excluded": [
+   {
+    "doc_id": "protocol_v1.md",
+    "reason": "superseded_version"
+   },
+   {
+    "doc_id": "protocol_v2_copy.md",
+    "reason": "duplicate_of:protocol_v2.md"
+   },
+   {
+    "doc_id": "scanned_report.pdf",
+    "reason": "not_indexed:no_text_layer"
+   }
+  ],
+  "docs_with_hits": [
+   "protocol_v2.md",
+   "results_memo.md"
+  ],
+  "chunks_searched": 8
+ },
+ "filters": {
+  "doc": null,
+  "doc_as_given": null,
+  "version": "latest",
+  "include_duplicates": false,
+  "min_score": 1.0,
+  "topk": 5
+ },
+ "question_id": "Q2",
+ "expansion": {
+  "added_terms": [
+   "activity",
+   "assay",
+   "collected",
+   "field",
+   "site",
+   "sites"
+  ],
+  "second_query": "How many samples were actually processed planned sample size activity assay collected field site sites",
+  "second_verdict": "evidence_found"
+ }
 }

@@ -1,0 +1,32 @@
+{
+  "questions": [
+    {
+      "answer": "<answer grounded in the notes>",
+      "citations": [
+        "n001"
+      ],
+      "qid": "cq001",
+      "reason": "",
+      "status": "answered",
+      "text": "<case question>"
+    },
+    {
+      "answer": "<what can be answered>",
+      "citations": [
+        "n002"
+      ],
+      "qid": "cq002",
+      "reason": "<what is missing>",
+      "status": "partial",
+      "text": "<case question>"
+    },
+    {
+      "answer": "",
+      "citations": [],
+      "qid": "cq003",
+      "reason": "<why the material cannot answer it>",
+      "status": "unanswerable",
+      "text": "<case question>"
+    }
+  ]
+}

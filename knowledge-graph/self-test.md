@@ -1,5 +1,69 @@
 # Self-test — 文献知识图谱构建（最小调用示例）
 
+## v2 自测（驱动脚本，真实运行）
+
+样本在 `sample/`：虚构两篇论文的图谱输入 `graph-input.json`（10 实体、8 关系，
+植入同名异物 attention 机制/认知一对、跨篇同名候选「光催化降解」一对、
+跨篇 pH 条件差异两条 claim）、契约样本 `case.json`（12 个契约字段含别名命名）、
+查询规格 `queries.json`、植入缺陷图谱 `graph-defects.json`。
+
+Worked example（与 SKILL.md 逐字命令一致）：
+
+```
+$ python3 kg_build.py --init --case sample/case.json --out /tmp/kg-out
+INIT: provisional artifact set written to /tmp/kg-out (status=partial)
+$ python3 kg_build.py --build --case sample/case.json --graph sample/graph-input.json --queries sample/queries.json --out sample/out
+BUILD: 10 entities, 8 relations, FLAGS 0, NOTES 1, status=ok
+$ python3 kg_build.py --verify --out sample/out
+... 11 项检查全 PASS ...
+VERIFY: PASS
+```
+
+真实结果要点：12 个契约字段全填（含 knowledge_graph/nodes/edges/query_results
+等别名映射）；4 个查询真实执行——邻域 3 条关系、路径 e002→e006 找到 stated
+2 跳、证据审计 2 条 claim 分 2 来源呈现、跨篇对齐 1 个实体被双源锚定；
+置信度按声明规则填充（stated 单锚 0.7/moderate、inferred 0.4/weak，16 条
+填充全记 change_log）；覆盖率两源均 1.0；锚点覆盖率实体/stated 关系均 1.0；
+同名异物以 rejected 决策保留分离、跨篇候选以 candidate 决策保留，均未误合并。
+产物 10 件：result.json、graph.json、triples.csv、nodes.csv、graph.graphml、
+graph.jsonld、graph.mmd、graph-summary.md、validation_report.json/.md。
+
+植入缺陷图谱（`graph-defects.json`，真值：part_of 环、supports+contradicts
+矛盾对、同条件数值冲突 80 vs 65、stated 缺锚、authored_by 类型违规、
+未决同名候选、无锚实体、标题未覆盖）：
+
+```
+$ python3 kg_build.py --build --case sample/case.json --graph sample/graph-defects.json --out /tmp/kg-def
+BUILD: 9 entities, 6 relations, FLAGS 8, NOTES 3, status=partial
+ FLAG: entity e009 (无锚孤儿): no anchor
+ FLAG: relation e001->e006 [uses]: stated relation without anchor (evidence missing)
+ FLAG: relation e001->e006 [authored_by]: type constraint violation (method -> metric)
+ FLAG: contradiction pair ['e004', 'e005']: both supports and contradicts asserted
+ FLAG: claim value conflict: metric 'm' under same conditions has values ['65', '80'] across ['e004', 'e005']
+ FLAG: cycle in part_of: e002 -> e003 -> e002
+ FLAG: undecided merge candidate: normalized name '同名物' shared by ['e007', 'e008']
+ FLAG: coverage: source paper-X heading '引言' not referenced by any anchor
+```
+
+8 类植入缺陷全部检出、无误报（NOTES 3 条为同名物/无锚实体的孤儿提示）。
+
+其他实测：坏 JSON 与缺失图谱文件均走兜底写出 10 件 partial 产物（exit 0，
+原因写入 uncertainties）；增量更新（--base 旧图 + 新论文图，新图复用 e001
+编号）正确重映射新材料为 e011、同名同型 e002 保留并追加锚点、关系端点
+同步重映射，change_log 逐条记录，FLAGS 0；未知契约字段 mystery_field_xyz
+诚实列 unfilled 并降 partial，--verify 对应项 FAIL；篡改 result.json 计数
+（entity_count=999）被 --verify 精确报 FAIL entity count reconciles；
+重跑产物逐字节一致；按平台布局模拟（技能复制到独立 weekly-skill 目录、
+SKILL.md 原文命令）同样 PASS。
+
+诚实边界：驱动校验的是结构与证据存在性，不判断实体语义真伪与关系方向
+是否符合原文（Step 7 人工方向复核不可替代）；置信度是声明式机械分级，
+不是统计置信区间；契约填充按字段名语义映射，完全陌生的字段名诚实留
+unfilled；同名候选检测基于规范化名称，语义同义但字面无关的别名仍靠
+执行者 Step 3 识别。
+
+## v1 自测记录（保留）
+
 以下源材料为**自测虚构示例**（非正式案例），用于演示完整流程：
 抽取 → 归一（带依据合并）→ 建边 → 校验 → 查询。
 

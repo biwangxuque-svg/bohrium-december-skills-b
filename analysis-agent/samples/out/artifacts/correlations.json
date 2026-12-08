@@ -1,0 +1,92 @@
+{
+  "top": [
+    {
+      "x": "dose",
+      "y": "response",
+      "n": 30,
+      "pearson": {
+        "r": 0.448529,
+        "p": 0.01292,
+        "ci95": [
+          0.105303,
+          0.696267
+        ],
+        "n": 30
+      },
+      "spearman": {
+        "p": 0.0,
+        "ci95": [
+          0.883242,
+          0.972942
+        ],
+        "n": 30,
+        "rho": 0.943333,
+        "method": "Spearman rank correlation (t approximation)"
+      },
+      "chosen": "spearman",
+      "decision": {
+        "rule": "skew/kurtosis heuristic failed -> Spearman headline",
+        "approx_normal": false
+      }
+    },
+    {
+      "x": "dose",
+      "y": "biomarker",
+      "n": 32,
+      "pearson": {
+        "r": 0.843598,
+        "p": 0.0,
+        "ci95": [
+          0.70117,
+          0.921283
+        ],
+        "n": 32
+      },
+      "spearman": {
+        "p": 0.0,
+        "ci95": [
+          0.886003,
+          0.972196
+        ],
+        "n": 32,
+        "rho": 0.943274,
+        "method": "Spearman rank correlation (t approximation)"
+      },
+      "chosen": "spearman",
+      "decision": {
+        "rule": "skew/kurtosis heuristic failed -> Spearman headline",
+        "approx_normal": false
+      }
+    },
+    {
+      "x": "response",
+      "y": "biomarker",
+      "n": 30,
+      "pearson": {
+        "r": 0.806969,
+        "p": 0.0,
+        "ci95": [
+          0.629818,
+          0.90432
+        ],
+        "n": 30
+      },
+      "spearman": {
+        "p": 0.0,
+        "ci95": [
+          0.818695,
+          0.956847
+        ],
+        "n": 30,
+        "rho": 0.910426,
+        "method": "Spearman rank correlation (t approximation)"
+      },
+      "chosen": "spearman",
+      "decision": {
+        "rule": "skew/kurtosis heuristic failed -> Spearman headline",
+        "approx_normal": false
+      }
+    }
+  ],
+  "pairs_computed": 3
+}

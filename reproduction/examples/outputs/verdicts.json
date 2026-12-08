@@ -1,236 +1,439 @@
 {
-  "targets_file": "targets.json",
-  "obtained_file": "obtained.json",
+  "case_id": "EXAMPLE-REPRO-001",
+  "grade_basis": {
+    "attempted": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5"
+    ],
+    "central_fatal_attributed": [],
+    "central_not_attemptable": [],
+    "flagged_central": [],
+    "match": [],
+    "mismatch": [
+      "T4"
+    ],
+    "near": [
+      "T5"
+    ],
+    "not_attemptable": [
+      "T6"
+    ],
+    "not_attempted": [],
+    "sub_case": null,
+    "variant_dependent": [
+      "T1",
+      "T2",
+      "T3"
+    ]
+  },
+  "overall_verdict": "partially_reproduced",
   "summary": {
-    "variant_dependent": 3,
     "mismatch": 1,
     "near": 1,
-    "not_attemptable": 1
+    "not_attemptable": 1,
+    "variant_dependent": 3
   },
   "verdicts": [
     {
+      "central": true,
+      "conditions": "threshold 0.5, 60-sample evaluation set (30 positive / 30 negative); tie rule at exactly 0.5 not stated; Appendix A normalization reading conflicts with Section 3 raw-score reading",
+      "flags": [],
       "id": "T1",
       "name": "accuracy",
+      "note": "at least one variant matches and at least one does not: an underspecified choice drives this target",
       "reported": 0.833,
+      "reported_ci": null,
       "reported_text": "83.3%",
+      "rounding_unit": 0.001,
       "source_locator": "Table 2, row 1",
-      "conditions": "threshold 0.5, 60-sample evaluation set (30 positive / 30 negative); tie rule at exactly 0.5 not stated; Appendix A normalization reading conflicts with Section 3 raw-score reading",
       "tolerance": {
         "type": "abs",
         "value": 0.005
       },
       "tolerance_abs": 0.005,
-      "rounding_unit": 0.001,
       "variants": [
         {
-          "variant": "ge_threshold",
-          "value": 0.85,
+          "basis": "outside_bands",
           "diff": 0.017000000000000015,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "perturbation": "base",
           "rel_diff": 0.02040816326530614,
-          "verdict": "mismatch",
-          "run_ref": "reproduce_example.py",
-          "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.85,
+            0.85
+          ],
+          "seed_values": [
+            0.85
+          ],
+          "value": 0.85,
+          "variant": "ge_threshold",
+          "verdict": "mismatch"
         },
         {
+          "basis": "within_tolerance",
+          "diff": 0.00033333333333340764,
+          "match_stability": 1.0,
+          "n_seeds": 1,
+          "perturbation": "base",
+          "rel_diff": 0.00040016006402569945,
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.8333333333333334,
+            0.8333333333333334
+          ],
+          "seed_values": [
+            0.8333333333333334
+          ],
+          "value": 0.8333333333333334,
           "variant": "gt_threshold",
-          "value": 0.8333333333333334,
-          "diff": 0.00033333333333340764,
-          "rel_diff": 0.00040016006402569945,
-          "verdict": "match",
-          "run_ref": "reproduce_example.py",
-          "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+          "verdict": "match"
         },
         {
-          "variant": "normalized_z0",
-          "value": 0.8333333333333334,
+          "basis": "within_tolerance",
           "diff": 0.00033333333333340764,
+          "match_stability": 1.0,
+          "n_seeds": 1,
+          "perturbation": "base",
           "rel_diff": 0.00040016006402569945,
-          "verdict": "match",
-          "run_ref": "reproduce_example.py",
-          "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.8333333333333334,
+            0.8333333333333334
+          ],
+          "seed_values": [
+            0.8333333333333334
+          ],
+          "value": 0.8333333333333334,
+          "variant": "normalized_z0",
+          "verdict": "match"
         }
       ],
-      "verdict": "variant_dependent",
-      "note": "at least one variant matches and at least one does not: an underspecified choice drives this target"
+      "verdict": "variant_dependent"
     },
     {
+      "central": true,
+      "conditions": "same classifier and evaluation set as T1",
+      "flags": [],
       "id": "T2",
       "name": "sensitivity",
+      "note": "at least one variant matches and at least one does not: an underspecified choice drives this target",
       "reported": 0.8,
+      "reported_ci": null,
       "reported_text": "80.0%",
+      "rounding_unit": 0.001,
       "source_locator": "Table 2, row 2",
-      "conditions": "same classifier and evaluation set as T1",
       "tolerance": {
         "type": "abs",
         "value": 0.005
       },
       "tolerance_abs": 0.005,
-      "rounding_unit": 0.001,
       "variants": [
         {
+          "basis": "outside_bands",
+          "diff": 0.033333333333333326,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "perturbation": "base",
+          "rel_diff": 0.04166666666666666,
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.8333333333333334,
+            0.8333333333333334
+          ],
+          "seed_values": [
+            0.8333333333333334
+          ],
+          "value": 0.8333333333333334,
           "variant": "ge_threshold",
-          "value": 0.8333333333333334,
-          "diff": 0.033333333333333326,
-          "rel_diff": 0.04166666666666666,
-          "verdict": "mismatch",
-          "run_ref": "reproduce_example.py",
-          "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+          "verdict": "mismatch"
         },
         {
-          "variant": "gt_threshold",
-          "value": 0.8,
+          "basis": "within_tolerance",
           "diff": 0.0,
+          "match_stability": 1.0,
+          "n_seeds": 1,
+          "perturbation": "base",
           "rel_diff": 0.0,
-          "verdict": "match",
-          "run_ref": "reproduce_example.py",
-          "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.8,
+            0.8
+          ],
+          "seed_values": [
+            0.8
+          ],
+          "value": 0.8,
+          "variant": "gt_threshold",
+          "verdict": "match"
         },
         {
-          "variant": "normalized_z0",
-          "value": 0.8333333333333334,
+          "basis": "outside_bands",
           "diff": 0.033333333333333326,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "perturbation": "base",
           "rel_diff": 0.04166666666666666,
-          "verdict": "mismatch",
-          "run_ref": "reproduce_example.py",
-          "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.8333333333333334,
+            0.8333333333333334
+          ],
+          "seed_values": [
+            0.8333333333333334
+          ],
+          "value": 0.8333333333333334,
+          "variant": "normalized_z0",
+          "verdict": "mismatch"
         }
       ],
-      "verdict": "variant_dependent",
-      "note": "at least one variant matches and at least one does not: an underspecified choice drives this target"
+      "verdict": "variant_dependent"
     },
     {
+      "central": true,
+      "conditions": "same classifier and evaluation set as T1",
+      "flags": [],
       "id": "T3",
       "name": "specificity",
+      "note": "at least one variant matches and at least one does not: an underspecified choice drives this target",
       "reported": 0.867,
+      "reported_ci": null,
       "reported_text": "86.7%",
+      "rounding_unit": 0.001,
       "source_locator": "Table 2, row 3",
-      "conditions": "same classifier and evaluation set as T1",
       "tolerance": {
         "type": "abs",
         "value": 0.005
       },
       "tolerance_abs": 0.005,
-      "rounding_unit": 0.001,
       "variants": [
         {
+          "basis": "within_tolerance",
+          "diff": -0.0003333333333332966,
+          "match_stability": 1.0,
+          "n_seeds": 1,
+          "perturbation": "base",
+          "rel_diff": -0.00038446751249515183,
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.8666666666666667,
+            0.8666666666666667
+          ],
+          "seed_values": [
+            0.8666666666666667
+          ],
+          "value": 0.8666666666666667,
           "variant": "ge_threshold",
-          "value": 0.8666666666666667,
-          "diff": -0.0003333333333332966,
-          "rel_diff": -0.00038446751249515183,
-          "verdict": "match",
-          "run_ref": "reproduce_example.py",
-          "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+          "verdict": "match"
         },
         {
+          "basis": "within_tolerance",
+          "diff": -0.0003333333333332966,
+          "match_stability": 1.0,
+          "n_seeds": 1,
+          "perturbation": "base",
+          "rel_diff": -0.00038446751249515183,
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.8666666666666667,
+            0.8666666666666667
+          ],
+          "seed_values": [
+            0.8666666666666667
+          ],
+          "value": 0.8666666666666667,
           "variant": "gt_threshold",
-          "value": 0.8666666666666667,
-          "diff": -0.0003333333333332966,
-          "rel_diff": -0.00038446751249515183,
-          "verdict": "match",
-          "run_ref": "reproduce_example.py",
-          "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+          "verdict": "match"
         },
         {
-          "variant": "normalized_z0",
-          "value": 0.8333333333333334,
+          "basis": "outside_bands",
           "diff": -0.03366666666666662,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "perturbation": "base",
           "rel_diff": -0.038831218762014556,
-          "verdict": "mismatch",
-          "run_ref": "reproduce_example.py",
-          "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.8333333333333334,
+            0.8333333333333334
+          ],
+          "seed_values": [
+            0.8333333333333334
+          ],
+          "value": 0.8333333333333334,
+          "variant": "normalized_z0",
+          "verdict": "mismatch"
         }
       ],
-      "verdict": "variant_dependent",
-      "note": "at least one variant matches and at least one does not: an underspecified choice drives this target"
+      "verdict": "variant_dependent"
     },
     {
+      "central": true,
+      "conditions": "evaluation set scores; AUC computation variant not stated",
+      "flags": [],
       "id": "T4",
       "name": "AUC",
       "reported": 0.91,
+      "reported_ci": null,
       "reported_text": "0.91",
+      "rounding_unit": 0.01,
       "source_locator": "Section 4, paragraph 1",
-      "conditions": "evaluation set scores; AUC computation variant not stated",
       "tolerance": {
         "type": "abs",
         "value": 0.005
       },
       "tolerance_abs": 0.005,
-      "rounding_unit": 0.01,
       "variants": [
         {
-          "variant": "rank_auc",
-          "value": 0.925,
-          "diff": 0.015000000000000013,
-          "rel_diff": 0.016483516483516498,
-          "verdict": "mismatch",
-          "run_ref": "reproduce_example.py",
-          "params_ref": null
-        },
-        {
-          "variant": "independent_recompute_full_roc",
-          "value": 0.925,
-          "diff": 0.015000000000000013,
-          "rel_diff": 0.016483516483516498,
-          "verdict": "mismatch",
-          "run_ref": "reproduce_example.py",
-          "params_ref": "discriminating check for implementation_difference"
-        },
-        {
-          "variant": "coarse_grid_auc",
-          "value": 0.9227777777777778,
+          "basis": "outside_bands",
           "diff": 0.012777777777777777,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "perturbation": "base",
           "rel_diff": 0.01404151404151404,
-          "verdict": "mismatch",
-          "run_ref": "reproduce_example.py",
-          "params_ref": "discriminating check for metric variant"
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.9227777777777778,
+            0.9227777777777778
+          ],
+          "seed_values": [
+            0.9227777777777778
+          ],
+          "value": 0.9227777777777778,
+          "variant": "coarse_grid_auc",
+          "verdict": "mismatch"
+        },
+        {
+          "basis": "outside_bands",
+          "diff": 0.015000000000000013,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "perturbation": "base",
+          "rel_diff": 0.016483516483516498,
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.925,
+            0.925
+          ],
+          "seed_values": [
+            0.925
+          ],
+          "value": 0.925,
+          "variant": "independent_recompute_full_roc",
+          "verdict": "mismatch"
+        },
+        {
+          "basis": "outside_bands",
+          "diff": 0.015000000000000013,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "perturbation": "base",
+          "rel_diff": 0.016483516483516498,
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.925,
+            0.925
+          ],
+          "seed_values": [
+            0.925
+          ],
+          "value": 0.925,
+          "variant": "rank_auc",
+          "verdict": "mismatch"
         }
       ],
       "verdict": "mismatch"
     },
     {
+      "central": true,
+      "conditions": "30 positive samples in evaluation set",
+      "flags": [],
       "id": "T5",
       "name": "mean positive score",
       "reported": 0.65,
+      "reported_ci": null,
       "reported_text": "0.65",
+      "rounding_unit": 0.01,
       "source_locator": "Section 4, paragraph 1",
-      "conditions": "30 positive samples in evaluation set",
       "tolerance": {
         "type": "abs",
         "value": 0.001
       },
       "tolerance_abs": 0.001,
-      "rounding_unit": 0.01,
       "variants": [
         {
-          "variant": "primary",
-          "value": 0.6527,
+          "basis": "rounding_unit",
           "diff": 0.0026999999999999247,
+          "match_stability": 0.0,
+          "n_seeds": 1,
+          "perturbation": "base",
           "rel_diff": 0.004153846153846038,
-          "verdict": "near",
-          "run_ref": "reproduce_example.py",
-          "params_ref": null
+          "run_refs": [
+            "R1"
+          ],
+          "seed_range": [
+            0.6527,
+            0.6527
+          ],
+          "seed_values": [
+            0.6527
+          ],
+          "value": 0.6527,
+          "variant": "primary",
+          "verdict": "near"
         }
       ],
       "verdict": "near"
     },
     {
+      "central": false,
+      "conditions": "external validation cohort; cohort size and composition not stated",
+      "flags": [],
       "id": "T6",
+      "missing": [
+        "external cohort per-sample scores and labels (paper states data available on request; not provided)"
+      ],
       "name": "external validation accuracy",
       "reported": 0.86,
+      "reported_ci": null,
       "reported_text": "86%",
+      "rounding_unit": 1.0,
       "source_locator": "Section 4, paragraph 1",
-      "conditions": "external validation cohort; cohort size and composition not stated",
       "tolerance": {
         "type": "abs",
         "value": 0.005
       },
       "tolerance_abs": 0.005,
-      "rounding_unit": 1.0,
       "variants": [],
-      "verdict": "not_attemptable",
-      "missing": [
-        "external cohort per-sample scores and labels (paper states data available on request; not provided)"
-      ]
+      "verdict": "not_attemptable"
     }
   ]
 }

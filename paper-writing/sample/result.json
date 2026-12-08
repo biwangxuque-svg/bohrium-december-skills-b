@@ -1,0 +1,516 @@
+{
+  "case_id": "sample-case-001",
+  "status": "partial",
+  "skill": "evidence-grounded-paper-writing",
+  "provisional": false,
+  "title": "Visible-Light Photocatalytic Degradation of Methylene Blue by a Composite Photocatalyst",
+  "manuscript": "# Visible-Light Photocatalytic Degradation of Methylene Blue by a Composite Photocatalyst\n\n## Abstract\n\nWe report a composite photocatalyst for the visible-light degradation of methylene blue. Across 120 independent runs, the catalyst achieved a degradation efficiency of 87.3% under the tested conditions, with a pseudo-first-order rate constant of k = 0.042 per minute. The improvement over the unmodified catalyst was statistically significant (p = 0.003). These results indicate that the composite is a promising candidate for dye wastewater treatment.\n\n## Introduction\n\nPhotocatalytic degradation is a widely studied route for removing organic dyes from wastewater [chen2021]. Kinetic modelling of heterogeneous photocatalysts provides the framework used here to compare catalyst variants [smith2020]. The stability of composite photocatalysts under repeated cycling has been examined by Park and Kim [park2021]. This study evaluates a composite photocatalyst for methylene blue (MB) degradation under visible light.\n\n## Methods\n\nThe composite photocatalyst was prepared by a hydrothermal route and tested in a batch reactor at 180 °C. Each condition was evaluated across 120 independent runs. Dye concentration was monitored spectrophotometrically, and degradation efficiency was calculated from the concentration change relative to the initial value.\n\n## Results\n\nAcross 120 independent runs, the composite achieved a degradation efficiency of 87.3% (Table 1). Relative to the unmodified catalyst (61.0%), the composite improved degradation efficiency by a relative improvement of 43.1%. The MB concentration decay followed pseudo-first-order kinetics with k = 0.042 per minute (Figure 1), and the kinetic fit is shown in Figure 2. The difference from the unmodified catalyst was statistically significant (p = 0.003).\n\n**Table 1.** Degradation efficiency across 120 independent runs for the composite and unmodified catalysts.\n\n**Figure 1.** MB concentration decay under visible-light irradiation; the composite reached a degradation efficiency of 87.3%.\n\n**Figure 2.** Pseudo-first-order kinetic fit of the concentration decay (k = 0.042 per minute).\n\n## Discussion\n\nThe removal efficiency of 87.3% compares favourably with previously reported composite systems [chen2021]. The kinetic behaviour is consistent with the modelling framework of Smith and Doe [smith2020]. Whether the composite retains this performance over repeated cycling, as examined for related systems by Park and Kim [park2021], remains to be established for the present material.\n\n## Conclusion\n\nThe composite photocatalyst degrades methylene blue efficiently under visible light, with a degradation efficiency of 87.3% and well-defined pseudo-first-order kinetics.\n\n## Data availability\n\nThe run-level data supporting these results are provided in the accompanying materials (run log and results table).\n\n## Funding\n\n[AUTHOR: confirm funding grant number]\n\n## References\n\n- [chen2021] Chen, L., Wu, H. (2021). Visible-light photocatalysis for dye removal. doi:10.0000/example.chen2021\n- [smith2020] Smith, J., Doe, A. (2020). Kinetic modelling of heterogeneous photocatalysts. Journal of Sample Catalysis. doi:10.0000/example.smith2020\n- [park2021] Park, J., Kim, S. (2021). Stability of composite photocatalysts under cycling. Sample Materials Letters. doi:10.0000/example.park2021\n",
+  "manuscript_file": "manuscript.md",
+  "manuscript_sha256": "73e38efb52f2ab8096eba6941504579bf87284e29acb1d7e31ae18be10834536",
+  "manuscript_sections": [
+    {
+      "name": "Visible-Light Photocatalytic Degradation of Methylene Blue by a Composite Photocatalyst",
+      "word_count": 0
+    },
+    {
+      "name": "Abstract",
+      "word_count": 59
+    },
+    {
+      "name": "Introduction",
+      "word_count": 59
+    },
+    {
+      "name": "Methods",
+      "word_count": 43
+    },
+    {
+      "name": "Results",
+      "word_count": 93
+    },
+    {
+      "name": "Discussion",
+      "word_count": 53
+    },
+    {
+      "name": "Conclusion",
+      "word_count": 19
+    },
+    {
+      "name": "Data availability",
+      "word_count": 17
+    },
+    {
+      "name": "Funding",
+      "word_count": 5
+    },
+    {
+      "name": "References",
+      "word_count": 47
+    }
+  ],
+  "fact_source_mapping": {
+    "quantities": [
+      {
+        "id": "degradation_efficiency",
+        "label": "degradation efficiency",
+        "value": 87.3,
+        "unit": "%",
+        "source": "materials/results.csv row 14",
+        "reported_in": {
+          "Abstract": [
+            87.3
+          ],
+          "Conclusion": [
+            87.3
+          ],
+          "Discussion": [
+            87.3
+          ],
+          "Results": [
+            87.3
+          ]
+        }
+      },
+      {
+        "id": "baseline_efficiency",
+        "label": "unmodified catalyst efficiency",
+        "value": 61.0,
+        "unit": "%",
+        "source": "materials/results.csv row 15",
+        "reported_in": {
+          "Results": [
+            61.0
+          ]
+        }
+      },
+      {
+        "id": "n_runs",
+        "label": "independent runs",
+        "value": 120.0,
+        "unit": "runs",
+        "source": "materials/run_log.csv",
+        "reported_in": {
+          "Abstract": [
+            120.0
+          ],
+          "Methods": [
+            120.0
+          ],
+          "Results": [
+            120.0
+          ]
+        }
+      },
+      {
+        "id": "temperature",
+        "label": "reaction temperature",
+        "value": 180.0,
+        "unit": "°C",
+        "source": "materials/protocol.md",
+        "reported_in": {
+          "Methods": [
+            180.0
+          ]
+        }
+      },
+      {
+        "id": "p_value",
+        "label": "p value",
+        "value": 0.003,
+        "unit": "",
+        "source": "materials/stats_output.txt",
+        "reported_in": {
+          "Abstract": [
+            0.003
+          ],
+          "Results": [
+            0.003
+          ]
+        }
+      },
+      {
+        "id": "rate_constant",
+        "label": "rate constant",
+        "value": 0.042,
+        "unit": "per minute",
+        "source": "materials/stats_output.txt",
+        "reported_in": {
+          "Abstract": [
+            0.042
+          ],
+          "Results": [
+            0.042
+          ]
+        }
+      },
+      {
+        "id": "relative_improvement",
+        "label": "relative improvement",
+        "value": 43.11475409836065,
+        "unit": "%",
+        "source": null,
+        "reported_in": {
+          "Results": [
+            43.1
+          ]
+        },
+        "derived": true,
+        "formula": "(degradation_efficiency - baseline_efficiency) / baseline_efficiency * 100"
+      }
+    ],
+    "references": [
+      {
+        "key": "chen2021",
+        "authors": "Chen, L., Wu, H.",
+        "year": 2021,
+        "title": "Visible-light photocatalysis for dye removal",
+        "venue": null,
+        "doi": "10.0000/example.chen2021",
+        "cited_in": [
+          "Discussion",
+          "Introduction"
+        ],
+        "in_reference_list": true
+      },
+      {
+        "key": "smith2020",
+        "authors": "Smith, J., Doe, A.",
+        "year": 2020,
+        "title": "Kinetic modelling of heterogeneous photocatalysts",
+        "venue": "Journal of Sample Catalysis",
+        "doi": "10.0000/example.smith2020",
+        "cited_in": [
+          "Discussion",
+          "Introduction"
+        ],
+        "in_reference_list": true
+      },
+      {
+        "key": "park2021",
+        "authors": "Park, J., Kim, S.",
+        "year": 2021,
+        "title": "Stability of composite photocatalysts under cycling",
+        "venue": "Sample Materials Letters",
+        "doi": "10.0000/example.park2021",
+        "cited_in": [
+          "Discussion",
+          "Introduction"
+        ],
+        "in_reference_list": true
+      }
+    ],
+    "figures_tables": [
+      {
+        "id": "Figure 1",
+        "kind": "figure",
+        "caption_source": "materials/fig1_caption.txt",
+        "supports": [
+          "degradation_efficiency"
+        ],
+        "caption_present": true,
+        "mentioned_in": [
+          "Results"
+        ]
+      },
+      {
+        "id": "Figure 2",
+        "kind": "figure",
+        "caption_source": "materials/fig2_caption.txt",
+        "supports": [
+          "rate_constant"
+        ],
+        "caption_present": true,
+        "mentioned_in": [
+          "Results"
+        ]
+      },
+      {
+        "id": "Table 1",
+        "kind": "table",
+        "caption_source": "materials/table1.csv",
+        "supports": [
+          "degradation_efficiency",
+          "n_runs"
+        ],
+        "caption_present": true,
+        "mentioned_in": [
+          "Results"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "C1",
+        "section": "Introduction",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "reference",
+            "ref": "chen2021",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "section": "Results",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "degradation_efficiency",
+            "ok": true,
+            "note": ""
+          },
+          {
+            "type": "table",
+            "ref": "Table 1",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C3",
+        "section": "Results",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "rate_constant",
+            "ok": true,
+            "note": ""
+          },
+          {
+            "type": "figure",
+            "ref": "Figure 1",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C4",
+        "section": "Results",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "p_value",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C5",
+        "section": "Results",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "relative_improvement",
+            "ok": true,
+            "note": ""
+          },
+          {
+            "type": "quantity",
+            "ref": "baseline_efficiency",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C6",
+        "section": "Discussion",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "reference",
+            "ref": "chen2021",
+            "ok": true,
+            "note": ""
+          },
+          {
+            "type": "quantity",
+            "ref": "degradation_efficiency",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "C7",
+        "section": "Conclusion",
+        "written": true,
+        "anchored": true,
+        "anchors": [
+          {
+            "type": "quantity",
+            "ref": "degradation_efficiency",
+            "ok": true,
+            "note": ""
+          }
+        ]
+      }
+    ]
+  },
+  "consistency": {
+    "errors": 0,
+    "warnings": 1,
+    "placeholders": 1,
+    "findings_by_type": {
+      "placeholder": 1,
+      "reference_field_missing": 1
+    },
+    "claims_total": 7,
+    "claims_written": 7,
+    "claims_anchored": 7,
+    "unanchored_claims": 0,
+    "manuscript_sha256": "73e38efb52f2ab8096eba6941504579bf87284e29acb1d7e31ae18be10834536",
+    "report_files": [
+      "consistency_report.json",
+      "consistency_report.md"
+    ]
+  },
+  "structure": {
+    "sections": [
+      {
+        "name": "Visible-Light Photocatalytic Degradation of Methylene Blue by a Composite Photocatalyst",
+        "word_count": 0
+      },
+      {
+        "name": "Abstract",
+        "word_count": 59
+      },
+      {
+        "name": "Introduction",
+        "word_count": 59
+      },
+      {
+        "name": "Methods",
+        "word_count": 43
+      },
+      {
+        "name": "Results",
+        "word_count": 93
+      },
+      {
+        "name": "Discussion",
+        "word_count": 53
+      },
+      {
+        "name": "Conclusion",
+        "word_count": 19
+      },
+      {
+        "name": "Data availability",
+        "word_count": 17
+      },
+      {
+        "name": "Funding",
+        "word_count": 5
+      },
+      {
+        "name": "References",
+        "word_count": 47
+      }
+    ],
+    "required_sections": [
+      {
+        "name": "Abstract",
+        "present": true
+      },
+      {
+        "name": "Introduction",
+        "present": true
+      },
+      {
+        "name": "Methods",
+        "present": true
+      },
+      {
+        "name": "Results",
+        "present": true
+      },
+      {
+        "name": "Discussion",
+        "present": true
+      },
+      {
+        "name": "Conclusion",
+        "present": true
+      },
+      {
+        "name": "Data availability",
+        "present": true
+      },
+      {
+        "name": "References",
+        "present": true
+      }
+    ],
+    "order_ok": true,
+    "declarations": [
+      {
+        "field": "Data availability",
+        "found": true,
+        "placeholder_only": false,
+        "declared_status": "provided"
+      },
+      {
+        "field": "Funding",
+        "found": true,
+        "placeholder_only": false,
+        "declared_status": "placeholder"
+      }
+    ],
+    "word_count_excl_references": 348,
+    "word_limit": 6000
+  },
+  "placeholders": [
+    {
+      "placeholder": "[AUTHOR: confirm funding grant number]",
+      "section": "Funding",
+      "line": 39
+    }
+  ],
+  "uncertainties": [
+    "[reference_field_missing] Reference [chen2021] lacks field(s) venue in the provided materials; flag for the author, do not reconstruct",
+    "output_contract fields with no honest source: journal_submission_id"
+  ],
+  "change_records": [
+    "Initial draft assembled from the provided materials against the materials manifest; see consistency report."
+  ],
+  "unfilled_contract_fields": [
+    "journal_submission_id"
+  ],
+  "consistency_summary": {
+    "errors": 0,
+    "warnings": 1,
+    "placeholders": 1,
+    "findings_by_type": {
+      "placeholder": 1,
+      "reference_field_missing": 1
+    },
+    "claims_total": 7,
+    "claims_written": 7,
+    "claims_anchored": 7,
+    "unanchored_claims": 0,
+    "manuscript_sha256": "73e38efb52f2ab8096eba6941504579bf87284e29acb1d7e31ae18be10834536",
+    "report_files": [
+      "consistency_report.json",
+      "consistency_report.md"
+    ]
+  },
+  "journal_submission_id": null
+}

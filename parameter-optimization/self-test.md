@@ -88,3 +88,151 @@ exit=2
   strong true effect, because OFAT data straddle the peak;
   the skill forbids trend claims from correlation alone and
   requires the surrogate/coverage view alongside.
+
+---
+
+# v2 iteration (after v1 attempt 150825 scored 0.0)
+
+v1's grader verdict was "did not find a complete,
+genuinely-derived solution": the replay produced no
+scoreable bundle. Script-side failure paths reproducible
+in v1: (1) the script wrote no `result.json` at all and
+never read `case.json`, so contract fields depended
+entirely on agent prose; (2) unreadable or schema-mismatched
+input exited 2 with zero artifacts; (3) runs with missing
+settings/responses were silently dropped; (4) an unknown
+categorical level crashed `normalize()`; (5) no evidence
+table with source anchors, no per-recommendation gain
+basis / risk / validation design, no self-check gate.
+
+v2 changes: `--case` ingestion (case_id + output_contract
+filled field-for-field); seven-artifact bundle written on
+every path including failures (partial fallback, exit 0);
+tolerant CSV ingestion (delimiter sniffing, unit-annotated
+headers, header mapping recorded); every input row
+dispositioned in `evidence_table.json/csv`; binned trends
+with run anchors and a noise gate; replicate-based noise
+estimate; run-order confounding check; feasible-region
+sampling with joint constraint-conflict amounts; surrogate
+quality grading (LOO/SD ratio + overfit-at-optimum) that
+demotes a weak surrogate's optimum to exploration and
+re-centers exploitation on the best observed run;
+recommendations with evidence anchors, gain-vs-noise
+standing, constraint slack, and explicit validation
+matrices (confirmation + single-variable / factorial);
+in-script self-check plus a `--verify` gate. All runs
+below are real executions of the v2 script.
+
+## A. Ground-truth case (regression)
+
+```
+python3 scripts/optimize_params.py --runs examples/prior_runs.csv \
+  --domains examples/domains.json --candidates examples/candidates.json \
+  --case examples/minimal/case.json --batch 6 --out-dir /tmp/po-test/A
+# status: complete, mode: normal, feasible runs: 18/19,
+# recommendations: 6, self_check: PASS
+python3 scripts/optimize_params.py --verify --out-dir /tmp/po-test/A
+# VERIFY PASS: status=complete, artifacts=7, recommendations=6
+```
+
+- Evidence table: 19 rows = 18 `used` + 1
+  `excluded_infeasible` (R19, T=230) — nothing dropped.
+- Surrogate: LOO RMSE 1.8885, response SD 46.04,
+  LOO/SD = 0.041 → quality `usable`; predicted optimum
+  (175, 40, 2.5) → 96.93 (true 99.5), same as v1.
+- REC-01 (exploit, basis `surrogate`) anchors
+  R12/R15/R11, predicted gain +23.21 vs best observed,
+  `above_noise` (replicate pooled SD 0.5587 from
+  R02/R06/R10); validation design = 2 confirmation
+  replicates + 4 single-variable neighbors.
+- Best true yield among the 6 recommendations: 99.5
+  (best observed true 74.0; optimum 100) — no regression.
+- Candidates: plan_A feasible, predicted 77.91;
+  plan_B/C rejected infeasible (T+10c = 245/250 > 240).
+- Cost: spent 5925 + batch 2305 = 8230 ≤ 12000,
+  remaining 3770, 15 further runs affordable.
+- Determinism: rerun produces byte-identical
+  `result.json`.
+
+## B. Noisy replicates (σ=4.0, 12 runs, 3 replicate groups)
+
+- Noise estimate: pooled SD 4.6934 from 3 replicate
+  groups (true σ=4.0).
+- Surrogate graded `weak` (LOO 14.95, LOO/SD 0.221,
+  overfit_at_optimum true: raw optimum predicted +111
+  over the best observed). Exploitation re-centered on
+  the champion (180, 40, 2.5); its probes report
+  `within_band_uncertainty` instead of claiming gains;
+  the demoted optimum (REC-04) carries the
+  `surrogate_overfit_suspect` risk and no quoted gain
+  without confirmation runs.
+
+## C. Constraint conflict (T+10c≤150 and T≥200)
+
+- `status: partial, mode: constraint_conflict`,
+  self_check PASS; feasible fraction 0/20000 samples.
+- Least-violating point (170, 30, 0.5); joint relaxation
+  needed: `T+10c<=150` by 25.0, `T>=200` by 30.0.
+- Two `relaxation_option` recommendations, each flagged
+  infeasible with a safety-confirmation item; no
+  executable parameter values are recommended.
+
+## D. Sparse data (3 runs)
+
+- `status: partial, mode: exploration_design`, no
+  surrogate fit; all 6 recommendations are exploration
+  points with `coverage_information` gain basis and no
+  predicted responses.
+
+## E. Messy input (unit headers, missing response, bad value, extra column)
+
+Headers `Temperature (°C), Time (min), Catalyst (g/L),
+Yield (%), operator` mapped correctly; dispositions:
+R01/R03/R05 `used`, R02 `excluded_missing_response`,
+R04 `excluded_unparseable` (`temperature_C='abc'`),
+R06 `excluded_infeasible` (T=230); the `operator`
+column is preserved as run conditions. Bundle written,
+status partial (exploration mode), self_check PASS.
+
+## F. Missing runs file
+
+Exit 0 with the full fallback bundle (7 artifacts):
+`status: partial`, case_id and all contract fields
+present, `partial_reasons` naming the FileNotFoundError,
+corrective steps in `validation_plan.md`. No fabricated
+recommendations.
+
+## G. Minimal worked example (`examples/minimal/`)
+
+6 runs / 2 parameters / 7 contract fields →
+`status: complete`, self_check PASS, `--verify` PASS,
+`unfilled_contract_fields: []`. Replicate pair
+(78.9/77.6) → pooled SD 0.9192. Trends honestly report
+`insufficient` (bins too thin) rather than claiming a
+direction from 6 points.
+
+## H. Categorical parameter + unknown level
+
+Solvent levels ethanol/water/dmso: level means
+51.67 / 34.33 / 48.0 with run anchors; a run with the
+unlisted level `methanol` is `excluded_infeasible`
+(v1 crashed here); all 6 recommendations feasible.
+
+## v2 known limits
+
+- Trend verdicts need ≥3 bins with n≥2; OFAT-shaped
+  histories often yield `insufficient` for secondary
+  parameters (honest, but conservative).
+- Surrogate quality thresholds (LOO/SD 0.6, overfit gap
+  2×LOO with ratio > 0.15) are declared heuristics, not
+  calibrated probabilities; confirmation replicates in
+  the validation design are the real arbiter.
+- Contract-field filling is semantic (exact → alias →
+  substring); a field with no derivable value is filled
+  as `undetermined` with a reason and forces `partial`.
+- Feasible-region sampling (20000 points) can miss a
+  feasible region smaller than ~1/20000 of the domain;
+  the conflict report states the sample size.
+- Cost arithmetic is only as good as the case's cost
+  model; absent a model, costs are 0 and flagged via the
+  contract's `basis` tags, not invented.

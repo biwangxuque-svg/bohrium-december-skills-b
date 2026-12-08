@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "command": "python3 scripts/reproduce_example.py examples/raw_data.csv --out-dir examples/outputs",
+      "exit_status": 0,
+      "output_ref": "examples/outputs/obtained.json; examples/outputs/checks.json",
+      "run_id": "R1",
+      "sanity_check": "pass: 60 rows (30 positive / 30 negative); confusion counts sum to 60 per variant; rank AUC vs full-ROC trapezoidal abs diff 0.0 (checks.json)",
+      "seed": null
+    },
+    {
+      "command": "python3 scripts/env_snapshot.py --out examples/outputs/env_snapshot.json examples/raw_data.csv examples/targets.json examples/paper-excerpt.md",
+      "exit_status": 0,
+      "output_ref": "examples/outputs/env_snapshot.json",
+      "run_id": "R2",
+      "sanity_check": "pass: snapshot written with input SHA-256 for all 3 inputs",
+      "seed": null
+    },
+    {
+      "command": "python3 scripts/compare_results.py examples/targets.json examples/outputs/obtained.json --out-dir examples/outputs",
+      "exit_status": 1,
+      "output_ref": "examples/outputs/verdicts.json (v1 cross-check)",
+      "run_id": "R3",
+      "sanity_check": "pass: v1 comparator cross-check; exit 1 expected (one mismatch present); verdicts agree with reproduce.py finalize",
+      "seed": null
+    }
+  ]
+}

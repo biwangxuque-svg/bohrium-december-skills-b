@@ -1,0 +1,329 @@
+{
+  "@context": {
+    "kg": "https://example.invalid/kg#"
+  },
+  "@graph": [
+    {
+      "@id": "kg:e001",
+      "@type": "kg:material",
+      "kg:aliases": [
+        "TiO2"
+      ],
+      "kg:anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以二氧化钛（TiO2）为光催化剂",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "kg:name": "二氧化钛"
+    },
+    {
+      "@id": "kg:e002",
+      "@type": "kg:method",
+      "kg:aliases": [],
+      "kg:anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "在紫外光照射下进行降解实验",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "kg:name": "紫外光照射"
+    },
+    {
+      "@id": "kg:e003",
+      "@type": "kg:metric",
+      "kg:aliases": [],
+      "kg:anchors": [
+        {
+          "locator": "p-A5",
+          "quote": "降解率达到92%",
+          "section": "结果",
+          "source_id": "paper-A"
+        },
+        {
+          "locator": "p-B3",
+          "quote": "降解率为61%",
+          "section": "结果",
+          "source_id": "paper-B"
+        }
+      ],
+      "kg:name": "降解率"
+    },
+    {
+      "@id": "kg:e004",
+      "@type": "kg:claim",
+      "kg:aliases": [],
+      "kg:anchors": [
+        {
+          "locator": "p-A5",
+          "quote": "pH=5时，60分钟降解率达到92%",
+          "section": "结果",
+          "source_id": "paper-A"
+        }
+      ],
+      "kg:name": "pH=5时降解率92%"
+    },
+    {
+      "@id": "kg:e005",
+      "@type": "kg:claim",
+      "kg:aliases": [],
+      "kg:anchors": [
+        {
+          "locator": "p-B3",
+          "quote": "pH=9时降解率为61%",
+          "section": "结果",
+          "source_id": "paper-B"
+        }
+      ],
+      "kg:name": "pH=9时降解率61%"
+    },
+    {
+      "@id": "kg:e006",
+      "@type": "kg:material",
+      "kg:aliases": [],
+      "kg:anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以甲基橙为目标污染物",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "kg:name": "甲基橙"
+    },
+    {
+      "@id": "kg:e007",
+      "@type": "kg:method",
+      "kg:aliases": [
+        "attention"
+      ],
+      "kg:anchors": [
+        {
+          "locator": "p-A7",
+          "quote": "注意力机制（attention）用于加权表面位点贡献",
+          "section": "讨论",
+          "source_id": "paper-A"
+        }
+      ],
+      "kg:name": "attention (mechanism)"
+    },
+    {
+      "@id": "kg:e008",
+      "@type": "kg:concept",
+      "kg:aliases": [
+        "attention"
+      ],
+      "kg:anchors": [
+        {
+          "locator": "p-B6",
+          "quote": "实验员的注意力（attention）状态被记录为协变量",
+          "section": "讨论",
+          "source_id": "paper-B"
+        }
+      ],
+      "kg:name": "attention (cognitive)"
+    },
+    {
+      "@id": "kg:e009",
+      "@type": "kg:task",
+      "kg:aliases": [],
+      "kg:anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "光催化降解甲基橙",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "kg:name": "光催化降解"
+    },
+    {
+      "@id": "kg:e010",
+      "@type": "kg:task",
+      "kg:aliases": [],
+      "kg:anchors": [
+        {
+          "locator": "p-B2",
+          "quote": "光催化降解在碱性条件下减弱",
+          "section": "方法",
+          "source_id": "paper-B"
+        }
+      ],
+      "kg:name": "光催化降解"
+    },
+    {
+      "@id": "kg:rel0",
+      "@type": "kg:Relation",
+      "kg:anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "在紫外光照射下以二氧化钛为光催化剂",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "kg:basis": "stated",
+      "kg:conditions": "",
+      "kg:confidence": 0.7,
+      "kg:evidenceStrength": "moderate",
+      "kg:from": {
+        "@id": "kg:e002"
+      },
+      "kg:relationType": "uses",
+      "kg:to": {
+        "@id": "kg:e001"
+      }
+    },
+    {
+      "@id": "kg:rel1",
+      "@type": "kg:Relation",
+      "kg:anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "以甲基橙为目标污染物",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "kg:basis": "stated",
+      "kg:conditions": "",
+      "kg:confidence": 0.7,
+      "kg:evidenceStrength": "moderate",
+      "kg:from": {
+        "@id": "kg:e001"
+      },
+      "kg:relationType": "uses",
+      "kg:to": {
+        "@id": "kg:e006"
+      }
+    },
+    {
+      "@id": "kg:rel2",
+      "@type": "kg:Relation",
+      "kg:anchors": [
+        {
+          "locator": "p-A5",
+          "quote": "降解率达到92%",
+          "section": "结果",
+          "source_id": "paper-A"
+        }
+      ],
+      "kg:basis": "stated",
+      "kg:conditions": "",
+      "kg:confidence": 0.7,
+      "kg:evidenceStrength": "moderate",
+      "kg:from": {
+        "@id": "kg:e003"
+      },
+      "kg:relationType": "measures",
+      "kg:to": {
+        "@id": "kg:e004"
+      }
+    },
+    {
+      "@id": "kg:rel3",
+      "@type": "kg:Relation",
+      "kg:anchors": [
+        {
+          "locator": "p-B3",
+          "quote": "降解率为61%",
+          "section": "结果",
+          "source_id": "paper-B"
+        }
+      ],
+      "kg:basis": "stated",
+      "kg:conditions": "",
+      "kg:confidence": 0.7,
+      "kg:evidenceStrength": "moderate",
+      "kg:from": {
+        "@id": "kg:e003"
+      },
+      "kg:relationType": "measures",
+      "kg:to": {
+        "@id": "kg:e005"
+      }
+    },
+    {
+      "@id": "kg:rel4",
+      "@type": "kg:Relation",
+      "kg:anchors": [],
+      "kg:basis": "inferred",
+      "kg:conditions": "",
+      "kg:confidence": 0.4,
+      "kg:evidenceStrength": "weak",
+      "kg:from": {
+        "@id": "kg:e004"
+      },
+      "kg:relationType": "contradicts",
+      "kg:to": {
+        "@id": "kg:e005"
+      }
+    },
+    {
+      "@id": "kg:rel5",
+      "@type": "kg:Relation",
+      "kg:anchors": [
+        {
+          "locator": "p-A7",
+          "quote": "注意力机制用于加权表面位点贡献",
+          "section": "讨论",
+          "source_id": "paper-A"
+        }
+      ],
+      "kg:basis": "stated",
+      "kg:conditions": "",
+      "kg:confidence": 0.7,
+      "kg:evidenceStrength": "moderate",
+      "kg:from": {
+        "@id": "kg:e007"
+      },
+      "kg:relationType": "uses",
+      "kg:to": {
+        "@id": "kg:e001"
+      }
+    },
+    {
+      "@id": "kg:rel6",
+      "@type": "kg:Relation",
+      "kg:anchors": [
+        {
+          "locator": "p-A2",
+          "quote": "光催化降解甲基橙",
+          "section": "方法",
+          "source_id": "paper-A"
+        }
+      ],
+      "kg:basis": "stated",
+      "kg:conditions": "",
+      "kg:confidence": 0.7,
+      "kg:evidenceStrength": "moderate",
+      "kg:from": {
+        "@id": "kg:e002"
+      },
+      "kg:relationType": "addresses",
+      "kg:to": {
+        "@id": "kg:e009"
+      }
+    },
+    {
+      "@id": "kg:rel7",
+      "@type": "kg:Relation",
+      "kg:anchors": [],
+      "kg:basis": "inferred",
+      "kg:conditions": "",
+      "kg:confidence": 0.4,
+      "kg:evidenceStrength": "weak",
+      "kg:from": {
+        "@id": "kg:e009"
+      },
+      "kg:relationType": "same_as_candidate",
+      "kg:to": {
+        "@id": "kg:e010"
+      }
+    }
+  ]
+}

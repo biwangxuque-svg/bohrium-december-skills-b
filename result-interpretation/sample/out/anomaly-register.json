@@ -1,0 +1,1301 @@
+{
+  "version": "2.0",
+  "metric": "fluorescence intensity (illustrative sample)",
+  "unit": "RFU",
+  "config": {
+    "iqr_k": 1.5,
+    "z_threshold": 3.0,
+    "modified_z_threshold": 3.5,
+    "batch_tolerance_pct": 15.0,
+    "min_replicates_for_outliers": 4,
+    "saturation_value": 250.0,
+    "outlier_severity_bands": "critical: |modified z|>7 or >3 IQR beyond fence; major: >5 or >1 IQR; minor: otherwise (single rule fired)",
+    "trend_noise_gate": "break requires non-overlapping IQRs or |delta| > 2xSE of the median-step difference"
+  },
+  "data_quality": {
+    "rows_total": 42,
+    "rows_used": 38,
+    "missing_values": [
+      {
+        "row": 21,
+        "condition": "dose_1",
+        "replicate": "r10",
+        "batch": "A",
+        "anchor": "workbook.xlsx:Results!B21"
+      },
+      {
+        "row": 41,
+        "condition": "dose_3",
+        "replicate": "r10",
+        "batch": "C",
+        "anchor": "workbook.xlsx:Results!B41"
+      },
+      {
+        "row": 42,
+        "condition": "dose_3",
+        "replicate": "r11",
+        "batch": "C",
+        "anchor": "workbook.xlsx:Results!B42"
+      },
+      {
+        "row": 43,
+        "condition": "dose_3",
+        "replicate": "r12",
+        "batch": "C",
+        "anchor": "workbook.xlsx:Results!B43"
+      }
+    ],
+    "non_numeric_values": [],
+    "parse_notes": [],
+    "duplicate_rows": [
+      {
+        "row": 20,
+        "duplicate_of_row": 12,
+        "condition": "dose_1",
+        "replicate": "r2",
+        "value": 118.0
+      }
+    ],
+    "units_seen_in_csv": [],
+    "delimiter": ",",
+    "columns_mapped": {
+      "condition": "condition",
+      "replicate": "replicate",
+      "value": "value",
+      "batch": "batch",
+      "timestamp": "order",
+      "source_ref": "source_ref"
+    },
+    "unit_matches_expectations": true
+  },
+  "condition_summaries": {
+    "control": {
+      "n": 9,
+      "mean": 100.0,
+      "median": 100.0,
+      "sd": 2.7386,
+      "min": 96.0,
+      "max": 104.0,
+      "q1": 98.0,
+      "q3": 102.0,
+      "iqr": 4.0,
+      "mad": 2.0,
+      "cv_pct": 2.74,
+      "mean_ci95": [
+        97.8949,
+        102.1051
+      ]
+    },
+    "dose_1": {
+      "n": 10,
+      "mean": 128.5,
+      "median": 120.5,
+      "sd": 14.9164,
+      "min": 117.0,
+      "max": 151.0,
+      "q1": 118.25,
+      "q3": 142.25,
+      "iqr": 24.0,
+      "mad": 2.5,
+      "cv_pct": 11.61,
+      "mean_ci95": [
+        117.8302,
+        139.1698
+      ]
+    },
+    "dose_2": {
+      "n": 9,
+      "mean": 169.3333,
+      "median": 152.0,
+      "sd": 23.9426,
+      "min": 148.0,
+      "max": 210.0,
+      "q1": 150.0,
+      "q3": 188.0,
+      "iqr": 38.0,
+      "mad": 4.0,
+      "cv_pct": 14.14,
+      "mean_ci95": [
+        150.9294,
+        187.7372
+      ]
+    },
+    "dose_3": {
+      "n": 10,
+      "mean": 142.2147,
+      "median": 146.5,
+      "sd": 59.7828,
+      "min": 0.147,
+      "max": 250.0,
+      "q1": 141.75,
+      "q3": 151.25,
+      "iqr": 9.5,
+      "mad": 5.5,
+      "cv_pct": 42.04,
+      "mean_ci95": [
+        99.4517,
+        184.9777
+      ]
+    }
+  },
+  "control_condition": "control",
+  "effect_sizes_vs_control": {
+    "dose_1": {
+      "diff": 28.5,
+      "se": 4.8045,
+      "ci95": [
+        17.6322,
+        39.3678
+      ],
+      "hedges_g": 2.4716,
+      "df": 9.7,
+      "ci95_bonferroni": [
+        16.9981,
+        40.0019
+      ],
+      "relative_to_control_pct": 28.5,
+      "median_diff": 20.5
+    },
+    "dose_2": {
+      "diff": 69.3333,
+      "se": 8.0329,
+      "ci95": [
+        50.8094,
+        87.8572
+      ],
+      "hedges_g": 3.875,
+      "df": 8.2,
+      "ci95_bonferroni": [
+        50.1027,
+        88.5639
+      ],
+      "relative_to_control_pct": 69.33,
+      "median_diff": 52.0
+    },
+    "dose_3": {
+      "diff": 42.2147,
+      "se": 18.927,
+      "ci95": [
+        -0.5982,
+        85.0276
+      ],
+      "hedges_g": 0.9262,
+      "df": 9.0,
+      "ci95_bonferroni": [
+        -3.0962,
+        87.5256
+      ],
+      "relative_to_control_pct": 42.21,
+      "median_diff": 46.5
+    }
+  },
+  "multiplicity": {
+    "comparisons_vs_control": 3,
+    "note": "3 comparisons vs control; ci95_bonferroni uses alpha=0.05/3. Unadjusted intervals overstate certainty as m grows."
+  },
+  "control_checks": [
+    {
+      "condition": "control",
+      "role": "control",
+      "expected": 100.0,
+      "tolerance_pct": 10.0,
+      "observed_mean": 100.0,
+      "observed_median": 100.0,
+      "deviation_pct_mean": 0.0,
+      "deviation_pct_median": 0.0,
+      "abs_deviation_mean": 0.0,
+      "mean_ci95": [
+        97.8949,
+        102.1051
+      ],
+      "expected_inside_ci95": true,
+      "status": "pass",
+      "source": "sample design note: control acceptance 100 RFU ±10%"
+    },
+    {
+      "condition": "dose_2",
+      "role": "treatment",
+      "expected": 150.0,
+      "tolerance_pct": 10.0,
+      "observed_mean": 169.3333,
+      "observed_median": 152.0,
+      "deviation_pct_mean": 12.89,
+      "deviation_pct_median": 1.33,
+      "abs_deviation_mean": 19.3333,
+      "mean_ci95": [
+        150.9294,
+        187.7372
+      ],
+      "expected_inside_ci95": false,
+      "status": "fail",
+      "source": "sample design note: dose_2 target 150 RFU ±10%"
+    }
+  ],
+  "trend": {
+    "order": [
+      "control",
+      "dose_1",
+      "dose_2",
+      "dose_3"
+    ],
+    "direction": "increasing",
+    "medians": {
+      "control": 100.0,
+      "dose_1": 120.5,
+      "dose_2": 152.0,
+      "dose_3": 146.5
+    },
+    "breaks": [],
+    "reversals_within_scatter": [
+      {
+        "from": "dose_2",
+        "to": "dose_3",
+        "median_from": 152.0,
+        "median_to": 146.5,
+        "delta": -5.5,
+        "delta_pct": -3.62,
+        "se_of_diff": 20.5205,
+        "iqr_overlap": true
+      }
+    ],
+    "plateaus": []
+  },
+  "anomalies": [
+    {
+      "id": "A1",
+      "type": "temporal_drift",
+      "severity": "major",
+      "condition": "control",
+      "replicate": null,
+      "value": null,
+      "rule": "|Spearman rho| >= 0.7 (n>=5)",
+      "evidence": "Spearman rho=1.0 between run order/time and value over n=9; first-half median 98.0, second-half median 101.0",
+      "anchor": null,
+      "candidate_layers": [
+        "experiment",
+        "data"
+      ],
+      "spearman_rho": 1.0,
+      "n": 9
+    },
+    {
+      "id": "A2",
+      "type": "outlier_point",
+      "severity": "critical",
+      "condition": "dose_1",
+      "replicate": "r1",
+      "value": 149.0,
+      "rule": "|modified z|=7.69 > 3.5 (MAD-based)",
+      "evidence": "value 149.0 vs condition median 120.5, IQR 24.0, MAD 2.5, n=10; deviation 28.5 (23.65% of median)",
+      "anchor": "workbook.xlsx:Results!B11",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "z": 1.374,
+      "modified_z": 7.689,
+      "fence_excess_iqr": null,
+      "csv_row": 11,
+      "batch": "C",
+      "channel": null
+    },
+    {
+      "id": "A3",
+      "type": "outlier_point",
+      "severity": "critical",
+      "condition": "dose_1",
+      "replicate": "r4",
+      "value": 151.0,
+      "rule": "|modified z|=8.23 > 3.5 (MAD-based)",
+      "evidence": "value 151.0 vs condition median 120.5, IQR 24.0, MAD 2.5, n=10; deviation 30.5 (25.31% of median)",
+      "anchor": "workbook.xlsx:Results!B14",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "z": 1.508,
+      "modified_z": 8.229,
+      "fence_excess_iqr": null,
+      "csv_row": 14,
+      "batch": "C",
+      "channel": null
+    },
+    {
+      "id": "A4",
+      "type": "outlier_point",
+      "severity": "critical",
+      "condition": "dose_1",
+      "replicate": "r7",
+      "value": 150.0,
+      "rule": "|modified z|=7.96 > 3.5 (MAD-based)",
+      "evidence": "value 150.0 vs condition median 120.5, IQR 24.0, MAD 2.5, n=10; deviation 29.5 (24.48% of median)",
+      "anchor": "workbook.xlsx:Results!B17",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "z": 1.441,
+      "modified_z": 7.959,
+      "fence_excess_iqr": null,
+      "csv_row": 17,
+      "batch": "C",
+      "channel": null
+    },
+    {
+      "id": "A5",
+      "type": "outlier_point",
+      "severity": "major",
+      "condition": "dose_2",
+      "replicate": "r1",
+      "value": 188.0,
+      "rule": "|modified z|=6.07 > 3.5 (MAD-based)",
+      "evidence": "value 188.0 vs condition median 152.0, IQR 38.0, MAD 4.0, n=9; deviation 36.0 (23.68% of median)",
+      "anchor": "workbook.xlsx:Results!B22",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "z": 0.78,
+      "modified_z": 6.071,
+      "fence_excess_iqr": null,
+      "csv_row": 22,
+      "batch": "C",
+      "channel": null
+    },
+    {
+      "id": "A6",
+      "type": "outlier_point",
+      "severity": "major",
+      "condition": "dose_2",
+      "replicate": "r4",
+      "value": 186.0,
+      "rule": "|modified z|=5.73 > 3.5 (MAD-based)",
+      "evidence": "value 186.0 vs condition median 152.0, IQR 38.0, MAD 4.0, n=9; deviation 34.0 (22.37% of median)",
+      "anchor": "workbook.xlsx:Results!B25",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "z": 0.696,
+      "modified_z": 5.733,
+      "fence_excess_iqr": null,
+      "csv_row": 25,
+      "batch": "C",
+      "channel": null
+    },
+    {
+      "id": "A7",
+      "type": "outlier_point",
+      "severity": "critical",
+      "condition": "dose_2",
+      "replicate": "r6",
+      "value": 210.0,
+      "rule": "|modified z|=9.78 > 3.5 (MAD-based)",
+      "evidence": "value 210.0 vs condition median 152.0, IQR 38.0, MAD 4.0, n=9; deviation 58.0 (38.16% of median)",
+      "anchor": "workbook.xlsx:Results!B27",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "z": 1.699,
+      "modified_z": 9.78,
+      "fence_excess_iqr": null,
+      "csv_row": 27,
+      "batch": "B",
+      "channel": null
+    },
+    {
+      "id": "A8",
+      "type": "outlier_point",
+      "severity": "major",
+      "condition": "dose_2",
+      "replicate": "r7",
+      "value": 190.0,
+      "rule": "|modified z|=6.41 > 3.5 (MAD-based)",
+      "evidence": "value 190.0 vs condition median 152.0, IQR 38.0, MAD 4.0, n=9; deviation 38.0 (25.0% of median)",
+      "anchor": "workbook.xlsx:Results!B28",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "z": 0.863,
+      "modified_z": 6.408,
+      "fence_excess_iqr": null,
+      "csv_row": 28,
+      "batch": "C",
+      "channel": null
+    },
+    {
+      "id": "A9",
+      "type": "outlier_point",
+      "severity": "critical",
+      "condition": "dose_3",
+      "replicate": "r3",
+      "value": 0.147,
+      "rule": "outside IQR fence [127.5, 165.5] (k=1.5); |modified z|=17.95 > 3.5 (MAD-based)",
+      "evidence": "value 0.147 vs condition median 146.5, IQR 9.5, MAD 5.5, n=10; deviation -146.353 (-99.9% of median)",
+      "anchor": "workbook.xlsx:Results!B33",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "z": -2.376,
+      "modified_z": -17.948,
+      "fence_excess_iqr": 13.406,
+      "csv_row": 33,
+      "batch": "C",
+      "channel": null
+    },
+    {
+      "id": "A10",
+      "type": "suspected_unit_factor",
+      "severity": "major",
+      "condition": "dose_3",
+      "replicate": "r3",
+      "value": 0.147,
+      "rule": "ratio to condition median within 2% of 10/100/1000 (or reciprocal)",
+      "evidence": "value 0.147 is 0.001x the condition median 146.5, within 2% of factor 0.001; implied corrected value 147.0",
+      "anchor": "workbook.xlsx:Results!B33",
+      "candidate_layers": [
+        "data"
+      ],
+      "ratio": 0.001,
+      "factor": 0.001,
+      "implied_corrected": 147.0,
+      "csv_row": 33,
+      "batch": "C"
+    },
+    {
+      "id": "A11",
+      "type": "outlier_point",
+      "severity": "critical",
+      "condition": "dose_3",
+      "replicate": "r8",
+      "value": 250.0,
+      "rule": "outside IQR fence [127.5, 165.5] (k=1.5); |modified z|=12.69 > 3.5 (MAD-based)",
+      "evidence": "value 250.0 vs condition median 146.5, IQR 9.5, MAD 5.5, n=10; deviation 103.5 (70.65% of median)",
+      "anchor": "workbook.xlsx:Results!B38",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
+      "z": 1.803,
+      "modified_z": 12.693,
+      "fence_excess_iqr": 8.895,
+      "csv_row": 38,
+      "batch": "B",
+      "channel": null
+    },
+    {
+      "id": "A12",
+      "type": "instrument_saturation",
+      "severity": "major",
+      "condition": "dose_3",
+      "replicate": "r8",
+      "value": 250.0,
+      "rule": "saturation_value from expectations",
+      "evidence": "value 250.0 >= saturation_value 250.0; true value unknown (>= reading), censored",
+      "anchor": "workbook.xlsx:Results!B38",
+      "candidate_layers": [
+        "experiment",
+        "data"
+      ],
+      "csv_row": 38,
+      "batch": "B"
+    },
+    {
+      "id": "A13",
+      "type": "batch_effect",
+      "severity": "major",
+      "condition": "dose_1",
+      "replicate": null,
+      "value": null,
+      "rule": "|batch median deviation| > 15.0%",
+      "evidence": "batch C median 150.0 deviates 24.48% from condition median 120.5 (batch mean 150.0, batch n=3)",
+      "anchor": null,
+      "candidate_layers": [
+        "experiment"
+      ],
+      "batch": "C",
+      "batch_median": 150.0,
+      "batch_mean": 150.0,
+      "deviation_pct": 24.48
+    },
+    {
+      "id": "A14",
+      "type": "batch_effect",
+      "severity": "major",
+      "condition": "dose_2",
+      "replicate": null,
+      "value": null,
+      "rule": "|batch median deviation| > 15.0%",
+      "evidence": "batch C median 188.0 deviates 23.68% from condition median 152.0 (batch mean 188.0, batch n=3)",
+      "anchor": null,
+      "candidate_layers": [
+        "experiment"
+      ],
+      "batch": "C",
+      "batch_median": 188.0,
+      "batch_mean": 188.0,
+      "deviation_pct": 23.68
+    },
+    {
+      "id": "A15",
+      "type": "systematic_batch_shift",
+      "severity": "major",
+      "condition": null,
+      "replicate": null,
+      "value": null,
+      "rule": "same-sign |batch deviation| > 15.0% in >=2 conditions",
+      "evidence": "batch C deviates in the same direction beyond 15.0% in 2 conditions: dose_1 24.48%, dose_2 23.68%; a batch-level cause (preparation, calibration, day) is favored over condition-specific causes",
+      "anchor": null,
+      "candidate_layers": [
+        "experiment"
+      ],
+      "batch": "C",
+      "conditions": [
+        "dose_1",
+        "dose_2"
+      ]
+    },
+    {
+      "id": "A16",
+      "type": "duplicate_row",
+      "severity": "minor",
+      "condition": "dose_1",
+      "replicate": "r2",
+      "value": 118.0,
+      "rule": "exact duplicate row",
+      "evidence": "row 20 exactly duplicates row 12 (condition/replicate/value/batch)",
+      "anchor": null,
+      "candidate_layers": [
+        "data"
+      ]
+    },
+    {
+      "id": "A17",
+      "type": "replicate_id_conflict",
+      "severity": "minor",
+      "condition": "dose_3",
+      "replicate": "r5",
+      "value": 147.0,
+      "rule": "same condition+replicate id, different values",
+      "evidence": "replicate id 'r5' appears with two values 144.0 (row 35) and 147.0 (row 40)",
+      "anchor": "workbook.xlsx:Results!B40",
+      "candidate_layers": [
+        "data"
+      ]
+    },
+    {
+      "id": "A18",
+      "type": "patterned_missingness",
+      "severity": "major",
+      "condition": "dose_3",
+      "replicate": null,
+      "value": null,
+      "rule": ">=60% of missing values in one condition/batch (n_missing>=3)",
+      "evidence": "3 of 4 missing values concentrate in condition 'dose_3'; patterned missingness is evidence, not a nuisance",
+      "anchor": null,
+      "candidate_layers": [
+        "experiment",
+        "data"
+      ],
+      "dimension": "condition",
+      "group": "dose_3",
+      "missing_in_group": 3,
+      "missing_total": 4
+    },
+    {
+      "id": "A19",
+      "type": "patterned_missingness",
+      "severity": "major",
+      "condition": null,
+      "replicate": null,
+      "value": null,
+      "rule": ">=60% of missing values in one condition/batch (n_missing>=3)",
+      "evidence": "3 of 4 missing values concentrate in batch 'C'; patterned missingness is evidence, not a nuisance",
+      "anchor": null,
+      "candidate_layers": [
+        "experiment",
+        "data"
+      ],
+      "dimension": "batch",
+      "group": "C",
+      "missing_in_group": 3,
+      "missing_total": 4
+    },
+    {
+      "id": "A20",
+      "type": "expectation_deviation",
+      "severity": "major",
+      "condition": "dose_2",
+      "replicate": null,
+      "value": null,
+      "rule": "|deviation| > tolerance_pct=10.0% (mean and median both checked)",
+      "evidence": "observed mean 169.3333 (dev 12.89%) and median 152.0 (dev 1.33%) vs expected 150.0: tolerance ±10.0% exceeded by mean only (outlier-sensitive; check median); expected outside the 95% CI of the mean [150.9294, 187.7372]",
+      "anchor": null,
+      "candidate_layers": [
+        "mechanism",
+        "experiment",
+        "data"
+      ],
+      "expected": 150.0,
+      "observed_mean": 169.3333,
+      "observed_median": 152.0,
+      "deviation_pct": 12.89,
+      "expected_inside_ci95": false
+    },
+    {
+      "id": "A21",
+      "type": "internal_inconsistency",
+      "severity": "major",
+      "condition": "dose_1",
+      "replicate": null,
+      "value": null,
+      "rule": "reported summary vs recomputed mismatch > 0.5%",
+      "evidence": "reported mean 135.0 does not recompute from raw rows: recomputed 128.5 (rel. diff 5.06%)",
+      "anchor": null,
+      "candidate_layers": [
+        "data",
+        "statistics"
+      ],
+      "field": "mean",
+      "reported": 135.0,
+      "recomputed": 128.5,
+      "source": "workbook summary sheet"
+    }
+  ],
+  "exclusions": [
+    {
+      "anomaly_id": "A1",
+      "type": "temporal_drift",
+      "action": "keep",
+      "reason": "Drift is symmetric around the control mean (96->104, mean 100.0); control verdict unaffected, drift reported as a run-quality finding"
+    },
+    {
+      "anomaly_id": "A2",
+      "type": "outlier_point",
+      "action": "keep",
+      "reason": "Batch C shift is real data; excluding would hide A13/A15. Batch-stratified medians reported"
+    },
+    {
+      "anomaly_id": "A3",
+      "type": "outlier_point",
+      "action": "keep",
+      "reason": "Batch C shift is real data; see A2"
+    },
+    {
+      "anomaly_id": "A4",
+      "type": "outlier_point",
+      "action": "keep",
+      "reason": "Batch C shift is real data; see A2"
+    },
+    {
+      "anomaly_id": "A5",
+      "type": "outlier_point",
+      "action": "keep",
+      "reason": "Batch C shift is real data; see A2"
+    },
+    {
+      "anomaly_id": "A6",
+      "type": "outlier_point",
+      "action": "keep",
+      "reason": "Batch C shift is real data; see A2"
+    },
+    {
+      "anomaly_id": "A7",
+      "type": "outlier_point",
+      "action": "exclude",
+      "reason": "Single-well outlier (modified z=9.78), batch siblings normal; excluded from dose_2 mean-based summaries, sensitivity computed",
+      "sensitivity": {
+        "condition": "dose_2",
+        "mean_with": 169.3333,
+        "mean_without": 164.25,
+        "median_with": 152.0,
+        "median_without": 151.5,
+        "n_with": 9,
+        "n_without": 8
+      }
+    },
+    {
+      "anomaly_id": "A8",
+      "type": "outlier_point",
+      "action": "keep",
+      "reason": "Batch C shift is real data; see A2"
+    },
+    {
+      "anomaly_id": "A9",
+      "type": "outlier_point",
+      "action": "exclude",
+      "reason": "Unit-factor artifact (0.147 vs implied 147.0); excluded pending raw-export confirmation, sensitivity computed",
+      "sensitivity": {
+        "condition": "dose_3",
+        "mean_with": 142.2147,
+        "mean_without": 158.0,
+        "median_with": 146.5,
+        "median_without": 147.0,
+        "n_with": 10,
+        "n_without": 9
+      }
+    },
+    {
+      "anomaly_id": "A10",
+      "type": "suspected_unit_factor",
+      "action": "exclude",
+      "reason": "Same physical point as A9; excluded with it",
+      "sensitivity": {
+        "condition": "dose_3",
+        "mean_with": 142.2147,
+        "mean_without": 158.0,
+        "median_with": 146.5,
+        "median_without": 147.0,
+        "n_with": 10,
+        "n_without": 9
+      }
+    },
+    {
+      "anomaly_id": "A11",
+      "type": "outlier_point",
+      "action": "exclude",
+      "reason": "Saturated/censored reading (>=250); excluded from mean-based summaries, retained in register as censored",
+      "sensitivity": {
+        "condition": "dose_3",
+        "mean_with": 142.2147,
+        "mean_without": 130.2386,
+        "median_with": 146.5,
+        "median_without": 146.0,
+        "n_with": 10,
+        "n_without": 9
+      }
+    },
+    {
+      "anomaly_id": "A12",
+      "type": "instrument_saturation",
+      "action": "exclude",
+      "reason": "Same physical point as A11; excluded with it",
+      "sensitivity": {
+        "condition": "dose_3",
+        "mean_with": 142.2147,
+        "mean_without": 130.2386,
+        "median_with": 146.5,
+        "median_without": 146.0,
+        "n_with": 10,
+        "n_without": 9
+      }
+    },
+    {
+      "anomaly_id": "A13",
+      "type": "batch_effect",
+      "action": "keep",
+      "reason": "Batch finding, not a point exclusion; batch-stratified reporting applied"
+    },
+    {
+      "anomaly_id": "A14",
+      "type": "batch_effect",
+      "action": "keep",
+      "reason": "Batch finding; see A13"
+    },
+    {
+      "anomaly_id": "A15",
+      "type": "systematic_batch_shift",
+      "action": "keep",
+      "reason": "Systematic batch finding; drives the batch C rerun recommendation"
+    },
+    {
+      "anomaly_id": "A18",
+      "type": "patterned_missingness",
+      "action": "keep",
+      "reason": "Missingness is itself evidence; dose_3 claims capped until batch C is repeated"
+    },
+    {
+      "anomaly_id": "A19",
+      "type": "patterned_missingness",
+      "action": "keep",
+      "reason": "Same missingness pattern as A18 (batch dimension)"
+    },
+    {
+      "anomaly_id": "A20",
+      "type": "expectation_deviation",
+      "action": "keep",
+      "reason": "Deviation is mean-only and explained by A7 + batch C; median verdict (pass) governs, both reported"
+    },
+    {
+      "anomaly_id": "A21",
+      "type": "internal_inconsistency",
+      "action": "keep",
+      "reason": "Recomputed values used throughout; reported summary flagged, not propagated"
+    }
+  ],
+  "rows": [
+    {
+      "condition": "control",
+      "replicate": "r1",
+      "value": 96.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 1.0,
+      "unit": null,
+      "csv_row": 2,
+      "anchor": "workbook.xlsx:Results!B2",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r2",
+      "value": 99.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 4.0,
+      "unit": null,
+      "csv_row": 3,
+      "anchor": "workbook.xlsx:Results!B3",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r3",
+      "value": 102.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 7.0,
+      "unit": null,
+      "csv_row": 4,
+      "anchor": "workbook.xlsx:Results!B4",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r4",
+      "value": 97.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 2.0,
+      "unit": null,
+      "csv_row": 5,
+      "anchor": "workbook.xlsx:Results!B5",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r5",
+      "value": 100.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 5.0,
+      "unit": null,
+      "csv_row": 6,
+      "anchor": "workbook.xlsx:Results!B6",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r6",
+      "value": 103.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 8.0,
+      "unit": null,
+      "csv_row": 7,
+      "anchor": "workbook.xlsx:Results!B7",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r7",
+      "value": 98.0,
+      "batch": "C",
+      "channel": null,
+      "timestamp": 3.0,
+      "unit": null,
+      "csv_row": 8,
+      "anchor": "workbook.xlsx:Results!B8",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r8",
+      "value": 101.0,
+      "batch": "C",
+      "channel": null,
+      "timestamp": 6.0,
+      "unit": null,
+      "csv_row": 9,
+      "anchor": "workbook.xlsx:Results!B9",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r9",
+      "value": 104.0,
+      "batch": "C",
+      "channel": null,
+      "timestamp": 9.0,
+      "unit": null,
+      "csv_row": 10,
+      "anchor": "workbook.xlsx:Results!B10",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r1",
+      "value": 149.0,
+      "batch": "C",
+      "channel": null,
+      "timestamp": 1.0,
+      "unit": null,
+      "csv_row": 11,
+      "anchor": "workbook.xlsx:Results!B11",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r2",
+      "value": 118.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 2.0,
+      "unit": null,
+      "csv_row": 12,
+      "anchor": "workbook.xlsx:Results!B12",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r3",
+      "value": 120.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 3.0,
+      "unit": null,
+      "csv_row": 13,
+      "anchor": "workbook.xlsx:Results!B13",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r4",
+      "value": 151.0,
+      "batch": "C",
+      "channel": null,
+      "timestamp": 4.0,
+      "unit": null,
+      "csv_row": 14,
+      "anchor": "workbook.xlsx:Results!B14",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r5",
+      "value": 119.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 5.0,
+      "unit": null,
+      "csv_row": 15,
+      "anchor": "workbook.xlsx:Results!B15",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r6",
+      "value": 122.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 6.0,
+      "unit": null,
+      "csv_row": 16,
+      "anchor": "workbook.xlsx:Results!B16",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r7",
+      "value": 150.0,
+      "batch": "C",
+      "channel": null,
+      "timestamp": 7.0,
+      "unit": null,
+      "csv_row": 17,
+      "anchor": "workbook.xlsx:Results!B17",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r8",
+      "value": 121.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 8.0,
+      "unit": null,
+      "csv_row": 18,
+      "anchor": "workbook.xlsx:Results!B18",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r9",
+      "value": 117.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 9.0,
+      "unit": null,
+      "csv_row": 19,
+      "anchor": "workbook.xlsx:Results!B19",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r2",
+      "value": 118.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 2.0,
+      "unit": null,
+      "csv_row": 20,
+      "anchor": "workbook.xlsx:Results!B20",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r1",
+      "value": 188.0,
+      "batch": "C",
+      "channel": null,
+      "timestamp": 3.0,
+      "unit": null,
+      "csv_row": 22,
+      "anchor": "workbook.xlsx:Results!B22",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r2",
+      "value": 148.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 1.0,
+      "unit": null,
+      "csv_row": 23,
+      "anchor": "workbook.xlsx:Results!B23",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r3",
+      "value": 150.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 5.0,
+      "unit": null,
+      "csv_row": 24,
+      "anchor": "workbook.xlsx:Results!B24",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r4",
+      "value": 186.0,
+      "batch": "C",
+      "channel": null,
+      "timestamp": 8.0,
+      "unit": null,
+      "csv_row": 25,
+      "anchor": "workbook.xlsx:Results!B25",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r5",
+      "value": 151.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 2.0,
+      "unit": null,
+      "csv_row": 26,
+      "anchor": "workbook.xlsx:Results!B26",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r6",
+      "value": 210.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 9.0,
+      "unit": null,
+      "csv_row": 27,
+      "anchor": "workbook.xlsx:Results!B27",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r7",
+      "value": 190.0,
+      "batch": "C",
+      "channel": null,
+      "timestamp": 6.0,
+      "unit": null,
+      "csv_row": 28,
+      "anchor": "workbook.xlsx:Results!B28",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r8",
+      "value": 149.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 4.0,
+      "unit": null,
+      "csv_row": 29,
+      "anchor": "workbook.xlsx:Results!B29",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r9",
+      "value": 152.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 7.0,
+      "unit": null,
+      "csv_row": 30,
+      "anchor": "workbook.xlsx:Results!B30",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r1",
+      "value": 138.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 2.0,
+      "unit": null,
+      "csv_row": 31,
+      "anchor": "workbook.xlsx:Results!B31",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r2",
+      "value": 155.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 7.0,
+      "unit": null,
+      "csv_row": 32,
+      "anchor": "workbook.xlsx:Results!B32",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r3",
+      "value": 0.147,
+      "batch": "C",
+      "channel": null,
+      "timestamp": 4.0,
+      "unit": null,
+      "csv_row": 33,
+      "anchor": "workbook.xlsx:Results!B33",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r4",
+      "value": 152.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 9.0,
+      "unit": null,
+      "csv_row": 34,
+      "anchor": "workbook.xlsx:Results!B34",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r5",
+      "value": 144.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 1.0,
+      "unit": null,
+      "csv_row": 35,
+      "anchor": "workbook.xlsx:Results!B35",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r6",
+      "value": 149.0,
+      "batch": "C",
+      "channel": null,
+      "timestamp": 8.0,
+      "unit": null,
+      "csv_row": 36,
+      "anchor": "workbook.xlsx:Results!B36",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r7",
+      "value": 141.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": 5.0,
+      "unit": null,
+      "csv_row": 37,
+      "anchor": "workbook.xlsx:Results!B37",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r8",
+      "value": 250.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 3.0,
+      "unit": null,
+      "csv_row": 38,
+      "anchor": "workbook.xlsx:Results!B38",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r9",
+      "value": 146.0,
+      "batch": "C",
+      "channel": null,
+      "timestamp": 6.0,
+      "unit": null,
+      "csv_row": 39,
+      "anchor": "workbook.xlsx:Results!B39",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r5",
+      "value": 147.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": 1.0,
+      "unit": null,
+      "csv_row": 40,
+      "anchor": "workbook.xlsx:Results!B40",
+      "parse_note": null
+    }
+  ],
+  "notes": [
+    "Script flags candidates under stated thresholds; it does not decide causes or exclude points.",
+    "Cause candidates are recorded in cause-worksheet.json under the four-layer framework; verify enforces structure.",
+    "Every exclusion decision must be recorded with a reason; sensitivity is computed by the script."
+  ]
+}

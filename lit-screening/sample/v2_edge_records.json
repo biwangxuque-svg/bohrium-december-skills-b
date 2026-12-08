@@ -1,0 +1,97 @@
+[
+ {
+  "id": "X01",
+  "title": "Retrieval-augmented generation for clinical question answering",
+  "authors": [
+   "Doe, Jane"
+  ],
+  "year": 2025,
+  "abstract": "We evaluated retrieval-augmented generation on clinical questions; accuracy improved with confidence interval reporting.",
+  "source": "PubMed",
+  "doi": "10.1000/x.01",
+  "type": "cohort",
+  "fulltext_available": false
+ },
+ {
+  "id": "X01",
+  "title": "Retrieval-augmented generation for clinical question answering",
+  "authors": [
+   "Doe, Jane"
+  ],
+  "year": 2025,
+  "abstract": "Duplicate-id re-export of X01.",
+  "source": "Embase",
+  "doi": "10.1000/x.01",
+  "type": "cohort",
+  "fulltext_available": false
+ },
+ {
+  "id": "X02",
+  "title": "",
+  "authors": [
+   "No, Title"
+  ],
+  "year": 2024,
+  "abstract": "Record with empty title.",
+  "source": "PubMed",
+  "type": "other"
+ },
+ {
+  "id": "X03",
+  "title": "Retrieval-augmented biomedical question answering without year",
+  "authors": [
+   "Smith, Ann"
+  ],
+  "abstract": "A retrieval-augmented system for biomedical question answering; accuracy assessed.",
+  "source": "arXiv",
+  "type": "preprint",
+  "fulltext_available": false
+ },
+ {
+  "id": "X04",
+  "title": "Retrieval-augmented generation in medical question answering",
+  "authors": [
+   "Lee, Kim"
+  ],
+  "year": 2024,
+  "source": "PubMed",
+  "type": "methods",
+  "fulltext_available": false
+ },
+ {
+  "id": "X05",
+  "title": "Retrieval-augmented generation in medical question answering: a twin study",
+  "authors": [
+   "Lee, Kim"
+  ],
+  "year": 2024,
+  "abstract": "Retrieval-augmented generation evaluated on medical question answering accuracy.",
+  "source": "PubMed",
+  "type": "methods",
+  "fulltext_available": false
+ },
+ {
+  "id": "X06",
+  "title": "Retrieval-augmented generation in medical question answering: a twin study",
+  "authors": [
+   "Lee, Kim"
+  ],
+  "year": 2024,
+  "abstract": "Retrieval-augmented generation evaluated on medical question answering accuracy.",
+  "source": "Embase",
+  "type": "methods",
+  "fulltext_available": false
+ },
+ "not-an-object",
+ {
+  "title": "Retrieval-augmented clinical accuracy study with synthesized id",
+  "authors": [
+   "Roe, Pat"
+  ],
+  "year": 2023,
+  "abstract": "Retrieval-augmented generation improved clinical accuracy in question answering.",
+  "source": "PubMed",
+  "type": "rct",
+  "fulltext_available": false
+ }
+]

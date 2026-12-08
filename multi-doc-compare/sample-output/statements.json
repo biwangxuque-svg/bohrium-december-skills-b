@@ -1,0 +1,295 @@
+[
+  {
+    "documents": [
+      "doc-A",
+      "doc-B",
+      "doc-C",
+      "doc-D"
+    ],
+    "evidence_strength": "contested",
+    "field": "band_gap",
+    "item_ids": [
+      "A-02",
+      "B-03",
+      "C-02",
+      "D-03"
+    ],
+    "kind": "consensus",
+    "statement_id": "S-01",
+    "text": "Field `band_gap`: doc-A, doc-B, doc-C, doc-D agree (n=4 sources, strength contested); canonical values [3.18, 3.2]."
+  },
+  {
+    "documents": [
+      "doc-A",
+      "doc-D"
+    ],
+    "evidence_strength": null,
+    "field": "band_gap",
+    "item_ids": [
+      "A-02",
+      "D-04"
+    ],
+    "kind": "conflict",
+    "statement_id": "S-02",
+    "text": "Field `band_gap`: doc-A A-02 (3.2 eV (material=TiO2 P25; task=photocatalytic dye removal) [A-02 · doc-A p-002]) vs doc-D D-04 (2.9 eV (material=TiO2 P25; task=photocatalytic dye removal) [D-04 · doc-D p-006]) — conflict_open; abs diff 0.3, rel diff 9.4%, ratio 1.103448; candidate explanations: none in materials; disposition: candidate_explanations_listed."
+  },
+  {
+    "documents": [
+      "doc-B",
+      "doc-D"
+    ],
+    "evidence_strength": null,
+    "field": "band_gap",
+    "item_ids": [
+      "B-03",
+      "D-04"
+    ],
+    "kind": "conflict",
+    "statement_id": "S-03",
+    "text": "Field `band_gap`: doc-B B-03 (3.2 eV (material=TiO2 P25; task=photocatalytic dye removal) [B-03 · doc-B p-002]) vs doc-D D-04 (2.9 eV (material=TiO2 P25; task=photocatalytic dye removal) [D-04 · doc-D p-006]) — conflict_open; abs diff 0.3, rel diff 9.4%, ratio 1.103448; candidate explanations: none in materials; disposition: candidate_explanations_listed."
+  },
+  {
+    "documents": [
+      "doc-C",
+      "doc-D"
+    ],
+    "evidence_strength": null,
+    "field": "band_gap",
+    "item_ids": [
+      "C-02",
+      "D-04"
+    ],
+    "kind": "conflict",
+    "statement_id": "S-04",
+    "text": "Field `band_gap`: doc-C C-02 (3.18 eV (material=TiO2 P25; task=photocatalytic dye removal) [C-02 · doc-C p-002]) vs doc-D D-04 (2.9 eV (material=TiO2 P25; task=photocatalytic dye removal) [D-04 · doc-D p-006]) — conflict_open; abs diff 0.28, rel diff 8.8%, ratio 1.096552; candidate explanations: none in materials; disposition: candidate_explanations_listed."
+  },
+  {
+    "documents": [
+      "doc-C",
+      "doc-D"
+    ],
+    "evidence_strength": null,
+    "field": "catalyst_cost",
+    "item_ids": [
+      "C-04",
+      "D-06"
+    ],
+    "kind": "noncomparable",
+    "statement_id": "S-05",
+    "text": "Field `catalyst_cost`: 1 pair(s) noncomparable (blocking: budget); values retained side by side, never pooled."
+  },
+  {
+    "documents": [
+      "doc-C",
+      "doc-D"
+    ],
+    "evidence_strength": null,
+    "field": "catalyst_cost",
+    "item_ids": [
+      "C-04",
+      "D-06"
+    ],
+    "kind": "silence",
+    "statement_id": "S-06",
+    "text": "Field `catalyst_cost`: silent in doc-A, doc-B; silence is neither agreement nor disagreement."
+  },
+  {
+    "documents": [
+      "doc-A",
+      "doc-D"
+    ],
+    "evidence_strength": "contested",
+    "field": "removal_efficiency",
+    "item_ids": [
+      "A-01",
+      "D-02"
+    ],
+    "kind": "consensus",
+    "statement_id": "S-07",
+    "text": "Field `removal_efficiency`: doc-A, doc-D agree (n=2 sources, strength contested); canonical values [92.0]."
+  },
+  {
+    "documents": [
+      "doc-A",
+      "doc-B"
+    ],
+    "evidence_strength": null,
+    "field": "removal_efficiency",
+    "item_ids": [
+      "A-01",
+      "B-01"
+    ],
+    "kind": "conflict",
+    "statement_id": "S-08",
+    "text": "Field `removal_efficiency`: doc-A A-01 (92.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [A-01 · doc-A p-003]) vs doc-B B-01 (61.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=3.0; pollutant=methylene blue; task=photocatalytic dye removal) [B-01 · doc-B p-003]) — conflict_explainable_by_conditions; abs diff 31.0, rel diff 33.7%, ratio 1.508197; candidate explanations: pH: 7.0 vs 3.0 (condition_difference, evidence direct); disposition: explained."
+  },
+  {
+    "documents": [
+      "doc-A",
+      "doc-C"
+    ],
+    "evidence_strength": null,
+    "field": "removal_efficiency",
+    "item_ids": [
+      "A-01",
+      "C-01"
+    ],
+    "kind": "conflict",
+    "statement_id": "S-09",
+    "text": "Field `removal_efficiency`: doc-A A-01 (92.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [A-01 · doc-A p-003]) vs doc-C C-01 (48.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [C-01 · doc-C p-003]) — conflict_open; abs diff 44.0, rel diff 47.8%, ratio 1.916667; candidate explanations: none in materials; disposition: unresolvable_from_materials."
+  },
+  {
+    "documents": [
+      "doc-B",
+      "doc-C"
+    ],
+    "evidence_strength": null,
+    "field": "removal_efficiency",
+    "item_ids": [
+      "B-01",
+      "C-01"
+    ],
+    "kind": "conflict",
+    "statement_id": "S-10",
+    "text": "Field `removal_efficiency`: doc-B B-01 (61.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=3.0; pollutant=methylene blue; task=photocatalytic dye removal) [B-01 · doc-B p-003]) vs doc-C C-01 (48.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [C-01 · doc-C p-003]) — conflict_explainable_by_conditions; abs diff 13.0, rel diff 21.3%, ratio 1.270833; candidate explanations: pH: 3.0 vs 7.0 (condition_difference, evidence direct); disposition: candidate_explanations_listed."
+  },
+  {
+    "documents": [
+      "doc-B",
+      "doc-D"
+    ],
+    "evidence_strength": null,
+    "field": "removal_efficiency",
+    "item_ids": [
+      "B-01",
+      "D-02"
+    ],
+    "kind": "conflict",
+    "statement_id": "S-11",
+    "text": "Field `removal_efficiency`: doc-B B-01 (61.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=3.0; pollutant=methylene blue; task=photocatalytic dye removal) [B-01 · doc-B p-003]) vs doc-D D-02 (0.92 fraction (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [D-02 · doc-D p-003]) — conflict_explainable_by_conditions; abs diff 31.0, rel diff 33.7%, ratio 0.663043; candidate explanations: pH: 3.0 vs 7.0 (condition_difference, evidence direct); disposition: candidate_explanations_listed."
+  },
+  {
+    "documents": [
+      "doc-C",
+      "doc-D"
+    ],
+    "evidence_strength": null,
+    "field": "removal_efficiency",
+    "item_ids": [
+      "C-01",
+      "D-02"
+    ],
+    "kind": "conflict",
+    "statement_id": "S-12",
+    "text": "Field `removal_efficiency`: doc-C C-01 (48.0 % (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [C-01 · doc-C p-003]) vs doc-D D-02 (0.92 fraction (duration_min=60; material=TiO2 P25; metric_definition=absorbance at 664 nm relative to initial concentration; pH=7.0; pollutant=methylene blue; task=photocatalytic dye removal) [D-02 · doc-D p-003]) — conflict_open; abs diff 44.0, rel diff 47.8%, ratio 0.521739; candidate explanations: none in materials; disposition: candidate_explanations_listed."
+  },
+  {
+    "documents": [
+      "doc-A",
+      "doc-B",
+      "doc-C",
+      "doc-D"
+    ],
+    "evidence_strength": null,
+    "field": "removal_efficiency",
+    "item_ids": [
+      "A-01",
+      "B-01",
+      "B-02",
+      "C-01",
+      "D-01",
+      "D-02"
+    ],
+    "kind": "noncomparable",
+    "statement_id": "S-13",
+    "text": "Field `removal_efficiency`: 7 pair(s) noncomparable (blocking: metric_definition, pollutant); values retained side by side, never pooled."
+  },
+  {
+    "documents": [
+      "doc-A",
+      "doc-B"
+    ],
+    "evidence_strength": "moderate",
+    "field": "reusability_stability",
+    "item_ids": [
+      "A-04",
+      "B-04"
+    ],
+    "kind": "consensus",
+    "statement_id": "S-14",
+    "text": "Field `reusability_stability`: doc-A, doc-B agree (n=2 sources, strength moderate); same direction/value."
+  },
+  {
+    "documents": [
+      "doc-A",
+      "doc-D"
+    ],
+    "evidence_strength": null,
+    "field": "reusability_stability",
+    "item_ids": [
+      "A-04",
+      "D-05"
+    ],
+    "kind": "complementary",
+    "statement_id": "S-15",
+    "text": "Field `reusability_stability`: doc-A A-04 and doc-D D-05 are complementary (same direction under disjoint scopes (cycles); coverage is complementary); no direct contradiction."
+  },
+  {
+    "documents": [
+      "doc-B",
+      "doc-D"
+    ],
+    "evidence_strength": null,
+    "field": "reusability_stability",
+    "item_ids": [
+      "B-04",
+      "D-05"
+    ],
+    "kind": "complementary",
+    "statement_id": "S-16",
+    "text": "Field `reusability_stability`: doc-B B-04 and doc-D D-05 are complementary (same direction under disjoint scopes (cycles); coverage is complementary); no direct contradiction."
+  },
+  {
+    "documents": [
+      "doc-A",
+      "doc-B",
+      "doc-D"
+    ],
+    "evidence_strength": null,
+    "field": "reusability_stability",
+    "item_ids": [
+      "A-04",
+      "B-04",
+      "D-05"
+    ],
+    "kind": "silence",
+    "statement_id": "S-17",
+    "text": "Field `reusability_stability`: silent in doc-C; silence is neither agreement nor disagreement."
+  },
+  {
+    "documents": [
+      "doc-A"
+    ],
+    "evidence_strength": "weak",
+    "field": "specific_surface_area",
+    "item_ids": [
+      "A-03"
+    ],
+    "kind": "single_source",
+    "statement_id": "S-18",
+    "text": "Field `specific_surface_area`: reported only by doc-A (A-03); silent in doc-B, doc-C, doc-D."
+  },
+  {
+    "documents": [
+      "doc-C"
+    ],
+    "evidence_strength": "weak",
+    "field": "surface_area",
+    "item_ids": [
+      "C-03"
+    ],
+    "kind": "single_source",
+    "statement_id": "S-19",
+    "text": "Field `surface_area`: reported only by doc-C (C-03); silent in doc-A, doc-B, doc-D."
+  }
+]

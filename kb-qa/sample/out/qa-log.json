@@ -1,0 +1,271 @@
+{
+ "searches": [
+  {
+   "query": "What sample size does the current protocol specify",
+   "query_terms": [
+    "current",
+    "protocol",
+    "sample",
+    "size",
+    "specify"
+   ],
+   "verdict": "evidence_found",
+   "reason": "",
+   "filters": {
+    "doc": null,
+    "doc_as_given": null,
+    "version": "latest",
+    "include_duplicates": false,
+    "min_score": 1.0,
+    "topk": 5
+   },
+   "coverage": {
+    "docs_total": 6,
+    "docs_searched": [
+     "budget_notes.txt",
+     "protocol_v2.md",
+     "results_memo.md"
+    ],
+    "docs_excluded": [
+     {
+      "doc_id": "protocol_v1.md",
+      "reason": "superseded_version"
+     },
+     {
+      "doc_id": "protocol_v2_copy.md",
+      "reason": "duplicate_of:protocol_v2.md"
+     },
+     {
+      "doc_id": "scanned_report.pdf",
+      "reason": "not_indexed:no_text_layer"
+     }
+    ],
+    "docs_with_hits": [
+     "protocol_v2.md",
+     "results_memo.md"
+    ],
+    "chunks_searched": 8
+   },
+   "hit_chunk_ids": [
+    "protocol_v2.md#p002",
+    "results_memo.md#p001",
+    "protocol_v2.md#p001"
+   ],
+   "question_id": "Q1",
+   "expansion": {
+    "added_terms": [
+     "samples",
+     "assay",
+     "150",
+     "30",
+     "48",
+     "50"
+    ],
+    "second_query": "What sample size does the current protocol specify samples assay 150 30 48 50",
+    "second_verdict": "evidence_found"
+   }
+  },
+  {
+   "query": "How many samples were actually processed planned sample size",
+   "query_terms": [
+    "actually",
+    "many",
+    "planned",
+    "processed",
+    "sample",
+    "samples",
+    "size"
+   ],
+   "verdict": "evidence_found",
+   "reason": "",
+   "filters": {
+    "doc": null,
+    "doc_as_given": null,
+    "version": "latest",
+    "include_duplicates": false,
+    "min_score": 1.0,
+    "topk": 5
+   },
+   "coverage": {
+    "docs_total": 6,
+    "docs_searched": [
+     "budget_notes.txt",
+     "protocol_v2.md",
+     "results_memo.md"
+    ],
+    "docs_excluded": [
+     {
+      "doc_id": "protocol_v1.md",
+      "reason": "superseded_version"
+     },
+     {
+      "doc_id": "protocol_v2_copy.md",
+      "reason": "duplicate_of:protocol_v2.md"
+     },
+     {
+      "doc_id": "scanned_report.pdf",
+      "reason": "not_indexed:no_text_layer"
+     }
+    ],
+    "docs_with_hits": [
+     "protocol_v2.md",
+     "results_memo.md"
+    ],
+    "chunks_searched": 8
+   },
+   "hit_chunk_ids": [
+    "protocol_v2.md#p002",
+    "results_memo.md#p001",
+    "protocol_v2.md#p003",
+    "results_memo.md#p003",
+    "protocol_v2.md#p001"
+   ],
+   "question_id": "Q2",
+   "expansion": {
+    "added_terms": [
+     "activity",
+     "assay",
+     "collected",
+     "field",
+     "site",
+     "sites"
+    ],
+    "second_query": "How many samples were actually processed planned sample size activity assay collected field site sites",
+    "second_verdict": "evidence_found"
+   }
+  },
+  {
+   "query": "p-value site comparison statistical significance",
+   "query_terms": [
+    "comparison",
+    "p-value",
+    "significance",
+    "site",
+    "statistical"
+   ],
+   "verdict": "evidence_found",
+   "reason": "",
+   "filters": {
+    "doc": null,
+    "doc_as_given": null,
+    "version": "latest",
+    "include_duplicates": false,
+    "min_score": 1.0,
+    "topk": 5
+   },
+   "coverage": {
+    "docs_total": 6,
+    "docs_searched": [
+     "budget_notes.txt",
+     "protocol_v2.md",
+     "results_memo.md"
+    ],
+    "docs_excluded": [
+     {
+      "doc_id": "protocol_v1.md",
+      "reason": "superseded_version"
+     },
+     {
+      "doc_id": "protocol_v2_copy.md",
+      "reason": "duplicate_of:protocol_v2.md"
+     },
+     {
+      "doc_id": "scanned_report.pdf",
+      "reason": "not_indexed:no_text_layer"
+     }
+    ],
+    "docs_with_hits": [
+     "protocol_v2.md",
+     "results_memo.md"
+    ],
+    "chunks_searched": 8
+   },
+   "hit_chunk_ids": [
+    "results_memo.md#p003",
+    "protocol_v2.md#p001",
+    "protocol_v2.md#p003",
+    "results_memo.md#p001",
+    "protocol_v2.md#p002"
+   ],
+   "question_id": "Q3",
+   "expansion": {
+    "added_terms": [
+     "samples",
+     "activity",
+     "0.05",
+     "1.8",
+     "148",
+     "across"
+    ],
+    "second_query": "p-value site comparison statistical significance samples activity 0.05 1.8 148 across",
+    "second_verdict": "evidence_found"
+   }
+  },
+  {
+   "query": "incubation temperature performed degrees Celsius",
+   "query_terms": [
+    "celsius",
+    "degrees",
+    "incubation",
+    "performed",
+    "temperature"
+   ],
+   "verdict": "evidence_found",
+   "reason": "",
+   "filters": {
+    "doc": null,
+    "doc_as_given": null,
+    "version": "latest",
+    "include_duplicates": false,
+    "min_score": 1.0,
+    "topk": 5
+   },
+   "coverage": {
+    "docs_total": 6,
+    "docs_searched": [
+     "budget_notes.txt",
+     "protocol_v2.md",
+     "results_memo.md"
+    ],
+    "docs_excluded": [
+     {
+      "doc_id": "protocol_v1.md",
+      "reason": "superseded_version"
+     },
+     {
+      "doc_id": "protocol_v2_copy.md",
+      "reason": "duplicate_of:protocol_v2.md"
+     },
+     {
+      "doc_id": "scanned_report.pdf",
+      "reason": "not_indexed:no_text_layer"
+     }
+    ],
+    "docs_with_hits": [
+     "protocol_v2.md",
+     "results_memo.md"
+    ],
+    "chunks_searched": 8
+   },
+   "hit_chunk_ids": [
+    "results_memo.md#p002",
+    "protocol_v2.md#p002",
+    "results_memo.md#p001",
+    "protocol_v2.md#p001"
+   ],
+   "question_id": "Q4",
+   "expansion": {
+    "added_terms": [
+     "samples",
+     "assay",
+     "sample",
+     "size",
+     "150",
+     "28"
+    ],
+    "second_query": "incubation temperature performed degrees Celsius samples assay sample size 150 28",
+    "second_verdict": "evidence_found"
+   }
+  }
+ ]
+}

@@ -1,1 +1,94 @@
-{"paper":"Synthetic worked example: A Threshold Classifier for Screening Scores","targets":[{"attemptable":true,"conditions":"threshold 0.5, 60-sample evaluation set (30 positive / 30 negative); tie rule at exactly 0.5 not stated; Appendix A normalization reading conflicts with Section 3 raw-score reading","id":"T1","name":"accuracy","reported":0.833,"reported_text":"83.3%","source_locator":"Table 2, row 1","tolerance":{"type":"abs","value":0.005}},{"attemptable":true,"conditions":"same classifier and evaluation set as T1","id":"T2","name":"sensitivity","reported":0.8,"reported_text":"80.0%","source_locator":"Table 2, row 2","tolerance":{"type":"abs","value":0.005}},{"attemptable":true,"conditions":"same classifier and evaluation set as T1","id":"T3","name":"specificity","reported":0.867,"reported_text":"86.7%","source_locator":"Table 2, row 3","tolerance":{"type":"abs","value":0.005}},{"attemptable":true,"conditions":"evaluation set scores; AUC computation variant not stated","id":"T4","name":"AUC","reported":0.91,"reported_text":"0.91","source_locator":"Section 4, paragraph 1","tolerance":{"type":"abs","value":0.005}},{"attemptable":true,"conditions":"30 positive samples in evaluation set","id":"T5","name":"mean positive score","reported":0.65,"reported_text":"0.65","source_locator":"Section 4, paragraph 1","tolerance":{"type":"abs","value":0.001}},{"attemptable":false,"conditions":"external validation cohort; cohort size and composition not stated","id":"T6","missing":["external cohort per-sample scores and labels (paper states data available on request; not provided)"],"name":"external validation accuracy","reported":0.86,"reported_text":"86%","source_locator":"Section 4, paragraph 1","tolerance":{"type":"abs","value":0.005}}],"tolerance_policy":"Declared before running reproduce_example.py. Rates from a deterministic recomputation on released per-sample scores: abs 0.005 (half the 0.1% print precision, plus transcription slack). Mean score: abs 0.001 (recomputable from released 3-decimal scores to ~0.0001; band allows transcription slack only)."}
+{
+  "paper": "Synthetic worked example: A Threshold Classifier for Screening Scores",
+  "targets": [
+    {
+      "attemptable": true,
+      "conditions": "threshold 0.5, 60-sample evaluation set (30 positive / 30 negative); tie rule at exactly 0.5 not stated; Appendix A normalization reading conflicts with Section 3 raw-score reading",
+      "id": "T1",
+      "name": "accuracy",
+      "reported": 0.833,
+      "reported_text": "83.3%",
+      "source_locator": "Table 2, row 1",
+      "tolerance": {
+        "type": "abs",
+        "value": 0.005
+      },
+      "central": true
+    },
+    {
+      "attemptable": true,
+      "conditions": "same classifier and evaluation set as T1",
+      "id": "T2",
+      "name": "sensitivity",
+      "reported": 0.8,
+      "reported_text": "80.0%",
+      "source_locator": "Table 2, row 2",
+      "tolerance": {
+        "type": "abs",
+        "value": 0.005
+      },
+      "central": true
+    },
+    {
+      "attemptable": true,
+      "conditions": "same classifier and evaluation set as T1",
+      "id": "T3",
+      "name": "specificity",
+      "reported": 0.867,
+      "reported_text": "86.7%",
+      "source_locator": "Table 2, row 3",
+      "tolerance": {
+        "type": "abs",
+        "value": 0.005
+      },
+      "central": true
+    },
+    {
+      "attemptable": true,
+      "conditions": "evaluation set scores; AUC computation variant not stated",
+      "id": "T4",
+      "name": "AUC",
+      "reported": 0.91,
+      "reported_text": "0.91",
+      "source_locator": "Section 4, paragraph 1",
+      "tolerance": {
+        "type": "abs",
+        "value": 0.005
+      },
+      "central": true
+    },
+    {
+      "attemptable": true,
+      "conditions": "30 positive samples in evaluation set",
+      "id": "T5",
+      "name": "mean positive score",
+      "reported": 0.65,
+      "reported_text": "0.65",
+      "source_locator": "Section 4, paragraph 1",
+      "tolerance": {
+        "type": "abs",
+        "value": 0.001
+      },
+      "central": true
+    },
+    {
+      "attemptable": false,
+      "conditions": "external validation cohort; cohort size and composition not stated",
+      "id": "T6",
+      "missing": [
+        "external cohort per-sample scores and labels (paper states data available on request; not provided)"
+      ],
+      "name": "external validation accuracy",
+      "reported": 0.86,
+      "reported_text": "86%",
+      "source_locator": "Section 4, paragraph 1",
+      "tolerance": {
+        "type": "abs",
+        "value": 0.005
+      },
+      "central": false,
+      "centrality_basis": "External-cohort claim is a secondary generalization claim; the paper's central claims are the Table 2 metrics and AUC on the released evaluation set."
+    }
+  ],
+  "tolerance_policy": "Declared before running reproduce_example.py. Rates from a deterministic recomputation on released per-sample scores: abs 0.005 (half the 0.1% print precision, plus transcription slack). Mean score: abs 0.001 (recomputable from released 3-decimal scores to ~0.0001; band allows transcription slack only)."
+}

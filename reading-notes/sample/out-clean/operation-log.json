@@ -1,0 +1,25 @@
+{
+  "alias_candidates": [],
+  "duplicates": [],
+  "events": [
+    {
+      "case_id": "sample-case-001",
+      "errors": 0,
+      "event": "build",
+      "quote_checks": "performed",
+      "warnings": 0
+    }
+  ],
+  "failures": [],
+  "files": [],
+  "output_hashes": {
+    "annotations.json": "0e4d9b5b154e886a97f36e818e80af2e03ee97fb6f2bb5c00c170bbee27c1db0",
+    "case-questions.json": "6c358e92fcf9c69c3cfaf5c0cfecd78f0c4b9767f5a03d3a0a91b8c19da45154",
+    "digest.md": "9a22ea4dc4ea6f490e111d863e3bc250a179deff84c3ae51c2992de5b864b7a6",
+    "index.json": "42174d7c359fc7a0c302cedde7c3cb2c78a5af86e8066fcc0d629d5a7b0dc06b",
+    "notes.json": "e06a77278700dcdf4f6cd7ab6867928791a8de8107afefc738d429593ee8ef91",
+    "notes.md": "29db901225e012ddbb7a43f21641ba7be211ad1e972b82fcb571b98807067809",
+    "result.json": "c6f3ea396e163e7636eab978b34255233e2f44bd56986fa604511537a9cdcfca"
+  },
+  "version_groups": []
+}

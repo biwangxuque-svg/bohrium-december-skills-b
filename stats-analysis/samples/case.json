@@ -1,0 +1,1 @@
+{"_note":"Example of the platform case.json shape used by the case-mode self-test; not a formal case.","case_id":"EXAMPLE-CASE-000","output_contract":["case_id","status","analyses","effect_sizes","interpretations","figures","results_table","data_quality","methods","uncertainties","reproducibility","descriptives"]}

@@ -1,1 +1,40 @@
-{"_comment":"Fill from the design's PRE-REGISTERED criteria. Leave a field absent when the design does not state it — absent means 'no criterion', not zero tolerance. Post-hoc expectations must be marked as such in the report.","conditions":{"<control-condition-name>":{"_source":"<file/sheet/page where this expectation and tolerance are stated>","expected":0.0,"role":"control","tolerance_pct":10.0},"<treatment-condition-name>":{"_source":"<omit expected/tolerance_pct when the design states none>","role":"treatment"}},"metric":"<measured quantity, as named in the source>","saturation_value":null,"thresholds":{"batch_tolerance_pct":15.0,"iqr_k":1.5,"min_replicates_for_outliers":4,"z":3.0},"trend":{"_source":"<where the directional expectation is stated; omit trend entirely if none>","direction":"increasing","order":["<condition names in design order>"]},"unit":"<unit exactly as stated in the source; do not normalize silently>"}
+{
+  "_comment": "Fill from the design's PRE-REGISTERED criteria. Leave a field absent when the design does not state it — absent means 'no criterion', not zero tolerance. Post-hoc expectations must be marked as such in the report. reported_summaries: copy any summary numbers the materials report (workbook summary sheets) so the driver can recompute them against raw rows; mismatches >0.5% flag internal_inconsistency.",
+  "conditions": {
+    "<control-condition-name>": {
+      "_source": "<file/sheet/page where this expectation and tolerance are stated>",
+      "expected": 0.0,
+      "role": "control",
+      "tolerance_pct": 10.0
+    },
+    "<treatment-condition-name>": {
+      "_source": "<omit expected/tolerance_pct when the design states none>",
+      "role": "treatment"
+    }
+  },
+  "metric": "<measured quantity, as named in the source>",
+  "saturation_value": null,
+  "thresholds": {
+    "batch_tolerance_pct": 15.0,
+    "iqr_k": 1.5,
+    "min_replicates_for_outliers": 4,
+    "z": 3.0,
+    "modified_z": 3.5
+  },
+  "trend": {
+    "_source": "<where the directional expectation is stated; omit trend entirely if none>",
+    "direction": "increasing",
+    "order": [
+      "<condition names in design order>"
+    ]
+  },
+  "unit": "<unit exactly as stated in the source; do not normalize silently>",
+  "reported_summaries": {
+    "<condition>": {
+      "_source": "<workbook summary sheet location>",
+      "mean": 0.0,
+      "median": 0.0,
+      "n": 0
+    }
+  }
+}

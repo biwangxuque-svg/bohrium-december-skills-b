@@ -1,1 +1,122 @@
-{"document_id":"doc-C","items":[{"anchor":{"paragraph_id":"p-003","quote":"At pH 7.0 and 60 min irradiation, 48% of the methylene blue was removed.","source_document_id":"doc-C"},"claim_text":"48% of the methylene blue was removed at pH 7.0, 60 min","conditions":{"budget":"not reported","duration_min":60,"material":"TiO2 P25","metric_definition":"absorbance at 664 nm relative to initial concentration","pH":7.0,"pollutant":"methylene blue","task":"photocatalytic dye removal"},"direction":null,"field":"removal_efficiency","item_id":"C-01","kind":"numeric","label":"Removal efficiency","unit":"%","value":48.0},{"anchor":{"paragraph_id":"p-002","quote":"The band gap is 3.18 eV.","source_document_id":"doc-C"},"claim_text":"band gap is 3.18 eV","conditions":{"material":"TiO2 P25","task":"photocatalytic dye removal"},"direction":null,"field":"band_gap","item_id":"C-02","kind":"numeric","label":"Band gap","unit":"eV","value":3.18},{"anchor":{"paragraph_id":"p-002","quote":"The surface area is 52 m2/g (measurement method not stated).","source_document_id":"doc-C"},"claim_text":"surface area is 52 m2/g, measurement method not stated","conditions":{"material":"TiO2 P25","metric_definition":"not reported","task":"photocatalytic dye removal"},"direction":null,"field":"surface_area","item_id":"C-03","kind":"numeric","label":"Surface area (method not stated)","unit":"m2/g","value":52.0},{"anchor":{"paragraph_id":"p-004","quote":"Catalyst cost was 0.42 USD per gram at laboratory scale.","source_document_id":"doc-C"},"claim_text":"catalyst cost was 0.42 USD per gram at laboratory scale","conditions":{"budget":"laboratory scale","material":"TiO2 P25","task":"photocatalytic dye removal"},"direction":null,"field":"catalyst_cost","item_id":"C-04","kind":"numeric","label":"Catalyst cost","unit":"USD/g","value":0.42}],"title":"Sample C: replication of TiO2 P25 methylene blue removal"}
+{
+  "document_id": "doc-C",
+  "heading_coverage": {
+    "Characterization": {
+      "items": [
+        "C-02",
+        "C-03"
+      ],
+      "status": "extracted"
+    },
+    "Cost and scope": {
+      "items": [
+        "C-04"
+      ],
+      "status": "extracted"
+    },
+    "Introduction": {
+      "items": [
+        "C-01"
+      ],
+      "status": "extracted"
+    },
+    "Removal results": {
+      "items": [
+        "C-01"
+      ],
+      "status": "extracted"
+    }
+  },
+  "headings": [
+    "Introduction",
+    "Characterization",
+    "Removal results",
+    "Cost and scope"
+  ],
+  "items": [
+    {
+      "anchor": {
+        "paragraph_id": "p-003",
+        "quote": "At pH 7.0 and 60 min irradiation, 48% of the methylene blue was removed.",
+        "source_document_id": "doc-C"
+      },
+      "claim_text": "48% of the methylene blue was removed at pH 7.0, 60 min",
+      "conditions": {
+        "budget": "not reported",
+        "duration_min": 60,
+        "material": "TiO2 P25",
+        "metric_definition": "absorbance at 664 nm relative to initial concentration",
+        "pH": 7.0,
+        "pollutant": "methylene blue",
+        "task": "photocatalytic dye removal"
+      },
+      "direction": null,
+      "field": "removal_efficiency",
+      "item_id": "C-01",
+      "kind": "numeric",
+      "label": "Removal efficiency",
+      "unit": "%",
+      "value": 48.0
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-002",
+        "quote": "The band gap is 3.18 eV.",
+        "source_document_id": "doc-C"
+      },
+      "claim_text": "band gap is 3.18 eV",
+      "conditions": {
+        "material": "TiO2 P25",
+        "task": "photocatalytic dye removal"
+      },
+      "direction": null,
+      "field": "band_gap",
+      "item_id": "C-02",
+      "kind": "numeric",
+      "label": "Band gap",
+      "unit": "eV",
+      "value": 3.18
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-002",
+        "quote": "The surface area is 52 m2/g (measurement method not stated).",
+        "source_document_id": "doc-C"
+      },
+      "claim_text": "surface area is 52 m2/g, measurement method not stated",
+      "conditions": {
+        "material": "TiO2 P25",
+        "metric_definition": "not reported",
+        "task": "photocatalytic dye removal"
+      },
+      "direction": null,
+      "field": "surface_area",
+      "item_id": "C-03",
+      "kind": "numeric",
+      "label": "Surface area (method not stated)",
+      "unit": "m2/g",
+      "value": 52.0
+    },
+    {
+      "anchor": {
+        "paragraph_id": "p-004",
+        "quote": "Catalyst cost was 0.42 USD per gram at laboratory scale.",
+        "source_document_id": "doc-C"
+      },
+      "claim_text": "catalyst cost was 0.42 USD per gram at laboratory scale",
+      "conditions": {
+        "budget": "laboratory scale",
+        "material": "TiO2 P25",
+        "task": "photocatalytic dye removal"
+      },
+      "direction": null,
+      "field": "catalyst_cost",
+      "item_id": "C-04",
+      "kind": "numeric",
+      "label": "Catalyst cost",
+      "unit": "USD/g",
+      "value": 0.42
+    }
+  ],
+  "title": "Sample C: replication of TiO2 P25 methylene blue removal"
+}

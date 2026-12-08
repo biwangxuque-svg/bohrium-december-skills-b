@@ -1,0 +1,195 @@
+[
+  {
+    "claim": "dose across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 1.0",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "statistic": {
+      "statistic_H": 31.0,
+      "df": 2,
+      "p": 0.0,
+      "epsilon_squared": 1.0
+    },
+    "method": "Kruskal-Wallis H test (tie-corrected)",
+    "n_per_group": {
+      "control": 10,
+      "high": 11,
+      "low": 11
+    },
+    "significant_at_0.05": true,
+    "caveat": "check effect size/CI for practical importance"
+  },
+  {
+    "claim": "response across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.88172",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "statistic": {
+      "statistic_H": 25.806452,
+      "df": 2,
+      "p": 2e-06,
+      "epsilon_squared": 0.88172
+    },
+    "method": "Kruskal-Wallis H test (tie-corrected)",
+    "n_per_group": {
+      "control": 10,
+      "high": 10,
+      "low": 10
+    },
+    "significant_at_0.05": true,
+    "caveat": "check effect size/CI for practical importance"
+  },
+  {
+    "claim": "biomarker across group groups (control, high, low): statistically significant difference (Kruskal-Wallis H test (tie-corrected), p=<0.001); epsilon-squared 0.882163",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "statistic": {
+      "statistic_H": 27.582722,
+      "df": 2,
+      "p": 1e-06,
+      "epsilon_squared": 0.882163
+    },
+    "method": "Kruskal-Wallis H test (tie-corrected)",
+    "n_per_group": {
+      "control": 10,
+      "high": 11,
+      "low": 11
+    },
+    "significant_at_0.05": true,
+    "caveat": "check effect size/CI for practical importance"
+  },
+  {
+    "claim": "dose across batch groups (A, B): no statistically significant difference detected (Welch two-sample t-test, p=0.051); mean difference -2.8125 (95% CI [-5.642845, 0.017845]), Cohen's d -0.717517",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "statistic": {
+      "statistic": -2.029444,
+      "df": 29.983118,
+      "p": 0.051371,
+      "mean_diff": -2.8125,
+      "mean_diff_ci95": [
+        -5.642845,
+        0.017845
+      ],
+      "cohens_d": -0.717517,
+      "hedges_g": -0.699428
+    },
+    "method": "Welch two-sample t-test",
+    "n_per_group": {
+      "A": 16,
+      "B": 16
+    },
+    "significant_at_0.05": false,
+    "caveat": "absence of significance is not proof of no effect; read the effect size and CI"
+  },
+  {
+    "claim": "response across batch groups (A, B): no statistically significant difference detected (Mann-Whitney U test (normal approx., tie-corrected), p=0.067); Hodges-Lehmann median difference -5.45 (95% CI [-25.9, 0.3]), rank-biserial r -0.392857",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "statistic": {
+      "statistic_U": 68.0,
+      "z": -1.829104,
+      "p": 0.067384,
+      "hl_median_diff": -5.45,
+      "hl_ci95": [
+        -25.9,
+        0.3
+      ],
+      "rank_biserial_r": -0.392857
+    },
+    "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+    "n_per_group": {
+      "A": 16,
+      "B": 14
+    },
+    "significant_at_0.05": false,
+    "caveat": "absence of significance is not proof of no effect; read the effect size and CI"
+  },
+  {
+    "claim": "biomarker across batch groups (A, B): statistically significant difference (Mann-Whitney U test (normal approx., tie-corrected), p=0.013); Hodges-Lehmann median difference -1.5 (95% CI [-3.8, -0.2]), rank-biserial r -0.515625",
+    "evidence_step": "group_comparisons",
+    "artifact": "artifacts/group_comparisons.json",
+    "statistic": {
+      "statistic_U": 62.0,
+      "z": -2.488381,
+      "p": 0.012833,
+      "hl_median_diff": -1.5,
+      "hl_ci95": [
+        -3.8,
+        -0.2
+      ],
+      "rank_biserial_r": -0.515625
+    },
+    "method": "Mann-Whitney U test (normal approx., tie-corrected)",
+    "n_per_group": {
+      "A": 16,
+      "B": 16
+    },
+    "significant_at_0.05": true,
+    "caveat": "check effect size/CI for practical importance"
+  },
+  {
+    "claim": "dose vs response: spearman coefficient 0.943333 (95% CI [0.883242, 0.972942], p=<0.001, n=30)",
+    "evidence_step": "correlations",
+    "artifact": "artifacts/correlations.json",
+    "statistic": {
+      "p": 0.0,
+      "ci95": [
+        0.883242,
+        0.972942
+      ],
+      "n": 30,
+      "rho": 0.943333,
+      "method": "Spearman rank correlation (t approximation)"
+    },
+    "method": "Spearman rank correlation (t approximation)",
+    "significant_at_0.05": true,
+    "caveat": "correlation does not establish causation"
+  },
+  {
+    "claim": "dose vs biomarker: spearman coefficient 0.943274 (95% CI [0.886003, 0.972196], p=<0.001, n=32)",
+    "evidence_step": "correlations",
+    "artifact": "artifacts/correlations.json",
+    "statistic": {
+      "p": 0.0,
+      "ci95": [
+        0.886003,
+        0.972196
+      ],
+      "n": 32,
+      "rho": 0.943274,
+      "method": "Spearman rank correlation (t approximation)"
+    },
+    "method": "Spearman rank correlation (t approximation)",
+    "significant_at_0.05": true,
+    "caveat": "correlation does not establish causation"
+  },
+  {
+    "claim": "response vs biomarker: spearman coefficient 0.910426 (95% CI [0.818695, 0.956847], p=<0.001, n=30)",
+    "evidence_step": "correlations",
+    "artifact": "artifacts/correlations.json",
+    "statistic": {
+      "p": 0.0,
+      "ci95": [
+        0.818695,
+        0.956847
+      ],
+      "n": 30,
+      "rho": 0.910426,
+      "method": "Spearman rank correlation (t approximation)"
+    },
+    "method": "Spearman rank correlation (t approximation)",
+    "significant_at_0.05": true,
+    "caveat": "correlation does not establish causation"
+  },
+  {
+    "claim": "OLS regression of response on dose, biomarker: R²=0.830184 (adj. 0.817605), RMSE=21.630634, n=30; significant predictors at 0.05: dose, biomarker",
+    "evidence_step": "regression",
+    "artifact": "artifacts/regression.json",
+    "statistic": {
+      "r_squared": 0.830184,
+      "adj_r_squared": 0.817605,
+      "rmse": 21.630634
+    },
+    "method": "OLS multiple linear regression (complete cases)",
+    "caveat": "coefficients are associational; check residual diagnostics in regression.json"
+  }
+]

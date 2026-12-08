@@ -1,5 +1,89 @@
 # Self-test — research-kb-qa
 
+## v2 (2026-12-08 iteration; v1 attempt 150858 = 67.33)
+
+v1 weaknesses found against the rubric: the script never read
+`case.json` and never wrote `result.json` (contract completeness
+depended on the replay agent hand-assembling fields); no provisional
+deliverable or fallback set (a bad corpus path exited 2 with zero
+products); SKILL.md was prose, not imperative commands with exact
+paths; aliases were recorded but never used in retrieval; no
+mechanical conflict detection; citations were checked for numbers and
+overlap but quotes were never verified verbatim; no per-question
+retrieval-coverage record (searched/excluded docs with reasons); no
+claim layering (stated/synthesized/inferred) or written confidence
+grading; no recovery/index operations for unreadable files; no final
+verify gate.
+
+v2 changes: `init` writes a contract-complete provisional set before
+any work; `build` parses administrative version notes into
+supersession edges (note-vs-chain disagreements become version-conflict
+records), extracts title/author/date metadata with sources, and builds
+an alias map used by `search --doc`; `search --expand --log` records
+coverage (docs searched, docs excluded with reasons, hits, expansion
+terms); `conflicts` mechanically groups numeric facts by quantity key
++ context signature + stage (planned/actual), excluding duplicate
+copies as non-independent; `check` verifies verbatim quotes, emits an
+explicit unanchored-claims list, and re-derives computed numbers for
+synthesized/inferred claims arithmetically; `finalize` validates
+verdict gates (answered ⇒ all claims supported; not-in-KB ⇒ gap +
+search record; conflict ⇒ both sides cited or adjudication),
+computes confidence by written rules (high/medium/low/none), fills
+every `output_contract` field from the artifacts (unfillable fields
+stay null, are listed, and force status 部分完成）, and renders
+`answers.md`; `verify` independently re-checks the deliverable set;
+`repair` merges recovered text for unreadable files and records each
+operation with before/after status and hashes. SKILL.md rewritten as
+imperative Step 0–7 with exact commands and a verbatim worked example.
+
+Real v2 runs (`sample/selftest_v2.py`, **34/34 passed**):
+
+- **Init**: provisional `result.json` carries all 7 sample contract
+  keys, all listed unfilled; skeleton artifacts exist.
+- **Build**: alias `current protocol` → `protocol_v2.md`;
+  supersession edge v2→v1 parsed from the manifest note; metadata
+  title/author/date extracted; rebuild byte-identical.
+- **Search**: Q1 top hit `protocol_v2.md#p002`; coverage record names
+  exclusions (`protocol_v1.md` superseded_version,
+  `protocol_v2_copy.md` duplicate_of, `scanned_report.pdf`
+  not_indexed:no_text_layer); `--doc "current protocol"` resolves
+  through the alias map; Q3 reaches the "no p-values are available
+  yet" passage.
+- **Conflicts**: `degrees celsius` 25/28/30 conflict across v1/v2/memo
+  (duplicate copy excluded); `samples` 120/148/150 classified
+  stage_contrast (planned vs actual), not a conflict; per-site counts
+  separated as `samples per site` 40/50.
+- **Check**: all 6 sample claims supported; the synthesized "2 below
+  the planned 150" passes by arithmetic re-derivation (150−148);
+  an altered quote fails the verbatim check; dangling-anchor and
+  uncited claims land in `unanchored_claims`.
+- **Finalize/verify**: 6 of 7 contract fields filled,
+  `journal_submission_id` honestly unfilled → status 部分完成，
+  gate failures empty; confidences Q1 medium / Q2 high / Q3 none /
+  Q4 low by rule; `SELF_CHECK: PASS`; tampering a claim number to 999
+  makes verify FAIL. Lazy-agent run (init only) still leaves a full
+  artifact set and verify names the failures; finalize without an
+  answers file writes a partial set instead of crashing.
+- **Repair**: supplying recovered text for `scanned_report.pdf`
+  records a `text_recovered` operation (before/after status, SHA-256,
+  chunks added) and the scan becomes searchable.
+- **Platform layout**: package copied to an independent skill
+  directory, build run from a foreign cwd with SKILL.md's commands —
+  PASS. v1 claims regression unchanged (c1/c2 supported, c3/c4
+  partially_supported, c5 unsupported).
+
+v2 limits: conflict candidates are mechanical (unit + signature +
+stage markers) and need reading confirmation; stage markers are
+lexical; contract filling maps by field-name semantics (exact →
+alias → ≥2-token overlap), so a semantically foreign field name
+stays honestly unfilled; the checker still verifies presence and
+arithmetic, not semantic support — the read-back pass remains
+mandatory.
+
+---
+
+## v1 record (kept)
+
 Sample corpus and questions are constructed for this test (labelled
 as such; they are not platform case material). All outputs below are
 real runs of `kb_qa.py` against that sample. Full JSON artifacts are

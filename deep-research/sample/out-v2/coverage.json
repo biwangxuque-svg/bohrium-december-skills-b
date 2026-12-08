@@ -1,0 +1,519 @@
+{
+  "research_question": "磁性纳米颗粒吸附剂去除水中磷酸盐的实际效果与适用边界是什么？",
+  "scope": {
+    "in": [
+      "磁性铁氧化物基吸附剂",
+      "水相磷酸盐去除",
+      "实验室与真实水体证据"
+    ],
+    "out": [
+      "非磁性吸附剂",
+      "气相/土壤体系",
+      "磷的回收工艺经济性（仅记录再生次数证据）"
+    ]
+  },
+  "sub_question_order": [
+    "SQ1",
+    "SQ2",
+    "SQ3"
+  ],
+  "sub_questions": {
+    "SQ1": {
+      "question": "在受控实验室条件下，磁性纳米颗粒吸附剂对磷酸盐的去除效率与吸附容量如何？",
+      "depends_on": [],
+      "evidence_requirement": "受控条件下的等温线/动力学原始数据：容量数值、去除率、pH 与初始浓度条件齐全的同行评审研究",
+      "state": "sufficient",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "evidence_count": 3,
+      "distinct_sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "distinct_usable_sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "quality_counts": {
+        "high": 1,
+        "moderate": 2,
+        "low": 0,
+        "unrated": 0
+      },
+      "direction_counts": {
+        "contradicts": 0,
+        "descriptive": 0,
+        "mixed": 0,
+        "supports": 3
+      },
+      "search": {
+        "executed": true,
+        "sources": [
+          "provided corpus: batch adsorption studies"
+        ],
+        "queries": [
+          "magnetic nanoparticle phosphate adsorption capacity",
+          "Fe3O4 phosphate removal efficiency isotherm"
+        ],
+        "inclusion_rules": [
+          "同行评审原始研究或综述",
+          "报告容量或去除率数值及实验条件"
+        ],
+        "exclusion_rules": [
+          "非磁性吸附剂",
+          "无数值结果的评论性文章",
+          "重复记录（保留信息最全版本）"
+        ],
+        "stopping": "two consecutive query rounds added no new admissible study",
+        "hits": 41,
+        "screened": 5,
+        "included": 3,
+        "excluded": 2,
+        "protocol_changes": []
+      }
+    },
+    "SQ2": {
+      "question": "在真实水体基质（共存离子、pH 波动、天然有机物）中，去除效果是否保持？",
+      "depends_on": [
+        "SQ1"
+      ],
+      "evidence_requirement": "真实水体或多离子共存条件下的对照实验：同批吸附剂在合成水与真实基质中的平行比较",
+      "state": "conflicting",
+      "evidence_ids": [
+        "E4",
+        "E5"
+      ],
+      "evidence_count": 2,
+      "distinct_sources": [
+        "S4",
+        "S5"
+      ],
+      "distinct_usable_sources": [
+        "S4",
+        "S5"
+      ],
+      "quality_counts": {
+        "high": 1,
+        "moderate": 1,
+        "low": 0,
+        "unrated": 0
+      },
+      "direction_counts": {
+        "contradicts": 1,
+        "descriptive": 0,
+        "mixed": 0,
+        "supports": 1
+      },
+      "search": {
+        "executed": true,
+        "sources": [
+          "provided corpus: real-water and pilot studies"
+        ],
+        "queries": [
+          "magnetic adsorbent phosphate real wastewater matrix effect",
+          "phosphate adsorption competing anions bicarbonate sulfate"
+        ],
+        "inclusion_rules": [
+          "同行评审原始研究或综述",
+          "报告容量或去除率数值及实验条件"
+        ],
+        "exclusion_rules": [
+          "非磁性吸附剂",
+          "无数值结果的评论性文章",
+          "重复记录（保留信息最全版本）"
+        ],
+        "stopping": "all corpus items with real-matrix conditions screened",
+        "hits": 27,
+        "screened": 3,
+        "included": 2,
+        "excluded": 1,
+        "protocol_changes": []
+      }
+    },
+    "SQ3": {
+      "question": "吸附剂的再生循环稳定性与多次使用后的容量衰减如何？",
+      "depends_on": [
+        "SQ1",
+        "SQ2"
+      ],
+      "evidence_requirement": "≥3 个再生循环的容量保持率数据：每循环容量数值与再生方法说明",
+      "state": "thin_weak_only",
+      "evidence_ids": [
+        "E6"
+      ],
+      "evidence_count": 1,
+      "distinct_sources": [
+        "S6"
+      ],
+      "distinct_usable_sources": [],
+      "quality_counts": {
+        "high": 0,
+        "moderate": 0,
+        "low": 1,
+        "unrated": 0
+      },
+      "direction_counts": {
+        "contradicts": 0,
+        "descriptive": 1,
+        "mixed": 0,
+        "supports": 0
+      },
+      "search": {
+        "executed": true,
+        "sources": [
+          "provided corpus: regeneration sections and vendor notes"
+        ],
+        "queries": [
+          "magnetic phosphate adsorbent regeneration cycles capacity retention"
+        ],
+        "inclusion_rules": [
+          "同行评审原始研究或综述",
+          "报告容量或去除率数值及实验条件"
+        ],
+        "exclusion_rules": [
+          "非磁性吸附剂",
+          "无数值结果的评论性文章",
+          "重复记录（保留信息最全版本）"
+        ],
+        "stopping": "corpus exhausted for regeneration data beyond 3 cycles",
+        "hits": 12,
+        "screened": 2,
+        "included": 1,
+        "excluded": 1,
+        "protocol_changes": []
+      }
+    }
+  },
+  "sources": {
+    "S1": {
+      "title": "Batch study A: Fe3O4@SiO2 phosphate isotherms (synthetic sample)",
+      "source_type": "peer_reviewed_primary",
+      "credibility_tier": "A",
+      "credibility_score": 4,
+      "credibility_basis": "同行评审原始研究",
+      "year": 2023,
+      "identifier": "synthetic-s1",
+      "locator_scheme": "paragraph"
+    },
+    "S2": {
+      "title": "Batch study B: magnetite nanoparticle kinetics (synthetic sample)",
+      "source_type": "peer_reviewed_primary",
+      "credibility_tier": "A",
+      "credibility_score": 4,
+      "credibility_basis": "同行评审原始研究",
+      "year": 2022,
+      "identifier": "synthetic-s2",
+      "locator_scheme": "paragraph"
+    },
+    "S3": {
+      "title": "Review C: magnetic adsorbents for nutrient removal (synthetic sample)",
+      "source_type": "peer_reviewed_review",
+      "credibility_tier": "C",
+      "credibility_score": 2,
+      "credibility_basis": "同行评审综述（二级证据）",
+      "year": 2024,
+      "identifier": "synthetic-s3",
+      "locator_scheme": "section"
+    },
+    "S4": {
+      "title": "Pilot study D: real municipal effluent trial (synthetic sample)",
+      "source_type": "peer_reviewed_primary",
+      "credibility_tier": "A",
+      "credibility_score": 4,
+      "credibility_basis": "同行评审原始研究（真实基质试点）",
+      "year": 2024,
+      "identifier": "synthetic-s4",
+      "locator_scheme": "paragraph"
+    },
+    "S5": {
+      "title": "Matrix study E: competing anions in lake water (synthetic sample)",
+      "source_type": "peer_reviewed_primary",
+      "credibility_tier": "A",
+      "credibility_score": 4,
+      "credibility_basis": "同行评审原始研究",
+      "year": 2023,
+      "identifier": "synthetic-s5",
+      "locator_scheme": "paragraph"
+    },
+    "S6": {
+      "title": "Vendor note F: product regeneration claim (synthetic sample)",
+      "source_type": "vendor_claim",
+      "credibility_tier": "D",
+      "credibility_score": 0,
+      "credibility_basis": "厂商产品说明，无同行评审",
+      "year": 2025,
+      "identifier": "synthetic-s6",
+      "locator_scheme": "section"
+    }
+  },
+  "records": {
+    "R1": {
+      "source_id": "S1",
+      "title": "Batch study A",
+      "disposition": "included",
+      "reason_code": "included",
+      "reason_note": "",
+      "sub_questions": [
+        "SQ1"
+      ]
+    },
+    "R2": {
+      "source_id": "S2",
+      "title": "Batch study B",
+      "disposition": "included",
+      "reason_code": "included",
+      "reason_note": "",
+      "sub_questions": [
+        "SQ1"
+      ]
+    },
+    "R3": {
+      "source_id": "S3",
+      "title": "Review C",
+      "disposition": "included",
+      "reason_code": "included",
+      "reason_note": "",
+      "sub_questions": [
+        "SQ1"
+      ]
+    },
+    "R4": {
+      "source_id": "S4",
+      "title": "Pilot study D",
+      "disposition": "included",
+      "reason_code": "included",
+      "reason_note": "",
+      "sub_questions": [
+        "SQ2"
+      ]
+    },
+    "R5": {
+      "source_id": "S5",
+      "title": "Matrix study E",
+      "disposition": "included",
+      "reason_code": "included",
+      "reason_note": "",
+      "sub_questions": [
+        "SQ2"
+      ]
+    },
+    "R6": {
+      "source_id": "S6",
+      "title": "Vendor note F",
+      "disposition": "included",
+      "reason_code": "included",
+      "reason_note": "",
+      "sub_questions": [
+        "SQ3"
+      ]
+    },
+    "R7": {
+      "source_id": null,
+      "title": "Non-magnetic adsorbent study (synthetic)",
+      "disposition": "excluded",
+      "reason_code": "out_of_scope",
+      "reason_note": "吸附剂非磁性，不在 scope 内",
+      "sub_questions": [
+        "SQ1"
+      ]
+    },
+    "R8": {
+      "source_id": null,
+      "title": "Duplicate of Pilot study D (synthetic)",
+      "disposition": "duplicate",
+      "reason_code": "duplicate",
+      "reason_note": "与 R4 内容重复，保留 R4",
+      "sub_questions": [
+        "SQ2"
+      ]
+    },
+    "R9": {
+      "source_id": null,
+      "title": "Commentary without cycle data (synthetic)",
+      "disposition": "excluded",
+      "reason_code": "no_relevant_evidence",
+      "reason_note": "无再生循环数值",
+      "sub_questions": [
+        "SQ3"
+      ]
+    },
+    "R10": {
+      "source_id": null,
+      "title": "Soil-system study (synthetic)",
+      "disposition": "excluded",
+      "reason_code": "wrong_population",
+      "reason_note": "土壤体系而非水相",
+      "sub_questions": [
+        "SQ1"
+      ]
+    }
+  },
+  "claims": {
+    "C1": {
+      "text": "受控实验室条件下，铁氧化物磁性纳米吸附剂对磷酸盐有明确去除效果，容量约 10–35 mg P/g，动力学在 30 分钟量级达到高去除率。",
+      "sub_question": "SQ1",
+      "status": "established",
+      "claim_kind": "direct",
+      "strength": "multi_source_consistent",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "distinct_usable_sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "scope": "去离子水/合成溶液、pH 6–7 受控条件",
+      "scope_bounded": true,
+      "uncertainty": "容量随 pH 与初始浓度变化，跨研究条件不完全一致",
+      "needed_evidence": "",
+      "sub_question_state": "sufficient"
+    },
+    "C2": {
+      "text": "真实水体基质是否显著削弱去除效果，现有证据冲突：市政出水试验显示大幅下降，湖水单离子试验显示影响有限；差异可能来自基质复杂度与 pH，尚不能合并为单一结论。",
+      "sub_question": "SQ2",
+      "status": "contested",
+      "claim_kind": "direct",
+      "strength": "conflicting",
+      "evidence_ids": [
+        "E4",
+        "E5"
+      ],
+      "distinct_usable_sources": [
+        "S4",
+        "S5"
+      ],
+      "scope": "",
+      "scope_bounded": false,
+      "uncertainty": "基质复杂度与 pH 的相对贡献未被现有研究分离",
+      "needed_evidence": "同一吸附剂在多离子+有机物叠加基质中的梯度实验",
+      "sub_question_state": "conflicting"
+    },
+    "C3": {
+      "text": "再生循环稳定性（>3 个循环的容量保持率）目前无法确定：语料内仅有无数据的厂商宣称。",
+      "sub_question": "SQ3",
+      "status": "unknown",
+      "claim_kind": "direct",
+      "strength": "weak_only",
+      "evidence_ids": [
+        "E6"
+      ],
+      "distinct_usable_sources": [],
+      "scope": "",
+      "scope_bounded": false,
+      "uncertainty": "",
+      "needed_evidence": "≥3 个循环的逐循环容量保持率原始数据",
+      "sub_question_state": "thin_weak_only"
+    }
+  },
+  "conflicts": {
+    "SQ2": {
+      "sub_question": "SQ2",
+      "supporting_evidence": [
+        "E5"
+      ],
+      "contradicting_evidence": [
+        "E4"
+      ],
+      "adjudication_record": "CF1",
+      "condition_differences": "E4 为市政二级出水（多离子+有机物，pH 7.4–7.8）；E5 为湖水单离子（碳酸氢盐梯度，pH 7.1）。基质复杂度与 pH 均不同。",
+      "quality_comparison": "E4 为 high（真实基质同批对照）；E5 为 moderate（单离子梯度，未测叠加效应）。E4 对真实基质问题更贴合。",
+      "comparability": "去除率口径一致（同为 %），但初始浓度与投加量不同，数值不可直接合并平均。",
+      "adjudication": "两条证据不矛盾于同一条件：单碳酸氢盐影响有限（E5）与复杂真实出水大幅下降（E4）可同时成立，下降更可能来自多组分叠加或 pH 差异；现有证据不能区分二者贡献。",
+      "residual_uncertainty": "有机物与多离子叠加的相对贡献未被分离；pH 7.4–7.8 区间的独立效应未知。",
+      "settling_evidence": "同批吸附剂在合成水、市政出水、及逐项添加共存组分的梯度基质中的平行实验，固定 pH 与投加量。"
+    }
+  },
+  "gaps": [
+    {
+      "sub_question": "SQ2",
+      "kind": "unresolved_conflict",
+      "basis": "usable evidence on both sides; see adjudication",
+      "needed_evidence": "同批吸附剂在合成水、市政出水、及逐项添加共存组分的梯度基质中的平行实验，固定 pH 与投加量。"
+    },
+    {
+      "sub_question": "SQ3",
+      "kind": "weak_evidence_only",
+      "basis": "only low-credibility or low-quality evidence; treat as open",
+      "needed_evidence": "≥3 个再生循环的容量保持率数据：每循环容量数值与再生方法说明"
+    }
+  ],
+  "unanchored_assertions": [],
+  "proposals": {
+    "P1": {
+      "text": "在受控水质（低有机物、pH≈6–7）场景可优先试点磁性吸附剂；市政出水场景须先做基质梯度验证再放大。",
+      "supporting_claims": [
+        "C1",
+        "C2"
+      ],
+      "constraints": [
+        "仅限磁性铁氧化物基吸附剂",
+        "不外推到未测基质",
+        "再生经济性未纳入（证据不足）"
+      ],
+      "inherited_status": "contested",
+      "risks": [
+        "真实基质下降幅度可能使运行成本超预期",
+        "再生循环稳定性未知"
+      ]
+    }
+  },
+  "limitations": [
+    "证据宇宙限于所给语料与既定停止规则，不声称全球完整性",
+    "再生循环证据仅有厂商宣称，无原始数据",
+    "跨研究初始浓度与投加量不一，容量数值不可直接合并"
+  ],
+  "uncovered_scope": [
+    "磷回收工艺经济性（scope 外，仅记录再生次数证据）",
+    "SQ2: unresolved_conflict",
+    "SQ3: weak_evidence_only"
+  ],
+  "tool_log": {
+    "entries": 7,
+    "errors": [],
+    "unique_retrievals": 3,
+    "duplicate_retrieval_steps": 0,
+    "failed_steps": 0,
+    "empty_steps": 0
+  },
+  "metrics": {
+    "claim_backlink_rate": 1.0,
+    "evidence_anchor_rate": 1.0,
+    "sub_questions_total": 3,
+    "sub_questions_sufficient": 1,
+    "sub_questions_conflicting": 1,
+    "adjudications_complete": 1,
+    "records_total": 10,
+    "records_included": 6,
+    "distinct_sources": 6,
+    "evidence_entries": 6,
+    "claims_total": 3,
+    "unanchored_assertions": 0,
+    "tool_steps": 7,
+    "unique_retrievals": 3,
+    "duplicate_retrieval_steps": 0,
+    "failed_tool_steps": 0,
+    "validation_problems_blocked": 0
+  },
+  "problems": [],
+  "warnings": [],
+  "summary": {
+    "sub_questions": 3,
+    "sources": 6,
+    "records": 10,
+    "evidence": 6,
+    "claims": 3,
+    "states": {
+      "conflicting": 1,
+      "sufficient": 1,
+      "thin_weak_only": 1
+    }
+  }
+}

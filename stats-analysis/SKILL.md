@@ -1,6 +1,6 @@
 ---
 name: defensible-statistical-analysis
-description: Run statistical analyses defensibly — write the analysis plan from the research question and design before touching outcomes, account for missing values/duplicates/outliers without silent repair, gate every test choice on reported assumption checks (normality, variance, independence, expected counts) with fallback tests chosen by pre-declared rule, headline effect sizes with confidence intervals over exact p-values, declare multiple-comparison handling, calibrate interpretation (statistical vs practical significance, absence of evidence vs evidence of absence, no causal language beyond the design), and deliver a results table plus analysis log from which every reported number is recomputable. Use for group comparisons, paired changes, categorical associations, correlations, and descriptive statistics on research datasets (CSV/TSV/SQLite), including chart selection.
+description: Run statistical analyses defensibly — write the analysis plan from the research question and design before touching outcomes, account for missing values/duplicates/outliers without silent repair (including a differential-missingness screen), choose every test by a pre-declared decision tree gated on reported assumption checks (normality, variance, independence, expected counts) with exact small-sample and heteroscedastic fallbacks, headline effect sizes with confidence intervals over exact p-values, declare multiple-comparison handling, report minimum detectable effects so null results carry a precision statement, calibrate interpretation (statistical vs practical significance, absence of evidence vs evidence of absence, no causal language beyond the design), and deliver a results table plus analysis log from which every reported number is recomputable. Use for descriptive statistics, group comparisons, paired changes, categorical associations, correlations, and OLS regression on research datasets (CSV/TSV/SQLite), including chart selection.
 ---
 
 # Defensible Statistical Analysis — 统计分析与结果解读
@@ -21,328 +21,337 @@ cannot enter a research workflow because nobody can tell what they
 assume, what they excluded, or whether they would survive a re-run.
 
 This skill makes analysis a plan-first, assumption-gated,
-effect-size-led discipline: an **analysis plan** written from the
-question and design before outcomes are examined, a **data-accounting
-pass** (missing / duplicates / outliers / field types, all counted,
-nothing silently repaired), **assumption checks reported next to the
-test they gate** with fallbacks chosen by rule, and a **results table
-+ analysis log** pair from which every number in the report can be
-recomputed.
+effect-size-led discipline executed by one stdlib-only script:
+an **analysis plan** written from the question and design before
+outcomes are examined, a **data-accounting pass** (missing by token
+with a differential-missingness screen / duplicates / outliers /
+field types, all counted, nothing silently repaired), **assumption
+checks reported next to the test they gate** with fallbacks chosen
+by a fixed decision tree, **effect size + CI as the headline** with
+a minimum-detectable-effect precision statement, and a
+**results table + analysis log + result.json** set from which every
+number can be recomputed. In case mode the script writes a
+provisional `result.json` first and fills every `output_contract`
+field from the actual analysis at the end.
 
 ## Runtime contract
 
 - Inputs: `/input/case.json` (read `case_id` and every
-  `output_contract` field — they define the required result shape) and
-  `task.md`, plus the case materials they point to: datasets
-  (CSV/TSV/SQLite), data dictionary, and any stated analysis request.
-  Read the actual files; never infer field meanings, units, or group
-  structure from column names alone when a dictionary exists.
+  `output_contract` field — they define the required result shape)
+  and `task.md`, plus the case materials they point to: datasets
+  (CSV/TSV/SQLite), data dictionary, and any stated analysis
+  request. Read the actual files; never infer field meanings, units,
+  or group structure from column names alone when a dictionary
+  exists.
 - Work under `/app/work`. Copy inputs there first; originals under
   `/input` are read-only evidence.
-- Deliver under `/app/output`:
-  - `result.json` — `case_id` plus **all** `output_contract` fields,
-    with honest `status` (`complete` / `partial` / `failed`), sources,
-    uncertainty notes, and change records.
-  - the results table (machine-readable JSON + human-readable
-    Markdown/table),
-  - the analysis artifacts: figures (with the chart-choice rationale),
-    the analysis script actually run, and the analysis log (data hash,
-    spec, assumption-check outcomes, test-selection decisions).
-- **Save a provisional `result.json` early** (status `partial`, listing
-  what is done and what remains), then improve it incrementally. A
-  timed-out run must still leave an honest partial deliverable.
-- Never fabricate data, p-values, sample sizes, or software state. If
-  an analysis cannot be run (too few observations, zero variance, a
-  required field absent), record it as not-run with the reason.
-- When the case materials state an analysis requirement (a named test,
-  a required table, a unit), that requirement is authoritative:
-  implement it exactly, and where it conflicts with an assumption
-  check, report both — the required analysis and the assumption
-  evidence — rather than silently substituting your own.
+- Deliver under `/app/output`, all produced by the script:
+  - `result.json` — `case_id` plus **all** `output_contract` fields
+    filled from the analysis (fields with no honest source are
+    present as `null`, listed in `unfilled_contract_fields`, and
+    force `status: partial`), honest `status`
+    (`complete` / `partial`), `sources`, `uncertainties`,
+    `change_records`, `analyses`, `results_table`, `effect_sizes`,
+    `interpretations`, `figures`, `descriptives`, `data_quality`,
+    `methods`, `reproducibility`.
+  - `results.json` — every number (per-analysis descriptives,
+    assumption checks, test, effect + CI, exact p, Holm/BH adjusted
+    p, minimum detectable effect, sensitivity rows, n
+    reconciliation, interpretation).
+  - `results.md` — the human table; numbers copied from
+    `results.json` by the script, never retyped.
+  - `analysis_log.json` — spec hash, data hash, decision rules,
+    per-analysis gate outcomes, seed, software versions.
+  - `fig_*.svg` — one figure per completed analysis, chosen by data
+    structure (strip+box for group comparisons, slope plot for
+    paired, scatterplot for correlation, 100% stacked bars for
+    categorical, residuals-vs-fitted for regression).
+- Never fabricate data, p-values, sample sizes, or software state.
+  If an analysis cannot be run (too few observations, zero variance,
+  a required field absent), the script records it `not_run` with the
+  reason — keep that record; do not delete it.
+- When the case materials state an analysis requirement (a named
+  test, a required table, a unit), that requirement is
+  authoritative: encode it in the plan exactly, and where it
+  conflicts with an assumption check, report both — the required
+  analysis and the assumption evidence — rather than silently
+  substituting your own.
 
-## The procedure (run it literally)
+## Procedure — run these steps literally
 
-### Step 1 — Write the analysis plan before touching outcomes
+### Step 0 — Locate the skill, read the case, inventory the inputs
 
-From `task.md`, the dictionary, and the design, record in the spec
-(`templates/analysis-plan.template.json`):
+```bash
+SKILL_DIR=/skills/weekly-skill
+ls "$SKILL_DIR"
+cat /input/case.json
+cat /input/task.md   # or the task file the case points to
+ls -R /input
+mkdir -p /app/work /app/output
+cp -r /input/* /app/work/ 2>/dev/null || true
+```
+
+Read `case_id` and every `output_contract` field name from
+`case.json`. Identify: the dataset file(s) (CSV/TSV or `.db`/`.sqlite`
+plus table name — run `python3 -c "import sqlite3;print([r[0] for r in sqlite3.connect('file:/app/work/<db>?mode=ro',uri=True).execute(\"SELECT name FROM sqlite_master WHERE type='table'\")])"`
+if unsure), the data dictionary if present, and the exact questions
+the task asks. Do not start analysing before Step 2.
+
+### Step 1 — Write the provisional result immediately
+
+```bash
+python3 "$SKILL_DIR/scripts/stats_analysis.py" --case /input/case.json --init-only --out /app/output
+```
+
+This writes `/app/output/result.json` with `status: partial`, every
+contract field present, and the note that analysis is in progress.
+A timed-out run must still leave this honest partial deliverable.
+(The full run in Step 3 also writes it first, so skipping Step 1
+does not lose the guarantee — but run it anyway; it costs seconds.)
+
+### Step 2 — Write the analysis plan before touching outcomes
+
+Write `/app/work/spec.json` from `task.md`, the dictionary, and the
+design (schema: `templates/analysis-plan.template.json`). Record:
 
 - the research question in one sentence, and the design as given
   (independent groups / paired / repeated / observational / …);
+  set `design.causal_claims_allowed: true` **only** if the materials
+  state a design that supports causal language (e.g. randomized
+  allocation); otherwise `false`.
 - every variable to be used: role (outcome, grouping, predictor,
-  pairing id), type, unit **as stored** (from the dictionary; if the
-  unit is not stated anywhere, write `unit: unstated` — do not guess
-  μg vs mg), and missing-value conventions;
-- each planned comparison: outcome, groups or pairing, and whether it
-  is **primary** or **exploratory**. Primary means declared here,
-  before results exist. Anything added after seeing results is
-  exploratory and labelled so;
-- alpha (default two-sided 0.05) and the multiplicity family (which
-  tests will be adjusted together);
-- what effect size would be practically meaningful, if the case states
-  one; if not stated, write `meaningful_effect: unstated` and interpret
-  against the CI width instead of inventing a threshold.
+  pairing id), type, unit **as stored** (from the dictionary; if
+  the unit is not stated anywhere, write `unit: unstated` in the
+  plan note — do not guess μg vs mg), and missing-value tokens
+  actually present (inspect the raw file for tokens like `-999`,
+  `NA`, `未检测`, `<0.1`; list every one in `missing_tokens`).
+- each planned comparison as one `analyses[]` entry with the kind
+  chosen by this decision tree — by data structure, never by which
+  result you hope for:
+
+  | Data structure | kind | Test ladder (script applies it mechanically) |
+  |---|---|---|
+  | describe variables, overall or per group | `descriptive` | n, mean, sample SD, median, Q1/Q3, range, skewness, missing counts, IQR outliers |
+  | continuous outcome × 2 independent groups | `two_group` | normality gate pass → Welch t; fail → Mann–Whitney U (exact when no ties and n₁n₂≤600) |
+  | continuous outcome × k≥3 groups | `k_group` | normal+homoscedastic → ANOVA; normal+heteroscedastic → Welch ANOVA; non-normal → Kruskal–Wallis; pairwise follow-ups Holm-adjusted |
+  | before/after on the same units | `paired` | differences pass gate → paired t; fail → Wilcoxon signed-rank (exact when no ties, n≤30) |
+  | categorical × categorical | `categorical` | Pearson χ²; 2×2 with min expected <5 → Fisher exact headline; larger sparse tables → seeded Monte Carlo permutation p |
+  | continuous × continuous association | `correlation` | both marginals pass gate → Pearson; else Spearman (scatterplot either way) |
+  | continuous outcome ~ predictors | `regression` | OLS + residual-normality gate + heteroscedasticity screen + VIF report |
+
+  The normality gate is: D'Agostino–Pearson p ≥ alpha **and**
+  |skewness| ≤ 1 **and** n ≥ 8 (n < 8 → not assessable →
+  nonparametric default). Variance homogeneity is Brown–Forsythe
+  (median Levene). These gates are executed and reported by the
+  script; your job is to pick the kind, not the test.
+- `primary: true` on the pre-declared primary comparison(s) only.
+  Primary means declared here, before results exist. Anything added
+  after seeing results is exploratory and labelled so.
+- `alpha` (default two-sided 0.05).
+- `meaningful_effect`: the smallest effect that would matter
+  practically, in raw outcome units, **if the case states one**;
+  otherwise `null` (interpretation then uses CI width and the
+  minimum detectable effect instead of an invented threshold).
+- `id_column` (enables duplicate accounting) and `dedupe_on_id`
+  (true only if the plan declares keep-first deduplication with the
+  survivor rule stated; otherwise duplicates are reported and rows
+  are used as delivered).
 
 If the task asks a question the design cannot answer (e.g. a causal
-claim from a purely observational comparison), the plan records that
-and the interpretation stays associational. The plan is a file, not a
-mental note: it is hashed into the analysis log.
+claim from a purely observational comparison), record that in the
+plan note and keep the interpretation associational. The plan is a
+file, not a mental note: it is hashed into the analysis log.
 
-### Step 2 — Account for the data before analysing it
+**Fallback:** if the task is generic ("analyse this dataset") and
+states no specific comparisons, you may start from
+`--auto-plan` (Step 3 variant C) — it builds descriptives for all
+numeric variables, group comparisons against the detected grouping
+column, categorical associations, and pairwise correlations, all
+labelled exploratory. Prefer a task-written plan whenever the task
+names questions; auto-plan is the floor, not the ceiling.
 
-Run the accounting pass (`scripts/stats_analysis.py` does this as its
-first stage) and record, per dataset:
+### Step 3 — Run the analysis (exact commands)
 
-- source identity: file/table, SHA-256, row/column counts;
-- **field inventory**: per column — n missing (by token), n parseable
-  as numeric, n distinct. A numeric-looking column stored as text, or
-  a column mixing numbers with `<0.1`-style censored strings, is
-  reported as stored; censored values are never coerced to 0 or to
-  the limit value;
-- **duplicates**: on the declared id column (exact and
-  case/whitespace-normalised), counted and listed. Deduplication
-  happens only if the plan declares it (`dedupe_on_id`), with the
-  survivor rule stated; otherwise duplicates are reported and the
-  analysis states that rows were used as delivered;
-- **missing values**: classified by token (blank, `-999`, `NA`,
-  `未检测`, below-limit) — different tokens are different facts.
-  Default handling is **complete-case per analysis**: each analysis
-  reports its own n and its excluded-missing count. No imputation
-  unless the plan declares a method, in which case imputed values are
-  labelled imputed everywhere they contribute;
-- **outliers**: IQR fences (1.5×IQR) per group, values listed.
-  Outliers are **flagged and retained** in the primary analysis; a
-  sensitivity row (same test without flagged values) shows whether
-  the conclusion depends on them. Deletion requires a stated
-  criterion from the case materials, quoted in the log.
+CSV/TSV input:
 
-Nothing in this step modifies the raw data. Cleaning beyond accounting
-(unit conversion, category repair) belongs to a cleaning step with its
-own rule table; if this case requires it, do it explicitly and log
-every conversion factor — never fold it silently into the analysis.
+```bash
+python3 "$SKILL_DIR/scripts/stats_analysis.py" --data /app/work/<data>.csv --spec /app/work/spec.json --case /input/case.json --out /app/output
+```
 
-### Step 3 — Descriptive statistics with stated口径
+SQLite input:
 
-For every analysed variable × group: n, mean, SD, median, Q1, Q3,
-min, max, and the unit. State the口径 in the table notes: SD is the
-sample SD (n−1 denominator); quartiles use linear interpolation;
-missing values are excluded from denominators and counted separately;
-percentages always carry their count and base. Distribution shape is
-described (skewness, outlier presence), not just centre — a mean ± SD
-for a heavily skewed variable is reported alongside median [Q1, Q3],
-never instead of it.
+```bash
+python3 "$SKILL_DIR/scripts/stats_analysis.py" --db /app/work/<case>.db --table <table> --spec /app/work/spec.json --case /input/case.json --out /app/output
+```
 
-### Step 4 — Assumption checks, reported with the test they gate
+Auto-plan fallback (only when Step 2's fallback applies):
 
-Every inferential analysis carries its assumption evidence in the same
-record as the test result:
+```bash
+python3 "$SKILL_DIR/scripts/stats_analysis.py" --db /app/work/<case>.db --auto-plan --case /input/case.json --out /app/output
+```
 
-| Assumption | Check (script) | Gate |
-|---|---|---|
-| Normality (per group; of differences for paired) | D'Agostino–Pearson omnibus + skewness | fail if p < alpha, or \|skew\| > 1, or n < 8 (not assessable → nonparametric default) |
-| Variance homogeneity | Brown–Forsythe (median Levene) | reported; does **not** switch the two-group test, because Welch is the default and needs no equal-variance assumption |
-| Independence / pairing | design statement + id structure | paired ids present → paired methods; repeated measures must not be flattened into independent rows — if the design is clustered/repeated and no suitable method is available, say so and downgrade to descriptive + stated limitation |
-| Expected counts (categorical) | expected table from margins | chi-square needs expected ≥ 5 in (nearly) all cells; 2×2 with min expected < 5 → Fisher exact is the headline |
-| Linearity (correlation) | marginal normality screen + scatterplot inspection | Pearson only if both marginals pass **and** the plot is inspected; otherwise Spearman |
+The script is stdlib-only: no installation, no network. It accounts
+for the data first (field inventory with missing counts by token,
+duplicate accounting, per-analysis n reconciliation, differential-
+missingness screen across groups), then runs each declared analysis
+through the decision tree, adjusts p-values across the family
+(Holm + BH), computes minimum detectable effects, writes
+`results.json`, `results.md`, `analysis_log.json`, `fig_*.svg`, and
+finally fills `result.json`'s contract fields. A runner error on
+one analysis is recorded as `not_run` with the reason and the run
+continues — the deliverable set is never empty.
 
-A check that cannot be performed (n too small, constant column) is
-recorded as not-assessable with the reason, and the conservative
-fallback applies. "Assumptions were met" is never asserted without
-the check output next to it.
+### Step 4 — Verify gate (mandatory before finishing)
 
-### Step 5 — Test selection by rule, never by significance
+```bash
+python3 "$SKILL_DIR/scripts/stats_analysis.py" verify --case /input/case.json --out /app/output
+```
 
-The fallback ladder is fixed in the plan and applied mechanically:
+Required outcome: `VERIFY PASS`. It re-checks: `case_id` match;
+every contract field present (null only when declared in
+`unfilled_contract_fields`); status honesty; per-analysis n
+reconciliation balances; 95% CI vs p-value coherence (warnings for
+approximation-driven mismatches); `results.md` covers every
+completed analysis. Fix failures by cause, never by editing numbers:
 
-- **Two groups**: both pass normality gate → **Welch t** (default;
-  Student t only if the case explicitly requires it). Either fails →
-  **Mann–Whitney U** (tie-corrected normal approximation; exact
-  enumeration for very small samples where feasible).
-- **Paired**: differences pass gate → **paired t**; else **Wilcoxon
-  signed-rank**.
-- **k ≥ 3 groups**: all pass gate → **one-way ANOVA** + pairwise
-  Welch follow-ups; else **Kruskal–Wallis** + pairwise Mann–Whitney.
-  Follow-ups are Holm-adjusted within the analysis. Never run
-  repeated two-sample tests as the omnibus.
-- **Categorical**: **Pearson chi-square**; 2×2 with small expected
-  counts → **Fisher exact** headline (chi-square still reported).
-- **Correlation**: **Pearson** if both marginals pass the gate and
-  the scatterplot is compatible with linearity; else **Spearman**.
+| Verify failure | Fix |
+|---|---|
+| contract field missing / null undeclared | the field name has no semantic mapping — check `unfilled_contract_fields`; if the analysis genuinely produced that content under another key, add the content by re-running with the right analysis kind, not by hand-writing values |
+| n reconciliation does not balance | a spec error (wrong column name / missing token not listed) — fix `spec.json` (add the token, correct the column) and re-run Step 3 |
+| CI/p coherence warning | read the pair: exact-vs-approximate method differences are legitimate; confirm the headline test and CI belong to the same method in `results.json` |
+| analysis `not_run` you did not expect | read its `reason` (n<3, zero variance, wrong group count, singular design) — if the cause is a spec mistake, fix and re-run; if the cause is real, keep the honest `not_run` |
 
-Running the alternative test "to see" is allowed only as a labelled
-sensitivity, never as a replacement headline chosen because it
-crossed alpha. The log records, per analysis, which rule fired and
-the gate evidence that fired it.
+### Step 5 — Read the outputs like a reviewer before delivering
 
-### Step 6 — Effect sizes first, p-values exact and secondary
+Open `/app/output/results.md` and check, per analysis:
 
-Every analysis reports, in this order:
+1. The test named is the one the decision tree dictates for the
+   reported gate evidence (the `test_selection_rule` line says which
+   rule fired). If the task required a specific test, confirm it is
+   reported alongside the rule-selected one.
+2. The headline is the effect size with its 95% CI and direction
+   ("A − B" with group labels); the p-value is exact (never bare
+   "p < 0.05"); Holm-adjusted p is present when the family has
+   more than one test.
+3. Non-significant results carry the precision statement (CI width
+   and minimum detectable effect) and do **not** say "no effect /
+   no difference" unless the CI excludes the declared meaningful
+   effect.
+4. No causal verbs (improves, reduces, causes, proves, 证明有效)
+   anywhere unless `causal_claims_allowed` is true. Observational
+   differences are associations.
+5. Missing-data honesty: per-analysis n and excluded counts are
+   visible; any differential-missingness warning is carried into
+   the interpretation, not buried.
+6. Units and field meanings match the dictionary, or are labelled
+   unstated. Percentages carry count and base.
+7. Every figure states n per group and what was excluded; the
+   chart type matches the data structure (no bar-of-means for a
+   correlation, no mean±SE-only bars hiding distributions).
 
-1. **Effect size with 95% CI** (the headline):
-   mean difference (Welch CI) + Cohen's d / Hedges g with CI;
-   Hodges–Lehmann median difference + rank-biserial r;
-   paired mean change + Cohen's dz; η² (ANOVA) / ε² (Kruskal–Wallis);
-   Cramér's V and, for 2×2, odds ratio with CI; r/ρ with Fisher-z CI.
-   Direction is always stated ("A − B"), with group labels.
-2. **Test identification**: test name, statistic, df where applicable,
-   **exact p** (never bare "p < 0.05"; p < 0.001 may be written as
-   such only alongside the exact value in the machine-readable table).
-3. **Multiplicity**: raw p plus Holm-adjusted (family-wise) and
-   Benjamini–Hochberg-adjusted p across the declared family. Primary
-   vs exploratory labels from the plan travel with every row.
-4. **n actually used** for that analysis (after missing exclusions),
-   per group where applicable.
+If the task asked for an analysis the plan missed, add it to
+`spec.json` as a new exploratory analysis (never edit the primary
+family after seeing results), re-run Steps 3–4, and note the
+addition in `change_records` terms via the plan hash change.
 
-A CI is an interval for the population parameter under repeated
-sampling — it is never described as the range containing 95% of
-individuals, and its agreement with the test conclusion is checked
-(a 95% CI excluding the null with p ≥ 0.05 from the paired test
-signals an inconsistency to resolve, not to publish).
+### Step 6 — Finalize
 
-### Step 7 — Charts chosen by data structure, with rationale
+Confirm `/app/output/result.json` exists with the final status,
+`results.json`, `results.md`, `analysis_log.json`, and `fig_*.svg`
+are present, and the raw input hash in `analysis_log.json` matches
+the untouched `/input` original. Deliver. Do not hand-edit any
+number in any output file — if a number is wrong, fix the plan or
+the data understanding and re-run.
 
-- Two/k groups, continuous outcome: **strip + box per group** when n
-  allows seeing points (≤ ~200/group); box + histogram otherwise.
-  Bar charts of means ± SE alone are not acceptable for group
-  comparisons — they hide distribution and n.
-- Paired: **slope plot** (one line per pair) + difference histogram.
-- Correlation: **scatterplot** with marginal distributions.
-- Categorical: **100% stacked bars with counts labelled** (mosaic
-  when both margins matter).
-- Every figure states n per group, units, and what was excluded.
-  The script emits SVG box+strip figures; other chart types are
-  produced as artifacts with the same labelling rules. The
-  chart-choice rationale is written into the results table
-  (`chart` field) so a reviewer can see the choice was structural,
-  not decorative.
+## Worked example (bundled sample, verbatim)
 
-### Step 8 — Interpretation, calibrated
+```bash
+cd "$SKILL_DIR"
+python3 scripts/stats_analysis.py --data samples/synthetic.csv --spec samples/spec.json --out samples/out
+python3 samples/v2_selftest.py
+```
 
-Write interpretation per analysis from the effect + CI + design,
-using these rules:
-
-- **Statistical vs practical**: "statistically detectable" (CI
-  excludes null at declared alpha) is stated separately from
-  "practically important" (CI vs the meaningful-effect threshold
-  from the plan, or vs CI width when no threshold was stated).
-  Cohen's 0.2/0.5/0.8 are conventions, not domain thresholds — never
-  the sole basis for an importance claim.
-- **Absence claims**: a non-significant result is "not detected",
-  with the CI showing which effect sizes remain compatible. "No
-  effect / no difference" requires the CI to exclude meaningful
-  effects (or an equivalence design) — otherwise it is not written.
-- **Causal calibration**: causal verbs (improves, reduces, causes,
-  proves) only when the design as conducted supports causation
-  (randomized allocation etc. as stated in the materials).
-  Observational group differences are reported as associations.
-  p=0.04 never becomes "证明有效" ("proven effective") under any
-  design.
-- **Multiplicity honesty**: a finding significant only before
-  adjustment, or one of many exploratory tests, is described as such.
-- **Remaining uncertainty**: assumption fragility (gate near the
-  boundary), outlier sensitivity, missing-data proportion, and any
-  unstated unit or field meaning are named in the interpretation,
-  with what a human should confirm.
-
-### Step 9 — Reproducibility pack and self-check
-
-Deliver together: `results.json` (every number), `results.md` (the
-human table, numbers copied from the JSON — never retyped),
-`analysis_log.json` (spec hash, data hash, decision rules, per-
-analysis gate outcomes, software versions, seed or "no randomness"),
-the script actually run, and figures. Before finalizing:
-
-- re-run the script; outputs must be identical (deterministic path;
-  figure jitter is seeded/deterministic);
-- verify every number in `results.md` and in `result.json` against
-  `results.json` programmatically or by direct copy — a mismatch is
-  a defect to fix in generation, not by hand-editing numbers;
-- verify n reconciliation: rows in = analysed + excluded-missing +
-  duplicates-handled, per analysis;
-- verify CI/test coherence per Step 6;
-- confirm the raw input hash is unchanged.
+The sample plants known ground truth (effect +6/+3, a true null,
+a skewed biomarker, missing tokens, outliers, duplicate ids) and
+`self-test.md` records the real run: gates fire as declared,
+planted effects are recovered with CIs covering the truth, the
+planted null stays non-significant with a precision statement, and
+the v2 truth suite (exact small-sample tests, Welch ANOVA, OLS
+recovery, differential missingness, Monte Carlo χ², case-mode
+contract + verify, auto-plan on an Iris-like SQLite) passes 39/39.
 
 ## Failure handling
 
 - **Group n < 3, zero variance, constant column** → descriptive
   statistics only; analysis recorded `not_run` with reason. No test
   is forced.
-- **All-missing or absent field** → the dependent analyses are
-  `not_run`; the field inventory states the fact; status `partial`.
+- **All-missing or absent field** → dependent analyses `not_run`;
+  the field inventory states the fact; status `partial`.
 - **Unit unstated / field meaning ambiguous** → analyse in stored
   units, label results "unit as stored (unstated in dictionary)",
   flag for human confirmation. Never guess a conversion factor.
+  Censored values (`<0.1`) are never coerced to 0 or to the limit.
 - **Database connection / query failure** → record the failure and
-  the exact query attempted; fall back to any provided file snapshot
-  if one exists; never fabricate the missing table.
+  the exact query attempted; fall back to any provided file
+  snapshot if one exists; never fabricate the missing table.
 - **Assumption gate borderline** (e.g. normality p = 0.06) → the
-  rule still decides the headline; report the alternative as a
-  labelled sensitivity so the fragility is visible.
+  rule still decides the headline; the script reports the
+  alternative test as a labelled sensitivity so the fragility is
+  visible.
 - **Design–method mismatch forced by materials** (e.g. task demands
-  a t-test on three groups) → run what is asked only if interpretable,
-  report the correct omnibus alongside, and name the mismatch.
-- **Script failure mid-run** → the provisional `result.json` already
-  exists; update it with the failure point and completed artifacts.
-
-## Configuration
-
-The plan/spec is externalised JSON (see
-`templates/analysis-plan.template.json`):
-
-```json
-{
-  "research_question": "Does treatment B change the primary outcome vs control A?",
-  "design": {"type": "independent_groups", "causal_claims_allowed": false},
-  "id_column": "subject_id",
-  "dedupe_on_id": true,
-  "alpha": 0.05,
-  "missing_tokens": ["", "NA", "N/A", "-999", "未检测"],
-  "analyses": [
-    {"name": "primary_outcome_by_arm", "kind": "two_group",
-     "outcome": "score", "group": "arm", "primary": true},
-    {"name": "response_by_arm", "kind": "categorical", "row": "arm", "col": "response"}
-  ]
-}
-```
-
-Run: `python3 scripts/stats_analysis.py --data data.csv --spec spec.json --out outdir`
-or `--db case.db --table measurements`. Stdlib only; no installation,
-no network. Bump the spec (and re-hash) whenever the plan changes;
-post-hoc additions are new exploratory analyses, not edits to the
-primary family.
+  a t-test on three groups) → run what is asked only if
+  interpretable, report the correct omnibus alongside, and name the
+  mismatch.
+- **Clustered / repeated-measures structure** beyond the script's
+  methods → do not flatten into independent rows; downgrade to
+  descriptive + stated limitation and say what method would be
+  needed.
+- **Script failure mid-run** → the provisional `result.json`
+  already exists; per-analysis runner errors are captured as
+  `not_run` records. Fix the cause (usually spec/data mismatch)
+  and re-run; never deliver an empty output directory.
 
 ## Hard rules
 
 - Plan before outcomes; primary/exploratory labels are fixed in the
   plan and never revised after seeing p-values.
-- Test choice by pre-declared rule from assumption evidence — never
-  by which test gives significance.
-- Effect size + CI is the headline; exact p second; adjusted p
-  alongside raw p across the declared family.
-- Missing values are counted by token and excluded per analysis with
-  n reported; no silent imputation, no missing-as-zero, no
-  censored-as-zero.
-- Outliers and duplicates are flagged, counted, and retained unless
-  a stated criterion says otherwise; sensitivity rows show their
-  influence.
+- Test choice by pre-declared decision tree from assumption
+  evidence — never by which test gives significance. The alternative
+  test may appear only as a labelled sensitivity.
+- Effect size + CI is the headline; exact p second; Holm and BH
+  adjusted p alongside raw p across the declared family.
+- Every non-significant result carries a precision statement (CI
+  width + minimum detectable effect at 80% power). "No effect"
+  requires the CI to exclude meaningful effects.
+- Missing values are counted by token and excluded per analysis
+  with n reconciliation reported; differential missingness across
+  groups is screened and surfaced; no silent imputation, no
+  missing-as-zero, no censored-as-zero.
+- Outliers and duplicates are flagged, counted, and retained
+  unless a stated criterion says otherwise; sensitivity rows show
+  their influence.
 - No causal language beyond what the design as conducted supports;
-  no "no effect" without a precision argument; no "proven" from a
-  single p-value.
+  no "proven" from a single p-value.
 - Units and field meanings come from the dictionary or are labelled
-  unstated; conversion factors are declared and logged, never guessed.
+  unstated; conversion factors are declared and logged, never
+  guessed.
 - Every reported number is recomputable from the delivered log +
-  script + hashed inputs; re-runs are deterministic.
-- Honest status: `not_run` analyses and `partial` deliverables name
-  their reasons; nothing is fabricated to look complete.
+  script + hashed inputs; re-runs are deterministic (the one
+  Monte Carlo path uses a fixed seed, recorded in the log).
+- Honest status: `not_run` analyses and `partial` deliverables
+  name their reasons; contract fields with no honest source stay
+  `null` and declared — nothing is fabricated to look complete.
 
 ## Bundled resources
 
 - `scripts/stats_analysis.py` — stdlib-only analysis engine (CSV/TSV
-  or SQLite input; descriptives, D'Agostino–Pearson + Brown–Forsythe
-  assumption gates, Welch/Student/paired t, Mann–Whitney, Wilcoxon,
-  ANOVA, Kruskal–Wallis, chi-square, Fisher exact, Pearson/Spearman,
-  effect sizes with CIs, Holm/BH adjustment, SVG box+strip figures,
-  results + log emission).
+  or SQLite input; descriptives, D'Agostino–Pearson + Jarque–Bera +
+  Brown–Forsythe assumption gates, Welch/Student/paired t,
+  Mann–Whitney and Wilcoxon with exact small-sample paths, ANOVA /
+  Welch ANOVA / Kruskal–Wallis, chi-square / Fisher exact / seeded
+  Monte Carlo, Pearson/Spearman, OLS regression with diagnostics,
+  effect sizes with CIs, minimum detectable effects, Holm/BH
+  adjustment, SVG figures, case-mode contract fill + verify).
 - `templates/analysis-plan.template.json` — plan/spec schema with
   field notes.
 - `samples/synthetic.csv`, `samples/spec.json` — synthetic dataset
@@ -350,5 +359,11 @@ primary family.
   outcome, missing tokens, outliers, duplicate ids) and its plan.
 - `samples/out/` — real outputs of running the script on the sample
   (results.json/md, analysis_log.json, figures).
-- `self-test.md` — the sample run: ground-truth recovery, gate
-  decisions, and a worked interpretation excerpt.
+- `samples/v2_selftest.py` — runnable truth suite (39 checks):
+  exact-test known values, Welch ANOVA selection, OLS recovery and
+  collinearity flagging, differential missingness, MDE sanity,
+  Monte Carlo χ², case-mode contract + verify (including a tamper
+  test), auto-plan on an Iris-like SQLite, determinism.
+- `self-test.md` — the sample runs: ground-truth recovery, gate
+  decisions, worked interpretation excerpts, and the v2 suite
+  results.

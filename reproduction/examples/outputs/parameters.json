@@ -1,0 +1,40 @@
+{
+  "parameters": [
+    {
+      "alternatives": null,
+      "conflicts": [],
+      "locator": "Section 3; Table 2 caption",
+      "parameter": "classification threshold",
+      "provenance": "paper",
+      "value_used": 0.5
+    },
+    {
+      "alternatives": ">= 0.5 vs > 0.5",
+      "conflicts": [
+        "Section 3 prose says 'above the threshold' but never states the tie rule; Table 2 values discriminate the readings"
+      ],
+      "decision_ref": "D-001",
+      "parameter": "tie rule at score exactly 0.5",
+      "provenance": "reproducer",
+      "value_used": "both readings run as variants (ge_threshold: >= 0.5; gt_threshold: > 0.5)"
+    },
+    {
+      "alternatives": "raw vs z-normalized",
+      "conflicts": [
+        "Appendix A normalization statement conflicts with the Section 3 raw-score classification behind Table 2"
+      ],
+      "locator": "Section 3 (raw scores) vs Appendix A (z-score normalization)",
+      "parameter": "score preprocessing",
+      "provenance": "paper",
+      "value_used": "raw scores (primary variants); z-score normalized with threshold 0 (normalized_z0 variant)"
+    },
+    {
+      "alternatives": "rank-based vs trapezoidal variants",
+      "conflicts": [],
+      "decision_ref": "D-002",
+      "parameter": "AUC computation variant",
+      "provenance": "reproducer",
+      "value_used": "rank-based Mann-Whitney (primary); full-ROC trapezoidal and coarse-grid trapezoidal as discriminating checks"
+    }
+  ]
+}

@@ -1,19 +1,32 @@
 {
+  "version": "2.0",
   "metric": "fluorescence intensity (illustrative)",
   "unit": "RFU",
   "config": {
     "iqr_k": 1.5,
     "z_threshold": 3.0,
+    "modified_z_threshold": 3.5,
     "batch_tolerance_pct": 15.0,
     "min_replicates_for_outliers": 4,
-    "saturation_value": null
+    "saturation_value": null,
+    "outlier_severity_bands": "critical: |modified z|>7 or >3 IQR beyond fence; major: >5 or >1 IQR; minor: otherwise (single rule fired)",
+    "trend_noise_gate": "break requires non-overlapping IQRs or |delta| > 2xSE of the median-step difference"
   },
   "data_quality": {
     "rows_total": 24,
     "rows_used": 24,
     "missing_values": [],
     "non_numeric_values": [],
+    "parse_notes": [],
+    "duplicate_rows": [],
     "units_seen_in_csv": [],
+    "delimiter": ",",
+    "columns_mapped": {
+      "condition": "condition",
+      "replicate": "replicate",
+      "value": "value",
+      "batch": "batch"
+    },
     "unit_matches_expectations": true
   },
   "condition_summaries": {
@@ -27,7 +40,12 @@
       "q1": 77.25,
       "q3": 79.75,
       "iqr": 2.5,
-      "cv_pct": 2.38
+      "mad": 1.5,
+      "cv_pct": 2.38,
+      "mean_ci95": [
+        76.5364,
+        80.4636
+      ]
     },
     "dose_1": {
       "n": 6,
@@ -39,7 +57,12 @@
       "q1": 118.25,
       "q3": 120.75,
       "iqr": 2.5,
-      "cv_pct": 1.57
+      "mad": 1.5,
+      "cv_pct": 1.57,
+      "mean_ci95": [
+        117.5364,
+        121.4636
+      ]
     },
     "dose_2": {
       "n": 6,
@@ -51,7 +74,12 @@
       "q1": 149.25,
       "q3": 151.75,
       "iqr": 2.5,
-      "cv_pct": 15.33
+      "mad": 1.5,
+      "cv_pct": 15.33,
+      "mean_ci95": [
+        134.2472,
+        185.7528
+      ]
     },
     "dose_3": {
       "n": 6,
@@ -63,8 +91,68 @@
       "q1": 138.25,
       "q3": 140.75,
       "iqr": 2.5,
-      "cv_pct": 1.34
+      "mad": 1.5,
+      "cv_pct": 1.34,
+      "mean_ci95": [
+        137.5364,
+        141.4636
+      ]
     }
+  },
+  "control_condition": "control",
+  "effect_sizes_vs_control": {
+    "dose_1": {
+      "diff": 41.0,
+      "se": 1.0801,
+      "ci95": [
+        38.5935,
+        43.4065
+      ],
+      "hedges_g": 20.2296,
+      "df": 10.0,
+      "ci95_bonferroni": [
+        38.4143,
+        43.5857
+      ],
+      "relative_to_control_pct": 52.23,
+      "median_diff": 41.0
+    },
+    "dose_2": {
+      "diff": 81.5,
+      "se": 10.0457,
+      "ci95": [
+        55.6724,
+        107.3276
+      ],
+      "hedges_g": 4.3237,
+      "df": 5.1,
+      "ci95_bonferroni": [
+        57.4508,
+        105.5492
+      ],
+      "relative_to_control_pct": 103.82,
+      "median_diff": 72.0
+    },
+    "dose_3": {
+      "diff": 61.0,
+      "se": 1.0801,
+      "ci95": [
+        58.5935,
+        63.4065
+      ],
+      "hedges_g": 30.0977,
+      "df": 10.0,
+      "ci95_bonferroni": [
+        58.4143,
+        63.5857
+      ],
+      "relative_to_control_pct": 77.71,
+      "median_diff": 61.0
+    }
+  },
+  "multiplicity": {
+    "comparisons_vs_control": 3,
+    "note": "3 comparisons vs control; ci95_bonferroni uses alpha=0.05/3. Unadjusted intervals overstate certainty as m grows."
   },
   "control_checks": [
     {
@@ -73,8 +161,17 @@
       "expected": 100.0,
       "tolerance_pct": 10.0,
       "observed_mean": 78.5,
-      "deviation_pct": -21.5,
-      "status": "fail"
+      "observed_median": 78.5,
+      "deviation_pct_mean": -21.5,
+      "deviation_pct_median": -21.5,
+      "abs_deviation_mean": -21.5,
+      "mean_ci95": [
+        76.5364,
+        80.4636
+      ],
+      "expected_inside_ci95": false,
+      "status": "fail",
+      "source": null
     }
   ],
   "trend": {
@@ -98,23 +195,36 @@
         "median_from": 150.5,
         "median_to": 139.5,
         "delta": -11.0,
-        "delta_pct": -7.31
+        "delta_pct": -7.31,
+        "se_of_diff": 10.0457,
+        "iqr_overlap": false
       }
-    ]
+    ],
+    "reversals_within_scatter": [],
+    "plateaus": []
   },
   "anomalies": [
     {
       "id": "A1",
       "type": "outlier_point",
-      "severity": "major",
+      "severity": "critical",
       "condition": "dose_2",
       "replicate": "r6",
       "value": 210.0,
-      "rule": "outside IQR fence [145.5, 155.5] (k=1.5)",
-      "evidence": "value 210.0 vs condition median 150.5, IQR 2.5, n=6",
+      "rule": "outside IQR fence [145.5, 155.5] (k=1.5); |modified z|=26.76 > 3.5 (MAD-based)",
+      "evidence": "value 210.0 vs condition median 150.5, IQR 2.5, MAD 1.5, n=6; deviation 59.5 (39.53% of median)",
+      "anchor": "synthetic-results.csv:row19",
+      "candidate_layers": [
+        "data",
+        "experiment",
+        "statistics"
+      ],
       "z": 2.038,
+      "modified_z": 26.755,
+      "fence_excess_iqr": 21.8,
       "csv_row": 19,
-      "batch": "B"
+      "batch": "B",
+      "channel": null
     },
     {
       "id": "A2",
@@ -123,11 +233,19 @@
       "condition": "control",
       "replicate": null,
       "value": null,
-      "rule": "|deviation| > tolerance_pct=10.0%",
-      "evidence": "observed mean 78.5 vs expected 100.0: deviation -21.5% exceeds tolerance ±10.0%",
+      "rule": "|deviation| > tolerance_pct=10.0% (mean and median both checked)",
+      "evidence": "observed mean 78.5 (dev -21.5%) and median 78.5 (dev -21.5%) vs expected 100.0: tolerance ±10.0% exceeded by both; expected outside the 95% CI of the mean [76.5364, 80.4636]",
+      "anchor": null,
+      "candidate_layers": [
+        "experiment",
+        "data",
+        "mechanism"
+      ],
       "expected": 100.0,
       "observed_mean": 78.5,
-      "deviation_pct": -21.5
+      "observed_median": 78.5,
+      "deviation_pct": -21.5,
+      "expected_inside_ci95": false
     },
     {
       "id": "A3",
@@ -136,15 +254,313 @@
       "condition": "dose_3",
       "replicate": null,
       "value": null,
-      "rule": "monotone increasing on condition medians",
-      "evidence": "median falls/rises against declared increasing trend: dose_2 median 150.5 -> dose_3 median 139.5 (delta -11.0, -7.31%)",
+      "rule": "monotone increasing on medians AND |delta| beyond noise gate (non-overlapping IQRs or >2xSE)",
+      "evidence": "median moves against declared increasing trend beyond replicate scatter: dose_2 150.5 -> dose_3 139.5 (delta -11.0, -7.31%; SE of diff 10.046; IQRs do not overlap)",
+      "anchor": null,
+      "candidate_layers": [
+        "mechanism",
+        "experiment",
+        "statistics"
+      ],
       "from_condition": "dose_2",
-      "delta_pct": -7.31
+      "delta_pct": -7.31,
+      "se_of_diff": 10.0457
     }
   ],
   "exclusions": [],
+  "rows": [
+    {
+      "condition": "control",
+      "replicate": "r1",
+      "value": 76.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 2,
+      "anchor": "synthetic-results.csv:row2",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r2",
+      "value": 79.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 3,
+      "anchor": "synthetic-results.csv:row3",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r3",
+      "value": 81.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 4,
+      "anchor": "synthetic-results.csv:row4",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r4",
+      "value": 77.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 5,
+      "anchor": "synthetic-results.csv:row5",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r5",
+      "value": 80.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 6,
+      "anchor": "synthetic-results.csv:row6",
+      "parse_note": null
+    },
+    {
+      "condition": "control",
+      "replicate": "r6",
+      "value": 78.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 7,
+      "anchor": "synthetic-results.csv:row7",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r1",
+      "value": 118.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 8,
+      "anchor": "synthetic-results.csv:row8",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r2",
+      "value": 121.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 9,
+      "anchor": "synthetic-results.csv:row9",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r3",
+      "value": 119.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 10,
+      "anchor": "synthetic-results.csv:row10",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r4",
+      "value": 122.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 11,
+      "anchor": "synthetic-results.csv:row11",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r5",
+      "value": 120.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 12,
+      "anchor": "synthetic-results.csv:row12",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_1",
+      "replicate": "r6",
+      "value": 117.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 13,
+      "anchor": "synthetic-results.csv:row13",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r1",
+      "value": 148.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 14,
+      "anchor": "synthetic-results.csv:row14",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r2",
+      "value": 151.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 15,
+      "anchor": "synthetic-results.csv:row15",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r3",
+      "value": 149.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 16,
+      "anchor": "synthetic-results.csv:row16",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r4",
+      "value": 152.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 17,
+      "anchor": "synthetic-results.csv:row17",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r5",
+      "value": 150.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 18,
+      "anchor": "synthetic-results.csv:row18",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_2",
+      "replicate": "r6",
+      "value": 210.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 19,
+      "anchor": "synthetic-results.csv:row19",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r1",
+      "value": 138.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 20,
+      "anchor": "synthetic-results.csv:row20",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r2",
+      "value": 141.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 21,
+      "anchor": "synthetic-results.csv:row21",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r3",
+      "value": 139.0,
+      "batch": "A",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 22,
+      "anchor": "synthetic-results.csv:row22",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r4",
+      "value": 142.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 23,
+      "anchor": "synthetic-results.csv:row23",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r5",
+      "value": 140.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 24,
+      "anchor": "synthetic-results.csv:row24",
+      "parse_note": null
+    },
+    {
+      "condition": "dose_3",
+      "replicate": "r6",
+      "value": 137.0,
+      "batch": "B",
+      "channel": null,
+      "timestamp": null,
+      "unit": null,
+      "csv_row": 25,
+      "anchor": "synthetic-results.csv:row25",
+      "parse_note": null
+    }
+  ],
   "notes": [
-    "Script flags candidates; it does not decide causes or exclude points.",
-    "Every exclusion decision must be recorded in 'exclusions' with a reason."
+    "Script flags candidates under stated thresholds; it does not decide causes or exclude points.",
+    "Cause candidates are recorded in cause-worksheet.json under the four-layer framework; verify enforces structure.",
+    "Every exclusion decision must be recorded with a reason; sensitivity is computed by the script."
   ]
 }

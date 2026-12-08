@@ -1,0 +1,12 @@
+{
+ "case_id": "SAMPLE-KBQA-01",
+ "output_contract": {
+  "answers": "per-question answers with verdicts, claims, citations",
+  "kb_index": "library inventory, metadata, duplicates, version relations",
+  "retrieval_coverage": "per-question search coverage record",
+  "citation_verification": "mechanical citation check output",
+  "conflicts": "conflicting evidence records",
+  "gaps": "what is missing and why",
+  "journal_submission_id": "deliberately unfillable sample field"
+ }
+}

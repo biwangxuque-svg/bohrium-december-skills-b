@@ -1,0 +1,7 @@
+{"seq": 1, "sub_question": "shared", "tool": "init", "params": {"case": "sample/case.json"}, "result": {"input_files": 3}, "status": "ok", "note": "provisional artifact set written"}
+{"seq": 2, "sub_question": "SQ1", "tool": "search", "params": {"query": "magnetic nanoparticle phosphate adsorption capacity", "source": "provided corpus"}, "result": {"hits": 41}, "status": "ok", "note": ""}
+{"seq": 3, "sub_question": "SQ1", "tool": "screen", "params": {"rules": "primary studies with isotherm or kinetics data"}, "result": {"screened": 5, "included": 3, "excluded": 2}, "status": "ok", "note": ""}
+{"seq": 4, "sub_question": "SQ2", "tool": "search", "params": {"query": "magnetic adsorbent phosphate real wastewater matrix effect", "source": "provided corpus"}, "result": {"hits": 27}, "status": "ok", "note": ""}
+{"seq": 5, "sub_question": "SQ2", "tool": "screen", "params": {"rules": "real-matrix conditions"}, "result": {"screened": 3, "included": 2, "excluded": 1}, "status": "ok", "note": "one duplicate record excluded"}
+{"seq": 6, "sub_question": "SQ3", "tool": "search", "params": {"query": "magnetic phosphate adsorbent regeneration cycles", "source": "provided corpus"}, "result": {"hits": 12}, "status": "ok", "note": ""}
+{"seq": 7, "sub_question": "SQ3", "tool": "screen", "params": {"rules": "cycle data beyond 3 cycles"}, "result": {"screened": 2, "included": 1, "excluded": 1}, "status": "ok", "note": "only vendor claim admissible"}

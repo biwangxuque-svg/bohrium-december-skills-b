@@ -2,92 +2,92 @@
   "results": [
     {
       "id": "T1",
-      "variant": "ge_threshold",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003",
+      "run_ref": "R1",
       "value": 0.85,
-      "run_ref": "reproduce_example.py",
-      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+      "variant": "ge_threshold"
     },
     {
       "id": "T1",
-      "variant": "gt_threshold",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003",
+      "run_ref": "R1",
       "value": 0.8333333333333334,
-      "run_ref": "reproduce_example.py",
-      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+      "variant": "gt_threshold"
     },
     {
       "id": "T1",
-      "variant": "normalized_z0",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003",
+      "run_ref": "R1",
       "value": 0.8333333333333334,
-      "run_ref": "reproduce_example.py",
-      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+      "variant": "normalized_z0"
     },
     {
       "id": "T2",
-      "variant": "ge_threshold",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003",
+      "run_ref": "R1",
       "value": 0.8333333333333334,
-      "run_ref": "reproduce_example.py",
-      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+      "variant": "ge_threshold"
     },
     {
       "id": "T2",
-      "variant": "gt_threshold",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003",
+      "run_ref": "R1",
       "value": 0.8,
-      "run_ref": "reproduce_example.py",
-      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+      "variant": "gt_threshold"
     },
     {
       "id": "T2",
-      "variant": "normalized_z0",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003",
+      "run_ref": "R1",
       "value": 0.8333333333333334,
-      "run_ref": "reproduce_example.py",
-      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+      "variant": "normalized_z0"
     },
     {
       "id": "T3",
-      "variant": "ge_threshold",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003",
+      "run_ref": "R1",
       "value": 0.8666666666666667,
-      "run_ref": "reproduce_example.py",
-      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+      "variant": "ge_threshold"
     },
     {
       "id": "T3",
-      "variant": "gt_threshold",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003",
+      "run_ref": "R1",
       "value": 0.8666666666666667,
-      "run_ref": "reproduce_example.py",
-      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+      "variant": "gt_threshold"
     },
     {
       "id": "T3",
-      "variant": "normalized_z0",
+      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003",
+      "run_ref": "R1",
       "value": 0.8333333333333334,
-      "run_ref": "reproduce_example.py",
-      "params_ref": "targets.json tolerance_policy; decision log D-001..D-003"
+      "variant": "normalized_z0"
     },
     {
       "id": "T4",
-      "variant": "rank_auc",
+      "run_ref": "R1",
       "value": 0.925,
-      "run_ref": "reproduce_example.py"
+      "variant": "rank_auc"
     },
     {
       "id": "T4",
-      "variant": "independent_recompute_full_roc",
+      "params_ref": "discriminating check for implementation_difference",
+      "run_ref": "R1",
       "value": 0.925,
-      "run_ref": "reproduce_example.py",
-      "params_ref": "discriminating check for implementation_difference"
+      "variant": "independent_recompute_full_roc"
     },
     {
       "id": "T4",
-      "variant": "coarse_grid_auc",
+      "params_ref": "discriminating check for metric variant",
+      "run_ref": "R1",
       "value": 0.9227777777777778,
-      "run_ref": "reproduce_example.py",
-      "params_ref": "discriminating check for metric variant"
+      "variant": "coarse_grid_auc"
     },
     {
       "id": "T5",
-      "variant": "primary",
+      "run_ref": "R1",
       "value": 0.6527,
-      "run_ref": "reproduce_example.py"
+      "variant": "primary"
     }
   ]
 }

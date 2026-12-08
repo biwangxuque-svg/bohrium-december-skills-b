@@ -1,0 +1,724 @@
+{
+  "case_id": "sample-case-001",
+  "case_questions": [
+    {
+      "answer": "Yes: under condition C (80 degrees, pH 7) yield rises from 41% to 63% versus the uncatalyzed baseline (five replicates 63.1% sd 1.8 vs 41.2% sd 2.4); the effect disappears above pH 9.",
+      "citations": [
+        "n001"
+      ],
+      "qid": "cq001",
+      "reason": "",
+      "status": "answered",
+      "text": "Does catalyst X raise yield in batch reactors, and under what conditions?"
+    },
+    {
+      "answer": "Not yet determinable: flow yield is lower (38% vs 44%) and the flow paper attributes this to residence-time distribution, but no corrected comparison is reported.",
+      "citations": [
+        "n002",
+        "n008"
+      ],
+      "qid": "cq002",
+      "reason": "residence-time correction framed by n008 but not computed in either source",
+      "status": "partial",
+      "text": "Do batch and flow results agree after residence-time correction?"
+    },
+    {
+      "answer": "",
+      "citations": [],
+      "qid": "cq003",
+      "reason": "",
+      "status": "unanswered",
+      "text": "What is the catalyst deactivation rate constant?"
+    }
+  ],
+  "evidence": {
+    "counts": {
+      "annotations": 4,
+      "by_origin": {
+        "inference": 2,
+        "paraphrase": 8
+      },
+      "by_type": {
+        "claim": 4,
+        "critique": 1,
+        "method": 2,
+        "summary": 2,
+        "synthesis": 1
+      },
+      "contradiction_candidates": 2,
+      "documents": 3,
+      "errors": 13,
+      "links": 4,
+      "notes": 10,
+      "questions_open": 2,
+      "questions_total": 2,
+      "warnings": 9
+    },
+    "gain_evidence": {
+      "anchor_quotes_checked": 10,
+      "basis_gated_links": 4,
+      "duplicate_files_merged": 1,
+      "naive_keyword_link_pairs": 37,
+      "note": "same-input baseline: keyword-overlap linking and unverified quote copying computed on this run's own notes; gated linking and quote verification are the skill's mechanisms",
+      "over_connection_avoided": 33,
+      "quotes_failing_verification": 1
+    },
+    "operation_log": "operation-log.json",
+    "searches_executed": 6,
+    "validation": {
+      "errors": [
+        {
+          "code": "alias_unreconciled",
+          "message": "documents ['batch-study', 'paper-a'] share a normalized title; declare aliases/version_group or merge",
+          "note_id": "paper-a"
+        },
+        {
+          "code": "alias_unreconciled",
+          "message": "documents ['batch-study', 'paper-a'] share a normalized title; declare aliases/version_group or merge",
+          "note_id": "batch-study"
+        },
+        {
+          "code": "missing_field",
+          "message": "required field 'anchors' missing/empty",
+          "note_id": "n004"
+        },
+        {
+          "code": "unanchored",
+          "message": "note has no anchor",
+          "note_id": "n004"
+        },
+        {
+          "code": "method_without_card",
+          "message": "method note must carry a method card (steps/applicability/limitations)",
+          "note_id": "n005"
+        },
+        {
+          "code": "dangling_link",
+          "message": "link target 'n999' does not exist",
+          "note_id": "n005"
+        },
+        {
+          "code": "quote_not_found",
+          "message": "quote not found in source text of paper-a: 'catalyst X doubles the yield to 82%'",
+          "note_id": "n006"
+        },
+        {
+          "code": "unknown_tag",
+          "message": "tag 'kinetics' not in tag_registry",
+          "note_id": "n007"
+        },
+        {
+          "code": "concept_card_incomplete",
+          "message": "concept card applications missing/empty",
+          "note_id": "n009"
+        },
+        {
+          "code": "synthesis_single_source",
+          "message": "synthesis note needs anchors from >=2 documents",
+          "note_id": "n010"
+        },
+        {
+          "code": "question_ungraded",
+          "message": "question must declare grade (self_answerable/needs_lookup/open)",
+          "note_id": "q002"
+        },
+        {
+          "code": "uncovered_annotation",
+          "message": "annotation has no note and no skip reason",
+          "note_id": "a004"
+        },
+        {
+          "code": "case_question_unresolved",
+          "message": "case question must be answered/partial/unanswerable",
+          "note_id": "cq003"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "metadata_incomplete",
+          "message": "metadata fields missing: year, doi",
+          "note_id": "paper-b"
+        },
+        {
+          "code": "metadata_incomplete",
+          "message": "metadata fields missing: authors, year, doi",
+          "note_id": "batch-study"
+        },
+        {
+          "code": "atomicity_length",
+          "message": "body is 826 chars (> 600)",
+          "note_id": "n007"
+        },
+        {
+          "code": "atomicity_multi_claim",
+          "message": "body has 7 sentences",
+          "note_id": "n007"
+        },
+        {
+          "code": "duplicate_anchor",
+          "message": "same quote+document as n008",
+          "note_id": "n009"
+        },
+        {
+          "code": "duplicate_anchor",
+          "message": "same quote+document as n001",
+          "note_id": "n010"
+        },
+        {
+          "code": "duplicate_anchor",
+          "message": "same quote+document as n007",
+          "note_id": "n010"
+        },
+        {
+          "code": "document_without_notes",
+          "message": "document has no notes and no skip reason",
+          "note_id": "batch-study"
+        },
+        {
+          "code": "contradiction_candidate",
+          "message": "possible contradiction with n007 (shared: catalysis, catalyst X)",
+          "note_id": "n002"
+        }
+      ]
+    }
+  },
+  "failures_and_recovery": [
+    {
+      "code": "alias_unreconciled",
+      "message": "documents ['batch-study', 'paper-a'] share a normalized title; declare aliases/version_group or merge",
+      "note_id": "paper-a",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    },
+    {
+      "code": "alias_unreconciled",
+      "message": "documents ['batch-study', 'paper-a'] share a normalized title; declare aliases/version_group or merge",
+      "note_id": "batch-study",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    },
+    {
+      "code": "missing_field",
+      "message": "required field 'anchors' missing/empty",
+      "note_id": "n004",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    },
+    {
+      "code": "unanchored",
+      "message": "note has no anchor",
+      "note_id": "n004",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    },
+    {
+      "code": "method_without_card",
+      "message": "method note must carry a method card (steps/applicability/limitations)",
+      "note_id": "n005",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    },
+    {
+      "code": "dangling_link",
+      "message": "link target 'n999' does not exist",
+      "note_id": "n005",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    },
+    {
+      "code": "quote_not_found",
+      "message": "quote not found in source text of paper-a: 'catalyst X doubles the yield to 82%'",
+      "note_id": "n006",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    },
+    {
+      "code": "unknown_tag",
+      "message": "tag 'kinetics' not in tag_registry",
+      "note_id": "n007",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    },
+    {
+      "code": "concept_card_incomplete",
+      "message": "concept card applications missing/empty",
+      "note_id": "n009",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    },
+    {
+      "code": "synthesis_single_source",
+      "message": "synthesis note needs anchors from >=2 documents",
+      "note_id": "n010",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    },
+    {
+      "code": "question_ungraded",
+      "message": "question must declare grade (self_answerable/needs_lookup/open)",
+      "note_id": "q002",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    },
+    {
+      "code": "uncovered_annotation",
+      "message": "annotation has no note and no skip reason",
+      "note_id": "a004",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    },
+    {
+      "code": "case_question_unresolved",
+      "message": "case question must be answered/partial/unanswerable",
+      "note_id": "cq003",
+      "recovery": "named in digest; fix and rebuild, or ship as partial"
+    }
+  ],
+  "knowledge_structure": {
+    "cards": [
+      {
+        "card": {
+          "applicability": "continuous-flow reactors where feed can bypass the catalyst bed",
+          "kind": "method",
+          "limitations": "requires a residence-time measurement; neither sample source reports one",
+          "steps": [
+            "Measure or model the residence-time distribution of the flow reactor",
+            "Compute the bypass fraction that does not contact the catalyst bed",
+            "Correct the observed flow yield for the bypass fraction",
+            "Compare corrected flow yield with batch yield under matched conditions"
+          ]
+        },
+        "card_kind": "method",
+        "note_id": "n008"
+      },
+      {
+        "card": {
+          "applications": [],
+          "definition": "Spread of times fluid elements spend inside a reactor; a wide distribution means part of the feed has short catalyst contact.",
+          "kind": "concept",
+          "related_concepts": [
+            "catalyst bed bypass",
+            "batch vs flow comparability"
+          ],
+          "source_anchor": {
+            "doc_id": "paper-b",
+            "quote": "residence-time distribution"
+          }
+        },
+        "card_kind": "concept",
+        "note_id": "n009"
+      }
+    ],
+    "coverage": {
+      "annotation_coverage": 0.75,
+      "annotations_covered": 3,
+      "annotations_total": 4,
+      "per_document": {
+        "batch-study": {
+          "annotations_covered": 0,
+          "annotations_skipped": [],
+          "annotations_total": 0,
+          "document_skip_reason": "",
+          "notes": [],
+          "section_skips": []
+        },
+        "paper-a": {
+          "annotations_covered": 2,
+          "annotations_skipped": [],
+          "annotations_total": 2,
+          "document_skip_reason": "",
+          "notes": [
+            "n001",
+            "n003",
+            "n005",
+            "n006",
+            "n007",
+            "n010"
+          ],
+          "section_skips": [
+            {
+              "doc_id": "paper-a",
+              "reason": "no annotations in the reference list",
+              "section": "References"
+            }
+          ]
+        },
+        "paper-b": {
+          "annotations_covered": 1,
+          "annotations_skipped": [
+            {
+              "annotation_id": "a004",
+              "reason": ""
+            }
+          ],
+          "annotations_total": 2,
+          "document_skip_reason": "",
+          "notes": [
+            "n002",
+            "n008",
+            "n009"
+          ],
+          "section_skips": []
+        }
+      }
+    },
+    "documents": [
+      {
+        "aliases": [],
+        "doc_id": "paper-a",
+        "metadata_missing": [],
+        "source_file": "paper-a.pdf",
+        "title": "Catalyst X in batch reactors (constructed sample)",
+        "versions": [
+          "v1"
+        ]
+      },
+      {
+        "aliases": [],
+        "doc_id": "paper-b",
+        "metadata_missing": [
+          "year",
+          "doi"
+        ],
+        "source_file": "paper-b.pdf",
+        "title": "Catalyst X in continuous flow (constructed sample)",
+        "versions": [
+          "v1"
+        ]
+      },
+      {
+        "aliases": [],
+        "doc_id": "batch-study",
+        "metadata_missing": [
+          "authors",
+          "year",
+          "doi"
+        ],
+        "source_file": "batch-study.pdf",
+        "title": "Catalyst X in batch reactors (constructed sample)",
+        "versions": [
+          "v1"
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "anchors": [
+          {
+            "annotation_id": "a001",
+            "doc_id": "paper-a",
+            "locator": "Abstract",
+            "page": 1,
+            "quote": "catalyst X increases the yield from 41% to 63%"
+          }
+        ],
+        "confidence": "high",
+        "links": [
+          {
+            "basis": "same catalyst and nominal condition (80 degrees, pH 7), opposite yield direction in flow vs batch",
+            "relation": "contradicts",
+            "to": "n002"
+          }
+        ],
+        "note_id": "n001",
+        "origin": "paraphrase",
+        "tags": [
+          "catalysis",
+          "yield"
+        ],
+        "title": "Catalyst X raises batch yield 41% to 63% under condition C",
+        "type": "claim",
+        "verification_status": "verified"
+      },
+      {
+        "anchors": [
+          {
+            "annotation_id": "a003",
+            "doc_id": "paper-b",
+            "locator": "Results",
+            "page": 2,
+            "quote": "catalyst X decreases the yield relative to the empty reactor"
+          }
+        ],
+        "confidence": "high",
+        "links": [
+          {
+            "basis": "flow interpretation requires the residence-time correction method",
+            "relation": "uses_method",
+            "to": "n008"
+          }
+        ],
+        "note_id": "n002",
+        "origin": "paraphrase",
+        "tags": [
+          "catalysis",
+          "yield"
+        ],
+        "title": "Catalyst X lowers flow yield 44% to 38%",
+        "type": "claim",
+        "verification_status": "verified"
+      },
+      {
+        "anchors": [
+          {
+            "annotation_id": "a002",
+            "doc_id": "paper-a",
+            "locator": "Results, last paragraph",
+            "page": 4,
+            "quote": "the reaction mixture darkens after 30 minutes"
+          }
+        ],
+        "confidence": "medium",
+        "links": [
+          {
+            "basis": "question raised by the unquantified fouling observation",
+            "relation": "about",
+            "to": "paper-a"
+          }
+        ],
+        "note_id": "n003",
+        "origin": "paraphrase",
+        "tags": [
+          "stability"
+        ],
+        "title": "Possible fouling after 30 min, not quantified",
+        "type": "critique",
+        "verification_status": "unverified"
+      },
+      {
+        "anchors": [],
+        "confidence": "low",
+        "links": [],
+        "note_id": "n004",
+        "origin": "inference",
+        "tags": [],
+        "title": "Scale-up recommendation (PLANTED DEFECT: no anchor)",
+        "type": "claim",
+        "verification_status": "unverified"
+      },
+      {
+        "anchors": [
+          {
+            "doc_id": "paper-a",
+            "locator": "Abstract",
+            "page": 1,
+            "quote": "Catalyst X is prepared by impregnation"
+          }
+        ],
+        "confidence": "high",
+        "links": [
+          {
+            "basis": "preparation used for the catalyst in the yield claim",
+            "relation": "supports",
+            "to": "n999"
+          }
+        ],
+        "note_id": "n005",
+        "origin": "paraphrase",
+        "tags": [
+          "preparation"
+        ],
+        "title": "Catalyst X preparation by impregnation (PLANTED DEFECT: dangling link n999)",
+        "type": "method",
+        "verification_status": "verified"
+      },
+      {
+        "anchors": [
+          {
+            "doc_id": "paper-a",
+            "locator": "Abstract",
+            "page": 1,
+            "quote": "catalyst X doubles the yield to 82%"
+          }
+        ],
+        "confidence": "medium",
+        "links": [],
+        "note_id": "n006",
+        "origin": "paraphrase",
+        "tags": [
+          "yield"
+        ],
+        "title": "Misremembered yield figure (PLANTED DEFECT: quote mismatch)",
+        "type": "claim",
+        "verification_status": "verified"
+      },
+      {
+        "anchors": [
+          {
+            "annotation_id": "a001",
+            "doc_id": "paper-a",
+            "locator": "Abstract",
+            "page": 1,
+            "quote": "The effect disappears above pH 9"
+          }
+        ],
+        "confidence": "medium",
+        "links": [],
+        "note_id": "n007",
+        "origin": "paraphrase",
+        "tags": [
+          "kinetics"
+        ],
+        "title": "Everything about catalyst X (PLANTED DEFECT: non-atomic, multi-claim)",
+        "type": "summary",
+        "verification_status": "verified"
+      },
+      {
+        "anchors": [
+          {
+            "annotation_id": "a003",
+            "doc_id": "paper-b",
+            "locator": "Results",
+            "page": 2,
+            "quote": "residence-time distribution"
+          }
+        ],
+        "confidence": "high",
+        "links": [],
+        "note_id": "n008",
+        "origin": "paraphrase",
+        "tags": [
+          "catalysis"
+        ],
+        "title": "Residence-time correction before comparing batch and flow yields",
+        "type": "method",
+        "verification_status": "verified"
+      },
+      {
+        "anchors": [
+          {
+            "doc_id": "paper-b",
+            "locator": "Results",
+            "page": 2,
+            "quote": "residence-time distribution"
+          }
+        ],
+        "confidence": "high",
+        "links": [],
+        "note_id": "n009",
+        "origin": "paraphrase",
+        "tags": [
+          "catalysis"
+        ],
+        "title": "Concept: residence-time distribution",
+        "type": "summary",
+        "verification_status": "verified"
+      },
+      {
+        "anchors": [
+          {
+            "annotation_id": "a001",
+            "doc_id": "paper-a",
+            "locator": "Abstract",
+            "page": 1,
+            "quote": "catalyst X increases the yield from 41% to 63%"
+          },
+          {
+            "doc_id": "paper-a",
+            "locator": "Abstract",
+            "page": 1,
+            "quote": "The effect disappears above pH 9"
+          }
+        ],
+        "confidence": "medium",
+        "links": [],
+        "note_id": "n010",
+        "origin": "inference",
+        "tags": [
+          "yield"
+        ],
+        "title": "Synthesis: batch evidence alone (PLANTED DEFECT: single-source synthesis)",
+        "type": "synthesis",
+        "verification_status": "verified"
+      }
+    ]
+  },
+  "mystery_field": null,
+  "operation_evidence": {
+    "events": [
+      {
+        "case_id": "sample-case-001",
+        "errors": 13,
+        "event": "build",
+        "quote_checks": "performed",
+        "warnings": 9
+      }
+    ],
+    "files": [
+      {
+        "directory": ".",
+        "ext": ".json",
+        "path": "batch-study.json",
+        "readable": true,
+        "sha256": "ce65470496a4f032ecdae15dae54a30a056d64e5a0027f79b6ca2643fedba242",
+        "size": 146
+      },
+      {
+        "directory": ".",
+        "ext": ".json",
+        "path": "metadata-a.json",
+        "readable": true,
+        "sha256": "3eec80f8604ee18002f50c37b1033db2fce31002fd29bcbad69602d6cb4a334d",
+        "size": 171
+      },
+      {
+        "directory": ".",
+        "ext": ".json",
+        "path": "metadata-b.json",
+        "readable": true,
+        "sha256": "4297f1ece0a90d75c9d2fc9a81cec73cd3d8be7a13d3005a166b0cfc2f9c588a",
+        "size": 127
+      },
+      {
+        "directory": ".",
+        "ext": ".txt",
+        "path": "paper-a-copy.txt",
+        "readable": true,
+        "sha256": "29fd123d4a86a50a23f8433491ec8e308bd9c7fe7aff08ea38b635831b4ba341",
+        "size": 748
+      },
+      {
+        "directory": ".",
+        "ext": ".txt",
+        "path": "paper-a-v2.txt",
+        "readable": true,
+        "sha256": "47b474f2688111e511f935c3ac82b93d5dcc9e68c7652bc05d87e680ca4a2713",
+        "size": 748
+      },
+      {
+        "directory": ".",
+        "ext": ".txt",
+        "path": "paper-a.txt",
+        "readable": true,
+        "sha256": "29fd123d4a86a50a23f8433491ec8e308bd9c7fe7aff08ea38b635831b4ba341",
+        "size": 748
+      },
+      {
+        "directory": ".",
+        "ext": ".txt",
+        "path": "paper-b.txt",
+        "readable": true,
+        "sha256": "e2d24cdee71886dac44d3da0f0ef7c59cc1d78240cf9674bbc91d5790616a379",
+        "size": 446
+      },
+      {
+        "directory": ".",
+        "ext": ".md",
+        "path": "version-notes.md",
+        "readable": true,
+        "sha256": "d46bdc4ad4d4c3687e0e0bdd8903be5348976da015e1d6d6c40423086d2885f4",
+        "size": 215
+      }
+    ],
+    "output_hashes": {}
+  },
+  "status": "部分完成",
+  "uncertainties": [
+    "[alias_unreconciled] paper-a: documents ['batch-study', 'paper-a'] share a normalized title; declare aliases/version_group or merge",
+    "[alias_unreconciled] batch-study: documents ['batch-study', 'paper-a'] share a normalized title; declare aliases/version_group or merge",
+    "[missing_field] n004: required field 'anchors' missing/empty",
+    "[unanchored] n004: note has no anchor",
+    "[method_without_card] n005: method note must carry a method card (steps/applicability/limitations)",
+    "[dangling_link] n005: link target 'n999' does not exist",
+    "[quote_not_found] n006: quote not found in source text of paper-a: 'catalyst X doubles the yield to 82%'",
+    "[unknown_tag] n007: tag 'kinetics' not in tag_registry",
+    "[concept_card_incomplete] n009: concept card applications missing/empty",
+    "[synthesis_single_source] n010: synthesis note needs anchors from >=2 documents",
+    "[question_ungraded] q002: question must declare grade (self_answerable/needs_lookup/open)",
+    "[uncovered_annotation] a004: annotation has no note and no skip reason",
+    "[case_question_unresolved] cq003: case question must be answered/partial/unanswerable",
+    "case question cq002 partial: residence-time correction framed by n008 but not computed in either source",
+    "contract fields without an honest source: mystery_field"
+  ],
+  "unfilled_contract_fields": [
+    "mystery_field"
+  ]
+}

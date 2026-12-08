@@ -1,0 +1,28 @@
+{
+  "spec_sha256": "23b6883cb44bb0d7cef53ff15feb765d0432b781cd0048cb19e36d51991d5b5a",
+  "data_sha256": "8656ea27f3e46260b488753ac8ca4042553e01ed1d7b5d1e428d3f900bdab519",
+  "python": "3.12.3",
+  "dependencies": "stdlib only",
+  "seed": 20261208,
+  "seed_note": "Monte Carlo chi-square uses fixed seed 20261208; all other paths deterministic; figure jitter is a fixed arithmetic sequence",
+  "decisions": [
+    "primary_outcome_by_arm: normality gate failed for at least one group -> Mann-Whitney U by pre-declared rule (not by significance)",
+    "clean_outcome_by_arm: both groups pass normality gate -> Welch t (Welch is the default; it does not assume equal variances, so the Brown-Forsythe result is reported but does not switch the test)",
+    "null_outcome_by_arm: normality gate failed for at least one group -> Mann-Whitney U by pre-declared rule (not by significance)",
+    "skewed_biomarker_by_arm: normality gate failed for at least one group -> Mann-Whitney U by pre-declared rule (not by significance)",
+    "response_by_arm: Pearson chi-square; min expected=25.50",
+    "pre_post_change: differences pass normality gate -> paired t",
+    "dose_response_corr: both marginals pass normality gate -> Pearson (inspect scatterplot for linearity)",
+    "biomarker_vs_outcome_corr: normality gate failed -> Spearman by rule"
+  ],
+  "test_selection_rules": {
+    "two_group": "Welch t if both groups pass normality gate (D'Agostino-Pearson p>=alpha and |skew|<=1 and n>=8), else Mann-Whitney U (exact when no ties and n1*n2<=600)",
+    "paired": "paired t if differences pass normality gate, else Wilcoxon signed-rank (exact when no ties and n<=30)",
+    "k_group": "ANOVA if all groups pass gate and Brown-Forsythe p>=alpha; Welch ANOVA if normal but heteroscedastic; Kruskal-Wallis otherwise; pairwise follow-ups Holm-adjusted within analysis",
+    "categorical": "Pearson chi-square; Fisher exact headline for 2x2 when min expected < 5; seeded Monte Carlo permutation p for larger sparse tables",
+    "correlation": "Pearson if both marginals pass gate, else Spearman; scatterplot produced either way",
+    "regression": "OLS with residual-normality gate, heteroscedasticity screen, VIF report; classical SEs with explicit caveats when screens fire",
+    "descriptive": "n, mean, sample SD, median, quartiles (linear interpolation), range, skewness, missing counts, IQR outliers"
+  },
+  "recompute": "every number in results.md is copied from results.json produced by this run; re-running with the same data+spec reproduces results.json byte-for-byte except this log's python version string"
+}

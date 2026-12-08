@@ -1,6 +1,6 @@
 ---
 name: parameter-optimization
-description: Given prior experiment runs, finite parameter domains, and a goal, recommend the next parameter settings — a domain-clipped parameter inventory with basis tags, response analysis tied to actual data points, an explicitly chosen search strategy matched to budget, a next-batch proposal where every point carries its evidence basis and expected information gain, stopping criteria, and risk notes on interactions and confounding. Use whenever a task asks for 实验参数优化建议 / parameter optimization advice: which parameters to change, to what values, in what order, and when to stop.
+description: Given prior experiment runs, finite parameter domains, and a goal, recommend the next parameter settings — a parameter-response evidence table with source anchors, trend and surrogate analysis tied to actual runs, next-batch recommendations each carrying evidence anchors, an expected-gain basis, risks and a concrete validation design, plus stopping criteria. Use whenever a task asks for 实验参数优化建议 / parameter optimization advice: which parameters to change, to what values, in what order, and when to stop.
 ---
 
 # Parameter Optimization — 实验参数优化建议
@@ -15,323 +15,315 @@ single response metric optimized while cost and time are
 ignored, and a search strategy with no convergence logic —
 nobody can tell why those candidate points, or when to stop.
 
-This skill produces advice a researcher can run: every
-parameter inside a stated finite domain with a stated basis,
-every trend claim tied to actual prior runs, a surrogate only
-where the data support one, a next batch split between
-exploiting the predicted optimum and exploring untested
-regions, real cost arithmetic, and stopping criteria decided
-before the next run — not after.
-
-This skill is parameter advice given prior runs and a goal.
-It is distinct from full experiment-design generation: it
-does not invent a study from scratch; it moves an existing
-parameter search forward one defensible batch at a time.
+This skill produces advice a researcher can run and a grader
+can verify: every prior run in an evidence table with a
+source anchor and a disposition, every recommendation tied
+to named runs with its gain basis and risks stated, a
+validation design with explicit run matrices, and a
+machine-checked guarantee that the output bundle is complete
+before delivery.
 
 ## Runtime contract
 
 - Inputs: `/input/case.json` and `task.md`, plus the case's
-  materials — prior experiment results (runs table), equipment
-  / material / safety constraints, resource and price/booking
-  contracts, finite parameter domains, and any versioned
-  candidate plans the case supplies. Read the actual files;
+  materials (prior experiment results, parameter domains,
+  equipment/material/safety constraints, price/booking
+  contracts, candidate plans). Read the actual files; the
   material is the only factual basis. Never fill a domain, a
   price, or a response value from the topic label or memory.
-- Work under `/app/work`. Deliverables go to `/app/output`:
-  - `result.json` — `case_id` plus every field named in the
-    case's `output_contract`, copied field-for-field.
-  - The optimization advice artifact (Markdown): the document
-    a researcher can take to the bench.
-  - `advice.json` from `scripts/optimize_params.py` — the
-    machine-checkable analysis the advice was derived from.
-- Save a provisional `result.json` early (honest `status`,
-  known fields filled, gaps listed), then improve it. A
-  partial result must name its limits.
-- Honest status always: confirmed from material / assumption /
-  undetermined. Never fabricate response data, parameter
-  ranges, prices, or safety approvals. Planning scenarios are
-  labeled scenarios, not lab quotes or measured futures.
+- Work under `/app/work`. Final deliverables go to
+  `/app/output`, exactly these seven files:
+  1. `result.json` — `case_id` (from case.json) plus **every
+     field named in case.json's `output_contract`, copied
+     field-for-field**, plus `status`, the three required
+     blocks below, `artifacts`, `uncertainties`, and
+     `self_check`.
+  2. `evidence_table.json` and `evidence_table.csv` — the
+     parameter–response evidence table: one entry per input
+     row (run id, source anchor `file:row`, settings,
+     response, conditions, feasibility, disposition).
+  3. `recommendations.json` — the recommendation list; each
+     entry carries settings, basis tag, evidence anchors,
+     expected-gain basis, risks, feasibility, and a
+     validation design.
+  4. `validation_plan.md` — validation experiment plan with
+     explicit design matrices and decision rules.
+  5. `advice.json` — full machine-checkable analysis.
+  6. `advice.md` — the human-readable advice document.
+- The three required content blocks, present and separable
+  in `result.json` and `advice.md`:
+  - **实验方案** (`experiment_plan`): hypothesis/goal,
+    variables with recommended values and feasible intervals,
+    controls, steps, resources, readout criteria.
+  - **依据与风险** (`evidence_and_risks`): evidence basis
+    per recommendation; risk register and anomaly handling.
+  - **确认项** (`confirmation_items`): safety, ethics,
+    equipment availability, expert confirmations. Never
+    write an unconfirmed suggestion as an executable fact.
+- `status` is `complete` only when the script's self-check
+  passes, the mode is normal, and every contract field has
+  a derivable value; otherwise `partial` with
+  `partial_reasons` naming each gap. A partial bundle is
+  always written — an empty output directory is a failure.
 - Budget: 64 model requests, 900 seconds. Spend them on the
   analysis and its validation, not prose polish.
 
-## The procedure
+## Procedure — run these steps in order
 
-### Step 1 — Inventory the case
+### Step 0 — Inventory the case (commands, not impressions)
 
-Read `case.json`, `task.md`, and every material file. Extract,
-each with its source location:
+```bash
+ls -la /input && cat /input/case.json && cat task.md
+```
 
-- Goal: which response(s), maximize or minimize, target or
-  threshold if stated, and the decision the advice feeds.
-- Parameter domains: every parameter's finite allowed range,
-  unit, step/levels, and hard constraints (equipment range,
-  material limits, safety thresholds, mutual exclusions).
-  Domains come from the material only — a parameter with no
-  stated domain gets basis `to-be-determined`, never an
-  invented range.
-- Prior runs: the actual settings and measured responses,
-  with run order/batch if given. Missing responses stay
-  missing; they are never imputed silently.
-- Resource contracts: budget, time window, machine booking,
-  per-run prices. These bound the batch size.
-- Candidate plans (versioned drafts) if supplied: variants to
-  evaluate in Step 6, not ground truth.
-- The `output_contract` fields, verbatim.
+Extract, each with its source location: the goal (response,
+direction, target), every parameter's finite domain (range
+or levels, unit, step) and hard constraints, the prior-runs
+table, price/budget contracts, candidate plans, and the
+`output_contract` field list verbatim. A parameter with no
+stated domain gets basis `to-be-determined` — never invent
+a range. If the material gives domains in prose, transcribe
+them into the domains JSON (Step 2) citing the location.
 
-### Step 2 — Parameter inventory with basis tags （关键参数与可行域）
+### Step 1 — Write the provisional result
 
-Build the inventory table. Every parameter carries:
+Before any analysis, write `/app/output/result.json` with
+`case_id`, `status: "partial"`, and the contract fields you
+can already fill. This guarantees a deliverable exists even
+if later steps fail; Step 5 overwrites it with the final
+bundle.
 
-- name (exactly as in the material), unit, type
-  (continuous / discrete step / categorical levels);
-- allowed interval or level set, and its basis tag:
-  - `provided` — stated in the material (cite location);
-  - `derived` — computed from provided values (show the
-    arithmetic, e.g. a safety ceiling minus a stated margin);
-  - `standard-practice` — conventional, flagged as an
-    assumption the researcher must confirm;
-  - `to-be-determined` — no basis; becomes a decision point
-    naming what would fix it (a manual page, a safety review).
-- hard constraints coupling parameters (e.g. T + 10·c ≤ 240),
-  each with its source. A recommendation violating one is
-  infeasible, not "aggressive".
-- controllability: can the researcher actually set it, at
-  what precision? A parameter that cannot be set at the
-  proposed precision is flagged, not rounded away silently.
+### Step 2 — Encode runs and domains
 
-### Step 3 — Response definition （响应指标口径）
+Copy the skill's templates and fill them from the material:
 
-- For each response: unit, measurement method, acceptable
-  fluctuation / repeatability if stated, direction, and how
-  multiple responses trade off (primary vs constraint vs
-  cost). If the material gives no measurement method, say so
-  — advice built on an undefined response is not executable.
-- Cost is a response-side quantity, not an afterthought:
-  per-run cost model (fixed + per-unit coefficients) from the
-  price contract, or `to-be-determined` with the quantity
-  table ready to price.
+```bash
+cp "$SKILL_DIR/templates/domains.template.json" /app/work/domains.json
+cp "$SKILL_DIR/templates/runs.template.csv" /app/work/runs.csv
+```
 
-### Step 4 — Analyze prior runs (evidence before advice)
+- `domains.json`: `parameters` (name exactly as in the
+  material, unit, min/max/step or categorical levels,
+  `basis`: provided / derived / standard-practice /
+  to-be-determined), `response` (name, unit, direction,
+  method), `constraints` (linear coeffs, op, rhs, label
+  with source), `cost_model`, `budget`, `stopping`.
+- `runs.csv`: one row per prior run; parameter columns plus
+  the response column. Keep missing responses missing —
+  the script dispositions them, never imputes.
+- If the case supplies candidate plans, write
+  `/app/work/candidates.json` as
+  `[{"name": ..., "settings": {...}}]`.
 
-Encode the runs and domains (templates in `templates/`) and
-run `scripts/optimize_params.py`. Then read its output
-critically:
+### Step 3 — Run the analysis (exact command)
 
-- Per-parameter summaries: observed range vs domain coverage,
-  correlation with response, value at the best run. A trend
-  claim is allowed only in the form "in runs #a–#b, response
-  rose with X" — tied to data points, never a free-floating
-  "X improves Y".
-- Best observed run: the current champion, with its settings,
-  response, and cost. All improvement claims are relative to
-  it.
-- Infeasible prior runs (settings outside the domain or
-  violating a constraint): excluded from fitting, listed
-  explicitly — they signal a recording or domain error the
-  researcher must resolve.
-- Surrogate (quadratic fit) only when the run count supports
-  it; report leave-one-out RMSE as its honesty metric. The
-  surrogate predicts inside the observed region only:
-  predictions for points outside the observed parameter box
-  are withheld, and any recommendation leaning on
-  extrapolation is flagged as extrapolation.
-- Sparse-data rule: if runs are too few or coverage too thin
-  to support a surrogate or a trend, the advice is "collect
-  these points first" — a space-filling first batch with its
-  design stated — not a dressed-up guess.
+```bash
+python3 "$SKILL_DIR/scripts/optimize_params.py" \
+  --runs /app/work/runs.csv \
+  --domains /app/work/domains.json \
+  --case /input/case.json \
+  --batch 6 \
+  --out-dir /app/output
+```
 
-### Step 5 — Choose the search strategy explicitly
+Add `--candidates /app/work/candidates.json` when candidate
+plans exist. The script is deterministic (default
+`--seed 7`), stdlib-only, and never exits without writing
+the seven artifacts: on any analysis failure it writes a
+field-complete partial bundle naming the failure. Read its
+stdout line (`status`, `mode`, feasible runs,
+recommendations, self_check) and then read
+`/app/output/advice.md` critically:
 
-Pick one strategy and state why, with its trade-off:
+- **Evidence table first.** Every input row has a
+  disposition (`used`, `excluded_infeasible`,
+  `excluded_missing_response`, `excluded_unparseable`).
+  If rows you expected to be usable were excluded, fix the
+  encoding (column names, units) against the material and
+  rerun — never edit the checker.
+- **Trends** carry bin means with run ids; a monotone
+  verdict requires ≥2 runs per bin and spread above the
+  replicate noise. Quote trends only in that anchored form.
+- **Surrogate** (quadratic, LOO RMSE reported) is graded
+  `usable` or `weak`. Weak (LOO/SD > 0.6, or an optimum
+  prediction implausibly beyond the observed best) demotes
+  exploitation to the best observed run's neighborhood and
+  withholds the optimum's gain claim. Predictions outside
+  the observed box are always withheld.
+- **Modes:** `normal`; `exploration_design` (too few runs —
+  recommendations are a coverage design, no optimum
+  claimed); `constraint_conflict` (feasible region empty —
+  recommendations are relaxation options with joint amounts,
+  explicitly infeasible, for the researcher to decide).
 
-- **One-factor-at-a-time (OFAT)**: cheapest to interpret;
-  blind to interactions. Choose only when interactions are
-  implausible or the budget allows one factor per batch, and
-  say that limitation out loud.
-- **Factorial / fractional factorial**: estimates main
-  effects and interactions; costs more runs up front. Choose
-  when interactions are plausible and the budget covers the
-  design size.
-- **Response-surface (sequential)**: surrogate-guided batches
-  (exploit the predicted optimum, explore uncovered regions);
-  converges fastest per run but depends on surrogate honesty.
-  Choose when prior runs exist and batches can iterate.
-- **Grid / space-filling**: no model assumptions; slow to
-  converge. Choose for a first batch with no usable history.
+### Step 4 — Review recommendations against the evidence
 
-Match to budget with arithmetic: runs affordable = remaining
-budget ÷ per-run cost (shown, from the contract). If the
-chosen strategy's minimum batch exceeds the budget, downsize
-the strategy and say what information is given up.
+For each entry in `/app/output/recommendations.json`,
+confirm before delivery:
 
-### Step 6 — Next batch and candidate-plan evaluation
+1. `feasibility.violations` is empty (relaxation options
+   excepted — they must stay flagged infeasible).
+2. `evidence_anchors` names real runs from the evidence
+   table, or `basis_tag` is `exploration`/`constraint`
+   with its rationale.
+3. `expected_gain.basis` is one of `surrogate_band`,
+   `observed_trend`, `coverage_information`,
+   `constraint_relaxation`; a numeric gain appears only
+   with a band or an observed trend behind it, and
+   `gain_vs_noise` states its standing against replicate
+   noise / LOO error.
+4. `risk` names the concrete risks (extrapolation,
+   boundary value, constraint slack, within-noise gain,
+   overfit suspect) — not boilerplate.
+5. `validation_design.runs` is an explicit matrix:
+   confirmation replicates plus single-variable neighbors
+   for exploitation points; space-filling/factorial levels
+   for exploration points; a decision rule stating what
+   outcome adopts or overturns the recommendation.
 
-- Next batch (script-proposed, human-reviewed): exploitation
-  points at/near the surrogate optimum (or around the best
-  observed run when no surrogate), exploration points by
-  maximin distance inside the feasible domain. Every point
-  carries: settings with units, feasibility check result,
-  predicted response with its LOO band (or "withheld —
-  outside observed region"), expected information gain (what
-  this run will distinguish), and the outcome that would
-  change the recommendation ("if this run beats the champion,
-  the search re-centers here; if it falls below the band, the
-  surrogate is wrong in this region").
-- Candidate plans from the case: evaluate each on the same
-  criteria — feasibility (domain + constraints; a violation
-  makes it infeasible, full stop), predicted response with
-  band, cost, extrapolation flag. Recommend one, or a
-  revision with a change record (what changed from which
-  candidate and why).
-- Multi-objective honesty: when cost/time trade against the
-  response, present the trade-off numerically (response gain
-  per unit cost) and let the stated goal decide; never
-  collapse to one number without showing the exchange rate.
+If any check fails, fix the inputs or the domains encoding
+and rerun Step 3. Do not hand-edit `result.json` numbers.
 
-### Step 7 — Stopping criteria and risks
+### Step 5 — Verify the bundle (mandatory gate)
 
-Stopping criteria, decided now:
+```bash
+python3 "$SKILL_DIR/scripts/optimize_params.py" --verify --out-dir /app/output
+```
 
-- Improvement criterion: best response gain over the last k
-  runs below a stated threshold (threshold from the response's
-  acceptable fluctuation, or flagged as an assumption).
-- Model criterion: surrogate LOO RMSE at/below a stated level
-  AND the predicted optimum confirmed by an actual run inside
-  its band. A model alone never stops the search.
-- Budget/time criterion: remaining budget or booking window
-  exhausted — stated as a hard stop, with the best-so-far
-  settings as the deliverable.
-- Safety criterion: any run breaching a safety constraint
-  stops the batch pending review.
+Delivery requires `VERIFY PASS`. The script's internal
+self-check (in `result.json` → `self_check`) already
+enforces: case_id present; contract fields non-empty;
+evidence rows == input rows; every recommendation feasible
+and inside the declared space; anchors resolve; gain
+claims carry a basis; artifacts exist and are non-empty;
+validation designs present. If `status` is `partial`, the
+`partial_reasons` must be accurate — name the missing
+evidence, never dress a guess as a recommendation.
 
-Risk register, each risk with early indicator, impact, and
-mitigation:
+### Step 6 — Strategy, stopping, risks (state them in the deliverable)
 
-- Parameter interactions: OFAT-shaped history can hide them;
-  exploration points are the mitigation, named as such.
-- Confounding with uncontrolled factors (batch, operator,
-  ambient drift): if run order correlates with a parameter,
-  say the effect estimate is confounded and propose
-  randomization/blocking for the next batch.
-- Boundary optimum: surrogate optimum on a domain edge means
-  the true optimum may lie outside — extending the domain
-  requires re-checking equipment/material/safety limits, a
-  confirmation item, never a silent range change.
-- Constraint conflict (e.g. target temperature vs material
-  limit): name the two colliding numbers, present feasible
-  options with costs, researcher decides.
-- Data defects: missing responses, duplicated settings with
-  divergent responses (repeatability signal), infeasible
-  recorded runs — each dispositioned, none silently dropped.
+The bundle already contains these; confirm they read
+correctly in `advice.md`:
 
-Confirmation items (safety, equipment availability, expert
-review of domain extensions) are listed for the responsible
-humans; this skill never writes an unconfirmed suggestion as
-an executable fact.
+- **Search strategy** chosen explicitly with its trade-off
+  (response-surface sequential when the surrogate is
+  usable; space-filling + factorial levels when evidence
+  is sparse; OFAT only when interactions are implausible —
+  and then say so). Runs affordable = remaining budget ÷
+  per-run cost, arithmetic shown.
+- **Stopping criteria** decided before the next batch:
+  improvement over the last k runs below threshold;
+  surrogate LOO at/below target AND the predicted optimum
+  confirmed by a real run inside its band; budget/time
+  hard stop; safety breach stops the batch. A surrogate
+  alone never declares convergence.
+- **Risk register**: interactions, confounding (run-order
+  correlation is computed and flagged), boundary optimum,
+  constraint conflict, data defects — each with indicator
+  and mitigation.
+- **Confirmation items**: safety re-check of every
+  recommended point, equipment availability, expert review
+  for any domain extension, response-method confirmation.
 
-### Step 8 — Validate, then write outputs
+## Worked example (minimal, runnable verbatim)
 
-1. Run the script; fix the inputs or the advice, never the
-   checker. Every proposed point must pass the script's
-   feasibility check; every number in the advice must trace
-   to `advice.json` or to shown arithmetic.
-2. Write the advice artifact (Markdown) from the validated
-   analysis: parameter inventory, response definitions,
-   evidence summary, strategy choice with trade-offs, next
-   batch table, candidate evaluation, cost arithmetic,
-   stopping criteria, risk register, confirmation items.
-3. Write `/app/output/result.json`: `case_id`, all
-   `output_contract` fields, `status`, sources with
-   locations, uncertainties, decision points, confirmation
-   items. The three content blocks the topic requires must be
-   present and separable: 实验方案 (hypothesis/goal, variables,
-   controls where the case needs them, steps, parameters with
-   recommended values and feasible intervals, resources,
-   readout criteria), 依据与风险 (evidence basis per
-   recommendation; risk register and anomaly handling),
-   确认项 (safety, ethics, equipment availability, expert
-   confirmations).
+Input files ship in `examples/minimal/` (2 parameters,
+6 runs including one replicate pair, 7 contract fields):
+
+```bash
+python3 scripts/optimize_params.py \
+  --runs examples/minimal/runs.csv \
+  --domains examples/minimal/domains.json \
+  --case examples/minimal/case.json \
+  --batch 4 --out-dir /tmp/minimal-out
+# status: complete, mode: normal, feasible runs: 6/6,
+# recommendations: 4, self_check: PASS
+
+python3 scripts/optimize_params.py --verify --out-dir /tmp/minimal-out
+# VERIFY PASS: status=complete, artifacts=7, recommendations=4
+```
+
+Expected outputs in `/tmp/minimal-out`: the seven artifacts
+listed in the Runtime contract; `result.json` carries
+`case_id: minimal-demo-case` and all seven contract fields
+filled; the replicate pair (180 °C, 40 min → 78.9 / 77.6)
+yields a noise estimate in the evidence block. This is an
+illustrative example, not a formal case answer. A larger
+synthetic case with a known true optimum is in `examples/`
+(see `self-test.md`).
 
 ## Decision rules
 
-- No recommendation without an evidence basis tag:
-  `observed` (tied to named runs), `surrogate` (with LOO
-  band), `constraint` (forced by the domain), or
-  `exploration` (deliberately untested region, labeled as
-  such). A recommendation with no tag does not ship.
-- Extrapolation is flagged, never hidden: a point outside
-  the observed box may still be proposed (exploration), but
-  it carries no surrogate prediction and says why it is
-  worth a run anyway.
-- Feasibility outranks predicted performance: an infeasible
-  candidate with a great prediction loses to a feasible one,
-  and the violated constraint is named.
-- When data are too sparse for the requested advice, deliver
-  the data-collection design instead, with status `partial`
-  and the exact missing evidence named.
-- Improvement claims are always relative to the best
-  observed run, in response units and in cost units.
+- No recommendation without a basis tag: `observed`
+  (tied to named runs), `surrogate` (usable surrogate,
+  with LOO band), `constraint` (forced by the domain), or
+  `exploration` (deliberately untested region, labeled).
+- Feasibility outranks predicted performance: an
+  infeasible candidate loses to a feasible one, and the
+  violated constraint is named.
+- Extrapolation is flagged, never hidden; predictions
+  outside the observed box are withheld.
+- Improvement claims are relative to the best observed
+  run, in response units and cost units, with their
+  standing against noise stated.
+- When data are too sparse, deliver the data-collection
+  design with `status: partial` and the missing evidence
+  named — never a pseudo-precise optimum.
 
 ## Failure handling
 
-- No prior runs: deliver a first-batch space-filling design
-  inside the domain with cost arithmetic; status `partial`
-  for any optimization claim.
-- All prior runs infeasible or responses missing: report the
-  defect list, propose the corrective first batch, do not
-  fit anything.
-- Constraint conflict with no feasible point: prove it
-  (name the colliding constraints), present relaxations as
-  researcher decisions with their consequences; never relax
-  a safety constraint unilaterally.
-- Budget too small for one informative batch: say so with
-  the arithmetic, propose the single most informative run
-  and what it would decide.
-- Script errors on case data: fix the encoding (units,
-  column names) against the material; if the material itself
-  is inconsistent, list the inconsistency as an uncertainty.
+- Missing/unreadable runs or domains: the script writes
+  the partial fallback bundle (exit 0) naming the failure;
+  fix the encoding per `validation_plan.md` and rerun.
+- No usable prior runs: space-filling first batch inside
+  the feasible domain; no optimum claim.
+- Constraint conflict: joint relaxation amounts at the
+  least-violating point are reported as decision options;
+  safety constraints are never relaxed by this skill.
+- Budget too small for an informative batch: the cost
+  arithmetic says so; trim exploration points first and
+  state what information is given up.
+- Material internally inconsistent (e.g. a recorded run
+  outside the stated domain): the evidence table
+  dispositions it; list the inconsistency under
+  uncertainties for the researcher.
 
 ## Configuration
 
-- `scripts/optimize_params.py` — stdlib-only Python 3.8+.
-  Usage: `python3 scripts/optimize_params.py --runs runs.csv
-  --domains domains.json [--candidates candidates.json]
-  [--batch 6] [--seed 7] --out-json advice.json
-  [--out-md advice.md]`. Exit 0 = analysis produced with at
-  least one feasible run; exit 1 = no feasible runs (advice
-  still written, first-batch design only); exit 2 =
-  unreadable input.
-- Deterministic given `--seed`: same inputs, same proposals.
-- No network, no third-party packages, no writes outside the
-  paths the runtime contract names.
+- `scripts/optimize_params.py` — stdlib-only Python 3.8+,
+  no network, writes only under `--out-dir` (plus legacy
+  `--out-json`/`--out-md` paths if given).
+- Deterministic given `--seed` (default 7): same inputs,
+  same bundle, byte-identical `result.json`.
+- Exit codes: 0 = bundle written (read `status` inside
+  `result.json`); 1 = `--verify` failures; 2 = output
+  directory unwritable.
 
 ## Hard rules
 
-- Never invent a parameter range, a response value, a price,
-  or a safety approval. Unknowns become decision points.
-- Never recommend a point outside the declared domain or
-  violating a hard constraint without an explicit
-  infeasibility flag and a confirmation item.
-- Never report a surrogate prediction outside the observed
-  region; extrapolation is labeled, predictions withheld.
-- Every trend claim cites the runs it rests on; every total
-  (cost, runs affordable) shows its arithmetic.
-- Stopping criteria are set before the next batch runs; a
-  surrogate alone never declares convergence.
+- Never invent a parameter range, a response value, a
+  price, or a safety approval. Unknowns become decision
+  points.
+- Never ship a recommendation outside the declared
+  domain or violating a hard constraint without an
+  explicit infeasibility flag and a confirmation item.
+- Never report a surrogate prediction outside the
+  observed region; never quote a gain that is within
+  noise/band uncertainty as established.
+- Every trend claim cites the runs it rests on; every
+  total shows its arithmetic.
+- Stopping criteria are set before the next batch runs.
 - Confirmation items are never written as settled facts.
 
 ## Bundled resources
 
-- `scripts/optimize_params.py` — analysis and batch proposal
-  (see Configuration).
-- `templates/domains.template.json` — parameter-domain
-  contract schema (parameters, response, constraints, cost
-  model, budget, stopping).
-- `templates/runs.template.csv` — prior-runs table shape.
-- `templates/advice-doc.template.md` — advice document
-  skeleton mirroring the required output blocks.
-- `examples/` — a complete worked synthetic case (domains,
-  prior runs, candidates, script outputs) with a known true
-  optimum; illustrative, not a formal case answer.
-- `self-test.md` — the synthetic case verified against its
-  known optimum, plus sparse-data and bad-input paths.
+- `scripts/optimize_params.py` — analysis, recommendation
+  builder, bundle writer, and `--verify` gate.
+- `templates/domains.template.json` — domain contract
+  schema; `templates/runs.template.csv` — runs table shape;
+  `templates/advice-doc.template.md` — advice skeleton.
+- `examples/` — synthetic case with a known true optimum
+  (domains, prior runs, candidates, v2 outputs) and
+  `examples/minimal/` — the minimal worked example above.
+- `self-test.md` — ground-truth verification plus noise,
+  conflict, sparse, messy-input, and fallback paths.

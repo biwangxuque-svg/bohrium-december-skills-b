@@ -1,5 +1,63 @@
 # Self-test — defensible-statistical-analysis
 
+## v2 (2026-12-08 iteration; v1 attempt scored 69.67, platform best 73.67)
+
+v2 keeps every v1 number (the sample run below reproduces byte-for-byte
+p-values) and adds: case-mode contract injection (`--case` writes a
+provisional `result.json` first, fills every `output_contract` field
+from the actual analysis, declares unfilled fields honestly) plus a
+`verify` subcommand; exact small-sample Mann–Whitney/Wilcoxon paths;
+Welch ANOVA for normal-but-heteroscedastic k-group data; seeded Monte
+Carlo χ² for sparse tables; OLS regression with residual diagnostics;
+descriptive statistics as a first-class analysis kind; differential-
+missingness screening; per-analysis n reconciliation; minimum
+detectable effects (80% power) attached to every inferential result;
+meaningful-effect CI readings; scatter/slope/stacked-bar/residual
+figures; an `--auto-plan` fallback. Two defects found by the truth
+suite during development (a mistyped Acklam coefficient in `norm_ppf`,
+caught by the MDE sanity checks; unfilled contract fields not written
+as keys, caught by verify) were fixed and re-verified.
+
+Truth suite: `python3 samples/v2_selftest.py` → **39/39 PASS**
+(real output, abridged):
+
+```
+PASS T1 exact MWU p == 2/252 — p=0.007937
+PASS T2 exact Wilcoxon p == 2/64 — p=0.031250
+PASS T3 Welch ANOVA chosen under heteroscedasticity — p=0.3897 (null respected)
+PASS T4 beta_x1 CI covers 2 — est=1.972; beta_x2 CI covers -3 — est=-2.993; R2=0.9603; collinear maxVIF=1409.9 flagged
+PASS T5 differential missingness detected — p=4.2e-11; rates 0.02/0.40 recovered; reconciliation balances
+PASS T6 MDE d at n=64/group = 0.495; MDE r at n=100 = 0.277
+PASS T7 Monte Carlo headline for sparse 3x3 — p=0.0001; Cramér's V=0.770
+PASS T8 verify PASS (13 contract fields, 1 declared unfilled); verify FAILs on tampered reconciliation; provisional partial correct
+PASS T9 auto-plan on Iris-like SQLite — planted separation p=8.3e-132; verify PASS
+PASS T10 rerun byte-identical results.json
+PASS T11 CI inside ±2 -> equivalence-style reading present
+ALL PASS
+```
+
+Platform-layout simulation (skill copied to `/skills/weekly-skill`,
+SKILL.md Steps 0–4 run verbatim against a synthetic Concrete-like
+SQLite at `/input`): provisional written, spec-driven run completed
+5/5 analyses, `VERIFY PASS: contract fields=12 unfilled=0`, status
+`complete`; planted regression coefficients recovered (cement 0.0787
+[0.0754, 0.0821] vs planted 0.08; water −0.1104 vs −0.12; age 0.1483
+vs 0.15; R²=0.9118); the planted batch null reported with CI and an
+MDE precision statement ("detects effects of about 4.41 raw units,
+d≈0.348, or larger") instead of "no difference".
+
+Honest boundaries of v2: MDE values are normal/Fisher-z approximations
+(labelled as such in output); OLS uses classical SEs — when the
+heteroscedasticity screen fires the output says so and borderline
+coefficient claims need robust-SE confirmation (not implemented);
+exact rank tests require no ties (ties fall back to tie-corrected
+normal approximation, labelled); auto-plan cannot know the case's
+primary question, so its findings are exploratory by construction;
+clustered/repeated-measures designs beyond paired structure are
+downgraded to descriptive + stated limitation, not modelled.
+
+## v1 sample run (retained; numbers unchanged under v2)
+
 Synthetic sample with known ground truth; every number below is copied
 from the real run in `samples/out/` (regenerate with the commands at
 the end). The sample is a demonstration of interface and behaviour,

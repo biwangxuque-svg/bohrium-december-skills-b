@@ -1,4 +1,86 @@
-# Self-test — trend_analysis.py on the synthetic sample
+# Self-test — trend_analysis.py v2 (driver) + v1 regression
+
+## v2 truth suite (`sample/selftest_v2.py`, real run)
+
+30/30 assertions passed. Scenarios and real outcomes:
+
+- **T0 regression (453-record sample)**: quantum machine learning
+  emerging/strong (burst +0.1412, 95% CI [+0.0885, +0.2044], ratio
+  8.989×); expert systems declining/strong (−0.1614, CI excludes 0);
+  automl merged mature/stable (1.048×) with both-ways alias report
+  (unmerged: automl emerging 5.66×, NAS declining 0.0×); verify
+  16/16 PASS; re-run byte-identical.
+- **T1 true growth** (share 2%→22% over 10y): staged
+  emerging/growing, share-slope 95% CI entirely > 0.
+- **T2 base-effect pseudo-growth** (baseline 3 records, recent 3,
+  ratio 2.307×, burst CI [−0.0096, +0.048]): NOT emerging —
+  emerging now requires recent ≥ 5 or a burst CI excluding 0.
+  First run failed this (staged emerging); the criterion was
+  tightened, not the test.
+- **T3 inflection**: planted peak (counts 160→200→160) claimed at
+  2020 (2-step MA3 movement 13.33 vs gate 6.95, persistence ok);
+  noise-only series (±2 wiggle) yields zero claimed inflections.
+  First run missed the peak: the single-year MA3-diff gate (3.33 <
+  6.95) understated a real 10/yr turn by ~3×; magnitude now uses
+  2-step MA3 movement.
+- **T4 saturation**: logistic-style counts (2→50 plateau) flagged
+  `saturation_plateau` (tail-4y slope ≤ 25% of overall slope, share
+  near peak). Steady-growth GNN in T0 is not flagged.
+- **T5 caliber sensitivity**: 8 online-dated 2022 records shift
+  into the recent window under the +1y issue-date proxy;
+  `computable: true, records_shifted: 8`. With no date_type in the
+  sample corpus the driver honestly reports not-computable.
+- **T6 gap surprise**: alpha×beta (30+30 records, 0 co-occurrences,
+  expected 12.86 under independence) listed as candidate;
+  gamma×delta (5+5, expected 0.36) excluded as expected absence
+  and counted in `expected_absent_pairs_excluded`.
+- **T7 small-n (10 records)**: mode `descriptive_small_n`,
+  forecasts withheld as `insufficient_data`, all five artifacts
+  written, verify PASS.
+- **T8 contract**: case with deliberately unfillable
+  `journal_submission_id` → field present, declared unfilled,
+  status partial, verify PASS (16/16 incl. `unfilled_honest`);
+  tampering a stage label in trend_tables.json → verify FAIL
+  (`stage_criteria_recompute`); clean case → status completed.
+- **T9 fallback**: missing records file and malformed JSON both
+  produce a field-complete partial set with exit 0; messy input
+  (duplicate id, bad year, non-object row, string year "2024-05",
+  non-numeric citations) conserves exactly: 5 input = 2 used +
+  1 duplicate-merged + 2 rejected.
+- **T10 platform-layout simulation**: package copied to an isolated
+  `weekly-skill` directory, SKILL.md verbatim commands run from a
+  different cwd (init → build → verify) — all PASS.
+
+Worked-example numbers (sample corpus, v2): corpus forecast 2026
+62.3 (95% PI [55.2, 69.5]); deep learning share/absolute divergence
+flagged; gap candidates ranked by independence surprise (top:
+federated learning × deep learning, expected 23.67) with 13
+expected-absent pairs excluded; 66 claims registered.
+
+## v2 honest boundaries
+
+- Stage/signal thresholds remain stated conventions; signal grades
+  now require CI or slope confirmation, so many point-estimate
+  stages on moderate corpora honestly grade weak.
+- Saturation and changepoint outputs are candidates with numbers;
+  the driver does not prove a plateau is structural.
+- Forecasts are OLS extrapolations with prediction intervals; they
+  assume unchanged coverage/composition and do not cover regime
+  change. Withheld entirely in small-n mode.
+- Gap surprise assumes record-level independence as the null;
+  topical relatedness makes some absences unsurprising for domain
+  reasons the driver cannot see — exclusion evidence (SKILL.md
+  Step 7) remains the agent's job.
+- Contract filling is semantic (exact → alias → token overlap →
+  substring); a contract field with no honest source stays null
+  and declared unfilled rather than fabricated.
+- The driver does not judge semantic term relations or evolution
+  drivers; alias justification and driver attribution are the
+  agent's, anchored to records.
+
+---
+
+# Self-test — trend_analysis.py on the synthetic sample (v1)
 
 Sample: `sample/make_sample.py` (seed 20261208) generates 453
 synthetic bibliometric records, 2016–2025, with planted structure.

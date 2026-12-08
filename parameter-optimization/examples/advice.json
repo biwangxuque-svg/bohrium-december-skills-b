@@ -8,69 +8,696 @@
   "n_runs_total": 19,
   "n_runs_usable": 19,
   "n_runs_feasible": 18,
-  "infeasible_runs": [
+  "evidence_table": [
     {
-      "index": 18,
-      "point": {
+      "run_id": "R01",
+      "source_anchor": "prior_runs.csv:row2",
+      "settings": {
+        "temperature_C": 130.0,
+        "time_min": 30.0,
+        "catalyst_g_L": 1.5
+      },
+      "response": -3.82,
+      "response_name": "yield_pct",
+      "cost": 315.0,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R02",
+      "source_anchor": "prior_runs.csv:row3",
+      "settings": {
+        "temperature_C": 150.0,
+        "time_min": 30.0,
+        "catalyst_g_L": 1.5
+      },
+      "response": 26.39,
+      "response_name": "yield_pct",
+      "cost": 315.0,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R03",
+      "source_anchor": "prior_runs.csv:row4",
+      "settings": {
+        "temperature_C": 170.0,
+        "time_min": 30.0,
+        "catalyst_g_L": 1.5
+      },
+      "response": 40.74,
+      "response_name": "yield_pct",
+      "cost": 315.0,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R04",
+      "source_anchor": "prior_runs.csv:row5",
+      "settings": {
+        "temperature_C": 190.0,
+        "time_min": 30.0,
+        "catalyst_g_L": 1.5
+      },
+      "response": 37.78,
+      "response_name": "yield_pct",
+      "cost": 315.0,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R05",
+      "source_anchor": "prior_runs.csv:row6",
+      "settings": {
+        "temperature_C": 150.0,
+        "time_min": 20.0,
+        "catalyst_g_L": 1.5
+      },
+      "response": -120.76,
+      "response_name": "yield_pct",
+      "cost": 290.0,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R06",
+      "source_anchor": "prior_runs.csv:row7",
+      "settings": {
+        "temperature_C": 150.0,
+        "time_min": 30.0,
+        "catalyst_g_L": 1.5
+      },
+      "response": 27.42,
+      "response_name": "yield_pct",
+      "cost": 315.0,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R07",
+      "source_anchor": "prior_runs.csv:row8",
+      "settings": {
+        "temperature_C": 150.0,
+        "time_min": 40.0,
+        "catalyst_g_L": 1.5
+      },
+      "response": 73.72,
+      "response_name": "yield_pct",
+      "cost": 340.0,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R08",
+      "source_anchor": "prior_runs.csv:row9",
+      "settings": {
+        "temperature_C": 150.0,
+        "time_min": 50.0,
+        "catalyst_g_L": 1.5
+      },
+      "response": 22.59,
+      "response_name": "yield_pct",
+      "cost": 365.0,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R09",
+      "source_anchor": "prior_runs.csv:row10",
+      "settings": {
+        "temperature_C": 150.0,
+        "time_min": 30.0,
+        "catalyst_g_L": 1.0
+      },
+      "response": 17.03,
+      "response_name": "yield_pct",
+      "cost": 295.0,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R10",
+      "source_anchor": "prior_runs.csv:row11",
+      "settings": {
+        "temperature_C": 150.0,
+        "time_min": 30.0,
+        "catalyst_g_L": 1.5
+      },
+      "response": 26.53,
+      "response_name": "yield_pct",
+      "cost": 315.0,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R11",
+      "source_anchor": "prior_runs.csv:row12",
+      "settings": {
+        "temperature_C": 150.0,
+        "time_min": 30.0,
+        "catalyst_g_L": 2.0
+      },
+      "response": 32.43,
+      "response_name": "yield_pct",
+      "cost": 335.0,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R12",
+      "source_anchor": "prior_runs.csv:row13",
+      "settings": {
+        "temperature_C": 150.0,
+        "time_min": 30.0,
+        "catalyst_g_L": 2.5
+      },
+      "response": 35.3,
+      "response_name": "yield_pct",
+      "cost": 355.0,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R13",
+      "source_anchor": "prior_runs.csv:row14",
+      "settings": {
+        "temperature_C": 140.0,
+        "time_min": 25.0,
+        "catalyst_g_L": 3.0
+      },
+      "response": -40.21,
+      "response_name": "yield_pct",
+      "cost": 362.5,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R14",
+      "source_anchor": "prior_runs.csv:row15",
+      "settings": {
+        "temperature_C": 180.0,
+        "time_min": 25.0,
+        "catalyst_g_L": 1.5
+      },
+      "response": -19.17,
+      "response_name": "yield_pct",
+      "cost": 302.5,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R15",
+      "source_anchor": "prior_runs.csv:row16",
+      "settings": {
+        "temperature_C": 160.0,
+        "time_min": 45.0,
+        "catalyst_g_L": 1.5
+      },
+      "response": 71.13,
+      "response_name": "yield_pct",
+      "cost": 352.5,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R16",
+      "source_anchor": "prior_runs.csv:row17",
+      "settings": {
+        "temperature_C": 140.0,
+        "time_min": 45.0,
+        "catalyst_g_L": 2.0
+      },
+      "response": 51.97,
+      "response_name": "yield_pct",
+      "cost": 372.5,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R17",
+      "source_anchor": "prior_runs.csv:row18",
+      "settings": {
+        "temperature_C": 140.0,
+        "time_min": 25.0,
+        "catalyst_g_L": 1.5
+      },
+      "response": -46.96,
+      "response_name": "yield_pct",
+      "cost": 302.5,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R18",
+      "source_anchor": "prior_runs.csv:row19",
+      "settings": {
+        "temperature_C": 160.0,
+        "time_min": 25.0,
+        "catalyst_g_L": 3.0
+      },
+      "response": -18.93,
+      "response_name": "yield_pct",
+      "cost": 362.5,
+      "conditions": {},
+      "feasible": true,
+      "violations": [],
+      "disposition": "used",
+      "disposition_reason": ""
+    },
+    {
+      "run_id": "R19",
+      "source_anchor": "prior_runs.csv:row20",
+      "settings": {
         "temperature_C": 230.0,
         "time_min": 30.0,
         "catalyst_g_L": 1.5
       },
+      "response": -13.02,
+      "response_name": "yield_pct",
+      "cost": 315.0,
+      "conditions": {},
+      "feasible": false,
       "violations": [
         "temperature_C=230.0 outside [120, 220] °C",
         "constraint 'thermal safety: T + 10*c <= 240' violated: 245 > 240.0"
-      ]
+      ],
+      "disposition": "excluded_infeasible",
+      "disposition_reason": "temperature_C=230.0 outside [120, 220] °C; constraint 'thermal safety: T + 10*c <= 240' violated: 245 > 240.0"
     }
   ],
-  "parameter_summaries": [
+  "parameter_inventory": [
     {
-      "parameter": "temperature_C",
+      "name": "temperature_C",
       "unit": "°C",
-      "domain": [
+      "type": "continuous",
+      "basis": "provided",
+      "allowed_interval": [
         120,
         220
       ],
+      "step": 5
+    },
+    {
+      "name": "time_min",
+      "unit": "min",
+      "type": "continuous",
+      "basis": "provided",
+      "allowed_interval": [
+        10,
+        60
+      ],
+      "step": 5
+    },
+    {
+      "name": "catalyst_g_L",
+      "unit": "g/L",
+      "type": "continuous",
+      "basis": "provided",
+      "allowed_interval": [
+        0.5,
+        4.0
+      ],
+      "step": 0.25
+    }
+  ],
+  "parameter_space": {
+    "declared": [
+      {
+        "name": "temperature_C",
+        "unit": "°C",
+        "type": "continuous",
+        "basis": "provided",
+        "allowed_interval": [
+          120,
+          220
+        ],
+        "step": 5
+      },
+      {
+        "name": "time_min",
+        "unit": "min",
+        "type": "continuous",
+        "basis": "provided",
+        "allowed_interval": [
+          10,
+          60
+        ],
+        "step": 5
+      },
+      {
+        "name": "catalyst_g_L",
+        "unit": "g/L",
+        "type": "continuous",
+        "basis": "provided",
+        "allowed_interval": [
+          0.5,
+          4.0
+        ],
+        "step": 0.25
+      }
+    ],
+    "constraints": [
+      {
+        "label": "thermal safety: T + 10*c <= 240",
+        "coeffs": {
+          "temperature_C": 1,
+          "catalyst_g_L": 10
+        },
+        "op": "<=",
+        "rhs": 240
+      }
+    ],
+    "feasible_region": {
+      "samples": 20000,
+      "feasible_fraction": 0.9488,
+      "per_constraint_violation_rate": {
+        "thermal safety: T + 10*c <= 240": 0.0512
+      },
+      "per_parameter_feasible_range": {
+        "temperature_C": [
+          120.0,
+          220.0
+        ],
+        "time_min": [
+          10.0,
+          60.0
+        ],
+        "catalyst_g_L": [
+          0.5,
+          4.0
+        ]
+      }
+    },
+    "infeasible_region": "any point violating a listed hard constraint or outside a declared interval/level set"
+  },
+  "trends": [
+    {
+      "parameter": "temperature_C",
+      "unit": "°C",
       "observed_range": [
         130.0,
         190.0
       ],
       "domain_coverage": 0.6,
       "pearson_r_with_response": 0.17,
-      "value_at_best_run": 150.0
+      "bins": [
+        {
+          "bin": [
+            130.0,
+            150.0
+          ],
+          "n": 13,
+          "mean_response": 7.8177,
+          "run_ids": [
+            "R01",
+            "R02",
+            "R05",
+            "R06",
+            "R07",
+            "R08",
+            "R09",
+            "R10",
+            "R11",
+            "R12",
+            "R13",
+            "R16",
+            "R17"
+          ]
+        },
+        {
+          "bin": [
+            150.0,
+            170.0
+          ],
+          "n": 3,
+          "mean_response": 30.98,
+          "run_ids": [
+            "R03",
+            "R15",
+            "R18"
+          ]
+        },
+        {
+          "bin": [
+            170.0,
+            190.0
+          ],
+          "n": 2,
+          "mean_response": 9.305,
+          "run_ids": [
+            "R04",
+            "R14"
+          ]
+        }
+      ],
+      "verdict": "non-monotone (interior peak/valley possible)"
     },
     {
       "parameter": "time_min",
       "unit": "min",
-      "domain": [
-        10,
-        60
-      ],
       "observed_range": [
         20.0,
         50.0
       ],
       "domain_coverage": 0.6,
       "pearson_r_with_response": 0.697,
-      "value_at_best_run": 40.0
+      "bins": [
+        {
+          "bin": [
+            20.0,
+            20.0
+          ],
+          "n": 1,
+          "mean_response": -120.76,
+          "run_ids": [
+            "R05"
+          ]
+        },
+        {
+          "bin": [
+            25.0,
+            25.0
+          ],
+          "n": 4,
+          "mean_response": -31.3175,
+          "run_ids": [
+            "R13",
+            "R14",
+            "R17",
+            "R18"
+          ]
+        },
+        {
+          "bin": [
+            30.0,
+            30.0
+          ],
+          "n": 9,
+          "mean_response": 26.6444,
+          "run_ids": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R06",
+            "R09",
+            "R10",
+            "R11",
+            "R12"
+          ]
+        },
+        {
+          "bin": [
+            40.0,
+            40.0
+          ],
+          "n": 1,
+          "mean_response": 73.72,
+          "run_ids": [
+            "R07"
+          ]
+        },
+        {
+          "bin": [
+            45.0,
+            45.0
+          ],
+          "n": 2,
+          "mean_response": 61.55,
+          "run_ids": [
+            "R15",
+            "R16"
+          ]
+        },
+        {
+          "bin": [
+            50.0,
+            50.0
+          ],
+          "n": 1,
+          "mean_response": 22.59,
+          "run_ids": [
+            "R08"
+          ]
+        }
+      ],
+      "verdict": "insufficient (bins too thin for a trend claim)"
     },
     {
       "parameter": "catalyst_g_L",
       "unit": "g/L",
-      "domain": [
-        0.5,
-        4.0
-      ],
       "observed_range": [
         1.0,
         3.0
       ],
       "domain_coverage": 0.571,
       "pearson_r_with_response": -0.165,
-      "value_at_best_run": 1.5
+      "bins": [
+        {
+          "bin": [
+            1.0,
+            1.0
+          ],
+          "n": 1,
+          "mean_response": 17.03,
+          "run_ids": [
+            "R09"
+          ]
+        },
+        {
+          "bin": [
+            1.5,
+            1.5
+          ],
+          "n": 12,
+          "mean_response": 11.2992,
+          "run_ids": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R05",
+            "R06",
+            "R07",
+            "R08",
+            "R10",
+            "R14",
+            "R15",
+            "R17"
+          ]
+        },
+        {
+          "bin": [
+            2.0,
+            2.0
+          ],
+          "n": 2,
+          "mean_response": 42.2,
+          "run_ids": [
+            "R11",
+            "R16"
+          ]
+        },
+        {
+          "bin": [
+            2.5,
+            2.5
+          ],
+          "n": 1,
+          "mean_response": 35.3,
+          "run_ids": [
+            "R12"
+          ]
+        },
+        {
+          "bin": [
+            3.0,
+            3.0
+          ],
+          "n": 2,
+          "mean_response": -29.57,
+          "run_ids": [
+            "R13",
+            "R18"
+          ]
+        }
+      ],
+      "verdict": "insufficient (bins too thin for a trend claim)"
     }
   ],
+  "noise": {
+    "replicate_groups": [
+      {
+        "run_ids": [
+          "R02",
+          "R06",
+          "R10"
+        ],
+        "responses": [
+          26.39,
+          27.42,
+          26.53
+        ],
+        "spread": 1.03
+      }
+    ],
+    "pooled_sd": 0.5587,
+    "basis": "identical settings"
+  },
   "best_observed": {
-    "run_index": 6,
+    "run_id": "R07",
+    "source_anchor": "prior_runs.csv:row8",
     "settings": {
       "temperature_C": 150.0,
       "time_min": 40.0,
@@ -89,9 +716,35 @@
       "catalyst_g_L": 2.5
     },
     "predicted_optimum_response": 96.9345,
+    "predicted_optimum_scope": "inside observed parameter box (exploitation target)",
+    "global_surrogate_optimum": {
+      "temperature_C": 175.0,
+      "time_min": 40.0,
+      "catalyst_g_L": 2.5
+    },
+    "global_surrogate_optimum_response": 96.9345,
     "optimum_on_boundary": [],
-    "optimum_extrapolation": "within observed region"
+    "optimum_extrapolation": "within observed region",
+    "response_sd": 46.0393,
+    "loo_to_sd_ratio": 0.041,
+    "n_model_params": 10,
+    "overfit_at_optimum": false,
+    "quality": "usable"
   },
+  "sensitivity": [
+    {
+      "parameter": "time_min",
+      "surrogate_response_range": 440.808
+    },
+    {
+      "parameter": "temperature_C",
+      "surrogate_response_range": 70.0147
+    },
+    {
+      "parameter": "catalyst_g_L",
+      "surrogate_response_range": 29.4781
+    }
+  ],
   "candidate_evaluation": [
     {
       "name": "plan_A_conservative",
@@ -108,7 +761,8 @@
       "prediction_band": [
         76.0233,
         79.8003
-      ]
+      ],
+      "verdict": "evaluate"
     },
     {
       "name": "plan_B_aggressive",
@@ -124,7 +778,8 @@
       "cost": 445.0,
       "extrapolation": "infeasible",
       "predicted_response": null,
-      "prediction_band": null
+      "prediction_band": null,
+      "verdict": "reject_infeasible"
     },
     {
       "name": "plan_C_unsafe",
@@ -140,7 +795,8 @@
       "cost": 400.0,
       "extrapolation": "infeasible",
       "predicted_response": null,
-      "prediction_band": null
+      "prediction_band": null,
+      "verdict": "reject_infeasible"
     }
   ],
   "next_batch": [
@@ -163,6 +819,23 @@
     },
     {
       "settings": {
+        "temperature_C": 175.0,
+        "time_min": 45.0,
+        "catalyst_g_L": 2.5
+      },
+      "kind": "exploit",
+      "cost": 392.5,
+      "extrapolation": "within observed region",
+      "expected_information_gain": "Near-optimum probe: brackets the predicted optimum so the next fit can tell a peak from a slope; a better response here shifts the recommendation toward this side.",
+      "predicted_response": 83.519,
+      "prediction_band": [
+        81.6305,
+        85.4075
+      ],
+      "predicted_gain_vs_best_observed": 9.799
+    },
+    {
+      "settings": {
         "temperature_C": 170.0,
         "time_min": 40.0,
         "catalyst_g_L": 2.5
@@ -180,44 +853,27 @@
     },
     {
       "settings": {
-        "temperature_C": 180.0,
-        "time_min": 40.0,
-        "catalyst_g_L": 2.25
-      },
-      "kind": "exploit",
-      "cost": 370.0,
-      "extrapolation": "within observed region",
-      "expected_information_gain": "Near-optimum probe: brackets the predicted optimum so the next fit can tell a peak from a slope; a better response here shifts the recommendation toward this side.",
-      "predicted_response": 96.7845,
-      "prediction_band": [
-        94.896,
-        98.673
-      ],
-      "predicted_gain_vs_best_observed": 23.0645
-    },
-    {
-      "settings": {
-        "temperature_C": 215.0,
+        "temperature_C": 120.0,
         "time_min": 60.0,
-        "catalyst_g_L": 0.75
+        "catalyst_g_L": 4.0
       },
       "kind": "explore",
-      "cost": 360.0,
-      "extrapolation": "temperature_C outside observed range; time_min outside observed range; catalyst_g_L outside observed range; nearest prior run distance 0.66 (normalized) — sparse region",
-      "expected_information_gain": "Maximin space-filling point (min normalized distance 0.66 to existing/selected runs): covers an untested region so interactions and missed peaks cannot hide there; a strong response here would overturn the current recommendation.",
+      "cost": 490.0,
+      "extrapolation": "temperature_C outside observed range; time_min outside observed range; catalyst_g_L outside observed range; nearest prior run distance 0.68 (normalized) — sparse region",
+      "expected_information_gain": "Maximin space-filling point (min normalized distance 0.68 to existing/selected runs): covers an untested region so interactions and missed peaks cannot hide there; a strong response here would overturn the current recommendation.",
       "predicted_response": null,
       "prediction_band": null,
       "prediction_note": "surrogate prediction withheld: point lies outside the observed parameter range"
     },
     {
       "settings": {
-        "temperature_C": 135.0,
-        "time_min": 60.0,
-        "catalyst_g_L": 4.0
+        "temperature_C": 220.0,
+        "time_min": 55.0,
+        "catalyst_g_L": 0.5
       },
       "kind": "explore",
-      "cost": 490.0,
-      "extrapolation": "time_min outside observed range; catalyst_g_L outside observed range; nearest prior run distance 0.65 (normalized) — sparse region",
+      "cost": 337.5,
+      "extrapolation": "temperature_C outside observed range; time_min outside observed range; catalyst_g_L outside observed range; nearest prior run distance 0.65 (normalized) — sparse region",
       "expected_information_gain": "Maximin space-filling point (min normalized distance 0.65 to existing/selected runs): covers an untested region so interactions and missed peaks cannot hide there; a strong response here would overturn the current recommendation.",
       "predicted_response": null,
       "prediction_band": null,
@@ -225,17 +881,669 @@
     },
     {
       "settings": {
-        "temperature_C": 200.0,
-        "time_min": 60.0,
-        "catalyst_g_L": 4.0
+        "temperature_C": 210.0,
+        "time_min": 10.0,
+        "catalyst_g_L": 3.0
       },
       "kind": "explore",
-      "cost": 490.0,
-      "extrapolation": "temperature_C outside observed range; time_min outside observed range; catalyst_g_L outside observed range; nearest prior run distance 0.86 (normalized) — sparse region",
-      "expected_information_gain": "Maximin space-filling point (min normalized distance 0.64 to existing/selected runs): covers an untested region so interactions and missed peaks cannot hide there; a strong response here would overturn the current recommendation.",
+      "cost": 325.0,
+      "extrapolation": "temperature_C outside observed range; time_min outside observed range; nearest prior run distance 0.58 (normalized) — sparse region",
+      "expected_information_gain": "Maximin space-filling point (min normalized distance 0.58 to existing/selected runs): covers an untested region so interactions and missed peaks cannot hide there; a strong response here would overturn the current recommendation.",
       "predicted_response": null,
       "prediction_band": null,
       "prediction_note": "surrogate prediction withheld: point lies outside the observed parameter range"
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "REC-01",
+      "kind": "exploit",
+      "settings": {
+        "temperature_C": 175.0,
+        "time_min": 40.0,
+        "catalyst_g_L": 2.5
+      },
+      "basis_tag": "surrogate",
+      "evidence_anchors": [
+        {
+          "run_id": "R12",
+          "source_anchor": "prior_runs.csv:row13",
+          "normalized_distance": 0.32,
+          "response": 35.3
+        },
+        {
+          "run_id": "R15",
+          "source_anchor": "prior_runs.csv:row16",
+          "normalized_distance": 0.338,
+          "response": 71.13
+        },
+        {
+          "run_id": "R11",
+          "source_anchor": "prior_runs.csv:row12",
+          "normalized_distance": 0.351,
+          "response": 32.43
+        }
+      ],
+      "trend_support": [],
+      "expected_gain": {
+        "basis": "surrogate_band",
+        "predicted_response": 96.9345,
+        "prediction_band": [
+          95.046,
+          98.823
+        ],
+        "predicted_gain_vs_best_observed": 23.2145,
+        "gain_vs_noise": "above_noise",
+        "information_gain": "Surrogate optimum: directly tests the predicted best settings; if the measured response falls outside the prediction band, the surrogate is wrong here and the search re-centers on observed data."
+      },
+      "risk": [
+        "surrogate_overfit_suspect: prediction exceeds the best observed response by more than 2x LOO RMSE; do not quote the predicted value without confirmation runs"
+      ],
+      "feasibility": {
+        "violations": [],
+        "constraint_slack": {
+          "thermal safety: T + 10*c <= 240": 40.0
+        }
+      },
+      "cost": 380.0,
+      "validation_design": {
+        "type": "confirmation_plus_single_variable",
+        "runs": [
+          {
+            "settings": {
+              "temperature_C": 175.0,
+              "time_min": 40.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "confirmation replicate 1 at recommended settings"
+          },
+          {
+            "settings": {
+              "temperature_C": 175.0,
+              "time_min": 40.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "confirmation replicate 2 at recommended settings"
+          },
+          {
+            "settings": {
+              "temperature_C": 175.0,
+              "time_min": 45.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "single-variable: time_min +1 step (all else at recommendation)"
+          },
+          {
+            "settings": {
+              "temperature_C": 175.0,
+              "time_min": 35.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "single-variable: time_min -1 step (all else at recommendation)"
+          },
+          {
+            "settings": {
+              "temperature_C": 180.0,
+              "time_min": 40.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "single-variable: temperature_C +1 step (all else at recommendation)"
+          },
+          {
+            "settings": {
+              "temperature_C": 170.0,
+              "time_min": 40.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "single-variable: temperature_C -1 step (all else at recommendation)"
+          }
+        ],
+        "decision_rule": "adopt the recommendation only if confirmation replicates land inside the prediction band (or beat the best observed run); if a single-variable neighbor beats the center by more than the noise SD, re-center the search there"
+      }
+    },
+    {
+      "id": "REC-02",
+      "kind": "exploit",
+      "settings": {
+        "temperature_C": 175.0,
+        "time_min": 45.0,
+        "catalyst_g_L": 2.5
+      },
+      "basis_tag": "surrogate",
+      "evidence_anchors": [
+        {
+          "run_id": "R15",
+          "source_anchor": "prior_runs.csv:row16",
+          "normalized_distance": 0.323,
+          "response": 71.13
+        },
+        {
+          "run_id": "R16",
+          "source_anchor": "prior_runs.csv:row17",
+          "normalized_distance": 0.378,
+          "response": 51.97
+        },
+        {
+          "run_id": "R12",
+          "source_anchor": "prior_runs.csv:row13",
+          "normalized_distance": 0.391,
+          "response": 35.3
+        }
+      ],
+      "trend_support": [],
+      "expected_gain": {
+        "basis": "surrogate_band",
+        "predicted_response": 83.519,
+        "prediction_band": [
+          81.6305,
+          85.4075
+        ],
+        "predicted_gain_vs_best_observed": 9.799,
+        "gain_vs_noise": "above_noise",
+        "information_gain": "Near-optimum probe: brackets the predicted optimum so the next fit can tell a peak from a slope; a better response here shifts the recommendation toward this side."
+      },
+      "risk": [
+        "surrogate_overfit_suspect: prediction exceeds the best observed response by more than 2x LOO RMSE; do not quote the predicted value without confirmation runs"
+      ],
+      "feasibility": {
+        "violations": [],
+        "constraint_slack": {
+          "thermal safety: T + 10*c <= 240": 40.0
+        }
+      },
+      "cost": 392.5,
+      "validation_design": {
+        "type": "confirmation_plus_single_variable",
+        "runs": [
+          {
+            "settings": {
+              "temperature_C": 175.0,
+              "time_min": 45.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "confirmation replicate 1 at recommended settings"
+          },
+          {
+            "settings": {
+              "temperature_C": 175.0,
+              "time_min": 45.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "confirmation replicate 2 at recommended settings"
+          },
+          {
+            "settings": {
+              "temperature_C": 175.0,
+              "time_min": 50.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "single-variable: time_min +1 step (all else at recommendation)"
+          },
+          {
+            "settings": {
+              "temperature_C": 175.0,
+              "time_min": 40.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "single-variable: time_min -1 step (all else at recommendation)"
+          },
+          {
+            "settings": {
+              "temperature_C": 180.0,
+              "time_min": 45.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "single-variable: temperature_C +1 step (all else at recommendation)"
+          },
+          {
+            "settings": {
+              "temperature_C": 170.0,
+              "time_min": 45.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "single-variable: temperature_C -1 step (all else at recommendation)"
+          }
+        ],
+        "decision_rule": "adopt the recommendation only if confirmation replicates land inside the prediction band (or beat the best observed run); if a single-variable neighbor beats the center by more than the noise SD, re-center the search there"
+      }
+    },
+    {
+      "id": "REC-03",
+      "kind": "exploit",
+      "settings": {
+        "temperature_C": 170.0,
+        "time_min": 40.0,
+        "catalyst_g_L": 2.5
+      },
+      "basis_tag": "surrogate",
+      "evidence_anchors": [
+        {
+          "run_id": "R12",
+          "source_anchor": "prior_runs.csv:row13",
+          "normalized_distance": 0.283,
+          "response": 35.3
+        },
+        {
+          "run_id": "R11",
+          "source_anchor": "prior_runs.csv:row12",
+          "normalized_distance": 0.317,
+          "response": 32.43
+        },
+        {
+          "run_id": "R15",
+          "source_anchor": "prior_runs.csv:row16",
+          "normalized_distance": 0.319,
+          "response": 71.13
+        }
+      ],
+      "trend_support": [],
+      "expected_gain": {
+        "basis": "surrogate_band",
+        "predicted_response": 95.903,
+        "prediction_band": [
+          94.0145,
+          97.7915
+        ],
+        "predicted_gain_vs_best_observed": 22.183,
+        "gain_vs_noise": "above_noise",
+        "information_gain": "Near-optimum probe: brackets the predicted optimum so the next fit can tell a peak from a slope; a better response here shifts the recommendation toward this side."
+      },
+      "risk": [
+        "surrogate_overfit_suspect: prediction exceeds the best observed response by more than 2x LOO RMSE; do not quote the predicted value without confirmation runs"
+      ],
+      "feasibility": {
+        "violations": [],
+        "constraint_slack": {
+          "thermal safety: T + 10*c <= 240": 45.0
+        }
+      },
+      "cost": 380.0,
+      "validation_design": {
+        "type": "confirmation_plus_single_variable",
+        "runs": [
+          {
+            "settings": {
+              "temperature_C": 170.0,
+              "time_min": 40.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "confirmation replicate 1 at recommended settings"
+          },
+          {
+            "settings": {
+              "temperature_C": 170.0,
+              "time_min": 40.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "confirmation replicate 2 at recommended settings"
+          },
+          {
+            "settings": {
+              "temperature_C": 170.0,
+              "time_min": 45.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "single-variable: time_min +1 step (all else at recommendation)"
+          },
+          {
+            "settings": {
+              "temperature_C": 170.0,
+              "time_min": 35.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "single-variable: time_min -1 step (all else at recommendation)"
+          },
+          {
+            "settings": {
+              "temperature_C": 175.0,
+              "time_min": 40.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "single-variable: temperature_C +1 step (all else at recommendation)"
+          },
+          {
+            "settings": {
+              "temperature_C": 165.0,
+              "time_min": 40.0,
+              "catalyst_g_L": 2.5
+            },
+            "purpose": "single-variable: temperature_C -1 step (all else at recommendation)"
+          }
+        ],
+        "decision_rule": "adopt the recommendation only if confirmation replicates land inside the prediction band (or beat the best observed run); if a single-variable neighbor beats the center by more than the noise SD, re-center the search there"
+      }
+    },
+    {
+      "id": "REC-04",
+      "kind": "explore",
+      "settings": {
+        "temperature_C": 120.0,
+        "time_min": 60.0,
+        "catalyst_g_L": 4.0
+      },
+      "basis_tag": "exploration",
+      "evidence_anchors": [
+        {
+          "run_id": "R16",
+          "source_anchor": "prior_runs.csv:row17",
+          "normalized_distance": 0.676,
+          "response": 51.97
+        },
+        {
+          "run_id": "R13",
+          "source_anchor": "prior_runs.csv:row14",
+          "normalized_distance": 0.782,
+          "response": -40.21
+        },
+        {
+          "run_id": "R12",
+          "source_anchor": "prior_runs.csv:row13",
+          "normalized_distance": 0.796,
+          "response": 35.3
+        }
+      ],
+      "trend_support": [],
+      "expected_gain": {
+        "basis": "coverage_information",
+        "predicted_response": null,
+        "prediction_band": null,
+        "predicted_gain_vs_best_observed": null,
+        "gain_vs_noise": "no_gain_claim",
+        "information_gain": "Maximin space-filling point (min normalized distance 0.68 to existing/selected runs): covers an untested region so interactions and missed peaks cannot hide there; a strong response here would overturn the current recommendation."
+      },
+      "risk": [
+        "extrapolation: outside observed parameter range; no surrogate prediction claimed",
+        "boundary value: temperature_C at domain edge; true optimum may lie outside (domain extension needs confirmation)",
+        "boundary value: time_min at domain edge; true optimum may lie outside (domain extension needs confirmation)",
+        "boundary value: catalyst_g_L at domain edge; true optimum may lie outside (domain extension needs confirmation)"
+      ],
+      "feasibility": {
+        "violations": [],
+        "constraint_slack": {
+          "thermal safety: T + 10*c <= 240": 80.0
+        }
+      },
+      "cost": 490.0,
+      "validation_design": {
+        "type": "space_filling_plus_factorial_levels",
+        "runs": [
+          {
+            "settings": {
+              "temperature_C": 120.0,
+              "time_min": 60.0,
+              "catalyst_g_L": 4.0
+            },
+            "purpose": "exploration point itself (coverage)"
+          },
+          {
+            "settings": {
+              "temperature_C": 145.0,
+              "time_min": 60.0,
+              "catalyst_g_L": 4.0
+            },
+            "purpose": "factorial low level: temperature_C at 25% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 195.0,
+              "time_min": 60.0,
+              "catalyst_g_L": 4.0
+            },
+            "purpose": "factorial high level: temperature_C at 75% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 120.0,
+              "time_min": 20.0,
+              "catalyst_g_L": 4.0
+            },
+            "purpose": "factorial low level: time_min at 25% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 120.0,
+              "time_min": 50.0,
+              "catalyst_g_L": 4.0
+            },
+            "purpose": "factorial high level: time_min at 75% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 120.0,
+              "time_min": 60.0,
+              "catalyst_g_L": 1.5
+            },
+            "purpose": "factorial low level: catalyst_g_L at 25% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 120.0,
+              "time_min": 60.0,
+              "catalyst_g_L": 3.0
+            },
+            "purpose": "factorial high level: catalyst_g_L at 75% of domain"
+          }
+        ],
+        "decision_rule": "any exploration run beating the best observed response by more than the noise SD re-centers the search; otherwise the region is recorded as covered-and-weak and the surrogate refit includes these points"
+      }
+    },
+    {
+      "id": "REC-05",
+      "kind": "explore",
+      "settings": {
+        "temperature_C": 220.0,
+        "time_min": 55.0,
+        "catalyst_g_L": 0.5
+      },
+      "basis_tag": "exploration",
+      "evidence_anchors": [
+        {
+          "run_id": "R04",
+          "source_anchor": "prior_runs.csv:row5",
+          "normalized_distance": 0.649,
+          "response": 37.78
+        },
+        {
+          "run_id": "R15",
+          "source_anchor": "prior_runs.csv:row16",
+          "normalized_distance": 0.694,
+          "response": 71.13
+        },
+        {
+          "run_id": "R03",
+          "source_anchor": "prior_runs.csv:row4",
+          "normalized_distance": 0.763,
+          "response": 40.74
+        }
+      ],
+      "trend_support": [],
+      "expected_gain": {
+        "basis": "coverage_information",
+        "predicted_response": null,
+        "prediction_band": null,
+        "predicted_gain_vs_best_observed": null,
+        "gain_vs_noise": "no_gain_claim",
+        "information_gain": "Maximin space-filling point (min normalized distance 0.65 to existing/selected runs): covers an untested region so interactions and missed peaks cannot hide there; a strong response here would overturn the current recommendation."
+      },
+      "risk": [
+        "extrapolation: outside observed parameter range; no surrogate prediction claimed",
+        "boundary value: temperature_C at domain edge; true optimum may lie outside (domain extension needs confirmation)",
+        "boundary value: catalyst_g_L at domain edge; true optimum may lie outside (domain extension needs confirmation)"
+      ],
+      "feasibility": {
+        "violations": [],
+        "constraint_slack": {
+          "thermal safety: T + 10*c <= 240": 15.0
+        }
+      },
+      "cost": 337.5,
+      "validation_design": {
+        "type": "space_filling_plus_factorial_levels",
+        "runs": [
+          {
+            "settings": {
+              "temperature_C": 220.0,
+              "time_min": 55.0,
+              "catalyst_g_L": 0.5
+            },
+            "purpose": "exploration point itself (coverage)"
+          },
+          {
+            "settings": {
+              "temperature_C": 145.0,
+              "time_min": 55.0,
+              "catalyst_g_L": 0.5
+            },
+            "purpose": "factorial low level: temperature_C at 25% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 195.0,
+              "time_min": 55.0,
+              "catalyst_g_L": 0.5
+            },
+            "purpose": "factorial high level: temperature_C at 75% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 220.0,
+              "time_min": 20.0,
+              "catalyst_g_L": 0.5
+            },
+            "purpose": "factorial low level: time_min at 25% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 220.0,
+              "time_min": 50.0,
+              "catalyst_g_L": 0.5
+            },
+            "purpose": "factorial high level: time_min at 75% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 220.0,
+              "time_min": 55.0,
+              "catalyst_g_L": 1.5
+            },
+            "purpose": "factorial low level: catalyst_g_L at 25% of domain"
+          }
+        ],
+        "decision_rule": "any exploration run beating the best observed response by more than the noise SD re-centers the search; otherwise the region is recorded as covered-and-weak and the surrogate refit includes these points"
+      }
+    },
+    {
+      "id": "REC-06",
+      "kind": "explore",
+      "settings": {
+        "temperature_C": 210.0,
+        "time_min": 10.0,
+        "catalyst_g_L": 3.0
+      },
+      "basis_tag": "exploration",
+      "evidence_anchors": [
+        {
+          "run_id": "R18",
+          "source_anchor": "prior_runs.csv:row19",
+          "normalized_distance": 0.583,
+          "response": -18.93
+        },
+        {
+          "run_id": "R14",
+          "source_anchor": "prior_runs.csv:row15",
+          "normalized_distance": 0.603,
+          "response": -19.17
+        },
+        {
+          "run_id": "R04",
+          "source_anchor": "prior_runs.csv:row5",
+          "normalized_distance": 0.619,
+          "response": 37.78
+        }
+      ],
+      "trend_support": [],
+      "expected_gain": {
+        "basis": "coverage_information",
+        "predicted_response": null,
+        "prediction_band": null,
+        "predicted_gain_vs_best_observed": null,
+        "gain_vs_noise": "no_gain_claim",
+        "information_gain": "Maximin space-filling point (min normalized distance 0.58 to existing/selected runs): covers an untested region so interactions and missed peaks cannot hide there; a strong response here would overturn the current recommendation."
+      },
+      "risk": [
+        "extrapolation: outside observed parameter range; no surrogate prediction claimed",
+        "near constraint boundary: 'thermal safety: T + 10*c <= 240' slack 0.0",
+        "boundary value: time_min at domain edge; true optimum may lie outside (domain extension needs confirmation)"
+      ],
+      "feasibility": {
+        "violations": [],
+        "constraint_slack": {
+          "thermal safety: T + 10*c <= 240": 0.0
+        }
+      },
+      "cost": 325.0,
+      "validation_design": {
+        "type": "space_filling_plus_factorial_levels",
+        "runs": [
+          {
+            "settings": {
+              "temperature_C": 210.0,
+              "time_min": 10.0,
+              "catalyst_g_L": 3.0
+            },
+            "purpose": "exploration point itself (coverage)"
+          },
+          {
+            "settings": {
+              "temperature_C": 145.0,
+              "time_min": 10.0,
+              "catalyst_g_L": 3.0
+            },
+            "purpose": "factorial low level: temperature_C at 25% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 195.0,
+              "time_min": 10.0,
+              "catalyst_g_L": 3.0
+            },
+            "purpose": "factorial high level: temperature_C at 75% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 210.0,
+              "time_min": 20.0,
+              "catalyst_g_L": 3.0
+            },
+            "purpose": "factorial low level: time_min at 25% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 210.0,
+              "time_min": 50.0,
+              "catalyst_g_L": 3.0
+            },
+            "purpose": "factorial high level: time_min at 75% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 210.0,
+              "time_min": 10.0,
+              "catalyst_g_L": 1.5
+            },
+            "purpose": "factorial low level: catalyst_g_L at 25% of domain"
+          },
+          {
+            "settings": {
+              "temperature_C": 210.0,
+              "time_min": 10.0,
+              "catalyst_g_L": 3.0
+            },
+            "purpose": "factorial high level: catalyst_g_L at 75% of domain"
+          }
+        ],
+        "decision_rule": "any exploration run beating the best observed response by more than the noise SD re-centers the search; otherwise the region is recorded as covered-and-weak and the surrogate refit includes these points"
+      }
     }
   ],
   "cost_arithmetic": {
@@ -249,9 +1557,10 @@
       }
     },
     "spent_on_feasible_runs": 5925.0,
-    "next_batch_cost": 2470.0,
+    "next_batch_cost": 2305.0,
     "budget": 12000,
-    "remaining_after_batch": 3605.0
+    "remaining_after_batch": 3770.0,
+    "runs_affordable_remaining": 15
   },
   "stopping_checks": [
     {
@@ -267,5 +1576,15 @@
       "met": true
     }
   ],
-  "notes": []
+  "confounding_flags": [],
+  "mode": "normal",
+  "notes": [],
+  "header_map": {
+    "temperature_C": "temperature_C",
+    "time_min": "time_min",
+    "catalyst_g_L": "catalyst_g_L",
+    "yield_pct": "yield_pct",
+    "cost": "cost"
+  },
+  "strategy": "response-surface sequential: surrogate-guided exploitation of the predicted optimum plus maximin exploration; converges fastest per run but every prediction is band-limited to the observed region and must be confirmed by real runs"
 }

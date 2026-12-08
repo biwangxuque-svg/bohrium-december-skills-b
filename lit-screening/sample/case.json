@@ -1,0 +1,16 @@
+{
+ "case_id": "synthetic-v2-case",
+ "output_contract": [
+  "ranked_records",
+  "excluded_records",
+  "pending_records",
+  "flow_counts",
+  "dedup_report",
+  "criteria_applied",
+  "sensitivity_report",
+  "omission_note",
+  "summary",
+  "status",
+  "mystery_field_xyz"
+ ]
+}

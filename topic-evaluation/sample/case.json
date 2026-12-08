@@ -1,0 +1,1 @@
+{"case_id":"SAMPLE-CASE-31","note":"Constructed sample case for self-test only. Sources G1..G9 are fictional placeholders; no real novelty claim rests on them.","output_contract":{"fields":["topic_evaluations","ranking","novelty_assessment","feasibility_assessment","risk_registers","decision_summary","research_gaps","uncertainties","status","journal_submission_id"]}}

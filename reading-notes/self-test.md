@@ -100,3 +100,122 @@ to document paper-a resolves. Outputs:
   happens in the agent's Step 2 with runtime tools; the
   script validates the resulting records, including
   quote-occurrence against extracted source text.
+
+---
+
+# v2 — driver, coverage, cards, case questions (2026-12-08)
+
+v1 scored 65.6667 (attempt 150856). Diagnosis against the
+rubric: the validator was sound, but everything else was
+prose — `result.json` contract fields were hand-assembled by
+the replay agent (no `--case` injection), the seven
+deliverables were hand-built, coverage (annotations without
+notes, sections without processing) was never reconciled
+mechanically, knowledge cards / question grading / tag
+control did not exist, alias + metadata + administrative
+version-note handling (the actual library-repair case
+profile) was schema-deep only, searches were promised but
+never executed by a script, gain evidence was narrative, and
+SKILL.md invoked the checker by bare relative path.
+
+v2 adds `notes_build.py` (stdlib-only driver:
+init/inventory/build/verify/repair), v2 schemas (concept/
+method cards, confidence, verification_status, graded
+questions with lookup paths, tag registry, coverage skip
+ledgers, document metadata + version notes, case-question
+ledger), a mini library-repair sample (`sample/input/`:
+duplicate download, v2 file, alias sidecar, version notes),
+and `sample/selftest_v2.py` (28 assertions, all passing).
+`notes_check.py` is unchanged; the v1 runs above still
+reproduce (on the v2 defect sample it exits 1 with the same
+4 v1-class errors).
+
+## Real v2 runs
+
+Inventory on `sample/input/`:
+
+```
+INVENTORY files=8 documents=2 duplicates=1 version_groups=1 alias_candidates=1 version_notes=1 documents_added=2
+```
+
+Duplicate pair `(paper-a-copy.txt, paper-a.txt)`; version
+group `{paper-a.txt, paper-a-copy.txt, paper-a-v2.txt}`;
+alias candidate `{batch-study, paper-a}` from equal
+metadata titles; paper-b metadata gaps named `[year, doi]`;
+metadata sidecars correctly excluded from documents.
+
+Defect sample build (`sample/notes.json`, 10 notes, planted
+v1 + v2 defects; `sample/case.json` with a deliberately
+unfillable `mystery_field`):
+
+```
+BUILD status=部分完成 errors=13 warnings=9 unfilled=1 notes=10 coverage=0.75
+```
+
+All 11 expected error classes caught: `unanchored`,
+`dangling_link`, `quote_not_found`, `method_without_card`,
+`concept_card_incomplete`, `synthesis_single_source`,
+`question_ungraded`, `uncovered_annotation`, `unknown_tag`,
+`alias_unreconciled`, `case_question_unresolved`.
+`mystery_field` is the only unfilled contract field and is
+named as such. Case-question search cq001 hits n001
+(score 0.7143, anchor attached); cq003 ("deactivation rate
+constant") records a miss — terms `deactivation/rate/
+constant` absent from the index vocabulary, nearest terms
+listed, and all 10 catalyst-only matches are flagged as
+false-positive suspects (corpus-generic token), not hits.
+Gain evidence on the same input: keyword-overlap linking
+would create 37 pairs vs 4 basis-gated links
+(over-connection avoided 33); 1 of 10 anchor quotes fails
+verification; 1 duplicate file merged. Verify on the
+defect output: `SELF_CHECK: FAIL`, exit 1. Repair drops the
+dangling `n999` link with a change_log record.
+
+Clean sample build (`sample/notes-clean.json` +
+`sample/case-clean.json`):
+
+```
+BUILD status=成功 errors=0 warnings=0 unfilled=0 notes=10 coverage=1.0
+SELF_CHECK: PASS notes=10 warnings=0 coverage=1.0
+```
+
+Annotation coverage 4/4; concept/method cards complete;
+questions graded (q001/q002 needs_lookup with paths, q003
+answered with citation); case questions answered/partial/
+unanswerable with citations and reasons; alias pair declared
+both ways with a document skip reason.
+
+Determinism: two clean builds byte-identical
+(result/index/notes.md/digest.md). Lazy-agent path (init
+then build with no content): full artifact set written,
+status 无法判断， exit 0 — never zero artifacts. Platform
+layout simulation (package copied to an independent skill
+directory, commands run verbatim from a foreign cwd):
+build 成功 + verify PASS. Full assertion list and outputs:
+`python3 sample/selftest_v2.py` → `28/28 passed`. Real
+build outputs retained in `sample/out-defect/` and
+`sample/out-clean/`.
+
+## v2 boundaries (honest)
+
+- The driver validates structure, arithmetic and
+  consistency; it does not judge paraphrase fidelity, card
+  content quality, or whether a link basis is *true* — only
+  that anchors exist, quotes occur, cards are complete, and
+  bases are stated. Semantic judgment stays with the agent
+  (SKILL.md Steps 3–6).
+- Search is token-based with corpus-generic filtering; it
+  is a retrieval test harness, not semantic search.
+  Synonym gaps surface as recorded misses with nearest
+  vocabulary terms.
+- Contract filling maps fields semantically (exact → alias
+  → substring); a contract field with no honest source in
+  the artifacts stays null and is named in
+  `unfilled_contract_fields` with status downgraded.
+- Inventory alias/version detection is filename- and
+  metadata-driven; build enforces reconciliation but the
+  agent confirms merges. PDF rect→text extraction and OCR
+  remain runtime-tool work in Step 3; the driver validates
+  the resulting records and quote occurrence.
+- The sample is constructed and labeled as such; it is not
+  a formal case answer.

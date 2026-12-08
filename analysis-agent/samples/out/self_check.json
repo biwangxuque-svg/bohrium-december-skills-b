@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "case_id_present",
+      "passed": true,
+      "detail": "result case_id=sample-trial-case, case case_id=sample-trial-case"
+    },
+    {
+      "name": "contract_fields_present",
+      "passed": true,
+      "detail": "all 12 fields present"
+    },
+    {
+      "name": "conservation_accounting",
+      "passed": true,
+      "detail": "trial: holds=True, file_rows=32"
+    },
+    {
+      "name": "headline_stats_recompute",
+      "passed": true,
+      "detail": "means/n recomputed from cleaned tables match"
+    },
+    {
+      "name": "report_contains_conclusions",
+      "passed": true,
+      "detail": "all 10 claims present in report.md"
+    }
+  ],
+  "note": "recomputed from delivered files, not from in-memory state"
+}

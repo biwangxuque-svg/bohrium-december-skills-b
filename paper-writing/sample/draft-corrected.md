@@ -6,7 +6,7 @@ We report a composite photocatalyst for the visible-light degradation of methyle
 
 ## Introduction
 
-Photocatalytic degradation is a widely studied route for removing organic dyes from wastewater [chen2021]. Kinetic modelling of heterogeneous photocatalysts provides the framework used here to compare catalyst variants [smith2020]. The stability of composite photocatalysts under repeated cycling has been examined by Park and Kim [park2021]. This study evaluates a composite photocatalyst for methylene blue degradation under visible light.
+Photocatalytic degradation is a widely studied route for removing organic dyes from wastewater [chen2021]. Kinetic modelling of heterogeneous photocatalysts provides the framework used here to compare catalyst variants [smith2020]. The stability of composite photocatalysts under repeated cycling has been examined by Park and Kim [park2021]. This study evaluates a composite photocatalyst for methylene blue (MB) degradation under visible light.
 
 ## Methods
 
@@ -14,7 +14,13 @@ The composite photocatalyst was prepared by a hydrothermal route and tested in a
 
 ## Results
 
-Across 120 independent runs, the composite achieved a degradation efficiency of 87.3% (Table 1). The concentration decay followed pseudo-first-order kinetics with k = 0.042 per minute (Figure 1), and the kinetic fit is shown in Figure 2. The difference from the unmodified catalyst was statistically significant (p = 0.003).
+Across 120 independent runs, the composite achieved a degradation efficiency of 87.3% (Table 1). Relative to the unmodified catalyst (61.0%), the composite improved degradation efficiency by a relative improvement of 43.1%. The MB concentration decay followed pseudo-first-order kinetics with k = 0.042 per minute (Figure 1), and the kinetic fit is shown in Figure 2. The difference from the unmodified catalyst was statistically significant (p = 0.003).
+
+**Table 1.** Degradation efficiency across 120 independent runs for the composite and unmodified catalysts.
+
+**Figure 1.** MB concentration decay under visible-light irradiation; the composite reached a degradation efficiency of 87.3%.
+
+**Figure 2.** Pseudo-first-order kinetic fit of the concentration decay (k = 0.042 per minute).
 
 ## Discussion
 
